@@ -32,11 +32,12 @@ Notes and standalone tasks live in a folder you choose. Work offline without an 
 
 [Check GitHub Releases](https://github.com/flyingpig0812/DotTask/releases) · [Changelog](CHANGELOG.md)
 
+- **Installer (recommended)** — Download the Windows x64 file ending in `-Setup.exe`. Choose an empty writable directory. Exit the app before upgrading in place or uninstalling.
 - **Standalone build** — Run `DotTask.exe` directly.
 - **Directory build** — Extract the complete folder and run `DotTask.exe` alongside its resources.
 - **Source** — If a suitable build is unavailable, follow the steps below.
 
-Local builds are unsigned. Exit the previous version from the tray before upgrading.
+Windows builds are unsigned. Check the SHA256SUMS.txt included in the release. Exit the previous version from the tray before upgrading.
 
 **To run from source**, install Node.js 24, npm and Git. The first launch or package build needs access to the matching Electron runtime.
 

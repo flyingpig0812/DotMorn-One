@@ -3,6 +3,7 @@ import {readFile,readdir} from 'node:fs/promises';
 const lock=JSON.parse(await readFile('package-lock.json','utf8'));
 const packages=lock.packages;
 const root=packages[''];
+const overrides=JSON.parse(await readFile('../../docs/licenses/license-overrides.json','utf8'));
 const dependencies=[];
 const licenses={};
 for(const [location,item] of Object.entries(packages)){
@@ -14,6 +15,7 @@ for(const [location,item] of Object.entries(packages)){
   const license=item.license??'待核对';
   licenses[license]=(licenses[license]??0)+1;
   dependencies.push({name,version:item.version,role,license,optional:!!item.optional,installed:!!files.length,
+    override:overrides[name+'@'+item.version],
     source:source?location+'/'+source:null,registry:'https://www.npmjs.com/package/'+name+'/v/'+item.version});
 }
 console.log(JSON.stringify({product:'DotTask',version:root.version,licenses,dependencies},null,2));

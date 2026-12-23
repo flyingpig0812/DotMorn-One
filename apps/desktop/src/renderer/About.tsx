@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { diagnostics, type Info, type Latest } from '../shared/release.ts';
 import { useLocal } from './local.ts';
 export default function About({ dirty }: { dirty: boolean }) {
+  const [notices, setNotices] = useState('');
   const [info, show] = useState<Info>(),
     [target, type] = useState(''),
     [digest, setDigest] = useState(''),
@@ -52,13 +53,23 @@ export default function About({ dirty }: { dirty: boolean }) {
         DotTask {info?.version} · Windows {info?.arch}
       </h3>
       <p>
-        本地 Markdown 笔记与任务管理。本版修正了设置排版。右键标签页可恢复最近关闭的文件，布局管理移至「设置 → 外观与编辑 → 工作区」。
+        本地 Markdown 笔记与任务管理。支持安装版与便携版。右键标签页可恢复最近关闭的文件，布局管理移至「设置 → 外观与编辑 → 工作区」。
       </p>
       {info && (
         <>
           <p>
             Electron {info.electron} · Chromium {info.chrome} · Node {info.node}
           </p>
+          <details onToggle={event => {
+            if (event.currentTarget.open && !notices) {
+              import('../../../../docs/licenses/THIRD-PARTY-NOTICES.txt?raw')
+                .then(module => setNotices(module.default))
+                .catch(() => tell('无法读取第三方许可，请查看程序目录中的 THIRD-PARTY-NOTICES.txt'));
+            }
+          }}>
+            <summary>第三方组件许可</summary>
+            <pre tabIndex={0} style={{whiteSpace:'pre-wrap',overflowWrap:'anywhere',maxHeight:'40vh',overflow:'auto'}}>{notices || '正在读取…'}</pre>
+          </details>
           <details>
             <summary>程序与配置位置</summary>
             <p>{info.program}</p>
@@ -77,7 +88,7 @@ export default function About({ dirty }: { dirty: boolean }) {
           <details>
             <summary>发布说明、许可与反馈</summary>
             <p>
-              本地候选版，未签名，项目开源许可证待定。随包附有 RELEASE.txt、THIRD-PARTY-NOTICES.txt 及
+              Windows 版未签名，DotTask 自有代码采用 MIT 许可。随包附有 RELEASE.txt、THIRD-PARTY-NOTICES.txt 及
               Electron 和 Chromium 声明。
             </p>
             <p>

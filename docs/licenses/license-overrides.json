@@ -1,0 +1,38 @@
+{
+  "@nodable/entities@3.1.0": {
+    "license": "MIT",
+    "source": "https://github.com/nodable/val-parsers/blob/ac48e7ea591da372be023a481875c747535812b3/LICENSE",
+    "file": "nodable.txt",
+    "sha256": "750cb3fb6362804957ef52caaf9b5c824015be44d494637330d7cd8834d31d40"
+  },
+  "@napi-rs/canvas-win32-x64-msvc@0.1.100": {
+    "license": "MIT",
+    "source": "https://github.com/Brooooooklyn/canvas/blob/db337893b9b53483050ca7b24c6d306e4da06741/LICENSE",
+    "file": "canvas.txt",
+    "sha256": "8802fecf9da4367bc23bcf20b21cc143785fc6c92b152f3fa7fbe6ce08d344d6"
+  },
+  "railroad-diagrams@1.0.0": {
+    "license": "CC0-1.0",
+    "source": "https://github.com/tabatkins/railroad-diagrams/blob/c20d5f11a1350e0b0e5818937e5b1c419adc8d94/README.md",
+    "file": "railroad.txt",
+    "sha256": "83ec2af23fe876953d890bca384ac3fa31a32052db5dc9edcd0ba0a7a666a595"
+  },
+  "@aws-sdk/credential-provider-http@3.973.2": {
+    "license": "Apache-2.0",
+    "source": "https://github.com/aws/aws-sdk-js-v3/blob/v3.1196.0/LICENSE",
+    "file": "aws.txt",
+    "sha256": "4186c3f89c23f27b4c0caab574737c49ee5137c36a3c103484feaca4aeec2310"
+  },
+  "@aws-sdk/credential-provider-login@3.973.2": {
+    "license": "Apache-2.0",
+    "source": "https://github.com/aws/aws-sdk-js-v3/blob/v3.1196.0/LICENSE",
+    "file": "aws.txt",
+    "sha256": "4186c3f89c23f27b4c0caab574737c49ee5137c36a3c103484feaca4aeec2310"
+  },
+  "@aws-sdk/nested-clients@3.998.10": {
+    "license": "Apache-2.0",
+    "source": "https://github.com/aws/aws-sdk-js-v3/blob/v3.1196.0/LICENSE",
+    "file": "aws.txt",
+    "sha256": "4186c3f89c23f27b4c0caab574737c49ee5137c36a3c103484feaca4aeec2310"
+  }
+}

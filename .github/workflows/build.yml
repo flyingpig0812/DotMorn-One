@@ -5,8 +5,8 @@ on:
       format:
         description: Windows x64 打包格式
         type: choice
-        options: [both, portable, zip]
-        default: both
+        options: [all, installer, portable, zip]
+        default: all
       tests:
         description: 运行测试
         type: boolean
@@ -15,7 +15,7 @@ on:
     inputs:
       format:
         type: string
-        default: both
+        default: all
       tests:
         type: boolean
         default: true
@@ -35,6 +35,8 @@ jobs:
           cache: npm
           cache-dependency-path: apps/desktop/package-lock.json
       - run: npm run bootstrap
+      - run: node scripts/check-licenses.mjs
+        working-directory: apps/desktop
       - if: inputs.tests
         run: npm test
       - id: assets
@@ -43,6 +45,11 @@ jobs:
         run: |
           $tag = if ($env:GITHUB_REF_TYPE -eq 'tag') { $env:GITHUB_REF_NAME } else { '' }
           ./tools/windows/build-assets.ps1 -Format $env:FORMAT -Tag $tag
+      - name: Verify per-user installation on disposable runner
+        env:
+          RUNNER_KIND: ${{ runner.environment }}
+          ASSETS: ${{ steps.assets.outputs.path }}
+        run: ./tools/windows/test-hosted-setup.ps1 -Assets $env:ASSETS
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: DotTask-win-x64

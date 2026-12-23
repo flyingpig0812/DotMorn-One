@@ -2,15 +2,22 @@ name: Draft Release
 on:
   push:
     tags: ['v*.*.*']
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 已发布的版本标签（仅暂存新附件，保留原文件）
+        required: true
+        type: string
 permissions:
   contents: read
 jobs:
   package:
+    if: github.event_name == 'workflow_dispatch' || github.event.created
     uses: ./.github/workflows/build.yml
   draft:
     needs: package
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    timeout-minutes: 20
     permissions:
       contents: write
     steps:
@@ -22,16 +29,31 @@ jobs:
           name: DotTask-win-x64
           path: assets
       - name: Verify assets and prepare notes
+        env:
+          TAG: ${{ inputs.version || github.ref_name }}
         run: |
+          test "$TAG" = "v$(node -p "require('./apps/desktop/package.json').version")"
           cd assets
           sha256sum --check SHA256SUMS.txt
           cd ..
-          awk -v version="${GITHUB_REF_NAME#v}" '/^## / { if (found) exit; found=($2==version); next } found' CHANGELOG.md > notes.md
+          awk -v version="${TAG#v}" '/^## / { if (found) exit; found=($2==version); next } found' CHANGELOG.md > notes.md
           grep -q '[^[:space:]]' notes.md
-          printf '\nWindows x64 未签名。EXE 可直接运行，ZIP 请完整解压后运行 DotTask.exe。\n' >> notes.md
+          printf '\nWindows x64 未签名。推荐安装 Setup.exe，单文件 EXE 可直接运行，ZIP 请完整解压后运行 DotTask.exe。\n' >> notes.md
       - name: Create unpublished release
+        if: github.event_name == 'push'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release create "$GITHUB_REF_NAME" --draft --verify-tag \
             --title "DotTask $GITHUB_REF_NAME" --notes-file notes.md assets/*
+      - name: Stage checked replacement assets without overwriting originals
+        if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.version }}
+        run: |
+          gh release view "$TAG" --json isDraft --jq '.isDraft' | grep -qx false
+          for file in assets/*; do
+            mv "$file" "$file.rebuild-$GITHUB_RUN_ID"
+          done
+          gh release upload "$TAG" assets/*

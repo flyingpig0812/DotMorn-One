@@ -10,7 +10,7 @@ const input = await realpath(process.argv[2]),
 await mkdir(output, { recursive: true });
 if (JSON.parse(await readFile(path.join(input, 'resources/app/package.json'), 'utf8')).version !== version)
   throw Error('程序版本不一致');
-const filename = 'DotTask-' + version + '-win-x64-setup.exe',
+const filename = 'DotTask-' + version + '-win-x64-Setup.exe',
   dest = path.join(output, filename);
 if (
   await access(dest).then(
@@ -36,9 +36,9 @@ const src = String.raw`Unicode true
 !include "MUI2.nsh"
 Name "DotTask @VERSION@"
 OutFile "@OUT@"
-InstallDir "$LOCALAPPDATA\Programs\DotTask\@VERSION@"
+InstallDir "$LOCALAPPDATA\Programs\DotTask"
 RequestExecutionLevel user
-SetCompressor /SOLID lzma
+SetCompressor /SOLID zlib
 ShowInstDetails show
 VIProductVersion "@VERSION@.0"
 VIAddVersionKey "ProductName" "DotTask"
@@ -46,42 +46,72 @@ VIAddVersionKey "ProductVersion" "@VERSION@"
 VIAddVersionKey "FileVersion" "@VERSION@"
 VIAddVersionKey "FileDescription" "DotTask Windows x64"
 VIAddVersionKey "LegalCopyright" "DotTask"
-!define REG "Software\Microsoft\Windows\CurrentVersion\Uninstall\DotTask-@VERSION@"
+!define REG "Software\Microsoft\Windows\CurrentVersion\Uninstall\DotTask"
+InstallDirRegKey HKCU "##REG##" "InstallLocation"
 !define MUI_ABORTWARNING
 !insertmacro MUI_PAGE_WELCOME
 !insertmacro MUI_PAGE_COMPONENTS
+!insertmacro MUI_PAGE_DIRECTORY
 !insertmacro MUI_PAGE_INSTFILES
 !insertmacro MUI_PAGE_FINISH
 !insertmacro MUI_UNPAGE_CONFIRM
 !insertmacro MUI_UNPAGE_INSTFILES
 !insertmacro MUI_LANGUAGE "SimpChinese"
 
+!macro EnsureClosed
+ IfFileExists "$INSTDIR\DotTask.exe" 0 closed
+ StrCpy $2 20
+retryLock:
+ System::Call 'kernel32::CreateFileW(w "$INSTDIR\DotTask.exe",i 0x40000000,i 0,p 0,i 3,i 0,p 0)p.r1'
+ StrCmp $1 -1 locked
+ System::Call 'kernel32::CloseHandle(p r1)'
+ Goto closed
+locked:
+ IntOp $2 $2 - 1
+ IntCmp $2 0 warn
+ Sleep 250
+ Goto retryLock
+warn:
+ MessageBox MB_ICONEXCLAMATION|MB_OK "请保存笔记并从托盘完全退出 DotTask，确认目录可写后重试。" /SD IDOK
+ Abort
+closed:
+!macroend
+
 Section "DotTask 程序（仅当前用户）" Core
  SectionIn RO
  SetShellVarContext current
- IfFileExists "$INSTDIR\.dottask-qa" setup
- StrCmp "$INSTDIR" "$LOCALAPPDATA\Programs\DotTask\@VERSION@" +2
- Abort "请使用默认安装位置。"
- IfFileExists "$INSTDIR\.dottask-@VERSION@" setup
- IfFileExists "$INSTDIR\*.*" 0 setup
- Abort "目录已有其他内容，请先核对。"
-setup:
+ IfFileExists "$INSTDIR\.dottask-qa" ready
+ ReadRegStr $0 HKCU "##REG##" "InstallLocation"
+ StrCmp $0 "" fresh
+ StrCmp $0 "$INSTDIR" 0 wrong
+ IfFileExists "$INSTDIR\.dottask-install" ready
+wrong:
+ MessageBox MB_OK "升级请选择原安装目录。更换目录请先卸载原程序。" /SD IDOK
+ Abort
+fresh:
+ IfFileExists "$INSTDIR\*.*" 0 ready
+ MessageBox MB_OK "请选择空目录或新文件夹，以免覆盖已有内容。" /SD IDOK
+ Abort
+ready:
+ !insertmacro EnsureClosed
  SetOutPath "$INSTDIR"
  SetOverwrite on
  ClearErrors
  File /r "@INPUT@\*.*"
  IfErrors failed
- FileOpen $0 "$INSTDIR\.dottask-@VERSION@" w
+ FileOpen $0 "$INSTDIR\.dottask-install" w
+ IfErrors failed
  FileWrite $0 "DotTask @VERSION@"
  FileClose $0
  WriteUninstaller "$INSTDIR\Uninstall.exe"
  IfErrors failed
  IfFileExists "$INSTDIR\.dottask-qa" done
- WriteRegStr HKCU "##REG##" "DisplayName" "DotTask @VERSION@"
+ WriteRegStr HKCU "##REG##" "DisplayName" "DotTask"
  WriteRegStr HKCU "##REG##" "DisplayVersion" "@VERSION@"
  WriteRegStr HKCU "##REG##" "DisplayIcon" "$INSTDIR\DotTask.exe"
  WriteRegStr HKCU "##REG##" "InstallLocation" "$INSTDIR"
  WriteRegStr HKCU "##REG##" "UninstallString" '"$INSTDIR\Uninstall.exe"'
+ IfErrors failed
  Goto done
 failed:
  Abort "写入失败。请检查空间和权限，关闭程序后重试。"
@@ -89,26 +119,27 @@ done:
 SectionEnd
 Section "开始菜单快捷方式"
  IfFileExists "$INSTDIR\.dottask-qa" +2
- CreateShortCut "$SMPROGRAMS\DotTask @VERSION@.lnk" "$INSTDIR\DotTask.exe"
+ CreateShortCut "$SMPROGRAMS\DotTask.lnk" "$INSTDIR\DotTask.exe"
 SectionEnd
 Section /o "桌面快捷方式"
  IfFileExists "$INSTDIR\.dottask-qa" +2
- CreateShortCut "$DESKTOP\DotTask @VERSION@.lnk" "$INSTDIR\DotTask.exe"
+ CreateShortCut "$DESKTOP\DotTask.lnk" "$INSTDIR\DotTask.exe"
 SectionEnd
 Section "Uninstall"
  SetShellVarContext current
- IfFileExists "$INSTDIR\.dottask-@VERSION@" +2
+ IfFileExists "$INSTDIR\.dottask-install" +2
  Abort "安装记录不匹配，未执行卸载。"
+ !insertmacro EnsureClosed
  IfFileExists "$INSTDIR\.dottask-qa" remove
  ReadRegStr $0 HKCU "##REG##" "InstallLocation"
  StrCmp $0 "$INSTDIR" +2
  Abort "安装目录不匹配。"
- Delete "$DESKTOP\DotTask @VERSION@.lnk"
- Delete "$SMPROGRAMS\DotTask @VERSION@.lnk"
+ Delete "$DESKTOP\DotTask.lnk"
+ Delete "$SMPROGRAMS\DotTask.lnk"
  DeleteRegKey HKCU "##REG##"
 remove:
 @CLEAN@
- Delete "$INSTDIR\.dottask-@VERSION@"
+ Delete "$INSTDIR\.dottask-install"
  Delete "$INSTDIR\Uninstall.exe"
  RMDir "$INSTDIR"
 SectionEnd`;

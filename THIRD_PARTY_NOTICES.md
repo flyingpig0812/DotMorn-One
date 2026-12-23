@@ -8,9 +8,11 @@ DotTask 自有代码的许可见 [LICENSE](LICENSE)。各组件保留各自的�
 
 程序目录中 LICENSE-DotTask.txt 对应本项目，LICENSE 和 LICENSES.chromium.html 分别随 Electron 与 Chromium 分发。THIRD-PARTY-NOTICES.txt 包含找到的许可文本与对应版本链接。
 
-## 分发前待复核
+## 补充许可来源
 
-以下依赖包的根目录未找到独立许可文件。表中标识取自依赖锁文件。发布二进制前，应逐项复核实际分发内容、上游源码与所需声明，并检查平台运行时及 NSIS 启动器。
+下表六个 npm 包未单独附带许可文件。按版本从[上游记录](docs/licenses/license-overrides.json)收集原文，随所有 Windows 构建分发。AWS SDK v3.1196.0 对应三个包版本，仓库中的 codegen/NOTICE 属于生成工具。Canvas 平台包及 railroad-diagrams 作为可选或间接依赖一并保留声明。NSIS 的 COPYING 已合入清单，MCP 携带 Node-LICENSE.txt。
+
+依赖变更后，在 Windows x64 的 apps/desktop 目录运行 `node scripts/check-licenses.mjs --update`，人工核对差异后提交。CI 对缺少文本、补充文本摘要不匹配及未更新的清单报错。该检查不替代人工许可审查。
 
 | 组件 | 版本 | 锁文件许可 |
 | --- | --- | --- |

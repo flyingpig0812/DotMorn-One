@@ -34,6 +34,7 @@
 
 [查看 GitHub Releases](https://github.com/flyingpig0812/DotTask/releases) · [更新记录](CHANGELOG.md)
 
+- **安装版（推荐）** 在 Releases 下载以 `-Setup.exe` 结尾的程序。选择可写的新目录或空目录，可选开始菜单及桌面快捷方式。重装沿用原目录。卸载前请完全退出并备份笔记。
 - **单文件版** 在 [Releases](https://github.com/flyingpig0812/DotTask/releases) 下载 `DotTask-<版本>-win-x64.exe`，直接运行。
 - **目录版** 完整解压后，保留同目录的资源和依赖，运行 `DotTask.exe`。
 - **源码版** 如果 Releases 暂无适合的构建，可按下方步骤运行。
@@ -241,8 +242,10 @@ npm run dev
 ## 云端构建与发布
 
 - 推送到 main 或向 main 提交 PR 时，CI 使用 Windows 和 Node.js 24 运行测试和构建。
-- 在 [Windows Build](https://github.com/flyingpig0812/DotTask/actions/workflows/build.yml) 点击 Run workflow，选择 portable、zip 或 both。默认运行测试，完成后可在该次运行的 Artifacts 下载，保留 7 天。
+- 在 [Windows Build](https://github.com/flyingpig0812/DotTask/actions/workflows/build.yml) 点击 Run workflow，选择 all、installer、portable 或 zip。默认运行测试，完成后可在该次运行的 Artifacts 下载，保留 7 天。
 - 维护者先更新桌面版本、锁文件和 CHANGELOG.md，再推送对应标签（例如 `v0.10.0`）。版本校验、测试、打包和校验和检查通过后生成 Release 草稿。检查说明与附件后手动发布，公开下载入口才会生效。
+
+- 同版重构仅由维护者在 main 手动运行 Draft Release，填写已发布标签。工作流核验版本、测试并上传带运行编号的临时附件，公开内容仅限可分发的正式产物。核对摘要后由维护者切换附件名和标签，保留旧包备份。
 
 ## 本地开发
 
