@@ -1,0 +1,21 @@
+html[data-tray],html[data-tray] body,html[data-tray] #root {
+  background:transparent;min-width:0;min-height:0;height:auto;overflow:hidden;
+}
+.dt-tray{margin:10px;padding:10px;background:var(--paper);color:var(--text);border-radius:12px;
+  border:1px solid var(--line);box-shadow:0 3px 10px #0003;user-select:none}
+.dt-tray header,.dt-tray button{display:flex;align-items:center;gap:12px;padding:0 10px}
+.dt-tray header{padding-block:5px}
+.dt-tray img{width:31px;height:31px}
+.dt-tray header div{min-width:0}
+.dt-tray strong{font-size:1.07em}
+.dt-tray small{display:block;font-size:.86em;color:var(--muted);white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+.dt-tray hr{border:none;border-top:1px solid var(--line);margin:6px 2px}
+.dt-tray button{background:none;border:none;width:100%;height:38px;cursor:pointer;font:inherit;color:inherit;border-radius:7px}
+.dt-tray svg{color:var(--tray-color);flex:none}
+.dt-tray b{margin-left:auto;font-weight:500;font-variant-numeric:tabular-nums}
+.dt-tray [data-command=overdue] b,.dt-tray [data-command=quit] svg{color:var(--error)}
+.dt-tray button:disabled{opacity:.48;cursor:default}
+.dt-tray button:enabled:is(:hover,:focus-visible){background:var(--accent-soft)}
+.dt-tray [data-command=quit]:hover{background:var(--error-surface);color:var(--error)}
+.dt-tray .dt-sync-caption{padding:0 6px 4px 40px}
+@media(max-height:450px){.dt-tray button{height:clamp(23px,7.4vh,33px)}.dt-tray hr{margin-block:3px}}

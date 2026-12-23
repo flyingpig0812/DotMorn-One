@@ -1,0 +1,10 @@
+{
+  "name": "@dottask/core",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "exports": {
+    "./task-recurrence": "./src/task-recurrence.ts",
+    "./line-diff": "./src/line-diff.ts"
+  }
+}

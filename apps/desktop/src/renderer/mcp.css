@@ -1,0 +1,115 @@
+.mcp {
+  font-size: 13px;
+  overflow-wrap: anywhere;
+  padding-bottom: 12px;
+}
+.mcp .mcp-head,
+.mcp h3,
+.mcp-row,
+.mcp-tabs {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.mcp h3 {
+  font-size: 16px;
+  margin: 12px 0;
+}
+.mcp .mcp-head {
+  justify-content: space-between;
+}
+.mcp .mcp-head label,
+.mcp .mcp-client label,
+.mcp .mcp-rights label {
+  border: 0;
+  justify-content: flex-start;
+  min-height: 32px;
+  gap: 8px;
+  padding: 4px 0;
+}
+.mcp-card {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 12px;
+  margin: 6px 0;
+}
+.mcp-row small {
+  margin-left: auto;
+}
+.mcp .button {
+  font-size: 12px;
+  padding: 5px 9px;
+  min-height: 30px;
+}
+.mcp small,
+.mcp p {
+  font-size: 12px;
+  color: var(--muted);
+  line-height: 1.6;
+}
+.mcp .connected {
+  color: var(--success, #309974);
+}
+.mcp [role='status'] {
+  color: var(--text);
+  background: var(--accent-soft);
+  padding: 8px;
+  border-radius: 6px;
+}
+.mcp-tabs {
+  margin: 15px 0 12px;
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 8px;
+}
+.mcp-tabs button {
+  border-color: transparent;
+  background: none;
+}
+.mcp-tabs [aria-pressed='true'] {
+  background: var(--accent-soft);
+  color: var(--accent-ink, var(--text));
+  font-weight: 600;
+}
+.mcp-client {
+  padding: 9px 0;
+  border-bottom: 1px solid var(--line);
+}
+.mcp pre {
+  white-space: pre-wrap;
+  word-break: break-all;
+  background: var(--code-surface);
+  padding: 10px;
+  border-radius: 7px;
+  user-select: text;
+}
+.mcp-rights {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 4px;
+  margin: 10px 0;
+}
+.mcp textarea,
+.mcp input:not([type='checkbox']),
+.mcp select {
+  font: inherit;
+  min-width: 0;
+  color: var(--text);
+  border: 1px solid var(--control-line);
+  background: var(--paper);
+  padding: 7px;
+  border-radius: 6px;
+}
+.mcp textarea,
+.mcp input:not([type='checkbox']) {
+  flex: 1;
+}
+.mcp textarea {
+  resize: vertical;
+}
+.prefs .pref-body nav button.mcp-nav {
+  gap: 6px;
+  font-size: 13px;
+  padding-inline: 8px 2px;
+}

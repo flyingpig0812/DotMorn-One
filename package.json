@@ -1,0 +1,19 @@
+{
+  "name": "dottask-repository",
+  "private": true,
+  "license": "MIT",
+  "scripts": {
+    "bootstrap": "npm --prefix apps/desktop ci",
+    "dev": "npm --prefix apps/desktop run dev",
+    "typecheck": "npm --prefix apps/desktop run typecheck",
+    "build": "npm --prefix apps/desktop run build",
+    "test": "npm --prefix apps/desktop run test",
+    "test:desktop": "npm --prefix apps/desktop run test:desktop",
+    "test:properties": "npm --prefix apps/desktop run test:properties",
+    "benchmark:performance": "npm --prefix apps/desktop run benchmark:performance",
+    "release:inventory": "npm --prefix apps/desktop run release:inventory",
+    "portable": "npm --prefix apps/desktop run portable",
+    "installer": "npm --prefix apps/desktop run installer",
+    "package": "npm --prefix apps/desktop run package"
+  }
+}

@@ -1,0 +1,66 @@
+/* 浅紫沿用浅色语法高亮和错误提示。正文始终使用白色纸面。 */
+:root[data-theme="lavender"] {
+  --page: #f8f9fb;
+  --line: #e9eaf0;
+  --control-line: #dcdee8;
+  --muted: #696c7a;
+  --accent: #6960e8;
+  --accent-ink: #5146c5;
+  --accent-soft: #eeedff;
+  --raised: #e7e8f1;
+  --primary-hover: #564cd6;
+  --check: var(--accent);
+  --gutter: #777b8b;
+  --selection: #dcd9ff;
+  --active-line: #f6f5ff;
+  --tool-surface: #fbfbfd;
+  --code-surface: #f4f5fa;
+  --inline-code: #eeeff6;
+  --diagram-dot: #9996bb66;
+  --diagram-line: #8884b0;
+  --segment-track: #e9eaf2;
+  --segment-edge: rgb(41 38 92 / 10%);
+  --segment-shadow: 0 2px 5px rgb(41 38 92 / 13%), 0 0 0 1px var(--segment-edge);
+  --success: #39a887;
+  accent-color: var(--accent);
+}
+
+:root[data-theme=lavender] .workbench-bar :is(.library-shortcuts .icon-button, .panel-toggle)[aria-pressed=true] {
+  color: var(--accent-ink);
+  background: var(--accent-soft);
+}
+:root[data-theme=lavender] .workbench-bar .work-tab:not(.active):hover { background: var(--raised); }
+:root[data-theme=lavender] :is(.work:has(.welcome), .task-mode .work, .dt-page, .diagram) { background-color: var(--page); }
+:root[data-theme=lavender] :is(.modal, .dt-modal, .task-card, .graph-node:not(:hover, .focus-node), .month-grid > div) { background-color: var(--paper); }
+:root[data-theme=lavender] :is(.button.primary, .tool-rail .rail-button:is([aria-label="新建任务"],[aria-label="新建笔记"])) {
+  color: white; background: var(--accent); border-color: var(--accent);
+  box-shadow: 0 4px 10px rgb(41 38 92 / 15%);
+}
+:root[data-theme=lavender] :is(.button.primary, .tool-rail .rail-button:is([aria-label="新建任务"],[aria-label="新建笔记"])):enabled:hover {
+  background: var(--primary-hover); border-color: var(--primary-hover);
+}
+:root[data-theme=lavender] :is(.tool-rail .icon-button:is([aria-pressed=true],[aria-expanded=true]),
+  .task-category[aria-current=page], .prefs nav button[aria-pressed=true], .segmented [aria-pressed=true],
+  .theme-menu [aria-checked=true], .theme-card[aria-pressed=true], .tag-filter) {
+  color: var(--accent-ink); background: var(--accent-soft);
+}
+:root[data-theme=lavender] .rail-primary .rail-button[aria-pressed=true]::before { display: none; }
+:root[data-theme=lavender] .task-category[aria-current=page] :is(svg,small) { color: inherit; }
+:root[data-theme=lavender] .file-row.selected { box-shadow: var(--segment-shadow); }
+:root[data-theme=lavender] .file-row.selected svg { color: var(--accent); }
+:root[data-theme=lavender] :is(.markdown-body a, .cm-live-link, .cm-live-symbol, .workspace-name:hover) { color: var(--accent-ink); }
+:root[data-theme=lavender] .markdown-body blockquote {
+  border-color: var(--accent); background-color: #f7f6ff; color: #57536d;
+}
+:root[data-theme=lavender] :is(.md-live-table, .markdown-body) th { background: #f4f3ff; }
+:root[data-theme=lavender] .editor-code-language { background: var(--paper); }
+:root[data-theme=lavender] .task-list:not(:empty) {
+  background: var(--paper); border: 1px solid var(--line); padding-inline: 14px;
+  border-radius: 12px; margin-top: 10px;
+}
+:root[data-theme=lavender] .task-row:last-child { border-bottom: 0; }
+:root[data-theme=lavender] .task-row.completed input { accent-color: var(--success); }
+:root[data-theme=lavender] .task-card:has(input:checked) input { accent-color: var(--success); }
+:root[data-theme=lavender] .month-grid > .chosen { background: var(--accent-soft); border-color: var(--accent); }
+:root[data-theme=lavender] .month-grid b { color: var(--accent-ink); }
+:root[data-theme=lavender] .task-card { box-shadow: 0 2px 4px rgb(41 38 92 / 4%); }

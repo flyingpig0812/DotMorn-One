@@ -1,0 +1,296 @@
+<p align="center">
+  <img src="apps/desktop/public/dottask.svg" width="88" height="88" alt="DotTask">
+</p>
+
+<h1 align="center">DotTask</h1>
+
+<p align="center">
+  <strong>Connect ideas. Take action.</strong><br>
+  Local-first Markdown notes and task management
+</p>
+
+<p align="center">
+  <a href="CHANGELOG.md"><img alt="Source 0.10.0" src="https://img.shields.io/badge/source-0.10.0-6754cc"></a>
+  <a href="#quick-start"><img alt="Windows x64" src="https://img.shields.io/badge/platform-Windows%20x64-2563a5"></a>
+  <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-12816a"></a>
+</p>
+
+<p align="center">
+  <a href="README.md">简体中文</a> · <strong>English</strong> &nbsp; | &nbsp;
+  <a href="#quick-start">Quick start</a> · <a href="#features">Features</a> · <a href="#mcp-and-ai-clients">MCP</a> · <a href="#windows-system-tray">System tray</a> · <a href="#faq">FAQ</a> · <a href="#sync">Sync</a> · <a href="#development">Development</a> · <a href="#roadmap">Roadmap</a> · <a href="#contributing">Contributing</a>
+</p>
+
+Write `- [ ] Check pagination` next to a query in a note and save it. The task appears in your task list. Check it off there and DotTask updates the original Markdown file. Click the source to jump back to the line that explains why the task matters.
+
+Notes and standalone tasks live in a folder you choose. Work offline without an account and open your Markdown files in any text editor.
+
+![Lavender theme with weekly publication notes, a file tree, table, checklist and outline](docs/assets/screenshots/overview-lavender.png)
+
+## Quick start
+
+**Windows x64** is the currently tested target. See the [platform roadmap](docs/cross-platform-roadmap.md) for macOS, Linux, Android and iOS plans.
+
+[Check GitHub Releases](https://github.com/flyingpig0812/DotTask/releases) · [Changelog](CHANGELOG.md)
+
+- **Standalone build** — Run `DotTask.exe` directly.
+- **Directory build** — Extract the complete folder and run `DotTask.exe` alongside its resources.
+- **Source** — If a suitable build is unavailable, follow the steps below.
+
+Local builds are unsigned. Exit the previous version from the tray before upgrading.
+
+**To run from source**, install Node.js 24, npm and Git. The first launch or package build needs access to the matching Electron runtime.
+
+```sh
+git clone https://github.com/flyingpig0812/DotTask.git
+cd DotTask
+npm run bootstrap
+npm run dev
+```
+
+Run `npm run portable` at the repository root to build a standalone executable. The first build writes to `apps/desktop/release/DotTask-<version>-portable/DotTask.exe`. Later builds preserve existing output and print the new path.
+
+### Try a task in the sample vault
+
+The current interface and sample notes are in Chinese. The labels below match the app.
+
+1. Choose **创建示例笔记库** (Create sample vault), pick a folder and open **接口排查** (API troubleshooting).
+2. Go to **任务清单 → 笔记待办** (Tasks → Tasks from notes) and check **核对分页参数** (Check pagination).
+3. Return to the note or open `接口排查.md` in a text editor. The checkbox has changed in the original file.
+
+```diff
+- - [ ] 核对分页参数 #项目/示例
++ - [x] 核对分页参数 #项目/示例
+```
+
+To capture a task without writing a note, open **任务清单 → 收件箱** (Tasks → Inbox), press `Ctrl + N`, type the task and press Enter. Select **仅独立任务** to focus on standalone tasks.
+
+[User guide](docs/user-guide.md) · [Sync guide](docs/sync-guide.md) · [Changelog](CHANGELOG.md) (in Chinese)
+
+## Features
+
+| Workflow | What you can do |
+| --- | --- |
+| Write notes | Switch between live preview, source, split and reading modes. Use tabs, daily notes, templates, tables, images and PDF previews. |
+| Keep code examples | Set a language for each fenced block, highlight syntax and format JSON and SQL locally. SQL options include MySQL, SQL Server, PostgreSQL, SQLite and Oracle. |
+| Plan work | Filter a list, calendar or board by project, priority and due date. Adding a task to today's plan leaves the due date intact. Use subtasks, recurring inbox tasks and reminders. |
+| Connect ideas | Follow `[[wiki links]]`, tags, search results and graph connections. Link cards on a canvas or turn YAML properties into table and card views. |
+| Connect AI clients | Enable local MCP in Settings, grant folder access, and configure Codex, Claude Code, Cursor, VS Code, Claude Desktop or Gemini CLI. [MCP guide](docs/mcp/README.md) |
+| Adjust the workspace | Choose Light, Dark or Lavender, or follow the system theme. Customize fonts, line height, editor width, sidebars and toolbar. |
+
+![Project board showing tasks from notes and the inbox](docs/assets/screenshots/task-board.png)
+
+### More screenshots
+
+These Windows screenshots show a fictional editorial team. The built-in sample vault contains two different notes, **欢迎使用 DotTask** and **接口排查**.
+
+<details>
+<summary>Editor · dark theme, split preview and SQL blocks</summary>
+
+![Release notes and outline in dark mode](docs/assets/screenshots/overview-dark.png)
+
+![Markdown source and rendered reading guide side by side](docs/assets/screenshots/markdown-editor.png)
+
+![Editing a highlighted MySQL query with the language selector](docs/assets/screenshots/code-editor.png)
+
+</details>
+
+<details>
+<summary>Tasks · due dates, priorities and calendar</summary>
+
+![Open tasks sorted by date with project and priority labels](docs/assets/screenshots/task-list.png)
+
+![Monthly calendar with tasks for the selected date](docs/assets/screenshots/task-calendar.png)
+
+</details>
+
+<details>
+<summary>Knowledge base · graph, canvas and database view</summary>
+
+![Linked notes grouped by folder](docs/assets/screenshots/knowledge-graph.png)
+
+![Six linked cards tracing an editorial workflow](docs/assets/screenshots/canvas.png)
+
+![A table of article topics, owners and progress drawn from note properties](docs/assets/screenshots/database.png)
+
+</details>
+
+<details>
+<summary>Keyboard shortcuts and vault layout</summary>
+
+| Shortcut | Action |
+| --- | --- |
+| `Ctrl + N` | Create a note or a task in the active workspace |
+| `Ctrl + O` / `Ctrl + P` | Open or search notes |
+| `Ctrl + S` | Save the current file |
+| `Ctrl + T` / `Ctrl + W` | Open or close a tab |
+| `Ctrl + F` / `Ctrl + H` | Find or replace text in the current note |
+| `Ctrl + Alt + G` | Go to a line |
+| `Ctrl + ,` | Open settings |
+
+In a new vault, standalone tasks go into `DotTask 任务/收件箱.md`. Tasks written in notes stay in their original files. Canvas and database views live alongside your notes.
+
+```text
+My notes/
+├── Daily/
+│   └── 2026-12-23.md
+├── Engineering/
+│   └── 接口排查.md
+├── DotTask 任务/
+│   └── 收件箱.md
+├── Assets/
+│   └── figure.png
+├── Topics.base
+└── Workflow.canvas
+```
+
+</details>
+
+## MCP and AI clients
+
+Open **设置 → MCP 与 AI 工具** to configure Codex, Claude Code, Cursor, VS Code, Claude Desktop or Gemini CLI. DotTask provides 30 tools. Permissions determine which operations are available.
+
+1. Enable the service on a sample vault. Start in **read-only mode**. Under 访问权限, enter allowed folders relative to the vault. An empty allowlist covers the entire vault. Exclusions take precedence.
+2. Select 应用 MCP 设置 and test the service. Under 客户端, detect clients, review the proposed configuration and confirm. Reload the client and review any trust prompt.
+3. Ask “Use dottask to list tasks due today by project and include their source notes.” Check 调用记录 to verify the calls.
+4. Grant write permissions only when needed. With note creation enabled, try “Create an interview summary in the weekly folder from the interview outline. Leave the original intact.”
+
+> MCP is off by default. All connected clients share the same permissions. Clients may send retrieved content to a model provider. They can start the independent service even after the desktop app exits. To revoke access, turn off 启用服务 and apply the change.
+
+[Configuration, recovery and tool reference in Chinese](docs/mcp/README.md)
+
+<details>
+<summary>Permissions, client detection and example calls</summary>
+
+![Read-only access to notes, links, tasks and projects](docs/assets/screenshots/mcp-settings.png)
+
+![Six client configuration options in an isolated profile](docs/assets/screenshots/mcp-clients.png)
+
+![Four read-only calls in the sample vault](docs/assets/screenshots/mcp-audit.png)
+
+</details>
+
+## Personalization
+
+Use 切换主题 to switch immediately between Light, Dark, Lavender and the system theme. Preview changes in **设置 → 外观与编辑** before saving. Lavender uses matching title and sidebar colors with a white active tab.
+
+<details>
+<summary>Light theme and editor preferences</summary>
+
+![Publication notes in Light mode](docs/assets/screenshots/overview-light.png)
+
+![Theme, editor width and font preferences](docs/assets/screenshots/appearance-settings.png)
+
+</details>
+
+## Windows system tray
+
+**Closing the main window with × or Alt+F4 hides it by default.** Double-click the tray icon to resume work. To exit the desktop app, right-click and select 退出 DotTask.
+
+| Action | Result |
+| --- | --- |
+| Single-click | Hide the focused main window or bring it to the front |
+| Hover or right-click | Check tasks due today, overdue counts and sync status |
+| Right-click menu | Create notes or tasks, open today's note, filter tasks or start a sync review |
+
+In **设置 → 启动与退出**, select 直接退出程序 (exit) or 隐藏到系统托盘 (hide), then save. Disabling the tray selects exit. Configure minimize behavior, exit confirmation, background reminders and automatic sync separately. Login startup is off by default and can be set to start silently.
+
+<details>
+<summary>Tray menu and close behavior</summary>
+
+![Tray menu](docs/assets/screenshots/system-tray.png)
+
+![Close behavior under Startup and exit](docs/assets/screenshots/startup-settings.png)
+
+</details>
+
+## Sync
+
+Storage is local by default. Choose one method per vault in **设置 → 同步** (Settings → Sync).
+
+| Method | When to use it |
+| --- | --- |
+| Local only | Work offline without a server |
+| Externally synced folder | Let an existing desktop sync client handle transfers and conflict files |
+| WebDAV | Use a dedicated folder on a NAS or a self-hosted service |
+| S3-compatible storage | Use a bucket and a dedicated prefix on MinIO or a compatible service |
+| Git | Use the local Git executable to manage changes, commits and history in a separate vault repository |
+
+> **Back up your vault before the first sync.** Test your provider and transfer scope in a disposable vault. Review conflicts and deletions. DotTask supports autosave, local drafts, pre-write history and trash. Automatic full backups are off by default. Choose a backup location outside the vault in **设置 → 本地历史与备份**.
+
+[Setup and conflicts](docs/sync-guide.md) · [Sync architecture](docs/sync-architecture.md)
+
+<details>
+<summary>View the WebDAV settings</summary>
+
+![Selecting WebDAV in Settings before connecting a service](docs/assets/screenshots/sync-settings.png)
+
+</details>
+
+## FAQ
+
+**Is DotTask free?** The MIT-licensed desktop app works offline without an account. Third-party sync and AI providers may require an account or charge fees.
+
+**Where is my data?** Tasks from notes stay in their original Markdown files. Standalone tasks also live in the vault. Moving the executable does not move your vault, preferences or local history.
+
+**Can I open an Obsidian vault?** Try a copy first. Check Markdown, attachments and links before relying on it. Plugins, workspace state and advanced views may behave differently.
+
+**How do I move to another computer?** Save, quit and back up the entire vault including attachments. Open a copy on the new computer, check tasks and links, transfer supported preferences via 设置 → 偏好迁移, then review sync and MCP access.
+
+**How do I stop background activity?** Disable login startup under 启动与退出, save and exit from the tray. Disable MCP separately to stop AI access.
+
+## Development
+
+<p>
+  <a href="apps/desktop/package.json"><img alt="Electron 45" src="https://img.shields.io/badge/Electron-45-334155"></a>
+  <a href="apps/desktop/package.json"><img alt="React 19" src="https://img.shields.io/badge/React-19-087ea4"></a>
+  <a href="apps/desktop/package.json"><img alt="TypeScript 5.9" src="https://img.shields.io/badge/TypeScript-5.9-3178c6"></a>
+</p>
+
+The React and CodeMirror 6 interface calls local Node.js file services through an Electron preload bridge. Vite builds the renderer. esbuild bundles the main process and preload script.
+
+| Directory | Contents |
+| --- | --- |
+| [apps/desktop](apps/desktop) | Desktop source, assets, lockfile, tests and Windows packaging scripts |
+| [packages/core](packages/core) | Shared recurrence rules and line comparison algorithms |
+| [tools/windows](tools/windows) | Source archives and integrity checks |
+| [docs](docs) | Guides, architecture and roadmap in Chinese |
+
+After `npm run bootstrap`, run these commands from the repository root.
+
+| Command | Purpose |
+| --- | --- |
+| `npm run typecheck` | Check TypeScript types |
+| `npm test` | Run automated tests, including temporary Git repositories |
+| `npm run build` | Type-check and build the desktop app |
+| `npm run test:desktop` | After building, run a Playwright smoke test against a temporary vault |
+| `npm run benchmark:performance` | Run performance benchmarks after building |
+| `npm run package` / `npm run portable` | Build a Windows app directory or a standalone executable |
+| `npm run release:inventory` | Inspect installed dependencies and license metadata |
+
+## Roadmap
+
+- [x] Windows tray, three themes and local MCP service.
+- [x] Windows desktop app, Markdown editing, standalone tasks and tasks from notes.
+- [ ] Test mobile editing, folder permissions and conflict recovery. Extract shared business logic.
+- [ ] Evaluate SQLite full-text indexing and test macOS, Linux, Android and iOS.
+- [ ] Verify sync across all five platforms and automate releases. Plugin support is a longer-term goal.
+
+[Architecture](docs/architecture.md) · [Platform roadmap and prototype criteria](docs/cross-platform-roadmap.md)
+
+## Contributing
+
+<p>
+  <a href="https://github.com/flyingpig0812/DotTask/stargazers"><img alt="GitHub stars" src="https://img.shields.io/github/stars/flyingpig0812/DotTask?style=flat"></a>
+  <a href="https://github.com/flyingpig0812/DotTask/issues"><img alt="Open issues" src="https://img.shields.io/github/issues/flyingpig0812/DotTask"></a>
+  <a href="https://github.com/flyingpig0812/DotTask/commits/main/"><img alt="Last commit" src="https://img.shields.io/github/last-commit/flyingpig0812/DotTask"></a>
+</p>
+
+[Report a bug](https://github.com/flyingpig0812/DotTask/issues/new?template=bug_report.md), [suggest a feature](https://github.com/flyingpig0812/DotTask/issues/new?template=feature_request.md) or [review pull requests](https://github.com/flyingpig0812/DotTask/pulls). Include your OS version, steps to reproduce and a sanitized example. Read the [contribution guide](CONTRIBUTING.md) before submitting changes.
+
+Please follow the [security policy](SECURITY.md) to report vulnerabilities privately. Keep real notes, credentials and complete configuration files out of public discussions.
+
+## Credits and license
+
+Thanks to [Electron](https://www.electronjs.org/), [React](https://react.dev/), [CodeMirror](https://codemirror.net/), [remark](https://remark.js.org/), [Lucide](https://lucide.dev/), [Playwright](https://playwright.dev/) and the wider open source community.
+
+DotTask is available under the [MIT license](LICENSE). See [third-party notices](THIRD_PARTY_NOTICES.md) for dependency licenses and sources.

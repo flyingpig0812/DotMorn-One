@@ -1,0 +1,41 @@
+/* 在设置对话框内保留单一纵向滚动区，字段名与控件独立排列。 */
+.sync-status { flex:none; min-width:0; position:relative; }
+.sync-toggle,.sync-actions button { display:flex;align-items:center;gap:5px;color:inherit;cursor:pointer;background:none;border:0;border-radius:5px;padding:4px 6px;white-space:nowrap;font-size:12px }
+.sync-actions { position:fixed;right:12px;bottom:32px;width:min(310px,88vw);border:1px solid var(--line);border-radius:10px;box-shadow:0 10px 40px #0003;z-index:80;background:var(--panel);color:var(--text);padding:14px;line-height:1.6;font-size:13px }
+.sync-actions button { width:100%;padding:7px;font-size:13px }
+.sync-actions p { color:var(--muted);overflow-wrap:anywhere;margin:5px 0 9px }
+.sync-actions button:hover,.sync-toggle:hover { background:var(--raised) }
+.sync-body { color:var(--text);line-height:1.55;font-size:13px;overflow-wrap:anywhere;container-type:inline-size }
+.sync-body h3 { font-size:15px;margin:14px 0 6px }
+.sync-body h3:first-child { margin-top:4px }
+.sync-body small,.sync-body p { color:var(--muted);display:block;font-size:12px;margin:6px 0 }
+.sync-body .sync-note { background:var(--raised);padding:10px 12px;border-radius:6px;line-height:1.65 }
+.sync-body .risk { color:var(--error) }
+.prefs .sync-body label { display:grid;grid-template-columns:minmax(96px,1fr) minmax(0,2fr);min-height:43px;line-height:1.45;gap:10px;padding:6px 0;align-items:center;white-space:normal }
+.prefs .sync-body label:has(input[type=checkbox]) { grid-template-columns:1fr auto }
+.prefs .sync-body input:not([type=checkbox]),.prefs .sync-body select,.prefs .sync-body textarea { width:100%;max-width:none;min-width:0;box-sizing:border-box;background:var(--paper);border:1px solid var(--line);border-radius:5px;color:var(--text);padding:7px;font:inherit }
+.sync-body .sync-buttons { display:flex;flex-wrap:wrap;align-items:center;gap:7px;margin:10px 0 }
+.sync-buttons .button { min-height:30px;line-height:1.35;white-space:nowrap;padding:5px 9px;font-size:13px }
+.sync-buttons .button[aria-pressed=true] { background:var(--raised);border-color:var(--muted) }
+.sync-body summary { cursor:pointer;font-weight:600;padding:10px 0 }
+.sync-body details { border-top:1px solid var(--line);margin:6px 0 }
+.sync-body .git-panel { border:1px solid var(--line);border-radius:8px;padding:8px;max-height:none;overflow:visible }
+.sync-body .git-panel .side-heading { position:static }
+.sync-body .sync-item { padding:8px 0;border-bottom:1px solid var(--line) }
+.sync-body .sync-item>strong { margin-right:12px;font-weight:600 }
+.sync-body .sync-item>span { overflow-wrap:anywhere }
+.sync-body .sync-item>small { display:inline-block;margin-left:8px }
+.sync-body .sides { display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0;min-width:0 }
+.sync-body .sides>div { min-width:0 }
+.sync-body pre { margin:4px 0;padding:8px;border-radius:6px;background:var(--paper);border:1px solid var(--line);white-space:pre-wrap;overflow:auto;max-height:210px;overflow-wrap:anywhere;user-select:text }
+.sync-body img { max-width:100%;max-height:220px;object-fit:contain }
+.sync-body textarea { resize:vertical;user-select:text }
+.sync-body .sync-list { overflow-y:auto;max-height:300px;padding-right:6px }
+.sync-body .sync-checks { display:grid;grid-template-columns:1fr 1fr;gap:0 20px }
+.sync-body .sync-checks label { min-height:38px }
+.sync-body .sync-status-line { border-left:3px solid var(--muted);padding-left:9px;font-size:13px;color:var(--text);margin:10px 0 }
+@container (max-width:390px) {
+ .prefs .sync-body label:not(:has(input[type=checkbox])) { grid-template-columns:1fr;gap:4px }
+ .sync-body .sides,.sync-body .sync-checks { grid-template-columns:1fr }
+}
+@media (max-width:900px) { .sync-toggle{max-width:105px;overflow:hidden;text-overflow:ellipsis} }

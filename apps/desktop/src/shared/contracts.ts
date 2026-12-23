@@ -1,0 +1,240 @@
+import type { GitAction, GitConflict, GitConflictResolution, GitHistory, GitHistoryVersion, GitState, GraphData, WorkspaceSession } from './workbench.ts';
+import type { Theme } from './theme.ts';
+import type { DraftApi } from './drafts.ts';
+import type { Attachment, AttachmentInput, MovePreview, MoveRequest, TrashItem } from './file-management.ts';
+import type { PropertyViewAction, PropertyViewState } from './property-views.ts';
+
+export type Entry = { name: string; path: string; children?: Entry[]; managed?: boolean };
+
+export type Note = { text: string; revision: string };
+
+export type Workspace = { root: string; name: string; entries: Entry[]; session?: WorkspaceSession | null };
+
+export type SaveResult = { ok: true; note: Note } | { ok: false; current: Note | null };
+
+export type NoteChoice = { path: string; title: string };
+export type SearchResult = NoteChoice & { snippet: string; line?:number };
+export type Backlink = NoteChoice & { line: number };
+export type TagCount = { tag: string; count: number };
+export const inboxMarker = '<!-- mynode-task-inbox:v1 -->';
+export function isInboxFile(file: string, text: string) {
+  return isInboxPath(file) &&
+    text.replace(/^\uFEFF/, '').split(/\r\n?|\n/, 5).includes(inboxMarker);
+}
+export const taskInboxFolder = 'DotTask 任务';
+export const taskInboxPath = taskInboxFolder + '/收件箱.md';
+export const legacyInboxPath = 'MyNode 任务/收件箱.md';
+export const inboxPaths = [taskInboxPath, legacyInboxPath];
+export function isInboxPath(file: string) {
+  return typeof file==='string' && inboxPaths.some(p=>p.toLowerCase()===file.toLowerCase());
+}
+export type TaskPriority = 'high' | 'medium' | 'low';
+import type { TaskRecurrence, TaskRepeat } from './task-recurrence.ts';
+export type { TaskRecurrence, TaskRepeat } from './task-recurrence.ts';
+export type TaskDraft = { parentTask?:TaskAnchor; text: string; dueDate: string | null; priority: TaskPriority | null; project: string | null; repeat?: TaskRepeat | null };
+export type TaskAnchor = { path: string; revision: string; offset: number };
+export type BatchTaskOp={field:'completed'|'dueDate'|'priority'|'project'|'delete';value:string};
+export type BatchTaskResult={preview:string[];token:string;done:string[];failed:string;remaining:string[]};
+export type TaskItem = TaskAnchor & {
+  parent?:number; depth?:number;
+  title: string;
+  text: string;
+  line: number;
+  completed: boolean;
+  dueDate: string | null;
+  priority: TaskPriority | null;
+  project: string | null;
+  recurrence: TaskRecurrence | null;
+  inbox: boolean;
+  editable?: boolean;
+};
+export type NotePropertyValue = string | number | boolean | string[];
+export type NoteProperty = {
+  path: string;
+  title: string;
+  properties: Record<string, NotePropertyValue>;
+  tags?: string[];
+  links?: string[];
+  invalidProperties?: boolean;
+  unsupportedFields?: string[];
+  nullFields?: string[];
+  readOnlyProperties?: boolean;
+  readOnlyFields?: string[];
+};
+export type NotePropertyCell = { revision: string; value: NotePropertyValue | null };
+export type NotePropertyChange = { root: string; path: string; field: string; revision: string; value: NotePropertyValue };
+export type BatchNotePropertyChange = {
+  root: string;
+  field: string;
+  value: NotePropertyValue;
+  items: { path: string; revision: string }[];
+};
+export type BatchNotePropertyResult = {
+  updated: string[];
+  conflicts: string[];
+  failed: { path: string; message: string }[];
+};
+export type TaskChange = TaskAnchor & { root: string; completed: boolean };
+export type TaskInboxEdit = TaskAnchor & TaskDraft & { root: string };
+export type TaskEdit = TaskInboxEdit;
+export type TaskInboxMutation = TaskAnchor & { root: string };
+export type TaskInboxDestination = { direction: 'up' | 'down' } | { direction: 'before' | 'after'; targetOffset: number };
+export type TaskInboxMove = TaskInboxMutation & TaskInboxDestination;
+export type TaskDeadlineFilter = '今天到期' | '已逾期';
+export type TaskReminderSettings = { enabled: boolean; time: string; systemNotification?: boolean };
+export type TaskQuickAddSettings = { enabled: boolean; accelerator: string };
+export type TaskQuickAddState = { settings: TaskQuickAddSettings; active: boolean; error: string | null };
+export type TaskImportEntry = TaskDraft & { completed?: boolean };
+export type TaskImportResult = { ok: boolean; added: number; skipped: number };
+export type WindowsTaskNotificationStatus = 'unsupported' | 'needsShortcut' | 'ready';
+export type TaskDeadlineCounts = { dueToday: number; overdue: number };
+export type TaskReminderState = {
+  root: string;
+  settings: TaskReminderSettings;
+  summary: (TaskDeadlineCounts & { date: string }) | null;
+};
+export type BrokenLinkKind = 'wiki' | 'relative' | 'canvas';
+export type BrokenLinkItem = {
+  id: string;
+  path: string;
+  line?: number;
+  kind: BrokenLinkKind;
+  rawTarget: string;
+  reason: string;
+  candidates: string[];
+};
+export type BrokenLinkScan = {
+  root: string;
+  fingerprint: string;
+  items: BrokenLinkItem[];
+};
+export type BrokenLinkFix = { id: string; target: string };
+export type BrokenLinkFixResult = {
+  ok: boolean;
+  fixed: number;
+  skipped: number;
+  affected: string[];
+  conflicts: string[];
+};
+export type IndexState = {
+  root: string;
+  revision: number;
+  indexing: boolean;
+  skipped: number;
+  tags: TagCount[];
+  activeTaskCount: number;
+  inboxTaskCount?:number;
+};
+
+import type {TrayCommand,TrayOptions,TrayStatus} from './tray.ts';
+export interface DesktopApi extends DraftApi {
+  getTray():Promise<TrayOptions>;
+  setTray(value:TrayOptions):Promise<void>;
+  trayStatus(value:TrayStatus):Promise<void>;
+  trayAuto():Promise<boolean>;
+  onTrayBackground(cb:(allowed:boolean)=>void):()=>void;
+  onTrayAction(cb:(cmd:TrayCommand)=>void):()=>void;
+  mcp(request:import('./mcp.ts').Request):Promise<import('./mcp.ts').State>;
+  reportEditing(root:string,paths:string[]):Promise<void>;
+  onVaultSaved:(cb:(root:string)=>void)=>()=>void;
+  sync:(root:string,request:import('./sync.ts').SyncRequest)=>Promise<import('./sync.ts').SyncReply>;
+  readPasteText():Promise<string>;
+  about():Promise<import('./release.ts').Info>;
+  updateInfo(url:string):Promise<import('./release.ts').Latest>;
+  verifyFile(digest:string):Promise<boolean|null>;
+  transfer(root:string,r:import('./transfer.ts').TransferRequest):Promise<import('./transfer.ts').TransferResult>;
+  snooze(root:string,date:string):Promise<TaskReminderState>;
+  layout(root:string,session:WorkspaceSession):Promise<Workspace>;
+  resetWindows():Promise<void>;
+  batchReplace(root:string,input:import('./library.ts').ReplaceRequest,open:string[]):Promise<import('./library.ts').ReplaceResult>;
+  catalog(root:string,deep:boolean):Promise<import('./library.ts').Catalog>;
+  pdfData(root:string,path:string):Promise<Uint8Array>;
+  copyCode(text:string):Promise<void>;
+  cloneVault(remote:string):Promise<Workspace|null>;
+  backups(root:string,input:import('./history.ts').BackupAction):Promise<import('./history.ts').BackupResult>;
+  batchTasks(root:string,items:TaskAnchor[],op:BatchTaskOp,token?:string):Promise<BatchTaskResult>;
+  openRecent(target:string):Promise<Workspace>;
+  recentVaults(remove?:string):Promise<string[]>;
+  query(q:string,t:string,f:string,d:string,n:number):Promise<{items:SearchResult[];total:number}>;
+  onPaneClose(fn:(id:string)=>void):()=>void;
+  dropPane(id:string): Promise<void>;
+  reservePane(root:string): Promise<string>;
+  fileDates(root: string): Promise<Record<string, [number, number]>>;
+  fileTool(root: string, file: string, tool: 'relative' | 'absolute' | 'link' | 'reveal' | 'duplicate'): Promise<string>;
+  getTheme(): Promise<Theme>;
+  setTheme(theme: Theme): Promise<void>;
+  restore(): Promise<Workspace | null>;
+  choose(create?: {name:string;sample:boolean}): Promise<Workspace | null>;
+  saveSession(root: string, session: WorkspaceSession): Promise<void>;
+  list(): Promise<Entry[]>;
+  read(path: string): Promise<Note | null>;
+  create(name: string, text?: string, template?: string, folder?: string): Promise<{ path: string; note: Note }>;
+  createFolder(root: string, folder: string, name: string): Promise<void>;
+  previewMove(root: string, request: MoveRequest): Promise<MovePreview>;
+  move(root: string, token: string): Promise<{ from: string; to: string; affected: string[] }>;
+  trash(root: string, path: string): Promise<void>;
+  listTrash(root: string): Promise<TrashItem[]>;
+  purgeTrash(root: string, item: TrashItem): Promise<void>;
+  restoreTrash(root: string, id: string, alternate?: string): Promise<string>;
+  importAttachments(root: string, note: string, files: AttachmentInput[],rule?:import('./library.ts').AssetRule): Promise<Attachment[]>;
+  openAttachment(note: string, href: string): Promise<void>;
+  save(path: string, text: string, revision: string, root: string, automatic?: boolean): Promise<SaveResult>;
+  today(template?: string): Promise<{ path: string; note: Note }>;
+  createCanvas(name: string, content?: string, folder?: string): Promise<{ path: string; note: Note }>;
+  createBase(root: string, name: string, folder?: string): Promise<{ path: string }>;
+  readBaseView(root: string, path: string, view: number | string): Promise<import('./bases.ts').BaseResult>;
+  readBaseEditor(root: string, path: string, view: number | null): Promise<import('./bases.ts').BaseEditorState>;
+  previewBaseEdit(request: import('./bases.ts').BaseEditorRequest): Promise<import('./bases.ts').BaseEditorResult>;
+  saveBaseEdit(request: import('./bases.ts').BaseEditorRequest): Promise<import('./bases.ts').BaseEditorResult>;
+  manageBaseView(request: import('./bases.ts').BaseManageRequest): Promise<import('./bases.ts').BaseEditorResult>;
+  graph(): Promise<GraphData>;
+  gitState(): Promise<GitState>;
+  gitDiff(path: string): Promise<string>;
+  gitConflict(root: string, path: string): Promise<GitConflict>;
+  gitResolveConflict(root: string, resolution: GitConflictResolution): Promise<{ state: GitState; note: Note | null; notes: Record<string, Note | null> }>;
+  gitHistory(root: string, file: string): Promise<GitHistory>;
+  gitHistoryVersion(root: string, file: string, commit: string): Promise<GitHistoryVersion>;
+  gitAct(action: GitAction, value?: string): Promise<GitState>;
+  indexState(): Promise<IndexState>;
+  tasks(root: string): Promise<TaskItem[]>;
+  noteProperties(root: string): Promise<NoteProperty[]>;
+  readNoteProperty(root: string, path: string, field: string): Promise<NotePropertyCell>;
+  setNoteProperty(change: NotePropertyChange): Promise<boolean>;
+  batchSetNoteProperty(change: BatchNotePropertyChange): Promise<BatchNotePropertyResult>;
+  getPropertyViews(root: string): Promise<PropertyViewState>;
+  changePropertyViews(root: string, action: PropertyViewAction): Promise<PropertyViewState>;
+  setTask(change: TaskChange): Promise<boolean>;
+  createInboxTask(root: string, task: TaskDraft): Promise<boolean>;
+  editInboxTask(change: TaskInboxEdit): Promise<boolean>;
+  editTask(change: TaskEdit): Promise<boolean>;
+  deleteInboxTask(change: TaskInboxMutation): Promise<boolean>;
+  moveInboxTask(change: TaskInboxMove): Promise<boolean>;
+  clearInboxCompleted(root: string, revision: string, file:string): Promise<{ ok: boolean; removed: number }>;
+  importInboxTasks(root: string, tasks: TaskImportEntry[]): Promise<TaskImportResult>;
+  getTaskQuickAdd(): Promise<TaskQuickAddState>;
+  setTaskQuickAdd(settings: TaskQuickAddSettings): Promise<TaskQuickAddState>;
+  onQuickAddTask(callback: () => void): () => void;
+  getTaskReminder(root: string): Promise<TaskReminderState>;
+  setTaskReminder(root: string, settings: TaskReminderSettings): Promise<TaskReminderState>;
+  dismissTaskReminder(root: string, date: string): Promise<TaskReminderState>;
+  onTaskReminder(callback: (state: TaskReminderState) => void): () => void;
+  getWindowsTaskNotificationStatus(root: string): Promise<WindowsTaskNotificationStatus>;
+  configureWindowsTaskNotification(root: string): Promise<WindowsTaskNotificationStatus>;
+  testWindowsTaskNotification(root: string): Promise<void>;
+  onOpenTaskReminder(callback: (root: string, filter: TaskDeadlineFilter | null) => void): () => void;
+  scanBrokenLinks(root: string): Promise<BrokenLinkScan>;
+  fixBrokenLinks(root: string, fingerprint: string, fixes: BrokenLinkFix[]): Promise<BrokenLinkFixResult>;
+  search(query: string, tag: string): Promise<SearchResult[]>;
+  backlinks(path: string): Promise<Backlink[]>;
+  image(note: string, source: string): Promise<string | null>;
+  openLink(url: string): Promise<void>;
+  windowControls?: {
+    minimize(): Promise<void>;
+    toggleMaximize(): Promise<void>;
+    close(): Promise<void>;
+    isMaximized(): Promise<boolean>;
+    onMaximizedChange(callback: (maximized: boolean) => void): () => void;
+  };
+  onCloseRequested(callback: () => void): () => void;
+  allowClose(): void;
+}
