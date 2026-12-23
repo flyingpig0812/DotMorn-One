@@ -10,6 +10,8 @@
 </p>
 
 <p align="center">
+  <a href="https://github.com/flyingpig0812/DotTask/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/flyingpig0812/DotTask/actions/workflows/ci.yml/badge.svg?branch=main"></a>
+  <a href="https://github.com/flyingpig0812/DotTask/releases/latest"><img alt="Release" src="https://img.shields.io/github/v/release/flyingpig0812/DotTask"></a>
   <a href="CHANGELOG.md"><img alt="Source 0.10.0" src="https://img.shields.io/badge/source-0.10.0-6754cc"></a>
   <a href="#快速开始"><img alt="Windows x64" src="https://img.shields.io/badge/platform-Windows%20x64-2563a5"></a>
   <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-12816a"></a>
@@ -32,11 +34,11 @@
 
 [查看 GitHub Releases](https://github.com/flyingpig0812/DotTask/releases) · [更新记录](CHANGELOG.md)
 
-- **单文件版** 直接运行 `DotTask.exe`。
+- **单文件版** 在 [Releases](https://github.com/flyingpig0812/DotTask/releases) 下载 `DotTask-<版本>-win-x64.exe`，直接运行。
 - **目录版** 完整解压后，保留同目录的资源和依赖，运行 `DotTask.exe`。
 - **源码版** 如果 Releases 暂无适合的构建，可按下方步骤运行。
 
-本地构建未签名。升级前请从托盘完全退出旧版。
+当前 Windows 构建未签名。可用 `Get-FileHash 文件名 -Algorithm SHA256` 与同一版本的 `SHA256SUMS.txt` 核对。升级前请从托盘完全退出旧版。
 
 **从源码启动**　准备 Node.js 24、npm 和 Git。首次启动或打包需要获取对应版本的 Electron 运行时。
 
@@ -235,6 +237,12 @@ npm run dev
 **如何迁移到新电脑？** 保存编辑并完全退出，备份整个库和附件。在新电脑上打开副本，核对任务与链接。用「设置 → 偏好迁移」迁移可导出的偏好，重新检查同步与 MCP 授权。
 
 **如何停止后台运行？** 在「启动与退出」关闭开机自动启动并保存，从托盘退出。若还需要停止 AI 访问，另行禁用 MCP。
+
+## 云端构建与发布
+
+- 推送到 main 或向 main 提交 PR 时，CI 使用 Windows 和 Node.js 24 运行测试和构建。
+- 在 [Windows Build](https://github.com/flyingpig0812/DotTask/actions/workflows/build.yml) 点击 Run workflow，选择 portable、zip 或 both。默认运行测试，完成后可在该次运行的 Artifacts 下载，保留 7 天。
+- 维护者先更新桌面版本、锁文件和 CHANGELOG.md，再推送对应标签（例如 `v0.10.0`）。版本校验、测试、打包和校验和检查通过后生成 Release 草稿。检查说明与附件后手动发布，公开下载入口才会生效。
 
 ## 本地开发
 
