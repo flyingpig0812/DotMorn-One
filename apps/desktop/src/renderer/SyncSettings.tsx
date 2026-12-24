@@ -1,3 +1,4 @@
+import {SettingsConfirm} from './SettingsNavigation.tsx';
 import {useEffect,useState,type ReactNode} from 'react';
 import {isInboxPath} from '../shared/contracts.ts';
 import {actions,activeMode,defaults,intervalOptions,providers,remoteMode,scopeLabels,
@@ -13,6 +14,7 @@ const bytes=(n:number)=>n>=1048576?(n/1048576).toFixed(1)+' MiB':n>=1024?Math.ce
 export default function SyncSettings({sync,git,refreshGit,startPage,form,edit,apply}:{
   sync:VaultSync;git:ReactNode;refreshGit:()=>void;startPage?:SyncPage;form?:Form;edit:(f?:Form)=>void;apply:()=>Promise<boolean>;
 }){
+  const [confirmation,ask]=useState<"forget"|"reset">();
   const {state:s,request}=sync,{config:c,keys}=form||{config:s.config,keys:blank};
   const [log,history]=useState<Log[]>([]),[page,select]=useState<SyncPage>(startPage||'同步');
   const [plan,preview]=useState<Plan>(),[filter,find]=useState(''),[folders,browse]=useState<string[]>();
@@ -56,6 +58,9 @@ export default function SyncSettings({sync,git,refreshGit,startPage,form,edit,ap
   const showPlan=plan&&!dirty&&page!=='记录'&&!gitMode;
   const saved=c.provider!==s.config.provider?'请输入':s.saved==='encrypted'?'系统加密保存':s.saved==='session'?'仅本次会话有效':s.saved==='locked'?'需要重新输入':'尚未保存';
   return <section className="sync-body" aria-label="当前笔记库同步">
+    {confirmation&&<SettingsConfirm cancel={()=>ask(undefined)} accept={()=>{
+      ask(undefined);if(!s.busy)void run(confirmation)
+    }}>{confirmation==='forget'?'移除本机凭据并关闭自动同步？':'已备份并确认要重建当前目标的比较基线？'}</SettingsConfirm>}
     <h3>当前笔记库</h3>
     <label>同步方式<select disabled={s.busy} value={c.provider} onChange={e=>{
       const provider=e.target.value as Provider;
@@ -115,7 +120,7 @@ export default function SyncSettings({sync,git,refreshGit,startPage,form,edit,ap
             <button className="button" disabled={s.busy} onClick={()=>void run('test',{config:c,keys})}>测试连接</button>
             <button className="button" disabled={s.busy} onClick={()=>void run('browse',{config:c,keys})}>浏览子目录</button>
             <button className="button" disabled={s.busy||!c.prefix} onClick={()=>void run('mkdir',{config:c,keys})}>创建目录</button>
-            {!dirty&&s.saved!=='none'&&<button className="button" disabled={s.busy} onClick={()=>{if(confirm('移除本机凭据并关闭自动同步？'))void run('forget')}}>移除凭据</button>}
+            {!dirty&&s.saved!=='none'&&<button className="button" disabled={s.busy} onClick={()=>{ask('forget')}}>移除凭据</button>}
           </div>
           {folders&&<div className="sync-buttons">
             <button className="button" onClick={()=>{change({prefix:c.prefix.split('/').slice(0,-1).join('/')});browse(undefined)}}>上一级</button>
@@ -138,7 +143,7 @@ export default function SyncSettings({sync,git,refreshGit,startPage,form,edit,ap
           <small>Git 保留原同步范围。WebDAV 和 S3 扩展附件默认关闭，需同时勾选附件。开启前请检查私密文件并配置排除规则，首次同步请核对清单。受限脚本和宏工作簿不包含在扩展范围内。笔记内的勾选任务随笔记同步。独立任务只包括有托管标记的任务收件箱。隐藏目录、缓存和本地历史默认排除。</small>
           <label>排除规则<textarea rows={3} placeholder={'每行一个目录名、相对路径或 *.zip'} value={c.ignore} onChange={e=>change({ignore:e.target.value})}/></label>
           {remote&&!dirty&&<details><summary>基线维护</summary><p>隔离当前同步记录中的文件比较基线，保留笔记和历史。重新比较时不会推断删除。</p>
-            <button className="button" disabled={s.busy} onClick={()=>{if(confirm('已备份并确认要重建当前目标的比较基线？'))void run('reset')}}>重建基线</button></details>}
+            <button className="button" disabled={s.busy} onClick={()=>{ask('reset')}}>重建基线</button></details>}
           {dirty&&<div className="sync-buttons"><button className="button" disabled={s.busy} onClick={()=>void apply()}>保存并返回预览</button></div>}
         </>}
       </>}

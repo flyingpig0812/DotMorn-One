@@ -108,8 +108,3 @@
 .mcp textarea {
   resize: vertical;
 }
-.prefs .pref-body nav button.mcp-nav {
-  gap: 6px;
-  font-size: 13px;
-  padding-inline: 8px 2px;
-}

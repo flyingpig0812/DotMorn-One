@@ -10,7 +10,6 @@ export function SavePreferences({value,onChange,count,manage,available}:{
         onChange={e=>onChange({...value,[key]:e.target.checked})}/></label>;
   }
   return <div className="save-prefs">
-    <h3>保存与恢复</h3>
     {toggle('automatic','自动保存','停止输入后写入笔记或白板。Ctrl+S 可立即保存。')}
     <label>自动保存间隔<select aria-label="自动保存间隔" disabled={!value.automatic}
       value={value.seconds} onChange={e=>onChange({...value,seconds:Number(e.target.value) as SaveSettings['seconds']})}>

@@ -30,7 +30,7 @@ export default function About({ dirty,network }: { dirty: boolean;network:()=>vo
         DotTask {info?.version} · Windows {info?.arch}
       </h3>
       <p>
-        本地 Markdown 笔记与任务管理。支持安装版与便携版。右键标签页可恢复最近关闭的文件，布局管理移至「设置 → 外观与编辑 → 工作区」。
+        本地 Markdown 笔记与任务管理。支持安装版与便携版。右键标签页可恢复最近关闭的文件，布局管理移至「设置 → 工作区布局」。
       </p>
       <UpdateProgress network={network}/>
       {info && (

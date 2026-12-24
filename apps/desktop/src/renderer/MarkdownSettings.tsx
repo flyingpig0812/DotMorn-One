@@ -10,7 +10,7 @@ export function MarkdownSettings(){
  const [o,save]=useMarkdown();
  const names={toc:'自动目录',omit:'忽略唯一一级标题',number:'显示章节编号',fold:'允许目录折叠',active:'高亮当前章节',wikiToc:'兼容 [[TOC]]（覆盖同名笔记链接）',
  highlight:'文字高亮',subscript:'单波浪线表示下标（关闭时兼容删除线）',callout:'提示块',math:'数学公式',diagram:'Mermaid 图表',embed:'笔记嵌入',comments:'阅读时隐藏 %% 注释',html:'常用安全格式标签',soft:'软换行显示为换行',list:'Tab 调整列表层级'};
- return <section className="dt-md-options"><h3>Markdown</h3><p>显示设置即时生效，不改写笔记。注释仍保存在原文件中。</p>
+ return <section className="dt-md-options"><p>显示设置即时生效，不改写笔记。注释仍保存在原文件中。</p>
  <label>目录标题<input value={o.title} maxLength={32} onChange={e=>save({...o,title:e.target.value})}/></label>
  <label>标题范围 H{o.min} – H{o.max}<span>{(['min','max'] as const).map(k=><input key={k} type="range" aria-label={k==='min'?'起始标题':'结束标题'} min={1} max={6} value={o[k]} onChange={e=>{const n=Number(e.target.value);save({...o,min:k==='min'?n:Math.min(n,o.min),max:k==='max'?n:Math.max(n,o.max)})}}/>)}</span></label>
  {Object.entries(names).map(([key,label])=>{const k=key as keyof typeof names;return <label key={key}>{label}<button className="button" aria-pressed={o[k]} onClick={()=>save({...o,[k]:!o[k]})}>{o[k]?'开启':'关闭'}</button></label>})}

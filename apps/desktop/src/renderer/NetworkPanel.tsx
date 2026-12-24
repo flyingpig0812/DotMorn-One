@@ -24,7 +24,6 @@ export function NetworkPanel({value,change}:{value:NetworkSettings;change:(value
     finally{setBusy(false)}
   }
   return <>
-    <h3>网络与代理</h3>
     <p>应用于本机所有笔记库的软件更新、WebDAV、S3 和 Git HTTP(S) 同步。保存后对新连接生效。</p>
     <fieldset className="close-choice" disabled={busy}>
       <legend>连接方式</legend>

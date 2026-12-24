@@ -1,3 +1,4 @@
+import {SettingsNavigation, PresetField, SettingsConfirm} from './SettingsNavigation.tsx';
 import {Choice} from './UpdateDialog.tsx';
 import {IndexSettings} from './Background.tsx';
 import {MarkdownSettings} from './MarkdownSettings.tsx';
@@ -25,7 +26,7 @@ const About=loadFeature(()=>import('./About.tsx'));
 import { useEffect, useState } from 'react';
 import {SavePreferences} from './SaveSettings.tsx';
 import {defaultSaves,type SaveSettings} from '../shared/drafts.ts';
-import { Settings2, Keyboard, Monitor, X, Save, FileClock,Cloud } from 'lucide-react';
+import { Settings2, X } from 'lucide-react';
 import {AssetPrefs,settings as assetSettings} from './attachment-ui.tsx';
 import { readLocal, writeLocal } from './local.ts';
 import { ThemeCards } from './ThemePicker.tsx';
@@ -87,6 +88,7 @@ export function Settings({initialNetwork,initialIndex,dirty,root,theme,done,back
   initialNetwork?:boolean;initialIndex?:boolean;sync:VaultSync;git:ReactNode;refreshGit:()=>void;startPage?:SyncPage;
   layouts: (cancel: () => void) => ReactNode;
   dirty:boolean;saveOptions:SaveSettings;commitSaveOptions:(value:SaveSettings)=>void;manage:()=>void;draftCount:number;hidden:boolean;backups:()=>Promise<boolean>;root:string;theme:Theme;done:(value?:Theme)=>void}){
+  const [reset,askReset]=useState(false);
   const [assetOpts,opts]=useState(()=>assetSettings(root||""));
   const [assetRule,rule]=useState(readLocal<string>('asset:'+root,'Assets'));
   const [compress,compressSet]=useState(readLocal('compress:'+root,false));
@@ -103,14 +105,14 @@ export function Settings({initialNetwork,initialIndex,dirty,root,theme,done,back
   const [showLayouts,toggleLayouts]=useState(false);
   const [initial]=useState(options),[v,change]=useState(initial),[palette,color]=useState(theme);
   const [keys,bind]=useState(bindings),[locate,loc]=useState(readLocal('locate:'+root,true));
-  const [order,sort]=useState(readLocal('sort:'+root,0)),[err,error]=useState(''),[tab,show]=useState(initialIndex?'索引与性能':startPage?'同步':'外观与编辑');
+  const [order,sort]=useState(readLocal('sort:'+root,0)),[err,error]=useState(''),[tab,show]=useState(initialIndex?'索引与性能':startPage?'数据同步':'外观与主题');
   const [indexDraft,changeIndex]=useState<import('./Background.tsx').IndexDraft>();
   const [form,edit]=useState<{config:SyncConfig;keys:SyncKeys}>();
   const [mcpDraft,editMcp]=useState<import('../shared/mcp.ts').Policy>();
   async function applySync(){
     if(!form)return true;
     const result=await sync.request({kind:'configure',...form});
-    if(result.error){error(result.message);show('同步');return false}
+    if(result.error){error(result.message);show('数据同步');return false}
     error('');edit(undefined);return true;
   }
   const [base]=useState(currentLayout),[look,choose]=useState(base),[needle,search]=useState('');
@@ -136,7 +138,7 @@ export function Settings({initialNetwork,initialIndex,dirty,root,theme,done,back
       try{validateNetwork(network)}catch(e){error((e as Error).message);show('网络与代理');return}
     }
     if(root&&(assetOpts.single>assetOpts.total||assetOpts.folder.split('/').some(p=>!p||p.startsWith('.')||/[\\:*?"<>|]|[. ]$/.test(p)))){error('请检查附件目录及大小限制');show('附件管理');return}
-    if(!v.font.trim()||!v.mono.trim()||v.size<11||v.size>32||v.height<1||v.height>3){error('请检查字体、字号和行高');return}
+    if(!v.font.trim()||!v.mono.trim()||v.size<11||v.size>32||v.height<1||v.height>3){error('请检查字体、字号和行高');show('编辑器设置');return}
     if(mcpDraft){
       try{await window.desktop.mcp({op:'save',policy:mcpDraft});editMcp(undefined)}
       catch(e){error((e as Error).message);show('MCP 与 AI 工具');return}
@@ -162,12 +164,18 @@ export function Settings({initialNetwork,initialIndex,dirty,root,theme,done,back
   return <div className="modal-layer" style={hidden?{display:'none'}:undefined}><section className="modal prefs" role="dialog" aria-label="设置" aria-modal="true"
     onKeyDown={e=>{e.stopPropagation();if(e.key==='Escape')cancel()}}>
     <header><Settings2 size={19}/><strong>设置</strong><button className="icon-button" aria-label="关闭设置" onClick={cancel}><X size={16}/></button></header>
-    <div className="pref-body"><nav>{['外观与编辑','快捷键','文件树','保存与恢复','启动与退出','网络与代理','同步','工具条与侧栏','MCP 与 AI 工具','索引与性能','偏好迁移','Markdown','附件管理','关于与更新'].map((name,i)=>
-      <button key={name} className={name==='MCP 与 AI 工具'?'mcp-nav':undefined} aria-pressed={tab===name} onClick={()=>show(name)}>{i===1?<Keyboard size={15}/>:i===3?<Save size={15}/>:name==='同步'?<Cloud size={15}/>:<Monitor size={15}/>}{name}</button>)}{root&&<button onClick={async()=>{error("");if(!await backups())error("笔记未能保存，请先处理草稿或外部修改。")}}><FileClock size={15}/>本地历史与备份</button>}</nav>
-    <div key={tab}>
-    {tab==='网络与代理'?network?<NetworkPanel value={network} change={value=>{setNetwork(value);touchNetwork(true);error('')}}/>:<p>正在读取网络配置…</p>:tab==='附件管理'?root?<><h3>附件管理</h3>        {root&&<><div className="att-row">新附件目录<Choice title="新附件目录" value={assetRule} change={rule} options={{Assets:'统一目录',here:'笔记所在目录',named:'同名子目录'}}/></div>
+    <div className="pref-body"><SettingsNavigation tab={tab} show={show} backups={root?async()=>{
+      error("");if(!await backups())error("笔记未能保存，请先处理草稿或外部修改。")
+    }:undefined}/>
+    <div key={tab} className="pref-content" role="region" aria-label={tab}>
+    <h2>{tab}</h2>
+    {tab==='网络与代理'?network?<NetworkPanel value={network} change={value=>{setNetwork(value);touchNetwork(true);error('')}}/>:<p>正在读取网络配置…</p>:tab==='附件管理'?root?<>{root&&<><div className="att-row">新附件目录<Choice title="新附件目录" value={assetRule} change={rule} options={{Assets:'统一目录',here:'笔记所在目录',named:'同名子目录'}}/></div>
         <p>例如　{assetRule==='Assets'?assetOpts.folder+'/截图.png':assetRule==='named'?'日记/今天.assets/截图.png':'日记/截图.png'} · 已有附件保留原位</p>
-        <label>粘贴前选择图片压缩<input type="checkbox" checked={compress} onChange={e=>compressSet(e.target.checked)}/></label></>}<AssetPrefs o={assetOpts} set={opts}/></>:<p>请先打开笔记库</p>:tab==='Markdown'?<MarkdownSettings/>:tab==='启动与退出'?tray?trayFields.map(([key,label,help,title])=>{
+        <label>粘贴前选择图片压缩<input type="checkbox" checked={compress} onChange={e=>compressSet(e.target.checked)}/></label></>}<AssetPrefs o={assetOpts} set={opts}/></>:<p>请先打开笔记库</p>:tab==='Markdown'?<>
+      <label>新建代码块<select value={language} onChange={e=>setLanguage(e.target.value)}>
+        <option value="recent">记住上次选择</option>{languageGroups.flatMap(g=>g.options).map(l=><option key={l.value} value={l.value}>{l.label}</option>)}
+      </select></label>
+      <MarkdownSettings/></>:tab==='启动与退出'?tray?trayFields.map(([key,label,help,title])=>{
         if(key==='close')return <fieldset className="close-choice" key={key}>
           <legend>点击主窗口右上角 × 时</legend>
           {[false,true].map(hide=>{
@@ -185,7 +193,7 @@ export function Settings({initialNetwork,initialIndex,dirty,root,theme,done,back
           <input type="checkbox" aria-label={label} disabled={disabled} checked={tray[key]}
             onChange={e=>{markTray(true);updateTray(trayOptions({...tray,[key]:e.target.checked}))}}/>
         </label></div>
-      }):<p>正在读取本机设置…</p>:tab==='MCP 与 AI 工具'?<Suspense fallback={<p>正在读取 MCP 配置…</p>}><McpSettings root={root} draft={mcpDraft} edit={editMcp}/></Suspense>:tab==='同步'?root?<Suspense fallback={<p>正在读取同步设置…</p>}><SyncSettings sync={sync} git={git} refreshGit={refreshGit}
+      }):<p>正在读取本机设置…</p>:tab==='MCP 与 AI 工具'?<Suspense fallback={<p>正在读取 MCP 配置…</p>}><McpSettings root={root} draft={mcpDraft} edit={editMcp}/></Suspense>:tab==='数据同步'?root?<Suspense fallback={<p>正在读取同步设置…</p>}><SyncSettings sync={sync} git={git} refreshGit={refreshGit}
       startPage={startPage} form={form} edit={edit} apply={applySync}/></Suspense>:<p>请先打开要设置同步的笔记库。</p>:tab==='关于与更新'?<Suspense fallback={<p>正在读取版本信息…</p>}><About dirty={dirty} network={()=>show("网络与代理")}/></Suspense>:tab==='工具条与侧栏'?<>
        <h3>编辑工具条</h3><p>取消勾选后可从“更多编辑操作”使用。</p>
        {look.tools.map((n,i)=><div className="pref-tool" key={n}><label><input type="checkbox" checked={!look.omit.includes(n)} onChange={e=>choose({...look,omit:e.target.checked?look.omit.filter(a=>a!==n):[...look.omit,n]})}/>{n}</label>
@@ -201,31 +209,33 @@ export function Settings({initialNetwork,initialIndex,dirty,root,theme,done,back
       <label>导入偏好<input type="file" accept=".json" onChange={async e=>{const f=e.target.files?.[0];preview(undefined);error('');if(!f)return;try{if(f.size>65536)throw Error('文件过大');preview(preferenceFile(JSON.parse(await f.text())))}catch(x){error(x instanceof SyntaxError?'偏好文件格式无效':(x as Error).message)}}}/></label>
       {pending&&<><h3>待应用的变更</h3>{([['主题',palette,pending.theme],['跟随系统',look.system,pending.layout.system],['宽度',look.width,pending.layout.width],['紧凑',look.dense,pending.layout.dense],['工具顺序',look.tools,pending.layout.tools],['隐藏工具',look.omit,pending.layout.omit],['隐藏侧栏',look.rail,pending.layout.rail],...commands.map(([id,n])=>[n,keys[id],pending.keys[id]])] as const)
        .filter(([,a,b])=>String(a)!==String(b)).map(([n,a,b])=><p key={String(n)}>{String(n)}　{String(a)||'空'} → {String(b)||'空'}</p>)}
-       <button className="button" onClick={()=>{color(pending.theme);choose(pending.layout);bind(pending.keys);preview(undefined);show('外观与编辑')}}>载入预览，保存设置后生效</button></>}
-      </>:tab==='保存与恢复'?<SavePreferences value={saving} onChange={setSaving} count={draftCount} manage={manage} available={!!root}/>:tab=== '外观与编辑'?<>
+       <button className="button" onClick={()=>{color(pending.theme);choose(pending.layout);bind(pending.keys);preview(undefined);show('外观与主题')}}>载入预览，保存设置后生效</button></>}
+      </>:tab==='保存与恢复'?<SavePreferences value={saving} onChange={setSaving} count={draftCount} manage={manage} available={!!root}/>:tab=== '外观与主题'?<>
       <h3>颜色主题</h3>
       <ThemeCards value={look.system ? 'system' : palette} select={id => {
         choose({ ...look, system: id === 'system' });
         if (id !== 'system') color(id);
       }} />
+      <label>紧凑界面<input type="checkbox" checked={look.dense} onChange={e=>choose({...look,dense:e.target.checked})}/></label>
+      </>:tab==='编辑器设置'?<>
+      <h3>阅读与排版</h3>
       <label>阅读与编辑宽度<select aria-label="阅读与编辑宽度" aria-describedby="width-hint" value={look.width} onChange={e=>choose({...look,width:e.target.value as LayoutPrefs['width']})}>{['固定','舒适','全宽'].map(w=><option key={w}>{w}</option>)}</select></label>
       <p id="width-hint" className="width-hint">{{
         '全宽':'随窗格展开，两侧各留 12 像素，适合代码和表格。',
         '舒适':'正文居中，左右留白随窗口宽度调整。',
         '固定':'正文居中，宽度最多 720 像素。'
       }[look.width]}</p>
-      <label>紧凑界面<input type="checkbox" checked={look.dense} onChange={e=>choose({...look,dense:e.target.checked})}/></label>
-      <label>正文字体<input value={v.font} onChange={e=>change({...v,font:e.target.value})}/></label>
-      <label>代码字体<input value={v.mono} onChange={e=>change({...v,mono:e.target.value})}/></label>
-      <label>字号（11–32）<input type="number" min={11} max={32} value={v.size} onChange={e=>change({...v,size:+e.target.value})}/></label>
-      <label>行高（1–3）<input type="number" min={1} max={3} step={0.1} value={v.height} onChange={e=>change({...v,height:+e.target.value})}/></label>
+      <PresetField label="正文字体" value={v.font} choices={['Microsoft YaHei UI','Microsoft YaHei','DengXian','SimSun','Segoe UI','Arial']} change={font=>change({...v,font})}/>
+      <PresetField label="代码字体" value={v.mono} choices={['Cascadia Mono','Cascadia Code','Consolas','Courier New','JetBrains Mono','Fira Code']} change={mono=>change({...v,mono})}/>
+      <PresetField label="字号（11–32）" value={v.size} choices={Array.from({length:22},(_,i)=>String(i+11))} numeric={{min:11,max:32,step:1}} change={size=>change({...v,size:+size})}/>
+      <PresetField label="行高（1–3）" value={v.height} choices={Array.from({length:21},(_,i)=>String((i+10)/10))} numeric={{min:1,max:3,step:0.1}} change={height=>change({...v,height:+height})}/>
+      <p className="pref-help">可直接输入本机字体名称。未安装的字体会自动回退。</p>
+      <h3>编辑行为</h3>
       <label>显示行号<input type="checkbox" checked={v.numbers} onChange={e=>change({...v,numbers:e.target.checked})}/></label>
       <label>自动换行<input type="checkbox" checked={v.wrap} onChange={e=>change({...v,wrap:e.target.checked})}/></label>
-      <label>新建代码块<select value={language} onChange={e=>setLanguage(e.target.value)}>
-        <option value="recent">记住上次选择</option>{languageGroups.flatMap(g=>g.options).map(l=><option key={l.value} value={l.value}>{l.label}</option>)}
-      </select></label>
-      <div className="markdown-body">用笔记记录想法。 <code>const value = 42</code></div>
-      <h3>工作区</h3>
+      <div className="markdown-body pref-sample">用笔记记录想法。 <code>const value = 42</code></div>
+      </>:tab==='工作区布局'?<>
+      <h3>启动时恢复</h3>
       <label>启动时恢复上次打开的标签<input type="checkbox" checked={restore.tabs}
         onChange={e=>setRestore({...restore,tabs:e.target.checked})}/></label>
       <label>记住侧栏宽度和分屏状态<input type="checkbox" checked={restore.layout}
@@ -256,8 +266,10 @@ export function Settings({initialNetwork,initialIndex,dirty,root,theme,done,back
     </div></div>
     {err&&<p className="modal-error">{err}</p>}
     <div className="modal-actions">
-      <button className="button" onClick={()=>{if(confirm('恢复本机外观、编辑、保存、快捷键以及当前库排序和定位设置？笔记、历史与收藏均保留。')){
-        setSaving(defaultSaves);setRestore(defaultRestore);choose(initialLayout);change(defaults);color('dark');loc(true);sort(0);bind(Object.fromEntries(commands.map(([id,,,d])=>[id,d])));error('')}}}>恢复默认设置</button>
+      <button className="button" onClick={()=>askReset(true)}>恢复默认设置</button>
+      {reset&&<SettingsConfirm cancel={()=>askReset(false)} accept={()=>{
+        askReset(false);
+        setSaving(defaultSaves);setRestore(defaultRestore);choose(initialLayout);change(defaults);color('dark');loc(true);sort(0);bind(Object.fromEntries(commands.map(([id,,,d])=>[id,d])));error('')}}>恢复本机外观、编辑、保存、快捷键以及当前库排序和定位设置？笔记、历史与收藏均保留。</SettingsConfirm>}
       <button className="button" onClick={cancel}>取消</button><button className="button primary" onClick={save}>保存设置</button>
     </div>
   </section></div>

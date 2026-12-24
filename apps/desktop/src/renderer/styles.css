@@ -985,15 +985,48 @@ kbd { margin-left: auto; font: 11px var(--mono); opacity: .82; }
 .modal.prefs{width:min(800px,95vw);height:min(660px,92vh);display:flex;flex-direction:column;gap:14px;font-size:14px;min-height:0}
 .prefs header,.prefs label,.binding,.prefs nav button{display:flex;align-items:center;gap:10px}
 .prefs header strong,.binding span{flex:1}.binding small{display:block;margin-top:4px;color:var(--muted)}
-.pref-body{flex:1;display:grid;grid-template-columns:200px minmax(0,1fr);gap:24px;min-height:0}
+.pref-body{flex:1;display:grid;grid-template-columns:210px minmax(0,1fr);gap:16px;min-height:0}
 .pref-body>div{min-width:0;overflow:auto;padding:2px 20px;scrollbar-gutter:stable}
 .pref-body>div>p{overflow-wrap:anywhere}
 .prefs nav{border-right:1px solid var(--line);padding-right:10px;overflow-y:auto;min-height:0}
-.prefs nav button{width:100%;min-height:42px;padding:10px 8px;gap:8px;white-space:nowrap;border:0;background:none;color:var(--text);border-radius:6px;cursor:pointer}
+.prefs nav button{width:100%;min-height:34px;padding:6px 9px;gap:10px;white-space:nowrap;border:0;background:none;color:var(--text);border-radius:7px;cursor:pointer}
 .prefs nav svg{flex:none}
-.prefs nav button[aria-pressed=true]{background:var(--raised)}
+.pref-body>nav,.pref-content{scrollbar-width:thin;overscroll-behavior:contain}
+.pref-group{color:var(--muted);font-size:12px;font-weight:600;line-height:20px;padding:0 9px 3px}
+.pref-body>nav section+section{margin-top:12px}
+.prefs nav button:hover{background:var(--hover)}
+.prefs nav button[aria-pressed=true]{background:color-mix(in srgb,var(--accent) 11%,transparent);color:var(--accent);font-weight:600}
+.pref-content>h2{font-size:20px;line-height:1.4;margin:0 0 16px;padding-bottom:14px;border-bottom:1px solid var(--line)}
+.pref-content h3{font-size:15px;margin:18px 0 8px}
+.pref-field{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:50px;padding:8px 0;border-bottom:1px solid var(--line)}
+.pref-preset{display:flex;position:relative;align-items:center;width:min(220px,55%);min-width:0}
+.prefs .pref-preset input:not([type=checkbox]){max-width:100%;width:100%;height:34px;padding-right:34px;appearance:textfield}
+.pref-preset input::-webkit-inner-spin-button{appearance:none}
+.pref-preset svg{position:absolute;right:9px;color:var(--muted);pointer-events:none}
+.prefs .pref-preset select{position:absolute;right:0;opacity:0;width:32px;cursor:pointer;height:34px;overflow:clip;contain:paint}
+.prefs .pref-preset select::picker(select){opacity:1;min-width:220px;justify-self:end}
+.pref-preset:focus-within{outline:2px solid var(--accent);border-radius:6px}
+.pref-sample{padding:16px;background:var(--raised);border-radius:8px;margin-top:16px;overflow-wrap:anywhere;font:var(--note-font-size)/var(--note-line) var(--note-font)}
+.prefs .pref-content>label>select{width:min(55%,220px)}
+.prefs select,.prefs select::picker(select){appearance:base-select}
+.prefs select{min-height:34px;cursor:pointer;align-items:center}
+.prefs select::picker-icon{color:var(--muted)}
+.prefs select::picker(select){font:inherit;min-width:180px;max-height:min(300px,45vh);padding:4px;border-radius:9px;background:var(--panel);color:var(--text);border:1px solid var(--line);box-shadow:0 8px 28px #0002;scrollbar-width:thin}
+.prefs option{padding:7px 10px;border-radius:5px}
+.prefs option:is(:hover,:checked,:focus-visible){color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,transparent)}
+.pref-confirm{color:var(--text);background:var(--panel);border:1px solid var(--line);padding:22px;border-radius:14px;max-width:min(420px,90vw);box-shadow:0 12px 52px #0003}
+.pref-confirm::backdrop{background:#10152755}
+.pref-confirm p{margin:0 0 20px;line-height:1.75}
+.prefs .pref-confirm .modal-actions{justify-content:flex-end}
+.prefs .pref-confirm .button{margin:0}
+@media(max-height:850px){.pref-body>nav section+section{margin-top:8px}.prefs nav button{min-height:32px;padding-block:5px}}
 .prefs label,.binding{justify-content:space-between;min-height:50px;margin:0;padding:8px 0;border-bottom:1px solid var(--line)}
-.prefs input[type=checkbox]{flex:none;width:16px;height:16px;margin:0;padding:0;accent-color:var(--accent);cursor:pointer}
+.prefs .pref-body input[type=checkbox]{appearance:none;display:grid;align-items:center;flex:none;width:34px;height:20px;min-height:0;margin:0;padding:3px;background:color-mix(in srgb,var(--muted) 58%,var(--panel));border:none;border-radius:12px;cursor:pointer}
+.prefs .pref-body input[type=checkbox]::before{content:"";width:14px;height:14px;border-radius:50%;background:white;box-shadow:0 1px 3px #0003}
+.prefs .pref-body input[type=checkbox]:checked{background:var(--accent)}
+.prefs .pref-body input[type=checkbox]:checked::before{transform:translateX(14px)}
+.prefs .pref-body input[type=checkbox]:disabled{opacity:.55;cursor:default}
+.prefs .pref-body input[type=checkbox]:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .prefs label:has(input[type=checkbox]){cursor:pointer}
 .prefs .close-choice{margin:16px 0 0;padding:0 0 10px;border:0;border-bottom:1px solid var(--line);min-width:0}
 .close-choice legend{padding:0;font-weight:600}
@@ -1017,15 +1050,15 @@ kbd { margin-left: auto; font: 11px var(--mono); opacity: .82; }
   .modal.prefs{padding:14px;gap:8px}
   .prefs .modal-actions{margin-top:4px}
 }
-.modal.prefs:has(> .pref-body){width:min(1080px,95vw);height:min(820px,92vh);padding:24px}
+.modal.prefs:has(> .pref-body){width:min(1100px,95vw);height:min(820px,92vh);padding:24px}
 @media(max-width:1000px){
-  .pref-body{grid-template-columns:172px minmax(0,1fr);gap:12px}
+  .pref-body{grid-template-columns:184px minmax(0,1fr);gap:12px}
   .pref-body>div{padding-inline:10px}
 }
 @media(max-width:880px),(max-height:780px){
   .modal.prefs:has(> .pref-body){padding:14px;gap:8px}
   .pref-body>div{padding-inline:8px}
-  .pref-body nav button{min-height:36px;padding:7px 6px}
+  .pref-body nav button{min-height:32px;padding:5px 6px}
   .pref-body + .modal-actions{margin-top:4px}
 }
 @media(min-width:881px) and (min-height:781px){

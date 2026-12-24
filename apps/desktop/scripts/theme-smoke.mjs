@@ -211,7 +211,7 @@ try {
     await reopened.waitForTimeout(50);
   }
   assert.equal(JSON.parse(await readFile(exported, 'utf8')).theme, 'lavender');
-  await prefButton('外观与编辑').click();
+  await prefButton('外观与主题').click();
   await prefs.locator('[data-palette=light]').click();
   await theme(reopened, 'light');
   await prefButton('偏好迁移').click();

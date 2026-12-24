@@ -1,4 +1,4 @@
-DotTask 0.12.2
+DotTask 0.12.3
 Windows x64 dependency inventory including optional packages. See also LICENSE, LICENSES.chromium.html and resources/app/dist/desktop/Node-LICENSE.txt.
 
 -----

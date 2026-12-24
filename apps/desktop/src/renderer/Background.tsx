@@ -104,7 +104,7 @@ export function IndexSettings({draft,change}:{draft?:IndexDraft;change:(next:Ind
     catch(e){say((e as Error).message)}
   }
   const name=job.root.split(/[\\/]/).pop()||job.root;
-  return <section className="job-settings"><h3>索引与性能</h3>
+  return <section className="job-settings">
     <div className="index-card"><strong title={job.root}>{name}</strong>
       <span>{job.storage} · {(job.bytes/1048576).toFixed(2)} MB</span>
       <Details job={job} act={act}/></div>

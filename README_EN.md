@@ -35,7 +35,7 @@ DotTask brings notes, tasks and a knowledge graph into one workspace. Connect so
 
 ## Quick start
 
-DotTask supports **Windows x64**. See the [v0.12.2 release notes](docs/releases/v0.12.2.md) or the [full changelog](CHANGELOG.md) (both in Chinese).
+DotTask supports **Windows x64**. See the [v0.12.3 release notes](docs/releases/v0.12.3.md) or the [full changelog](CHANGELOG.md) (both in Chinese).
 
 [Check GitHub Releases](https://github.com/flyingpig0812/DotTask/releases) · [Changelog](CHANGELOG.md)
 
@@ -181,7 +181,9 @@ Open **设置 → MCP 与 AI 工具** to configure Codex, Claude Code, Cursor, V
 
 ## Personalization
 
-Use 切换主题 to switch immediately between Light, Dark, Lavender and the system theme. Preview changes in **设置 → 外观与编辑** before saving. Lavender uses matching title and sidebar colors with a white active tab.
+Settings are grouped into General, Editor, Files and Data, Connections and Extensions, and System. Use 工作区布局 for tab and split-pane restoration, 编辑器设置 for fonts, line height and reading width, and Markdown for the default code block language.
+
+Use 切换主题 to switch immediately between Light, Dark, Lavender and the system theme. Preview changes in **设置 → 外观与主题** before saving. Lavender uses matching title and sidebar colors with a white active tab.
 
 <details>
 <summary>Light theme and editor preferences</summary>
@@ -217,7 +219,7 @@ In **设置 → 启动与退出**, select 直接退出程序 (exit) or 隐藏到
 
 ## Sync
 
-Storage is local by default. Choose one method per vault in **设置 → 同步** (Settings → Sync).
+Storage is local by default. Choose one method per vault in **设置 → 数据同步** (Settings → Sync).
 
 | Method | When to use it |
 | --- | --- |
