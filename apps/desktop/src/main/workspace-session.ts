@@ -129,7 +129,7 @@ export function sanitize(value: unknown, available?: Set<string>): WorkspaceSess
   };
 }
 
-export async function loadSession(userData: string, root: string, entries: Entry[]): Promise<WorkspaceSession | null> {
+export async function loadSession(userData: string, root: string, entries?: Entry[]): Promise<WorkspaceSession | null> {
   try {
     const file = sessionFile(userData, root);
     if ((await fs.stat(file)).size > maxBytes) return null;
@@ -137,9 +137,9 @@ export async function loadSession(userData: string, root: string, entries: Entry
     if (data.length > maxBytes) return null;
     const record = object(JSON.parse(data.toString('utf8')));
     if (record.version !== 1) return null;
-    const session=sanitize(record, documentPaths(entries));
+    const session=sanitize(record, entries?documentPaths(entries):undefined);
     const source=session.taskView.source;
-    if(isInboxPath(source)) {
+    if(entries&&isInboxPath(source)) {
       const old=entries.flatMap(e=>e.children??[]).find(e=>e.path.toLowerCase()===source.toLowerCase());
       if(!old || old.managed)session.taskView.source=inboxSource;
     }

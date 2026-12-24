@@ -67,9 +67,9 @@ export async function verifyArtifact(file: string, digest: string) {
   for await (const chunk of createReadStream(file)) h.update(chunk);
   return h.digest('hex') === digest.toLowerCase();
 }
-export async function preserveProfile(profile: string, version: string, exe: string) {
+export async function preserveProfile(profile: string, version: string, exe: string, fresh=false) {
   if (!validVersion(version)) throw Error('版本无效');
-  const dest = path.join(profile, 'upgrade-backups', version),
+  const dest = path.join(profile, 'upgrade-backups', fresh?version+'-'+randomUUID():version),
     marker = path.join(dest, 'snapshot.json');
   try {
     if ((await fs.stat(marker)).isFile()) return '已保留该版本首次启动时的本机配置副本';
@@ -80,6 +80,7 @@ export async function preserveProfile(profile: string, version: string, exe: str
   await fs.mkdir(tmp, { recursive: true });
   const copied: string[] = [];
   for (const name of [
+    'tray.json','updates/state.json',
     'appearance.json',
     'quick-add.json',
     'save-settings.json',

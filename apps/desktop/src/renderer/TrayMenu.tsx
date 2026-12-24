@@ -34,7 +34,7 @@ export function TrayMenu(){
   if(!model)return null;
   function action(cmd:TrayCommand,Icon:LucideIcon,label:string,count?:number){
     const m=model!;
-    return <button type="button" disabled={cmd==='sync'?!m.canSync:!m.name&&!['open','settings','quit'].includes(cmd)}
+    return <button type="button" disabled={cmd==='sync'?!m.canSync:!m.name&&!['open','settings','update','quit'].includes(cmd)}
       onClick={()=>api.choose(cmd)} data-command={cmd}>
       <Icon size={18}/><span>{label}</span>{count!==undefined&&<b>{count}</b>}
     </button>;
@@ -48,6 +48,7 @@ export function TrayMenu(){
       {action('overdue',AlarmClock,'逾期任务',model.counts?.overdue)}</>}
     <hr/>{action('sync',RefreshCw,model.conflict?'处理同步冲突':'立即同步')}
     {model.caption&&<small className="dt-sync-caption">{model.caption}</small>}
+    {model.updateVersion&&action('update',RefreshCw,'安装 v'+model.updateVersion)}
     {action('settings',Settings,'设置')}<hr/>{action('quit',Power,'退出 DotTask')}
   </div>;
 }

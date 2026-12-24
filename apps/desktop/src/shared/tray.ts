@@ -14,12 +14,12 @@ export function trayOptions(raw: unknown): TrayOptions {
   if (!result.enabled) result.close = result.minimize = result.quiet = false;
   return result;
 }
-export const trayCommands = ['open','note','task','daily','today','overdue','sync','settings','quit'] as const;
+export const trayCommands = ['open','note','task','daily','today','overdue','sync','settings','update','quit'] as const;
 export type TrayCommand = typeof trayCommands[number];
 export interface TrayStatus {
   root: string; caption: string; canSync: boolean; conflict: boolean;
   accent: string; font: string; scale: number;
 }
 export interface TrayModel extends Omit<TrayStatus,'root'> {
-  name: string; theme: import('./theme.ts').Theme; counts?: {dueToday:number; overdue:number} | null;
+  updateVersion?:string; name: string; theme: import('./theme.ts').Theme; counts?: {dueToday:number; overdue:number} | null;
 }

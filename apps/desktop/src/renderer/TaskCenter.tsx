@@ -139,7 +139,7 @@ export function TaskCenter({ root, index, busy, open, change:commitCompletion, c
   }, [root, reminderSettingsOpen]);
 
   useEffect(() => {
-    if (!index || index.indexing) return;
+    if (!index) return;
     let active = true;
     const id=++loadId.current;
     window.desktop.tasks(root).then((tasks) => {
@@ -621,6 +621,7 @@ export function TaskCenter({ root, index, busy, open, change:commitCompletion, c
     {index?.skipped ? <p className="task-hint">有 {index.skipped} 篇笔记暂时无法读取。</p> : null}
     {notice && <p className="task-hint" role="status">{notice}</p>}
     {failed && records && <p role="alert">暂时无法刷新，保留上次任务。<button onClick={()=>void reloadRecords()}>重试</button></p>}
+    {index?.indexing&&<p role="status">索引尚未完成，任务列表可能不完整。</p>}
     {failed && !records ? <div className="task-empty">
       <p role="alert">无法读取任务列表。</p>
       <button className="button" onClick={() => { setFailed(false); setRecords(null); setRetry((old) => old + 1); }}>重试</button>

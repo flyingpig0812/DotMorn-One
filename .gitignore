@@ -135,3 +135,12 @@ playwright-report/
 /apps/desktop/scripts/workload-smoke.mjs
 /apps/desktop/scripts/workspace-view-smoke.mjs
 /apps/desktop/scripts/writing-smoke.mjs
+
+# DotTask 本地升级验证、签名材料与下载缓存
+*.part
+*.pem
+*.pfx
+*.p12
+*.key
+.env.update*
+/apps/desktop/updates/

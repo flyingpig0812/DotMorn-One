@@ -1,3 +1,6 @@
+import {searchText} from '../shared/knowledge.ts';
+import {applyRules,loadPrefs} from '../main/index-settings.ts';
+import {cache} from '../main/index-cache.ts';
 import { z } from 'zod';
 import fs from 'node:fs/promises';
 import path from 'node:path';
@@ -128,13 +131,15 @@ export async function run(profile: string, policy: Policy, name: Tool, raw: unkn
   const v = await Vault.open(policy.root);
   if (v.root !== policy.root) fail('拒绝：授权目录发生变化');
   const root = v.root;
+  const prefs=await loadPrefs(profile,root);
+  applyRules(profile,v,prefs);
   const files = new FileManagement(v, profile);
   const slice = <T>(items: T[]) => ({
     total: items.length,
     items: items.slice(a.start ?? 0, (a.start ?? 0) + (a.limit ?? 50)),
   });
   const scope = (f: string) => {
-    if (!permitted(policy, f)) fail('拒绝：目录未授权');
+    if (v.exclude?.(f,name!=='folders_create') || !permitted(policy, f)) fail('拒绝：目录未授权');
   };
   const accessible = async (f: string) => {
     scope(f);
@@ -299,19 +304,44 @@ export async function run(profile: string, policy: Policy, name: Tool, raw: unkn
   if (name === 'vault_info') return { name: path.basename(root), notes: list.length };
   if (name === 'notes_list')
     return slice(list.filter((e) => !a.folder || e.path.startsWith(a.folder + '/')).map((e) => e.path));
-  const hits = [],
-    counts = new Map<string, number>(),
+  if(name==='notes_search'){
+    const key=searchText(a.query!);
+    const disk=prefs.persistent?await cache(profile,root).catch(()=>undefined):undefined;
+    let matches:Map<string,string>|undefined;
+    const items:{path:string;snippet:string}[]=[];
+    let total=0;
+    try{
+      try{matches=disk?.matches(key)}catch{/* 缓存不可用时回到字面量匹配 */}
+      for(const e of list){
+        // 必须逐个确认授权、目录边界和硬链接，再使用索引中的正文。
+        await accessible(e.path);
+        const byPath=searchText(e.path).includes(key);
+        let text:string|undefined;
+        if(disk){
+          try{
+            const stamp=await v.noteStamp(e.path);
+            if(matches&&!byPath&&!matches.has(e.path)&&disk.valid(e.path,stamp))continue;
+            text=disk.get(e.path,stamp)?.text;
+          }catch{/* 文件变化或缓存无效，重新读取 */}
+        }
+        text??=(await v.read(e.path))?.text;
+        if(text===undefined)continue;
+        const at=searchText(text).indexOf(key);
+        if(at<0&&!byPath)continue;
+        if(total++>=(a.start??0)&&items.length<(a.limit??50))
+          items.push({path:e.path,snippet:text.slice(Math.max(0,at-45),at+125)});
+      }
+      return {total,items};
+    }finally{disk?.close()}
+  }
+  const counts = new Map<string, number>(),
     records: TaskItem[] = [];
   for (const e of list) {
     if (taskMode && isTemplate(e.path)) continue;
     await accessible(e.path);
-    const n = await v.read(e.path);
-    if (!n) continue;
-    if (name === 'notes_search') {
-      const at = fold(n.text).indexOf(fold(a.query!));
-      if (at >= 0 || fold(e.path).includes(fold(a.query!)))
-        hits.push({ path: e.path, snippet: n.text.slice(Math.max(0, at - 45), at + 125) });
-    } else if (name === 'tags_list') {
+    const n=await v.read(e.path);
+    if(!n)continue;
+    if (name === 'tags_list') {
       for (const tag of extractKnowledge(n.text).tags) counts.set(tag, (counts.get(tag) ?? 0) + 1);
     } else
       for (const task of extractTasks(n.text)) {
@@ -334,7 +364,7 @@ export async function run(profile: string, policy: Policy, name: Tool, raw: unkn
         if (task.project) counts.set(task.project, (counts.get(task.project) ?? 0) + 1);
       }
   }
-  if (name === 'notes_search') return slice(hits);
+
   if (name === 'projects_list')
     for (const p of await projects(profile, root)) if (!counts.has(p)) counts.set(p, 0);
   if (name === 'projects_list' || name === 'tags_list')

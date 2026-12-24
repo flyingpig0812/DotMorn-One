@@ -51,6 +51,10 @@ try {
   await fs.mkdir(path.join(root, '私人'));
   await fs.writeFile(path.join(root, '私人', 'a.md'), '隐私文档');
   await call('notes_read', { path: '私人/a.md' }, true);
+  await fs.mkdir(path.join(root,'node_modules'));
+  await fs.writeFile(path.join(root,'node_modules','skip.md'),'excluded literal');
+  await call('notes_read',{path:'node_modules/skip.md'},true);
+  assert.equal((await call('notes_search',{query:'excluded literal'})).total,0);
   await call('notes_read', { path: '../a.md' }, true);
   await call('notes_create', { ...file, text: '---\nkind: memo\n---\n测试 #技术\n[[链接]]' });
   await call('notes_create', { ...file, text: '禁止覆盖' }, true);

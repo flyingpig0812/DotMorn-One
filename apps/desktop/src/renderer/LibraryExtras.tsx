@@ -6,16 +6,62 @@ import {fileReferences} from '../shared/markdown-knowledge.ts';
 import {useLocal} from './local.ts';
 import {Popup} from './Popup.tsx';
 
-export function Recent({choose,dismiss,x,y}:{choose:(root?:string)=>void;dismiss:()=>void;x:number;y:number}){
-  const [list,show]=useState<string[]>([]);
-  useEffect(()=>{void window.desktop.recentVaults().then(show)},[]);
-  return <Popup title="最近笔记库" x={x} y={y-340} dismiss={dismiss}>
-    <button role="menuitem" onClick={()=>choose()}>打开本地文件夹</button>
-    <hr/>{list.map(root=><div key={root} className="recent-row"><button role="menuitem" title={root} onClick={()=>choose(root)}>
-      {root.split(/[\\/]/).pop()}</button>
-      <button title="从列表移除" onClick={e=>{e.stopPropagation();void window.desktop.recentVaults(root).then(show)}}>×</button>
-    </div>)}
-  </Popup>
+import {FolderOpen,FolderPlus,Ellipsis,X,Folder,ArrowLeft,LogOut,RefreshCw,Pause,Play,Square,Copy,Settings2} from 'lucide-react';
+import type {Progress,Action} from '../shared/background.ts';
+
+export function Recent({choose,dismiss,x,y,current,close,settings,create}:{
+  choose:(root?:string)=>void;dismiss:()=>void;x:number;y:number;
+  current:import('../shared/contracts.ts').Workspace|null;close:(remove:boolean)=>void;
+  settings:()=>void;create:(name:string)=>void;
+}){
+  const [list,show]=useState<string[]>([]),[missing,unavailable]=useState<string[]>([]);
+  const [job,set]=useState<Progress>(),[mode,change]=useState<'list'|'more'|'new'>('list');
+  const [name,edit]=useState('我的笔记'),[error,warn]=useState('');
+  const id=current?.jobId;
+  useEffect(()=>{
+    void window.desktop.recentVaults().then(show);
+    void window.desktop.unavailableLibraries().then(unavailable);
+    if(!id)return;
+    void window.desktop.background(id,Number.MAX_SAFE_INTEGER).then(s=>set(s?.job));
+    const sync=(e:Event)=>{const j=(e as CustomEvent<Progress>).detail;if(j.id===id)set(j)};
+    window.addEventListener('library-progress',sync);
+    return ()=>window.removeEventListener('library-progress',sync);
+  },[id]);
+  const act=(a:Action)=>id&&void window.desktop.background(id,Number.MAX_SAFE_INTEGER,a);
+  const active=job?.state==='进行中'||job?.state==='已暂停';
+  const back=<button role="menuitem" onClick={e=>{e.stopPropagation();change('list')}}><ArrowLeft size={15}/>返回</button>;
+  return <Popup title="最近笔记库" x={x} y={y-430} dismiss={dismiss}>
+    {mode==='new'?<>{back}<form className="library-create" onSubmit={e=>{e.preventDefault();if(name.trim()){dismiss();create(name.trim())}}}>
+      <input className="field" aria-label="新笔记库名称" value={name} onChange={e=>edit(e.target.value)}/>
+      <button disabled={!name.trim()} onClick={e=>e.stopPropagation()}>选择位置并创建</button></form></>:
+    mode==='more'&&current&&id?<>{back}
+      <button role="menuitem" onClick={e=>{e.stopPropagation();void window.desktop.libraryFolder(id).then(dismiss).catch(()=>warn('目录不可用'))}}><FolderOpen size={15}/>在资源管理器中打开</button>
+      <button role="menuitem" onClick={()=>void window.desktop.copyCode(current.root)}><Copy size={15}/>复制目录路径</button><hr/>
+      <button role="menuitem" disabled={active} onClick={()=>act('检查')}><RefreshCw size={15}/>重新扫描目录</button>
+      {active&&<><button role="menuitem" onClick={()=>act(job.state==='已暂停'?'继续':'暂停')}>
+        {job.state==='已暂停'?<Play size={15}/>:<Pause size={15}/>}{job.state==='已暂停'?'继续':'暂停'}后台任务</button>
+        <button role="menuitem" onClick={()=>act('取消')}><Square size={15}/>停止后台任务</button></>}
+      <button role="menuitem" onClick={settings}><Settings2 size={15}/>索引与性能设置</button><hr/>
+      <button role="menuitem" onClick={()=>close(false)}><LogOut size={15}/>关闭笔记库</button>
+      <button role="menuitem" className="danger" title="保留原始文件" onClick={()=>close(true)}><X size={15}/>关闭并从列表移除</button>
+    </>:<>
+      <button role="menuitem" onClick={()=>choose()}><FolderOpen size={15}/>打开本地文件夹</button>
+      <button role="menuitem" onClick={e=>{e.stopPropagation();change('new')}}><FolderPlus size={15}/>新建笔记库</button>
+      {current&&<><hr/><small className="library-caption">当前笔记库</small>
+        <button className="library-current" title={current.root} role="menuitem" aria-label="当前笔记库操作"
+          onContextMenu={e=>{e.preventDefault();change('more')}} onClick={e=>{e.stopPropagation();change('more')}}>
+          <Folder size={16}/><span>{current.name}<small>{current.root}</small>
+          {job&&<small>{job.phase} · {job.state} · {job.found.toLocaleString()} 个文件</small>}</span><Ellipsis size={16}/></button></>}
+      <hr/><small className="library-caption">最近笔记库</small>
+      {list.filter(r=>r!==current?.root).map(root=><div key={root} className="recent-row"><button role="menuitem" disabled={missing.includes(root)} title={root} onClick={()=>choose(root)}>
+        {root.split(/[\\/]/).pop()||root}{missing.includes(root)?' · 不可用':''}<small>{root}</small></button>
+        <button aria-label="从列表移除" title="从列表移除" onClick={e=>{e.stopPropagation();void window.desktop.recentVaults(root).then(show).catch(()=>warn('移除失败'))}}><X size={14}/></button>
+      </div>)}
+      {!list.some(r=>r!==current?.root)&&<small className="library-caption">暂无其他笔记库</small>}
+      {current&&<><hr/><button role="menuitem" onClick={()=>close(false)}><LogOut size={15}/>关闭当前笔记库</button></>}
+    </>}
+    {error&&<small role="alert">{error}</small>}
+  </Popup>;
 }
 
 export function Outgoing({path,text,notes,entries,open,choose,repair,jump}:{

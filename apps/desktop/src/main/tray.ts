@@ -5,6 +5,7 @@ import {trayCommands,trayOptions,type TrayOptions,type TrayStatus,type TrayModel
 import {loginEnabled,registerLogin} from './startup.ts';
 
 export class DesktopTray {
+  updateVersion?:string;
   private icon?:Tray;
   private menu?:BrowserWindow;
   private click?:ReturnType<typeof setTimeout>;
@@ -34,7 +35,7 @@ export class DesktopTray {
       if(cmd==='quit'){this.quit();return}
       this.restore();
       if(cmd==='open')return;
-      if(cmd!=='settings'&&(!this.shownRoot||this.context().root!==this.shownRoot))return;
+      if(cmd!=='settings'&&cmd!=='update'&&(!this.shownRoot||this.context().root!==this.shownRoot))return;
       this.main.webContents.send('tray:action',cmd);
     });
     this.main.on('minimize',()=>{if(this.opts.minimize&&this.icon)this.hide()});
@@ -130,7 +131,7 @@ export class DesktopTray {
     const {root,theme,counts}=this.context();
     const s=this.status?.root===root?this.status:undefined;
     const name=root?path.basename(root)||root:'';
-    const model:TrayModel={name,theme,counts:this.opts.counts&&root?counts:undefined,
+    const model:TrayModel={updateVersion:this.updateVersion,name,theme,counts:this.opts.counts&&root?counts:undefined,
       caption:this.opts.status?(s?.caption||''):'',canSync:!!s?.canSync,conflict:!!s?.conflict,
       font:s?.font||'',scale:s?.scale||1,accent:s?.accent||''};
     const tip=['DotTask',name?name.slice(0,38):'未打开笔记库',model.counts?'今日待办 '+model.counts.dueToday+' 项 · 逾期 '+model.counts.overdue+' 项':'',model.caption].filter(Boolean).join('\n');

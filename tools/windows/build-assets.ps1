@@ -41,6 +41,8 @@ if ($Format -ne 'portable') {
     try {
       node scripts/windows/check-setup.mjs $setup.FullName $app[0].FullName (Get-FileHash $setup.FullName).Hash
       if ($LASTEXITCODE) { throw 'Setup smoke test failed' }
+      node scripts/update-upgrade-smoke.mjs $app[0].FullName $setup.FullName
+      if ($LASTEXITCODE) { throw 'Signed update smoke test failed' }
     } finally { Pop-Location }
     Copy-Item $setup.FullName $out
   }

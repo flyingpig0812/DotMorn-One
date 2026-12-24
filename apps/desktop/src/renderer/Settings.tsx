@@ -1,3 +1,4 @@
+import {IndexSettings} from './Background.tsx';
 import {MarkdownSettings} from './MarkdownSettings.tsx';
 import {Suspense,lazy,type ReactNode} from 'react';
 import type {VaultSync,SyncPage} from './use-vault-sync.tsx';
@@ -77,8 +78,8 @@ export function command(e:KeyboardEvent,tasks:boolean){
   const keys=bindings();
   return commands.find(([id,,scope])=>keys[id]===value && (scope==='全局'||scope===(tasks?'任务':'笔记')))?.[0];
 }
-export function Settings({dirty,root,theme,done,backups,hidden,saveOptions,commitSaveOptions,manage,draftCount,layouts,sync,git,refreshGit,startPage}:{
-  sync:VaultSync;git:ReactNode;refreshGit:()=>void;startPage?:SyncPage;
+export function Settings({initialIndex,dirty,root,theme,done,backups,hidden,saveOptions,commitSaveOptions,manage,draftCount,layouts,sync,git,refreshGit,startPage}:{
+  initialIndex?:boolean;sync:VaultSync;git:ReactNode;refreshGit:()=>void;startPage?:SyncPage;
   layouts: (cancel: () => void) => ReactNode;
   dirty:boolean;saveOptions:SaveSettings;commitSaveOptions:(value:SaveSettings)=>void;manage:()=>void;draftCount:number;hidden:boolean;backups:()=>Promise<boolean>;root:string;theme:Theme;done:(value?:Theme)=>void}){
   const [assetRule,rule]=useState(readLocal<string>('asset:'+root,'Assets'));
@@ -92,7 +93,8 @@ export function Settings({dirty,root,theme,done,backups,hidden,saveOptions,commi
   const [showLayouts,toggleLayouts]=useState(false);
   const [initial]=useState(options),[v,change]=useState(initial),[palette,color]=useState(theme);
   const [keys,bind]=useState(bindings),[locate,loc]=useState(readLocal('locate:'+root,true));
-  const [order,sort]=useState(readLocal('sort:'+root,0)),[err,error]=useState(''),[tab,show]=useState(startPage?'同步':'外观与编辑');
+  const [order,sort]=useState(readLocal('sort:'+root,0)),[err,error]=useState(''),[tab,show]=useState(initialIndex?'索引与性能':startPage?'同步':'外观与编辑');
+  const [indexDraft,changeIndex]=useState<import('./Background.tsx').IndexDraft>();
   const [form,edit]=useState<{config:SyncConfig;keys:SyncKeys}>();
   const [mcpDraft,editMcp]=useState<import('../shared/mcp.ts').Policy>();
   async function applySync(){
@@ -135,13 +137,17 @@ export function Settings({dirty,root,theme,done,backups,hidden,saveOptions,commi
         try{await window.desktop.setTray(tray)}
         catch(e){error(String(e));show('启动与退出');return}
       }
+      if(indexDraft){
+        await window.desktop.indexPrefs(indexDraft.id,indexDraft.value);
+        writeLocal('job-progress',indexDraft.visible);
+      }
       commitSaveOptions(saving);done(actual);
     }catch{error('本机偏好保存失败，请检查配置目录。')}
   }
   return <div className="modal-layer" style={hidden?{display:'none'}:undefined}><section className="modal prefs" role="dialog" aria-label="设置" aria-modal="true"
     onKeyDown={e=>{e.stopPropagation();if(e.key==='Escape')cancel()}}>
     <header><Settings2 size={19}/><strong>设置</strong><button className="icon-button" aria-label="关闭设置" onClick={cancel}><X size={16}/></button></header>
-    <div className="pref-body"><nav>{['外观与编辑','快捷键','文件树','保存与恢复','启动与退出','同步','工具条与侧栏','MCP 与 AI 工具','偏好迁移','Markdown','关于与更新'].map((name,i)=>
+    <div className="pref-body"><nav>{['外观与编辑','快捷键','文件树','保存与恢复','启动与退出','同步','工具条与侧栏','MCP 与 AI 工具','索引与性能','偏好迁移','Markdown','关于与更新'].map((name,i)=>
       <button key={name} className={name==='MCP 与 AI 工具'?'mcp-nav':undefined} aria-pressed={tab===name} onClick={()=>show(name)}>{i===1?<Keyboard size={15}/>:i===3?<Save size={15}/>:name==='同步'?<Cloud size={15}/>:<Monitor size={15}/>}{name}</button>)}{root&&<button onClick={async()=>{error("");if(!await backups())error("笔记未能保存，请先处理草稿或外部修改。")}}><FileClock size={15}/>本地历史与备份</button>}</nav>
     <div key={tab}>
     {tab==='Markdown'?<MarkdownSettings/>:tab==='启动与退出'?tray?trayFields.map(([key,label,help,title])=>{
@@ -170,7 +176,7 @@ export function Settings({dirty,root,theme,done,backups,hidden,saveOptions,commi
        <h3>侧栏</h3><p>笔记、任务、设置和主题入口始终保留。</p>
        {optionalRail.map(n=><label key={n}>{n}<input type="checkbox" checked={!look.rail.includes(n)} onChange={e=>choose({...look,rail:e.target.checked?look.rail.filter(a=>a!==n):[...look.rail,n]})}/></label>)}
        <button className="button" onClick={()=>choose({...look,tools:controls,omit:[],rail:[]})}>恢复工具条与侧栏</button>
-      </>:tab==='偏好迁移'?<>
+      </>:tab==='索引与性能'?<IndexSettings draft={indexDraft} change={changeIndex}/>:tab==='偏好迁移'?<>
       <h3>导入或导出本机偏好</h3><p>仅共享主题、宽度、密度、工具条、侧栏和快捷键。忽略未知字段，其他设备信息留在本机。</p>
       <button className="button" onClick={()=>{
        try{const link=document.createElement('a');link.href=URL.createObjectURL(new Blob([JSON.stringify(portable(),null,2)],{type:'application/json'}));link.download='DotTask-preferences.json';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),3000)}catch(e){error((e as Error).message)}

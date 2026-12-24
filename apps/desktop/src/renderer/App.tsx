@@ -1,3 +1,5 @@
+import {UpdateBar,UpdateDialog} from './UpdateDialog.tsx';
+import {Background} from './Background.tsx';
 import {jump,type Stop,type Route} from '../shared/locations.ts';
 import {closedLimit, defaultRestore, mergePaneTabs, restorePreferences, validClosed, type Closed, type TabHistory} from '../shared/workspace-view.ts';
 import {SidebarGrip} from './SidebarGrip.tsx';
@@ -378,6 +380,29 @@ export function App({ initialTheme }: { initialTheme: Theme }) {
   }
 
   const refreshSequence=useRef(0);
+  const jobId=workspace?.jobId;
+  useEffect(()=>{
+    if(!jobId)return;
+    let alive=true,version=0,timer:number;
+    async function poll(){
+      let delay=200;
+      try{
+        const snap=await desktop.background(jobId!,version);
+        const current=workspaceRef.current;
+        if(!alive||!snap||!current||current.jobId!==jobId)return;
+        if(snap.entries){
+          version=snap.job.version;
+          if(snap.job.phase==='扫描目录')updateWorkspace({...current,entries:snap.entries});
+          else updateEntries(snap.entries);
+        }
+        window.dispatchEvent(new CustomEvent('library-progress',{detail:snap.job}));
+        if(snap.job.state!=='进行中')delay=1200;
+      }catch{delay=2000}
+      if(alive)timer=window.setTimeout(poll,delay);
+    }
+    void poll();
+    return ()=>{alive=false;clearTimeout(timer)};
+  },[jobId]);
   useEffect(()=>desktop.onIndexChanged(root=>{
     if(workspaceRef.current?.root===root)void refreshIndex(root).catch(()=>{});
   }),[]);
@@ -1106,11 +1131,26 @@ export function App({ initialTheme }: { initialTheme: Theme }) {
 
   const [cloneURL, setCloneURL]=useState<string>();
   const [newLibrary, nameLibrary]=useState<{name:string;sample:boolean}>();
+  const [indexPage,setIndexPage]=useState(false);
+  useEffect(()=>{if(!settings)setIndexPage(false)},[settings]);
+  function closeLibrary(remove:boolean){
+    const current=workspaceRef.current;
+    if(!current?.jobId)return;
+    void run(async()=>{
+      if(!await save())return;
+      if(!await rememberWorkspace())throw Error('工作区保存失败，已保留当前笔记库。');
+      await desktop.closeLibrary(current.jobId!,remove);
+      workspaceRef.current=null;
+      window.dispatchEvent(new Event('library-closed'));
+    });
+  }
   function chooseVault(target?:string,remote?:string,create?:{name:string;sample:boolean},setup=false) {
     void run(async () => {
       if (!(await save())) return;
       const layoutSaved = await rememberWorkspace();
+      setMessage('正在打开笔记库…');
       const next = remote?await desktop.cloneVault(remote):target?await desktop.openRecent(target):await desktop.choose(create);
+      setMessage('');
       if (next) {setCloneURL(undefined);nameLibrary(undefined);setFileAction(null);setCreateAs(null);}
       if (!layoutSaved) setMessage('上一个笔记库的工作区布局未保存。');
       if (!next) return;
@@ -1413,19 +1453,21 @@ export function App({ initialTheme }: { initialTheme: Theme }) {
     let checking = false;
     let cancelled = false;
     // 轮询可同时覆盖普通编辑器直接写入和通过临时文件替换原文件两种行为。
-    const refreshDisk = async () => {
+    const refreshDisk = async (force=false) => {
       const library = workspaceRef.current;
       if (!library || checking || busyRef.current || auto.pending) return;
       checking = true;
       try {
         const current = draftRef.current;
         const startedAt = operation.current;
+        const sweep=force&&!library.jobId;
+        if(force&&library.jobId)void desktop.background(library.jobId,Number.MAX_SAFE_INTEGER,'唤醒').catch(()=>{});
         const [entries, note] = await Promise.all([
-          desktop.list(),
+          sweep?desktop.list():Promise.resolve(null),
           current ? desktop.read(current.path) : Promise.resolve(null),
         ]);
         if (cancelled || busyRef.current || operation.current !== startedAt || workspaceRef.current?.root !== library.root) return;
-        updateEntries(entries);
+        if(entries)updateEntries(entries);
         void panes.refresh();
         void refreshIndex(library.root).catch(() => {});
         const latest = draftRef.current;
@@ -1450,8 +1492,8 @@ export function App({ initialTheme }: { initialTheme: Theme }) {
         checking = false;
       }
     };
-    const timer = setInterval(refreshDisk,1700);
-    const resume=desktop.onSystemResume(()=>{void auto.settled().then(()=>{if(!cancelled)void refreshDisk()})});
+    const timer = setInterval(()=>void refreshDisk(),1700);
+    const resume=desktop.onSystemResume(()=>{void auto.settled().then(()=>{if(!cancelled)void refreshDisk(true)})});
     const requestClose=()=>{
       if(cancelled)return;
       if(busyRef.current){queuedClose.current=requestClose;return}
@@ -1665,6 +1707,7 @@ export function App({ initialTheme }: { initialTheme: Theme }) {
   // 只在手动调整后指定宽度。窗口缩小时，保留编辑区域与原生标题栏按钮的空间。
   const sideSize = (value?:number) => value ? 'min('+value+'px,max(184px,28vw))' : undefined;
   useEffect(()=>desktop.onTrayAction(cmd=>{
+    if(cmd==='update'){void desktop.updateCommand('show');return}
     if(busyRef.current||document.querySelector('.modal-layer:not([style*="display: none"])'))return;
     if(cmd==='settings'){configure(true);return}
     if(!workspace)return;
@@ -1698,6 +1741,21 @@ export function App({ initialTheme }: { initialTheme: Theme }) {
 
   return <div style={sidebarStyle} className={'app' + (sidebar ? '' : ' hide-left') + (inspector ? '' : ' hide-right') +
     (compactRail ? ' rail-collapsed' : '') + (taskMode ? ' task-mode' : '')}>
+    <UpdateDialog busy={busy} install={async()=>{
+      let failure='当前正在处理其他任务，请稍后重试';
+      await run(async()=>{
+        failure='未能保存所有内容，请检查冲突、输入法及草稿';
+        if(sync.state.hasConflict||editingDocuments().some(d=>d.conflict||d.recovered||d.manualOnly))return;
+        if(!await save(true,false,false))return;
+        await auto.settled();
+        failure='请先处理同步任务或工作区保存问题';
+        if(!await sync.beforeExit.current()||!await rememberWorkspace())return;
+        if(editingDocuments().some(d=>d.dirty||d.conflict))return;
+        failure='无法安装，请检查后台任务和待恢复草稿';
+        try{await desktop.updateCommand('install');failure=''}catch(e){failure=describe(e)}
+      });
+      if(failure)throw Error(failure);
+    }}/>
     <WorkbenchBar conflicts={new Set(inConflict?[active]:[])}
       paths={[...tabs.flatMap(t=>'path' in t?[t.path]:[]),...panes.layout.groups.flatMap(g=>g.pages.map(p=>p.path))]} tabHost={setSplitTabs} reverse={panes.layout.reverse} ratio={panes.layout.ratio} tabs={tabs} active={active} dirty={changed} busy={busy} panels={{ left: sidebar, right: inspector }}
       libraryTools={libraryTools} collapsed={compactRail} toggleRail={()=>{override(old=>({...old,rail:true}));setRailCollapsed(!compactRail)}}
@@ -1705,7 +1763,7 @@ export function App({ initialTheme }: { initialTheme: Theme }) {
     <div className="layout workbench">
       <WorkspaceNavigation active={activeTab} disabled={!workspace || busy}
         sidebar={sidebar} toggleSidebar={() => togglePanel('left')} libraryTools={libraryTools} taskTools={setTaskToolsHost}
-        activeTaskCount={index?.indexing ? 0 : (onlyManual?index?.inboxTaskCount:index?.activeTaskCount) ?? 0} theme={followSystem ? 'system' : theme} settings={()=>configure(true)} selectTheme={selectTheme}
+        activeTaskCount={(onlyManual?index?.inboxTaskCount:index?.activeTaskCount) ?? 0} theme={followSystem ? 'system' : theme} settings={()=>configure(true)} selectTheme={selectTheme}
         notes={returnToNotes} tasks={() => openTasks()} create={() => showCreate('new')} graph={openGraph}
         canvas={() => showCreate('canvas')} database={() => showCreate('base')} today={daily} properties={openProperties}
         share={beginShare} review={()=>utility('review')} assets={()=>utility('assets')} brokenLinks={openBrokenLinks} />
@@ -1978,6 +2036,8 @@ export function App({ initialTheme }: { initialTheme: Theme }) {
       </aside>
     </div>
     <footer className="status">
+      <UpdateBar/>
+      {jobId&&<Background key={jobId} id={jobId}/>}
       {taskMode ? <div className="task-stats" ref={setTaskStatsHost} role="status" /> :
       <SaveStatus auto={auto} editor={focusedNote?.path.endsWith('.base')?undefined:focusedKey} normal={independent?pageStatus(independent):status}
         error={independent?independent.error:saveError} retry={independent?
@@ -1991,7 +2051,7 @@ export function App({ initialTheme }: { initialTheme: Theme }) {
       {!taskMode && focusedNote && <span>{focusedNote.path}<span className="status-separator">·</span>{wordCount!==null&&(statsText===reportText?wordCount+' 字词 · ':'统计中 · ')}{focusedNote.text.length} 字符</span>}
       {workspace&&<SyncStatus sync={sync}/>}
     </footer>
-    {searchTag !== null && <SearchDialog initialTag={searchTag} index={index} close={() => setSearchTag(null)} open={(path,line) => {
+    {searchTag !== null && <SearchDialog initialTag={searchTag} recent={shortcuts.recent} index={index} close={() => setSearchTag(null)} open={(path,line) => {
       setSearchTag(null);
       openResource(path,line);
     }} />}
@@ -2060,7 +2120,9 @@ export function App({ initialTheme }: { initialTheme: Theme }) {
         </div>
       </form>
     </div>}
-    {recentAt&&<Recent {...recentAt} choose={chooseVault} dismiss={()=>recentMenu(undefined)}/>}
+    {recentAt&&<Recent {...recentAt} current={workspace} close={closeLibrary}
+      settings={()=>{setIndexPage(true);configure(true)}}
+      create={name=>chooseVault(undefined,undefined,{name,sample:false})} choose={chooseVault} dismiss={()=>recentMenu(undefined)}/>}
     {workspace && tpl && <Templates root={workspace.root} list={templates} title={focusedNote&&/\.md$/i.test(focusedNote.path)?titleFor(focusedNote.path):undefined}
       close={()=>libraryTemplates(false)} open={path=>{libraryTemplates(false);void open(path)}}
       create={()=>{libraryTemplates(false);void run(async()=>{
@@ -2096,7 +2158,7 @@ export function App({ initialTheme }: { initialTheme: Theme }) {
     {review && workspace && <Suspense fallback={null}><DraftRecovery root={workspace.root} data={recovery}
       busy={busy} apply={applyRecovery} refresh={()=>refreshDrafts(workspace.root)}
       close={()=>{showRecovery(false);deferRecovery(true)}}/></Suspense>}
-    {settings && <Settings sync={sync} startPage={syncPage} refreshGit={refreshGit}
+    {settings && <Settings initialIndex={indexPage} sync={sync} startPage={syncPage} refreshGit={refreshGit}
       git={<Suspense fallback={<p>正在加载 Git 面板…</p>}><GitPanel root={workspace?.root??''} clone={url=>chooseVault(undefined,url)}
           busy={busy||sync.state.busy} state={gitState} notice={gitNotice}
           refresh={refreshGit} act={gitAction} showDiff={path=>void run(async()=>{setGitDiff({path,text:await desktop.gitDiff(path)})})}

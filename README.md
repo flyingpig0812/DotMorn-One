@@ -67,7 +67,13 @@ npm run dev
 
 [使用手册](docs/user-guide.md) · [同步指南](docs/sync-guide.md) · [更新记录](CHANGELOG.md)
 
+## 大型笔记库
+
+打开目录后，文件树逐步显示。点击底部进度可暂停、继续、取消或查看未处理文件。索引期间，搜索和任务列表可能只包含部分结果。「设置 → 索引与性能」可检查与重建索引。默认自动创建 SQLite 全文索引，无需手动执行 SQL。索引包含正文副本，可切换为内存检索。左下角笔记库菜单可关闭当前库或关闭并移除记录，原始文件保留。[后台任务](docs/architecture/background-tasks.md) · [索引与隐私](docs/architecture/sqlite-index.md)
+
 ## 核心功能
+
+Windows 版可在「设置 → 关于与更新」选择手动或自动更新。下载完成后由用户确认安装。详见[更新与发布说明](docs/architecture/software-update.md)。
 
 ### 0.11.0 编辑与任务
 
@@ -288,7 +294,7 @@ npm run dev
 - [x] Windows 系统托盘、三套主题及本地 MCP 服务。
 - [x] Windows 桌面版、Markdown 编辑、独立任务和笔记待办。
 - [ ] 验证移动端编辑体验、文件授权和冲突恢复，逐步提取共享业务逻辑。
-- [ ] 评估 SQLite 全文索引，验证 macOS、Linux、Android 和 iOS。
+- [ ] 验证本地全文索引在以下平台的兼容性： macOS、Linux、Android 和 iOS。
 - [ ] 完成五端同步验证和自动化发布。插件扩展列入远期规划。
 
 [工程架构](docs/architecture.md) · [五平台开发计划与原型验收](docs/cross-platform-roadmap.md)

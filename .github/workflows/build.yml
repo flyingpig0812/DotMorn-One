@@ -42,6 +42,7 @@ jobs:
       - id: assets
         env:
           FORMAT: ${{ inputs.format }}
+          DOTTASK_UPDATE_PUBLIC_KEY: ${{ vars.DOTTASK_UPDATE_PUBLIC_KEY }}
         run: |
           $tag = if ($env:GITHUB_REF_TYPE -eq 'tag') { $env:GITHUB_REF_NAME } else { '' }
           ./tools/windows/build-assets.ps1 -Format $env:FORMAT -Tag $tag
@@ -50,6 +51,14 @@ jobs:
           RUNNER_KIND: ${{ runner.environment }}
           ASSETS: ${{ steps.assets.outputs.path }}
         run: ./tools/windows/test-hosted-setup.ps1 -Assets $env:ASSETS
+      - name: Check ZIP and portable update helper in a temporary folder
+        if: inputs.format == 'all' || inputs.format == ''
+        env:
+          ASSETS: ${{ steps.assets.outputs.path }}
+        run: |
+          $portable = Get-ChildItem -LiteralPath $env:ASSETS -Filter '*-win-x64.exe' | Select-Object -First 1
+          $app = Get-ChildItem apps/desktop/release -Directory | Where-Object { Test-Path "$($_.FullName)/resources/app/package.json" } | Sort-Object LastWriteTime -Descending | Select-Object -First 1
+          ./apps/desktop/scripts/windows/check-update-packages.ps1 -AppFolder $app.FullName -Portable $portable.FullName
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: DotTask-win-x64

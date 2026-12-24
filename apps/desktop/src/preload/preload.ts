@@ -18,6 +18,9 @@ const desktop: DesktopApi = {
   },
   mcp:request=>ipcRenderer.invoke('mcp:manage',request),
   reportEditing:(root,paths)=>ipcRenderer.invoke('mcp:editing',root,paths),
+  background:(id,version,action)=>ipcRenderer.invoke('library:jobs',id,version,action),
+  prioritize:folder=>ipcRenderer.invoke('library:prioritize',folder),
+  cancelSearch:()=>ipcRenderer.invoke('library:cancel'),
   onIndexChanged:cb=>{
     const notify=(_:unknown,root:string)=>cb(root);
     ipcRenderer.on('knowledge:changed',notify);
@@ -30,6 +33,12 @@ const desktop: DesktopApi = {
   },
   sync:(root,request)=>ipcRenderer.invoke('sync:run',root,request),
   readPasteText:()=>ipcRenderer.invoke('work:pasteText'),
+  updateCommand:(cmd,prefs)=>ipcRenderer.invoke('updates:command',cmd,prefs),
+  onUpdate:callback=>{
+    const listener=(_:unknown,state:import('../shared/update.ts').Status)=>callback(state);
+    ipcRenderer.on('updates:status',listener);
+    return ()=>{ipcRenderer.removeListener('updates:status',listener)};
+  },
   about:()=>ipcRenderer.invoke('about:details'),
   updateInfo:url=>ipcRenderer.invoke('about:check',url),
   verifyFile:digest=>ipcRenderer.invoke('about:verify',digest),
@@ -44,9 +53,15 @@ const desktop: DesktopApi = {
   cloneVault: (remote) => ipcRenderer.invoke('work:cloneVault', remote),
   backups: (root,input) => ipcRenderer.invoke('work:backups', root,input),
   batchTasks: (root,items,op,token) => ipcRenderer.invoke('work:batchTasks', root,items,op,token),
+  closeLibrary:(id,remove)=>ipcRenderer.invoke('work:closeLibrary',id,remove),
+  libraryFolder:(id,cache)=>ipcRenderer.invoke('work:libraryFolder',id,cache),
+  indexPrefs:(id,value)=>ipcRenderer.invoke('work:indexPrefs',id,value),
+  orphanCaches:()=>ipcRenderer.invoke('work:orphanCaches'),
+  clearIndex:id=>ipcRenderer.invoke('work:clearIndex',id),
+  unavailableLibraries:()=>ipcRenderer.invoke('work:unavailable'),
   openRecent: (target) => ipcRenderer.invoke('work:openRecent', target),
   recentVaults: (remove) => ipcRenderer.invoke('work:recentVaults', remove),
-  query: (q,t,f,d,n) => ipcRenderer.invoke('work:query', q,t,f,d,n),
+  query: (q,t,f,d,n,sort) => ipcRenderer.invoke('work:query', q,t,f,d,n,sort),
   onPaneClose:fn=>{
     const listener=(_:unknown,id:string)=>fn(id);
     ipcRenderer.on('pane-close',listener);return ()=>{ipcRenderer.removeListener('pane-close',listener)};

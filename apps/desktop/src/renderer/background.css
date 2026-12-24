@@ -1,0 +1,27 @@
+.job-trigger,.job-actions,.job-pop header,.job-settings label{display:flex;align-items:center;gap:8px}
+.status .job-trigger{min-width:36px;max-width:32vw;color:var(--text);font-size:12px;padding:2px 6px;border-radius:5px}
+.job-trigger:hover,.job-trigger[aria-expanded=true]{background:var(--accent-soft)}
+.job-trigger span,.job-details small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.job-trigger svg{flex:none}
+.job-trigger progress{width:62px;height:6px;accent-color:var(--accent)}
+.job-pop{position:fixed;z-index:1000;right:12px;bottom:34px;width:min(365px,94vw);padding:16px;background:var(--paper);border:1px solid var(--line);border-radius:12px;box-shadow:0 8px 32px #0003;max-height:70vh;overflow:auto}
+.job-pop header,.job-settings label{justify-content:space-between;margin-bottom:12px}
+.job-details{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;font-size:13px}
+.job-details progress{width:100%;height:8px;accent-color:var(--accent)}
+.job-details small,.job-settings small{color:var(--muted);font-size:12px}
+.job-actions{justify-content:flex-end;border-top:1px solid var(--line);padding-top:10px}
+.job-details details{color:var(--warning);overflow-wrap:anywhere}
+.job-settings{overflow-wrap:anywhere}
+.job-settings .index-card{padding:14px;margin:8px 0 16px;border:1px solid var(--line);border-radius:10px;background:var(--paper);display:grid;gap:10px}
+.job-settings details{margin:12px 0;padding:10px 0;border-top:1px solid var(--line)}
+.job-settings summary{cursor:pointer}
+.job-settings .rule-line{display:flex;align-items:center;justify-content:space-between;gap:6px;margin:10px 0;flex-wrap:wrap}
+.job-settings .rule-line input{flex:1;min-width:100px}
+.file-context-menu[aria-label="最近笔记库"]{width:min(324px,92vw);max-height:min(420px,85vh);padding:6px}
+.library-caption,.recent-row small,.library-current small{display:block;color:var(--muted);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.library-current span{min-width:0;flex:1;text-align:left;overflow:hidden;text-overflow:ellipsis}
+.library-current{background:var(--accent-soft)!important}
+.library-caption{padding:6px 9px}
+.library-create input{width:100%}
+.recent-row button:first-child{text-align:left}
+@media(max-width:950px){.job-trigger progress{display:none}}

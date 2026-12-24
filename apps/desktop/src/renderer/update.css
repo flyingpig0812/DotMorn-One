@@ -1,0 +1,24 @@
+.dt-updates,.du-dialog{font-size:inherit;color:var(--text);overflow-wrap:anywhere}
+.dt-updates h3{margin:18px 0 8px}
+.dt-updates small{display:block;color:var(--muted);font-size:inherit}
+.du-line,.du-actions,.dt-choice button{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.du-line{min-height:44px;margin:5px 0}
+.du-actions{flex-wrap:wrap;justify-content:flex-end;margin-top:12px}
+.dt-choice{flex:0 1 200px;max-width:60%;position:relative}
+.dt-choice button{width:100%;font:inherit;cursor:pointer}
+.dt-choice [role=listbox]{position:absolute;inset:100% 0 auto;z-index:5;background:var(--panel,#fff);padding:4px;box-shadow:0 6px 22px #0002;border:1px solid var(--line);border-radius:9px}
+.dt-choice [role=option]{color:inherit;border:none;padding:8px;border-radius:6px;background:transparent}
+.dt-choice [role=option]:hover,.dt-choice [aria-selected=true]{color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,transparent)}
+.du-switch{border:0;border-radius:16px;background:var(--muted);padding:3px;cursor:pointer;width:40px}
+.du-switch i{display:block;width:16px;height:16px;background:white;border-radius:50%}
+.du-switch[aria-checked=true]{background:var(--accent)}
+.du-switch[aria-checked=true] i{margin-left:auto}
+.du-dialog{width:min(465px,90vw);max-height:85vh;padding:26px;border:1px solid var(--line);background:var(--panel,#fff);box-shadow:0 18px 68px #0003;border-radius:16px}
+.du-dialog::backdrop{background:#12142a60}
+.du-dialog h2{margin:0 28px 16px 0}
+.du-close{position:absolute;right:12px;top:12px}
+.dt-updates pre,.du-dialog pre{white-space:pre-wrap;font:inherit;max-height:25vh;overflow:auto}
+.dt-updates progress{width:100%;accent-color:var(--accent)}
+.dt-update-dot .rail-button[aria-label="设置"]::after{content:"";height:7px;width:7px;border-radius:50%;background:var(--accent)}
+
+.du-notes{max-height:25vh;overflow:auto}.du-line{flex-wrap:wrap}.du-notes h1,.du-notes h2,.du-notes h3{font-size:1.05em}.du-notes pre{white-space:pre-wrap}.dt-about details input[aria-label=SHA-256]{max-width:100%}

@@ -13,7 +13,7 @@ export type Info = {
 export type Latest = { version: string; newer: boolean; sha256?: string };
 export function diagnostics(info: Info) {
   const { version, platform, arch, electron, chrome, node } = info;
-  return { app: 'DotTask', version, platform, arch, electron, chrome, node, updates: 'manual' };
+  return { app: 'DotTask', version, platform, arch, electron, chrome, node, updates: 'configurable' };
 }
 export const validVersion = (v: string) =>
   /^(?:0|[1-9]\d{0,4})\.(?:0|[1-9]\d{0,4})\.(?:0|[1-9]\d{0,4})$/.test(v);

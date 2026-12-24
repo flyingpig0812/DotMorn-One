@@ -25,7 +25,7 @@ function numberList(name, fallback, minimum, maximum) {
   return [...new Set(values)];
 }
 
-const counts = numberList('counts', [100, 1000, 5000], 1, 20000);
+const counts = numberList('counts', [100, 1000, 5000], 1, 50000);
 const sizesKiB = numberList('sizes-kib', [2], 1, 64);
 const runs = Number(options.runs ?? 3);
 if (!Number.isInteger(runs) || runs < 1 || runs > 5) throw new Error('--runs 需要是 1 到 5 之间的整数。');

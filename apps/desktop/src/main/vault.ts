@@ -167,10 +167,13 @@ export class Vault {
     return current;
   }
 
-  private async scan(directory: string, prefix = ''): Promise<Entry[]> {
+  exclude?:(path:string,file?:boolean)=>boolean;
+  excluded?:()=>void;
+  private async scan(directory: string, prefix = '', shallow=false, issue?:(file:string)=>void): Promise<Entry[]> {
     const items = await fs.readdir(directory, { withFileTypes: true });
     const entries: Entry[] = [];
     for (const item of items) {
+      if(item.isDirectory()&&this.exclude?.(prefix+item.name)){this.excluded?.();continue}
       try {
         validateSegment(item.name);
       } catch {
@@ -180,8 +183,9 @@ export class Vault {
       if (item.isDirectory()) {
         try {
           const folder = await this.resolve(relative);
-          entries.push({ name: item.name, path: relative, children: await this.scan(folder, relative + '/') });
+          entries.push({ name: item.name, path: relative, children: shallow ? [] : await this.scan(folder, relative + '/') });
         } catch (error) {
+          issue?.(relative);
           // 某个子目录在刷新时被删除或暂不可访问时，其余笔记仍可浏览。
           if (!isMissing(error) && (error as NodeJS.ErrnoException)?.code !== 'EACCES') throw error;
         }
@@ -192,6 +196,12 @@ export class Vault {
     }
     return entries.sort((a, b) => Number(Boolean(b.children)) - Number(Boolean(a.children)) ||
       a.name.localeCompare(b.name, 'zh-CN', { numeric: true }));
+  }
+
+  async level(relative:string,issue?:(file:string)=>void) {
+    const folder=relative?await this.resolve(relative):this.root;
+    if(await fs.realpath(folder)!==folder)throw Error('目录已变化');
+    return this.scan(folder,relative?relative+'/':'',true,issue);
   }
 
   async list() {

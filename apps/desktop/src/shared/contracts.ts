@@ -8,7 +8,7 @@ export type Entry = { name: string; path: string; children?: Entry[]; managed?: 
 
 export type Note = { text: string; revision: string };
 
-export type Workspace = { root: string; name: string; entries: Entry[]; session?: WorkspaceSession | null };
+export type Workspace = { jobId?:string; root: string; name: string; entries: Entry[]; session?: WorkspaceSession | null };
 
 export type SaveResult = { ok: true; note: Note } | { ok: false; current: Note | null };
 
@@ -136,10 +136,15 @@ export interface DesktopApi extends DraftApi {
   onTrayAction(cb:(cmd:TrayCommand)=>void):()=>void;
   mcp(request:import('./mcp.ts').Request):Promise<import('./mcp.ts').State>;
   reportEditing(root:string,paths:string[]):Promise<void>;
+  background:(id:string,version:number,action?:import('./background.ts').Action)=>Promise<import('./background.ts').Snapshot|null>;
+  prioritize:(folder:string)=>Promise<void>;
+  cancelSearch:()=>Promise<void>;
   onIndexChanged:(cb:(root:string)=>void)=>()=>void;
   onVaultSaved:(cb:(root:string)=>void)=>()=>void;
   sync:(root:string,request:import('./sync.ts').SyncRequest)=>Promise<import('./sync.ts').SyncReply>;
   readPasteText():Promise<string>;
+  updateCommand(cmd:import('./update.ts').Command,prefs?:Partial<import('./update.ts').Preferences>):Promise<import('./update.ts').Status>;
+  onUpdate(callback:(state:import('./update.ts').Status)=>void):()=>void;
   about():Promise<import('./release.ts').Info>;
   updateInfo(url:string):Promise<import('./release.ts').Latest>;
   verifyFile(digest:string):Promise<boolean|null>;
@@ -154,9 +159,15 @@ export interface DesktopApi extends DraftApi {
   cloneVault(remote:string):Promise<Workspace|null>;
   backups(root:string,input:import('./history.ts').BackupAction):Promise<import('./history.ts').BackupResult>;
   batchTasks(root:string,items:TaskAnchor[],op:BatchTaskOp,token?:string):Promise<BatchTaskResult>;
+  closeLibrary(id:string,remove:boolean):Promise<void>;
+  libraryFolder(id:string,cache?:boolean):Promise<void>;
+  indexPrefs(id:string,value?:import('./scan-rules.ts').Preferences):Promise<import('./scan-rules.ts').Preferences>;
+  orphanCaches():Promise<{id:string;bytes:number}[]>;
+  clearIndex(id:string):Promise<void>;
+  unavailableLibraries():Promise<string[]>;
   openRecent(target:string):Promise<Workspace>;
   recentVaults(remove?:string):Promise<string[]>;
-  query(q:string,t:string,f:string,d:string,n:number):Promise<{items:SearchResult[];total:number}>;
+  query(q:string,t:string,f:string,d:string,n:number,sort?:string):Promise<{items:SearchResult[];total:number}>;
   onPaneClose(fn:(id:string)=>void):()=>void;
   dropPane(id:string): Promise<void>;
   reservePane(root:string): Promise<string>;

@@ -17,14 +17,16 @@ try {
   await settings.getByText('第三方组件许可',{exact:true}).click();
   await settings.locator('pre').filter({hasText:'Copyright (c) 2026 Nodable'}).first().waitFor();
   await settings.getByText('第三方组件许可',{exact:true}).click();
-  await f.button('检查更新', settings).click();
-  await settings.getByText(/未配置发布源/).waitFor();
+  await f.button('检查更新',settings).waitFor();
+  await f.button('更新方式',settings).click();
+  await settings.getByRole('option',{name:'手动更新'}).click();
+  await settings.getByText('仅在你点击检查更新时访问 GitHub。').waitFor();
   await f.button('取消', settings).click();
   await f.edit('候选程序离线启动');
   await p.keyboard.press('Control+s');
   await p.waitForFunction(() => !document.querySelector('.note-label .dirty-dot'));
   assert.ok((await f.read('查询优化')).includes('候选程序离线启动'));
-  console.log(version, '离线启动、关于、未配置更新源与保存通过');
+  console.log(version, '离线启动、关于、更新设置与保存通过');
 } finally {
   await f.finish();
 }

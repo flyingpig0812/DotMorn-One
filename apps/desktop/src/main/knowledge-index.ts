@@ -6,11 +6,12 @@ import type { Vault } from './vault.ts';
 
 const scanConcurrency = 8;
 
-type IndexedNote = NoteChoice & {
+export type IndexedNote = NoteChoice & {
   inbox: boolean;
   text: string;
   folded: string;
   stamp?: string;
+  cached?:boolean;
   revision: string;
   tags: string[];
   links: ReturnType<typeof extractKnowledge>['links'];
@@ -18,7 +19,7 @@ type IndexedNote = NoteChoice & {
   noteProperty: NoteProperty;
 };
 
-function parse(path: string, note: Note, stamp?: string): IndexedNote {
+export function parse(path: string, note: Note, stamp?: string): IndexedNote {
   const title = noteTitle(path);
   const extracted = extractKnowledge(note.text);
   const prop = extractNoteProperties(path, title, note.text);
@@ -32,7 +33,7 @@ function parse(path: string, note: Note, stamp?: string): IndexedNote {
 }
 
 function matchingSnippet(item: IndexedNote, keyword: string) {
-  const position = keyword ? item.folded.indexOf(keyword) : -1;
+  const position = keyword ? (item.folded||searchText(item.text)).indexOf(keyword) : -1;
   const start = Math.max(0, position - 28);
   const end = start + 120;
   const text = item.text.slice(start, end).replace(/\s+/g, ' ').trim();
@@ -53,6 +54,29 @@ export class KnowledgeIndex {
   private cachedProperties: NoteProperty[] | null = null;
   private closed = false;
   private ready = false;
+  mirror?:(changes:[string,IndexedNote|null][])=>void;
+  values(){return this.docs.values()}
+  private touched=new Set<string>();
+  private staging=false;
+  begin(){
+    this.generation++;this.staging=true;this.touched.clear();this.signal();
+  }
+  receive(changes:[string,IndexedNote|null][]){
+    for(const [key,value] of changes)if(value)this.docs.set(key,value);else this.docs.delete(key);
+    if(changes.length){this.mirror?.(changes);this.changed()}
+  }
+  append(notes:IndexedNote[]){
+    if(!this.staging||this.closed)return;
+    if(this.mirror)for(const note of notes)note.folded='';
+    this.receive(notes.filter(n=>!this.touched.has(n.path)).map(n=>[n.path,n]));
+  }
+  finish(seen:Set<string>,skipped:number){
+    if(this.closed||!this.staging)return;
+    this.receive([...this.docs.keys()].filter(p=>!seen.has(p)&&!this.touched.has(p)).map(p=>[p,null]));
+    this.skipped=skipped;this.staging=false;this.ready=true;this.touched.clear();this.changed();
+  }
+  abandon(){this.staging=false;this.touched.clear();this.signal()}
+
 
   constructor(vault: Vault, privateNotify?: () => void) {
     this.vault = vault;
@@ -61,8 +85,15 @@ export class KnowledgeIndex {
 
   private notify?: () => void;
   private queued = false;
+  private pulse?:NodeJS.Timeout;
+  private lastPulse=0;
   private signal() {
-    if (!this.notify || this.queued) return;
+    if (!this.notify || this.queued || this.closed) return;
+    if(this.staging&&Date.now()-this.lastPulse<250){
+      this.pulse??=setTimeout(()=>{this.pulse=undefined;this.signal()},250);
+      return;
+    }
+    clearTimeout(this.pulse);this.pulse=undefined;this.lastPulse=Date.now();
     this.queued = true;
     queueMicrotask(() => {
       this.queued = false;
@@ -71,16 +102,21 @@ export class KnowledgeIndex {
   }
 
   async refreshFile(path:string) {
-    if (this.closed || !this.ready || !/\.md$/i.test(path) || isTemplate(path)) return;
+    if (this.closed || !/\.md$/i.test(path) || isTemplate(path)) return;
     const existing=this.docs.get(path);
     const {note,stamp}=await this.vault.indexFile(path,existing?.stamp);
     if (this.closed || this.docs.get(path)!==existing || !note) return;
-    if (existing?.revision===note.revision) { existing.stamp=stamp; return; }
+    if (existing?.revision===note.revision&&!existing.cached) { existing.stamp=stamp; return; }
     this.record(path,note);
+    const current=this.docs.get(path);
+    if(current){current.stamp=stamp;this.mirror?.([[path,current]])}
   }
 
+  reset(){
+    this.generation++;this.staging=false;this.ready=false;this.touched.clear();this.docs.clear();this.changed();
+  }
   close() {
-    this.closed = true;
+    clearTimeout(this.pulse);this.closed = true;
   }
 
   private changed() {
@@ -93,7 +129,7 @@ export class KnowledgeIndex {
   }
 
   record(path: string, note: Note) {
-    if (!/\.md$/i.test(path) || isTemplate(path)) return;
+    if (!/\.md$/i.test(path) || isTemplate(path)||this.vault.exclude?.(path,true)) return;
     this.generation++;
     try {
       this.docs.set(path, parse(path, note));
@@ -101,12 +137,16 @@ export class KnowledgeIndex {
       // 笔记已经写入磁盘。解析失败时移除旧结果，由后台扫描重新检查。
       this.docs.delete(path);
     }
+    if(this.staging)this.touched.add(path);
+    this.mirror?.([[path,this.docs.get(path)??null]]);
     this.changed();
   }
 
   remove(path: string) {
     // 取消任何正在读取旧文件列表的扫描，避免刚移除的记录被写回索引。
     this.generation++;
+    if(this.staging)this.touched.add(path);
+    this.mirror?.([[path,null]]);
     if (this.docs.delete(path)) this.changed();
   }
 
@@ -174,7 +214,7 @@ export class KnowledgeIndex {
             continue;
           }
           if (note) {
-            if (existing?.revision === note.revision) {
+            if (existing?.revision === note.revision&&!existing.cached) {
               scanned.set(path, { ...existing, stamp });
             } else {
               scanned.set(path, parse(path, note, stamp));
@@ -196,10 +236,15 @@ export class KnowledgeIndex {
     }
     if (changed || next.size !== this.docs.size || skipped !== this.skipped ||
         [...this.docs.keys()].some((file) => !next.has(file))) this.changed();
+    const delta:[string,IndexedNote|null][]=[];
+    for(const [key,value] of next)if(this.docs.get(key)?.revision!==value.revision)delta.push([key,value]);
+    for(const key of this.docs.keys())if(!next.has(key))delta.push([key,null]);
+    if(delta.length)this.mirror?.(delta);
+    if(this.staging)for(const [p] of delta)this.touched.add(p);
     this.docs = next;
     this.skipped = skipped;
     if(!this.ready)this.signal();
-    this.ready = true;
+    if(!this.staging)this.ready = true;
   }
 
   state(): IndexState {
@@ -223,7 +268,7 @@ export class KnowledgeIndex {
         if(doc.inbox)this.activeInbox++;
       }
     }
-    return { root: this.vault.root, revision: this.revision, indexing: !this.ready, skipped: this.skipped,
+    return { root: this.vault.root, revision: this.revision, indexing: !this.ready||this.staging, skipped: this.skipped,
       tags: this.cachedTags, inboxTaskCount:this.activeInbox,activeTaskCount: this.cachedActiveTaskCount };
   }
 
@@ -231,27 +276,31 @@ export class KnowledgeIndex {
     return this.query(query,tag,'全部','',80).items;
   }
 
-  query(query:string,tag:string,scope:string,dir:string,limit:number) {
+  query(query:string,tag:string,scope:string,dir:string,limit:number,cancelled=()=>false,hits?:Map<string,string>,sort="相关性",hydrate=(item:IndexedNote)=>item) {
     const keyword = searchText(query.trim());
     const filters=tag.normalize('NFC').toLowerCase().split(/[\s,，#]+/).filter(Boolean);
     const prefix=searchText(dir.trim().replace(/\\/g,'/').replace(/\/+$/,''));
     const matches: Array<{ item: IndexedNote; score: number }> = [];
     for (const item of this.docs.values()) {
+      if(cancelled())return {items:[],total:0};
       if (item.inbox) continue;
       if (!filters.every(filter=>item.tags.some(v=>v.toLowerCase()===filter)))continue;
       if(prefix&&!searchText(item.path).startsWith(prefix+'/'))continue;
       const title = searchText(item.title);
       const path = searchText(item.path);
-      const score = !keyword?0:scope==='正文'?(item.folded.includes(keyword)?4:-1):scope==='路径'?(path.includes(keyword)?3:-1):
+      const body=()=>item.cached&&hits?hits.get(item.path)===item.stamp:
+        (item.folded||searchText(hydrate(item).text)).includes(keyword);
+      const score = !keyword?0:scope==='正文'?(body()?4:-1):scope==='路径'?(path.includes(keyword)?3:-1):
         scope==='标题'?(title.includes(keyword)?0:-1):title === keyword ? 0 : title.startsWith(keyword) ? 1
-        : title.includes(keyword) ? 2 : path.includes(keyword) ? 3 : item.folded.includes(keyword) ? 4 : -1;
+        : title.includes(keyword) ? 2 : path.includes(keyword) ? 3 : body() ? 4 : -1;
       if (score >= 0) matches.push({ item, score });
     }
-    const items=matches.sort((a, b) => a.score - b.score || a.item.path.localeCompare(b.item.path, 'zh-CN'))
-      .slice(0, Math.min(100000,Math.max(1,limit))).map(({item,score})=>({
+    const mtime=(n:IndexedNote)=>Number(n.stamp?.split(':')[1]??0);
+    const items=matches.sort((a, b) => cancelled()?0:(sort==='修改时间'?mtime(b.item)-mtime(a.item):sort==='相关性'?a.score-b.score:0)||a.item.path.localeCompare(b.item.path, 'zh-CN'))
+      .slice(0, Math.min(100000,Math.max(1,limit))).map(({item,score})=>{if(cancelled())throw Error("取消");item=hydrate(item);return ({
         path:item.path,title:item.title,snippet:matchingSnippet(item,keyword),
         ...(score===4?{line:item.text.split(/\r?\n/).findIndex(l=>searchText(l).includes(keyword))+1}:{})
-      }));
+      })});
     return {items,total:matches.length};
   }
 

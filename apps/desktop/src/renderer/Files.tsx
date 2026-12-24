@@ -91,9 +91,9 @@ export function FileTree(props: Props) {
     const children=f.children&&search(f.children);
     return f.name.toLowerCase().includes(q.trim().toLowerCase())?[f]:children?.length?[{...f,children}]:[]
   })}
-  const tree=q?search(sorted):sorted;
+  const tree=useMemo(()=>q?search(sorted):sorted,[q,sorted]);
   function flatten(list:Entry[],all=false):Entry[]{return list.flatMap(f=>[f,...f.children&&(q||all||!folded.has(f.path))?flatten(f.children,all):[]])}
-  const flat=flatten(tree),all=flatten(entries,true);
+  const flat=useMemo(()=>flatten(tree),[tree,folded,q]),all=useMemo(()=>flatten(entries,true),[entries]);
   const picked=multi.filter(p=>all.some(f=>f.path===p)&&!multi.some(b=>b!==p&&under(p,b)));
   const anchor=useRef('');
   function choose(p:string,ctrl:boolean,shift:boolean){
@@ -104,7 +104,7 @@ export function FileTree(props: Props) {
     if(ctrl){pick(multi.includes(p)?multi.filter(f=>f!==p):[...multi,p]);return true}
     pick([]);return false;
   }
-  const state={multi,choose,folded:q?new Set<string>():folded,over,drop,drag,toggle:(p:string)=>setFolds(folded.has(p)?folds.filter(i=>i!==p):[...folds,p])};
+  const state={multi,choose,folded:q?new Set<string>():folded,over,drop,drag,toggle:(p:string)=>{if(folded.has(p))void window.desktop.prioritize(p);setFolds(folded.has(p)?folds.filter(i=>i!==p):[...folds,p])}};
   return <div className={'file-scroll'+(over===''?' file-drop-root':'')} onContextMenu={e=>{
     if (e.defaultPrevented || (e.target as Element).closest('input,select')) return;
     e.preventDefault();setPoint({x:e.clientX,y:e.clientY});
@@ -136,7 +136,10 @@ function Slice({options,first}:{options:RowsProps;first:boolean}) {
   const [visible,set]=useState(first);
   const [focused,retain]=useState(false);
   const {entries,active,action}=options;
-  const selected=entries.some(e=>e.path===active || (action&&'entry' in action&&action.entry.path===e.path));
+  function rows(items:Entry[]):number{
+    return items.reduce((sum,e)=>sum+1+(e.children&&!options.state.folded.has(e.path)?rows(e.children):0),0);
+  }
+  const selected=entries.some(e=>e.path===active || (e.children&&(active?.startsWith(e.path+'/')||options.creating?.parent===e.path||options.creating?.parent.startsWith(e.path+'/'))) || (action&&'entry' in action&&action.entry.path===e.path));
   useLayoutEffect(()=>{
     const el=node.current!;
     const observer=new IntersectionObserver(([entry])=>set(entry.isIntersecting),{
@@ -144,7 +147,7 @@ function Slice({options,first}:{options:RowsProps;first:boolean}) {
     });
     observer.observe(el);return ()=>observer.disconnect()
   },[]);
-  return <li ref={node} onFocusCapture={()=>retain(true)} onBlurCapture={e=>{if(!e.currentTarget.contains(e.relatedTarget))retain(false)}} style={{minHeight:'calc('+entries.length+' * var(--row-height,34px))'}}>{(visible||selected||focused)&&<Rows {...options}/>}</li>
+  return <li ref={node} onFocusCapture={()=>retain(true)} onBlurCapture={e=>{if(!e.currentTarget.contains(e.relatedTarget))retain(false)}} style={{minHeight:'calc('+rows(entries)+' * var(--row-height,34px))'}}>{(visible||selected||focused)&&<Rows {...options}/>}</li>
 }
 
 function Rows({entries,depth,state,...props}:RowsProps) {
@@ -155,7 +158,7 @@ function Rows({entries,depth,state,...props}:RowsProps) {
     restoreRow.current?.querySelector<HTMLButtonElement>('.file-row')?.focus({ preventScroll: true });
     restoreRow.current = null;
   }, [action]);
-  if(entries.length>300 && entries.every(e=>!e.children)){
+  if(entries.length>300){
     return <ul className="files">{Array.from({length:Math.ceil(entries.length/60)},(_,i)=>
       <Slice key={i} first={i===0} options={{...props,entries:entries.slice(i*60,i*60+60),depth,state}}/>)}</ul>
   }

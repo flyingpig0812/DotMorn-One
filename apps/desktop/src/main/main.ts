@@ -1,5 +1,11 @@
 import {manager,prepareMcp} from '../mcp/manager.ts';
 import {exclusive,directory,write} from '../mcp/common.ts';
+import {Updates} from './update-manager.ts';
+import {packageKind,prepareHelper,confirmStartup} from './update-install.ts';
+import {Notification as UpdateNotification} from 'electron';
+declare const DOTTASK_UPDATE_PUBLIC_KEY:string;
+let updates:Updates;
+let updating=false;
 import {checkRelease,verifyArtifact,preserveProfile} from './updates.ts';
 import {clearTransfer,share} from './share.ts';
 import {sanitize} from './workspace-session.ts';
@@ -75,6 +81,11 @@ function dropPane(id:string) {
   auxiliary.delete(id);
   if (pane?.child && !pane.child.isDestroyed()) pane.child.destroy();
 }
+import {applyRules,loadPrefs,storePrefs} from './index-settings.ts';
+import {preferences} from '../shared/scan-rules.ts';
+import {cachePath,clearCache,orphanCaches} from './index-cache.ts';
+import {LibraryJobs} from './background.ts';
+let jobs:LibraryJobs|undefined;
 let vault: Vault | null = null;
 let knowledge: KnowledgeIndex | null = null;
 let taskReminders: TaskReminders | null = null;
@@ -173,7 +184,7 @@ function getVault() {
 }
 
 function mutate<T>(action: () => Promise<T>) {
-  const result = mutation.then(()=>exclusive(app.getPath('userData'),action));
+  const result = mutation.then(()=>{if(updating)throw Error('正在更新');return exclusive(app.getPath('userData'),action)});
   mutation = result.then(() => undefined, () => undefined);
   return result;
 }
@@ -221,6 +232,9 @@ async function recentVaults():Promise<string[]>{
 }
 async function openVault(root: string) {
   const next = await Vault.open(root);
+  if(!path.relative(next.root,app.getPath('userData')))throw Error('请勿将应用数据目录作为笔记库。');
+  const prefs=await loadPrefs(app.getPath('userData'),next.root);
+  applyRules(app.getPath('userData'),next,prefs);
   next.chooseInbox=async paths=>{
     const {response}=await dialog.showMessageBox(window!,{
       type:'question',title:'选择任务收件箱',message:'检测到两个托管收件箱',
@@ -229,26 +243,16 @@ async function openVault(root: string) {
     });
     return paths[response]??'';
   };
-  const entries = await next.list();
+  const probe=await fs.opendir(next.root);
+  await probe.close();
+  const session=await loadSession(app.getPath('userData'),next.root);
   const archive=await new History(next,app.getPath('userData')).init();
   const config = path.join(app.getPath('userData'), 'workspace.json');
   await fs.mkdir(path.dirname(config), { recursive: true });
-  await fs.writeFile(config + '.tmp', JSON.stringify({ root: next.root }), 'utf8');
-  await fs.rename(config + '.tmp', config);
   const reminders = taskReminders?.root === next.root
     ? taskReminders : await TaskReminders.open(app.getPath('userData'), next.root);
-  stopTaskWatch?.();
-  knowledge?.close();
-  // 切库时先让渲染进程卸载旧编辑器，再释放宿主窗口。
-  clearTransfer();
-  syncManager?.stop();
-  vault = next;
-  history=archive;
-  await history.automatic().catch(()=>{});
-  files = new FileManagement(next, app.getPath('userData'));
-  drafts = new DraftStore(next, app.getPath('userData'));
-  const store=drafts;
-  syncManager=await new SyncManager({vault:next,history:archive,secure:safeStorage,profile:app.getPath('userData'),
+  const store=new DraftStore(next, app.getPath('userData'));
+  const manager=await new SyncManager({vault:next,history:archive,secure:safeStorage,profile:app.getPath('userData'),
     current:()=>vault===next,mutate,
     drafts:async()=>{
       const list=await store.list();
@@ -257,35 +261,49 @@ async function openVault(root: string) {
     },
     refresh:async()=>{if(vault===next&&knowledge)await knowledge.refreshChangedFiles(await next.list())}
   }).init();
+  try{
+    await fs.writeFile(config + '.tmp', JSON.stringify({ root: next.root }), 'utf8');
+    await fs.rename(config + '.tmp', config);
+  }catch(e){manager.stop();throw e}
+  stopTaskWatch?.();await jobs?.close();clearTransfer();syncManager?.stop();
+  vault=next;history=archive;files=new FileManagement(next,app.getPath('userData'));
+  drafts=store;syncManager=manager;
   draftNotice = '';
   const index = new KnowledgeIndex(next,()=>{
     if(knowledge===index && window && !window.isDestroyed()) window.webContents.send('knowledge:changed',next.root);
   });
   // 文件事件仅用于加速刷新，原有扫描继续覆盖漏报、删除和重命名。
   const pending=new Map<string,ReturnType<typeof setTimeout>>();
+  const current=jobs=new LibraryJobs(next.root,app.getPath('userData'),index,archive,requestTaskReminderCheck);
+  current.prefs=prefs;
   try {
-    const watcher=watch(next.root,{recursive:true,persistent:false},(_,name)=>{
+    const watcher=watch(next.root,{recursive:true,persistent:false},(event,name)=>{
+      if(!current.prefs.automatic||current.cancelled||knowledge!==index)return;
+      if(name&&next.exclude?.(name.replaceAll('\\','/')))return;
+      if(name?.split(/[\\/]/).some(part=>part.startsWith('.')))return;
+      if(knowledge===index&&(event==="rename"||!name||pending.size>256))current.changed();
       if(!name || !/\.md$/i.test(name) || knowledge!==index || pending.size>256)return;
       const file=name.replaceAll('\\','/');
       if(file.split('/').some(segment=>segment.startsWith('.')))return;
       clearTimeout(pending.get(file));
       pending.set(file,setTimeout(()=>{
         pending.delete(file);
-        if(knowledge===index)void index.refreshFile(file).catch(()=>{});
+        if(knowledge===index&&!current.cancelled&&current.prefs.automatic){
+          void index.refreshFile(file).catch(()=>current.changed());
+          if(current.prefs.persistent)current.changed();
+        }
       },90));
     });
-    watcher.on('error',()=>watcher.close());
+    watcher.on('error',()=>{watcher.close();current.changed()});
     stopTaskWatch=()=>{watcher.close();pending.forEach(clearTimeout);pending.clear()};
   } catch { stopTaskWatch=undefined; }
   knowledge = index;
   taskReminders = reminders;
-  void index.refresh(entries).then(() => {
-    if (knowledge === index) requestTaskReminderCheck();
-  });
-  const recent=await recentVaults();
+  current.start();
+  const recent=await recentVaults().catch(()=>[] as string[]);
   await fs.writeFile(recentFile(),JSON.stringify([next.root,...recent.filter(p=>p!==next.root)].slice(0,15))).catch(()=>{});
-  const session = await loadSession(app.getPath('userData'), next.root, entries);
-  return { root: next.root, name: path.basename(next.root) || next.root, entries, session };
+
+  return { root: next.root, name: path.basename(next.root) || next.root, entries:[], session,jobId:current.id };
 }
 
 let stopTaskWatch: (()=>void)|undefined;
@@ -374,8 +392,66 @@ function registerHandlers() {
   });
   handle('work:reservePane', (root:string)=>{checkedVault(root); const id=randomUUID();auxiliary.set(id,{root});return id});
   handle('work:dropPane', dropPane);
-  handle('work:query', (q:string,t:string,f:string,d:string,n:number)=>knowledge!.query(q,t,f,d,n));
+  handle('library:jobs',(id,version,action)=>{
+    if(!jobs||id&&id!==jobs.id)return null;
+    if(action&&jobs.id===id)jobs.control(action);
+    return jobs.snapshot(version);
+  });
+  handle('library:prioritize',folder=>jobs?.prioritize(folder));
+  handle('library:cancel',()=>jobs?.search.cancel());
+  handle('work:query', (q:string,t:string,f:string,d:string,n:number,sort?:string)=>jobs!.search.query([q,t,f,d,n,sort]));
+  const activeJob=(id:string)=>{
+    if(!jobs||jobs.id!==id||jobs.root!==getVault().root)throw Error('当前笔记库已切换。');
+    return jobs;
+  };
+  handle('work:closeLibrary',(id:string,remove:boolean)=>mutate(async()=>{
+    const current=activeJob(id);
+    if(syncManager?.busy)throw Error('同步正在执行，请在完成后关闭。');
+    const config=path.join(app.getPath('userData'),'workspace.json');
+    await write(config,{});
+    try{
+      if(remove)await write(recentFile(),(await recentVaults()).filter(v=>v!==current.root));
+    }catch(e){await write(config,{root:current.root});throw e}
+    stopTaskWatch?.();stopTaskWatch=undefined;
+    jobs=undefined;taskReminders=null;knowledge=null;files=null;vault=null;
+    syncManager?.stop();syncManager=undefined;clearTransfer();
+    for(const key of auxiliary.keys())dropPane(key);
+    await current.close();
+    // These handles must be accessed through checkedVault while a library is open.
+    history=undefined!;drafts=undefined!;draftNotice='';
+  }));
+  handle('work:unavailable',async()=>{
+    const result:string[]=[];
+    for(const p of await recentVaults())if(!await fs.stat(p).then(s=>s.isDirectory()).catch(()=>false))result.push(p);
+    return result;
+  });
+  handle('work:libraryFolder',async(id:string,index:boolean)=>{
+    const j=activeJob(id);
+    const folder=index?path.dirname(cachePath(app.getPath('userData'),j.root)):j.root;
+    if(await fs.realpath(folder)!==folder)throw Error('目录不可用');
+    if(await shell.openPath(folder))throw Error('无法打开目录');
+  });
+  handle('work:indexPrefs',(id:string,input?:unknown)=>mutate(async()=>{
+    const job=activeJob(id),profile=app.getPath('userData');
+    if(!input)return job.prefs;
+    const prefs=preferences(input);
+    if(JSON.stringify(prefs)!==JSON.stringify(job.prefs)){
+      await storePrefs(profile,job.root,prefs);
+      await job.reset(prefs);
+      applyRules(profile,getVault(),prefs);
+      job.start();
+    }
+    return prefs;
+  }));
+  handle('work:orphanCaches',async()=>orphanCaches(app.getPath('userData'),[...await recentVaults(),...(vault?[vault.root]:[])]));
+  handle('work:clearIndex',(id:string)=>mutate(async()=>{
+    const job=activeJob(id);
+    await job.reset(job.prefs);
+    try{clearCache(app.getPath('userData'),job.root)}
+    finally{job.start(false,false,true)}
+  }));
   handle('work:recentVaults', (remove?:string)=>mutate(async()=>{
+    if(remove&&vault?.root===remove)throw Error('请关闭当前笔记库后再移除。');
     const list=(await recentVaults()).filter(v=>v!==remove);
     if(remove)await fs.writeFile(recentFile(),JSON.stringify(list));
     return list;
@@ -465,7 +541,7 @@ function registerHandlers() {
     const target = getVault();
     const index = knowledge!;
     const entries = await target.list();
-    void index.refresh(entries);
+    if(target===vault&&index===knowledge&&jobs&&!jobs.active&&!jobs.cancelled&&jobs.prefs.automatic)void index.refresh(entries);
     return entries;
   });
   handle('vault:read', (relative: string) => getVault().read(relative));
@@ -819,7 +895,7 @@ function registerHandlers() {
     if (typeof query !== 'string' || typeof tag !== 'string' || query.length > 256 || tag.length > 512) {
       throw new Error('搜索条件无效。');
     }
-    return knowledge!.search(query, tag);
+    return jobs!.search.query([query,tag,'全部','',80],false).then(r=>r.items);
   });
   handle('knowledge:backlinks', (relative: string) => {
     getVault();
@@ -865,6 +941,30 @@ function registerHandlers() {
        chrome:process.versions.chrome,node:process.versions.node,profile:app.getPath('userData'),program:programPath(),
        upgrade:profileStatus,pending:!!(d&&(d.damaged||d.notice||d.items.length))};
   }));
+  handle('updates:command',async(cmd,prefs)=>{
+    if(cmd==='status')void confirmStartup(app.getPath('userData'),app.getVersion()).catch(()=>{});
+    if(cmd!=='install')return updates.command(cmd,prefs);
+    if(!window?.isVisible()||window.isMinimized()||!window.isFocused())throw Error('请在主窗口确认安装');
+    await mutate(async()=>{
+      await updates.install(async(state,file)=>{
+        const d=vault?await drafts.list():null;
+        if(d&&(d.damaged||d.notice||d.items.length))throw Error('仍有待处理草稿，请先处理后重试');
+        if(syncManager?.busy||syncManager?.blocked||jobs?.active)throw Error('后台工作尚未结束，请稍后安装');
+        await themeWrite;
+        const profile=app.getPath('userData');
+        if(state.prefs.backup)await preserveProfile(profile,app.getVersion(),programPath(),true);
+        const launch=await prepareHelper(profile,programPath(),state,file);
+        return async()=>{await launch();updating=true};
+      });
+    });
+    if(updating&&window){
+      syncManager?.stop();stopTaskWatch?.();await jobs?.close();
+      canClose=true;
+      for(const id of auxiliary.keys())dropPane(id);
+      window.close();
+    }
+    return updates.state;
+  });
   handle('about:check',(url:string)=>checkRelease(url,app.getVersion()));
   handle('about:verify',async(digest:string)=>{
     const chosen=await dialog.showOpenDialog(window!,{title:'选择需要校验的安装包或 ZIP',properties:['openFile'],filters:[{name:'DotTask',extensions:['exe','zip']}]});
@@ -926,6 +1026,17 @@ if (!app.requestSingleInstanceLock()) {
     quickAddSettings = await loadQuickAddSettings();
     applyQuickAddShortcut();
     await prepareMcp(app.getPath('userData')).catch(()=>console.warn('MCP 组件更新失败，请关闭客户端后在设置中测试服务。'));
+    const kind=await packageKind(app.isPackaged,process.execPath,programPath());
+    updates=new Updates(app.getPath('userData'),app.getVersion(),kind,DOTTASK_UPDATE_PUBLIC_KEY,state=>{
+      if(!window||window.isDestroyed())return;
+      window.webContents.send('updates:status',state);
+      if(tray)tray.updateVersion=['ready','deferred'].includes(state.stage)?state.release?.version:undefined;
+      if(state.stage==='ready'&&(!window.isVisible()||window.isMinimized())&&UpdateNotification.isSupported()){
+        const notice=new UpdateNotification({title:'DotTask 更新已就绪',body:'打开应用确认是否安装 v'+state.release?.version});
+        notice.on('click',()=>tray?.restore());notice.show();
+      }
+    });
+    await updates.init().catch(()=>{updates.state.prefs.mode='manual';updates.state.stage='failed';updates.state.message='更新配置读取失败，请检查应用目录权限'});
     registerHandlers();
     Menu.setApplicationMenu(null);
     try{const raw=JSON.parse(await fs.readFile(framesFile(),'utf8'));if(raw&&typeof raw==='object'&&!Array.isArray(raw))frames=raw}catch{}
@@ -952,7 +1063,10 @@ if (!app.requestSingleInstanceLock()) {
       const date=new Date(now.getTime()-now.getTimezoneOffset()*60000).toISOString().slice(0,10);
       return {root:vault?.root||'',theme,counts:knowledge?.taskDeadlineCounts(date)};
     },requestExit);
+    if(updates.state.stage==='ready')tray.updateVersion=updates.state.release?.version;
     if(!tray.quiet)window.show();
+    app.once('will-quit',()=>{void updates.close()});
+    app.once('will-quit',()=>jobs?.close());
     app.on('before-quit',event=>{
       if(!canClose&&window&&!window.isDestroyed()&&!window.webContents.isCrashed()){
         event.preventDefault();tray?.quit();
@@ -1004,7 +1118,8 @@ if (!app.requestSingleInstanceLock()) {
       if (!window || event.sender !== window.webContents || event.senderFrame !== window.webContents.mainFrame) return;
       syncManager?.stop();
       const closing = window;
-      void Promise.all([themeWrite,mutation]).then(() => {
+      void Promise.all([themeWrite,mutation]).then(async () => {
+        stopTaskWatch?.();await jobs?.close();
         if (closing.isDestroyed()) return;
         canClose = true;
         for(const id of auxiliary.keys())dropPane(id);
@@ -1012,7 +1127,7 @@ if (!app.requestSingleInstanceLock()) {
       });
     });
     const reminderTimer = setInterval(()=>{tray?.refresh();requestTaskReminderCheck()}, 15000);
-    const automatic=()=>{if(vault)void mutate(()=>history.automatic()).catch(()=>{})};
+    const automatic=()=>{const target=vault;if(target&&!jobs?.active)void mutate(async()=>{if(vault===target)await history.automatic()}).catch(()=>{})};
     const backupTimer=setInterval(automatic,30*60*1000);
     const resume=()=>{if(window&&!window.isDestroyed())window.webContents.send('window:resume')};
     powerMonitor.on('resume',resume);
@@ -1027,6 +1142,7 @@ if (!app.requestSingleInstanceLock()) {
       globalShortcut.unregisterAll();
     });
     await window.loadFile(path.join(__dirname, '..', 'index.html'));
+    updates.start();
   }).catch((error) => {
     dialog.showErrorBox('DotTask 无法启动', String(error));
     app.exit(1);

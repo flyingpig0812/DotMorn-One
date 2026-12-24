@@ -15,7 +15,13 @@ async function start() {
   const {App}=await import('./App.tsx');
   const initialTheme = await window.desktop.getTheme().catch(() => 'dark' as const);
   applyTheme(initialTheme);
-  createRoot(document.getElementById('root')!).render(<App initialTheme={initialTheme} />);
+  const root=createRoot(document.getElementById('root')!);
+  let key=0;
+  root.render(<App key={key} initialTheme={initialTheme}/>);
+  window.addEventListener('library-closed',async()=>{
+    const theme=await window.desktop.getTheme().catch(()=>initialTheme);
+    root.render(<App key={++key} initialTheme={theme}/>);
+  });
 }
 
 void start();

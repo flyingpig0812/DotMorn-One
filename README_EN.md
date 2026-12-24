@@ -67,7 +67,13 @@ To capture a task without writing a note, open **任务清单 → 收件箱** (T
 
 [User guide](docs/user-guide.md) · [Sync guide](docs/sync-guide.md) · [Changelog](CHANGELOG.md) (in Chinese)
 
+## Large libraries
+
+Browse files while indexing continues. Open the status bar progress indicator to pause, resume, cancel or inspect skipped files. Search and task results can be incomplete during indexing. DotTask automatically creates a local SQLite full-text index containing a copy of note text. No SQL setup is required. You can disable persistent indexing in Settings. Close a library from the lower-left menu to stop background jobs. Removing a recent entry preserves the files. See [index privacy](docs/architecture/sqlite-index.md).
+
 ## Features
+
+Windows users can choose manual or automatic updates in Settings → About & Updates. Installation always requires confirmation. See the [update and release guide (Chinese)](docs/architecture/software-update.md).
 
 ### Editing and tasks in 0.11.0
 
@@ -278,7 +284,7 @@ After `npm run bootstrap`, run these commands from the repository root.
 - [x] Windows tray, three themes and local MCP service.
 - [x] Windows desktop app, Markdown editing, standalone tasks and tasks from notes.
 - [ ] Test mobile editing, folder permissions and conflict recovery. Extract shared business logic.
-- [ ] Evaluate SQLite full-text indexing and test macOS, Linux, Android and iOS.
+- [ ] Test SQLite indexing on macOS, Linux, Android and iOS.
 - [ ] Verify sync across all five platforms and automate releases. Plugin support is a longer-term goal.
 
 [Architecture](docs/architecture.md) · [Platform roadmap and prototype criteria](docs/cross-platform-roadmap.md)

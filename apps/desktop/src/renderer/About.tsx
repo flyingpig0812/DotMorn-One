@@ -1,42 +1,19 @@
+import {UpdateProgress} from './UpdateDialog.tsx';
 import { useEffect, useState } from 'react';
-import { diagnostics, type Info, type Latest } from '../shared/release.ts';
-import { useLocal } from './local.ts';
+import { diagnostics, type Info } from '../shared/release.ts';
+
 export default function About({ dirty }: { dirty: boolean }) {
   const [notices, setNotices] = useState('');
   const [info, show] = useState<Info>(),
-    [target, type] = useState(''),
     [digest, setDigest] = useState(''),
-    [result, set] = useState<Latest>(),
     [message, tell] = useState(''),
     [pending, lock] = useState(false);
-  const [ignored, ignore] = useLocal('ignore-version', '');
   useEffect(() => {
     void window.desktop
       .about()
       .then(show)
       .catch(() => tell('无法读取版本信息，请重新打开设置'));
   }, []);
-  async function check() {
-    lock(true);
-    tell('正在读取指定清单…');
-    set(undefined);
-    try {
-      const data = await window.desktop.updateInfo(target.trim());
-      set(data);
-      setDigest(data.sha256 ?? '');
-      tell(
-        !data.newer
-          ? '该来源未提供更新版本。'
-          : data.version === ignored
-            ? '已忽略版本 ' + ignored
-            : '发现版本 ' + data.version + '。请在可信渠道手动获取，保留原程序。',
-      );
-    } catch (e) {
-      tell((e as Error).message);
-    } finally {
-      lock(false);
-    }
-  }
   function exportDiagnostics() {
     if (!info) return;
     const a = document.createElement('a');
@@ -55,6 +32,7 @@ export default function About({ dirty }: { dirty: boolean }) {
       <p>
         本地 Markdown 笔记与任务管理。支持安装版与便携版。右键标签页可恢复最近关闭的文件，布局管理移至「设置 → 外观与编辑 → 工作区」。
       </p>
+      <UpdateProgress/>
       {info && (
         <>
           <p>
@@ -92,7 +70,7 @@ export default function About({ dirty }: { dirty: boolean }) {
               Electron 和 Chromium 声明。
             </p>
             <p>
-              反馈时请描述操作步骤、预期和实际结果。可导出仅含版本及运行环境的诊断文件。尚未配置公共反馈地址。
+              反馈时请描述操作步骤、预期和实际结果。可导出仅含版本及运行环境的诊断文件。可在 GitHub Issues 提交反馈。
             </p>
           </details>
           <button className="button" onClick={exportDiagnostics}>
@@ -100,37 +78,7 @@ export default function About({ dirty }: { dirty: boolean }) {
           </button>
         </>
       )}
-      <h3>手动检查更新</h3>
-      <p>未预设发布源。仅点击检查时访问下方 HTTPS 地址，地址不保存。此功能只显示版本，不下载、不安装。</p>
-      <input
-        type="url"
-        aria-label="版本清单地址"
-        value={target}
-        placeholder="可信的 HTTPS JSON 清单地址"
-        onChange={(e) => {
-          type(e.target.value);
-          set(undefined);
-          setDigest('');
-          tell('');
-        }}
-      />
-      <div className="dt-row">
-        <button className="button" disabled={pending} onClick={check}>
-          检查更新
-        </button>
-        {result?.newer && (
-          <button
-            className="button"
-            onClick={() => {
-              ignore(result.version === ignored ? '' : result.version);
-              tell('忽略选项已更新');
-            }}
-          >
-            {result.version === ignored ? '取消忽略' : '忽略此版本'}
-          </button>
-        )}
-      </div>
-      <h3>核对安装包或 ZIP</h3>
+      <details><summary>高级选项 · 手动核对安装包或 ZIP</summary>
       <p>请从独立可信渠道核对 SHA-256。内容一致仍需核实发布者。</p>
       <input
         aria-label="SHA-256"
@@ -155,7 +103,7 @@ export default function About({ dirty }: { dirty: boolean }) {
       >
         选择并校验
       </button>
-      <p role="status">{message}</p>
+      <p role="status">{message}</p></details>
     </article>
   );
 }

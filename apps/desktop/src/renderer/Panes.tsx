@@ -106,6 +106,9 @@ export function usePanes(notify:(s:string)=>void,auto:AutoSave) {
     const paths=new Set<string>(),groups:Group[]=[];
     function walk(entries:Workspace['entries']){entries.forEach(n=>n.children?walk(n.children):!n.managed&&paths.add(n.path))}
     walk(ws.entries);
+    if(ws.jobId&&!ws.entries.length)for(const group of stored.groups??[]){
+      if(Array.isArray(group?.paths))for(const p of group.paths)if(typeof p==='string'&&/\.md$/i.test(p))paths.add(p);
+    }
     for(const g of Array.isArray(stored.groups)?stored.groups:[]){
       if(!g || !Array.isArray(g.paths)|| !['window','right','bottom'].includes(g.side))continue;
       try{

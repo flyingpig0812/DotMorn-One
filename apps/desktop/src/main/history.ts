@@ -76,11 +76,12 @@ export class History {
     if(root!==this.prefs.directory)this.prefs={...this.prefs,directory:root,last:0,failure:''};
     await this.persist();
   }
-  async capture(reason:string,paths?:string[],external=false){
+  async capture(reason:string,paths?:string[],external=false,checkpoint?:(count:number,file:string)=>Promise<void>){
     const store=await this.directory(external),files:VersionFile[]=[],excluded:string[]=[],seen=new Set<string>();
     const scope=paths===undefined;
     const stamps=new Map<string,string>();
     const take=async(relative:string)=>{
+      if(checkpoint)await checkpoint(files.length,relative);
       if(seen.has(relative))return;
       seen.add(relative);
       const file=relative?await this.vault.resolve(relative):this.vault.root;
@@ -107,6 +108,7 @@ export class History {
     if(!paths)await take('');
     else for(const item of paths)await take(item);
     for(const [file,stamp] of stamps){
+      if(checkpoint)await checkpoint(files.length,"");
       const info=await fs.lstat(file);
       if([info.size,info.mtimeMs,info.ino].join()!==stamp)throw Error('快照期间文件发生变化，请重试。');
     }
@@ -126,14 +128,14 @@ export class History {
     const record:Snapshot={id,time,reason:'同步前 · 远端版本',files:[{path:relative,hash,bytes:raw.length}],excluded:[]};
     await atomic(path.join(store,id+'.json'),JSON.stringify(record));
   }
-  async automatic(){
+  async automatic(checkpoint?:(count:number,file:string)=>Promise<void>){
     const {auto,last,days}=this.prefs;
     const day=(ms:number)=>{const d=new Date(ms);return Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())};
-    if(auto&&day(Date.now())-day(last)>=days*86400000)await this.backup();
+    if(auto&&day(Date.now())-day(last)>=days*86400000)await this.backup(checkpoint);
   }
-  async backup(){
+  async backup(checkpoint?:(count:number,file:string)=>Promise<void>){
     try{
-      const entry=await this.capture('完整备份',undefined,true);
+      const entry=await this.capture('完整备份',undefined,true,checkpoint);
       this.prefs.last=entry.time;this.prefs.failure='';
     }catch(e){this.prefs.failure=String(e);throw e}
     finally{await this.persist()}
