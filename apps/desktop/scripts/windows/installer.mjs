@@ -36,6 +36,8 @@ const uninstall = [
 const src = String.raw`Unicode true
 !include "MUI2.nsh"
 !define DOTTASK_ID "@APPID@"
+!define MUI_ICON "@ICON@"
+!define MUI_UNICON "@ICON@"
 
 Name "DotTask @VERSION@"
 OutFile "@OUT@"
@@ -110,6 +112,8 @@ ready:
  WriteUninstaller "$INSTDIR\Uninstall.exe"
  IfErrors failed
  IfFileExists "$INSTDIR\.dottask-qa" done
+ System::Call 'shell32::SHChangeNotify(i 0x2000, i 0x5, w "$INSTDIR\DotTask.exe", p 0)'
+ System::Call 'shell32::SHChangeNotify(i 0x2000, i 0x5, w "$INSTDIR\resources\app\dist\desktop\dottask.ico", p 0)'
  WriteRegStr HKCU "##REG##" "DisplayName" "DotTask"
  WriteRegStr HKCU "##REG##" "DisplayVersion" "@VERSION@"
  WriteRegStr HKCU "##REG##" "DisplayIcon" "$INSTDIR\DotTask.exe"
@@ -151,6 +155,7 @@ remove:
 SectionEnd`;
 const script = src
   .replace('@APPID@', windowsAppId)
+  .replaceAll('@ICON@', () => path.join(input, 'resources/app/dist/desktop/dottask.ico'))
   .replace('@SHORTCUT@', () => path.resolve('scripts/windows/taskbar-shortcut.nsh'))
   .replaceAll('##REG##', '$' + '{REG}')
   .replaceAll('@VERSION@', version)

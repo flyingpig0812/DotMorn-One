@@ -1,5 +1,6 @@
 import { app, Notification, shell } from 'electron';
 import { promises as fs } from 'node:fs';
+import { existsSync } from 'node:fs';
 import path from 'node:path';
 import { programPath } from './program-path.ts';
 import type { TaskDeadlineCounts, WindowsTaskNotificationStatus } from '../shared/contracts.ts';
@@ -27,6 +28,36 @@ function isOwned(link: Electron.ShortcutDetails) {
   return link.appUserModelId === appId && link.toastActivatorClsid?.toUpperCase() === activator;
 }
 
+function shortcutIcon() {
+  const target = programPath();
+  const icon = path.join(__dirname, 'dottask.ico');
+  // Portable launches extract resources into a temporary directory.
+  return target === process.execPath && existsSync(icon) ? icon : target;
+}
+
+function matchesIcon(link: Electron.ShortcutDetails) {
+  return link.icon?.toLowerCase() === shortcutIcon().toLowerCase() && link.iconIndex === 0;
+}
+
+export async function refreshShortcutIcons() {
+  if (process.platform !== 'win32' || !app.isPackaged) return;
+  const reminder = shortcutPath();
+  const files = [reminder, path.join(path.dirname(reminder), 'DotTask.lnk'), path.join(app.getPath('desktop'), 'DotTask.lnk')];
+  for (const file of files) {
+    try {
+      const stat = await fs.lstat(file);
+      if (!stat.isFile() || stat.isSymbolicLink()) continue;
+      const link = shell.readShortcutLink(file);
+      if (file === reminder ? !isOwned(link) : link.appUserModelId !== appId) continue;
+      if (link.target.toLowerCase() !== programPath().toLowerCase() || matchesIcon(link)) continue;
+      if (!shell.writeShortcutLink(file, 'update', {target: link.target, icon: shortcutIcon(), iconIndex: 0}))
+        console.warn('DotTask 快捷方式图标更新失败');
+    } catch (error) {
+      if ((error as NodeJS.ErrnoException).code !== 'ENOENT') console.warn('无法检查 DotTask 快捷方式图标');
+    }
+  }
+}
+
 export function taskNotificationStatus(): WindowsTaskNotificationStatus {
   if (!available()) return 'unsupported';
   try {
@@ -49,10 +80,10 @@ export async function configureTaskNotificationShortcut(): Promise<WindowsTaskNo
   if (existing && (!existing.isFile() || existing.isSymbolicLink() || !isOwned(shell.readShortcutLink(file)))) {
     throw new Error('开始菜单中已有同名项，未覆盖。');
   }
-  if (taskNotificationStatus() === 'ready') return 'ready';
+  if (existing && taskNotificationStatus() === 'ready' && matchesIcon(shell.readShortcutLink(file))) return 'ready';
   const target = programPath();
   if (!shell.writeShortcutLink(file, existing ? 'replace' : 'create', {
-    target, icon: target, iconIndex: 0, cwd: path.dirname(target), description: 'DotTask 任务到期提醒', appUserModelId: appId, toastActivatorClsid: activator,
+    target, icon: shortcutIcon(), iconIndex: 0, cwd: path.dirname(target), description: 'DotTask 任务到期提醒', appUserModelId: appId, toastActivatorClsid: activator,
   })) {
     throw new Error('无法在开始菜单写入通知快捷方式。');
   }

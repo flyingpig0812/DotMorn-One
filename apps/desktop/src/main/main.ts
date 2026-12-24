@@ -67,7 +67,7 @@ import type { BaseEditorRequest, BaseEditorResult, BaseManageRequest } from '../
 import { fixBrokenLinks, scanBrokenLinks } from './references.ts';
 import { TaskReminders } from './task-reminders.ts';
 import { configureTaskNotificationShortcut, registerTaskNotificationIdentity, sendTaskDeadlineNotification,
-  sendTestTaskNotification, taskNotificationStatus } from './windows-task-notifications.ts';
+  sendTestTaskNotification, taskNotificationStatus, refreshShortcutIcons } from './windows-task-notifications.ts';
 import { GitService } from './git-service.ts';
 import { loadSession, saveSession } from './workspace-session.ts';
 import { changePropertyViews, loadPropertyViews } from './property-views.ts';
@@ -116,8 +116,15 @@ function configureTaskbar(win: BrowserWindow) {
   win.on('move', refresh);
   win.on('restore', refresh);
   win.on('show', refresh);
-  screen.on('display-metrics-changed', refresh);
-  win.once('closed', () => screen.removeListener('display-metrics-changed', refresh));
+  const reapply = () => { lastDisplay = ''; refresh(); };
+  screen.on('display-metrics-changed', reapply);
+  screen.on('display-added', reapply);
+  screen.on('display-removed', reapply);
+  win.once('closed', () => {
+    screen.removeListener('display-metrics-changed', reapply);
+    screen.removeListener('display-added', reapply);
+    screen.removeListener('display-removed', reapply);
+  });
 }
 registerTaskNotificationIdentity();
 let frames:Record<string,Bounds>={};
@@ -1112,6 +1119,7 @@ if (!app.requestSingleInstanceLock()) {
     tray?.restore();
   });
   app.whenReady().then(async () => {
+    void refreshShortcutIcons().catch(() => console.warn('无法检查 Windows 快捷方式'));
     protocol.handle('dt-media',req=>serveMedia(req,getVault()).catch(()=>new Response(null,{status:404})));
     profileStatus=await preserveProfile(app.getPath('userData'),app.getVersion(),programPath()).catch(()=>'配置副本未完成，请在升级前手动保留整个配置目录。');
     theme = await loadTheme();

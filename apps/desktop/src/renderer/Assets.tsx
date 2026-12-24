@@ -79,7 +79,8 @@ export default function Assets({
       extra += f.size * (f.same.length - 1);
     }
   return (
-    <section className="dt-page">
+    <section className="dt-page att-manager">
+      <div className="att-controls">
       <div className="att-row"><h2>附件管理</h2><button onClick={()=>layout(!grid)}>{grid?'列表':'网格'}</button><button className="button primary" onClick={()=>{
  const input=document.createElement('input');input.type='file';input.multiple=true;
  input.onchange=()=>{if(input.files?.length)void sendFiles(root,'',Array.from(input.files)).then(items=>{reload(n=>n+1);tell('添加 '+items.length+' 个附件')}).catch(e=>tell(e.message))};input.click()
@@ -129,6 +130,10 @@ export default function Assets({
             </details>
           )}
           {message && <p role="alert">{message}</p>}
+        </>
+      )}
+      </div>
+      {data && (
           <div className={grid?"dt-list att-tiles":"dt-list"}>
             {rows.slice(0, limit).map((f) => (
               <div key={f.path}>
@@ -179,9 +184,8 @@ export default function Assets({
                 )}
               </div>
             ))}
+            {limit < rows.length && <button onClick={() => more(limit + 50)}>继续显示</button>}
           </div>
-          {limit < rows.length && <button onClick={() => more(limit + 50)}>继续显示</button>}
-        </>
       )}
     </section>
   );

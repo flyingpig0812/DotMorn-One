@@ -19,11 +19,25 @@ if ($setup[0].Name -eq 'DotTask-0.11.0-win-x64-Setup.exe') {
 Invoke-TestSetup $first "/S /D=$dir"
 if ($first -ne $setup[0].FullName -and (Get-ItemProperty $key).DisplayVersion -ne '0.10.0') { throw 'Unexpected baseline' }
 $shortcut=Join-Path ([Environment]::GetFolderPath('Programs')) 'DotTask.lnk'
+function Assert-DotTaskStartIcon {
+  $link = (New-Object -ComObject WScript.Shell).CreateShortcut($shortcut)
+  $icon = Join-Path $dir 'resources\app\dist\desktop\dottask.ico'
+  if ($link.TargetPath -ne (Join-Path $dir 'DotTask.exe') -or
+      ($link.IconLocation -replace ',\s*0$', '') -ne $icon -or !(Test-Path -LiteralPath $icon)) {
+    throw 'Incorrect Start menu icon or launch target'
+  }
+}
 if ((Get-ItemProperty $key).InstallLocation -ne $dir -or !(Test-Path $shortcut)) { throw 'Installation failed' }
+if ($first -eq $setup[0].FullName) { Assert-DotTaskStartIcon }
+$legacyLink = (New-Object -ComObject WScript.Shell).CreateShortcut($shortcut)
+$legacyLink.IconLocation = "$dir\DotTask.exe,0"
+$legacyLink.Save()
 Set-Content "$dir/personal.md" 'keep'
 Invoke-TestSetup $setup[0].FullName '/S'
+Assert-DotTaskStartIcon
 if ((Get-ItemProperty $key).DisplayVersion -ne $setup[0].VersionInfo.ProductVersion -or (Get-Content "$dir/personal.md") -ne 'keep') { throw 'Upgrade failed' }
 Invoke-TestSetup $setup[0].FullName '/S'
+Assert-DotTaskStartIcon
 if ((Get-ItemProperty $key).InstallLocation -ne $dir -or !(Test-Path "$dir/DotTask.exe")) { throw 'Reinstall failed' }
 Invoke-TestSetup "$dir/Uninstall.exe" '/S'
 if ((Test-Path $key) -or (Test-Path $shortcut) -or (Test-Path "$dir/DotTask.exe") -or (Get-Content "$dir/personal.md") -ne 'keep') {

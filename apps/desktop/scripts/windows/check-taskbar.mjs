@@ -5,6 +5,7 @@ import {execFileSync} from 'node:child_process';
 import {fixture} from '../save-fixture.mjs';
 import {windowsAppId} from '../../src/main/windows-identity.ts';
 import {Data, NtExecutable, NtExecutableResource, Resource} from 'resedit';
+import {Resvg} from '@resvg/resvg-js';
 
 const exe = path.resolve(process.argv[2]);
 const f = await fixture();
@@ -15,6 +16,16 @@ try {
   const sizes = icons.map(i=>i.width || 256).sort((a,b)=>a-b);
   console.log('EXE icon sizes',sizes);
   assert.deepEqual(sizes,[16,20,24,32,40,48,64,128,256]);
+  const svg = await readFile('public/dottask.svg');
+  const source = path.join(path.dirname(exe),'resources/app/dist/desktop/dottask.ico');
+  const frames = Data.IconFile.from(await readFile(source)).icons.map(item=>item.data);
+  for (const size of sizes) {
+    const expected = new Resvg(svg,{fitTo:{mode:'width',value:size}}).render().asPng();
+    for (const set of [frames,icons]) {
+      const frame = set.find(i=>(i.width || 256)===size);
+      assert.ok(frame && Buffer.from(frame.bin).equals(expected),'Wrong icon at '+size);
+    }
+  }
   const main = await f.launch();
   const app = f.app();
   const dir = path.dirname(exe);
@@ -30,10 +41,17 @@ try {
   ].join('\r\n'));
   execFileSync(path.resolve('node_modules/@nsis-u/makensis/makensis.exe'),['/V2',nsi],{windowsHide:true});
   execFileSync(sample,[],{windowsHide:true,timeout:10000});
+  const original = await app.evaluate(({shell},file)=>shell.readShortcutLink(file),link);
+  assert.equal(original.icon,source);
+  await app.evaluate(({shell},file)=>{
+    const {target}=shell.readShortcutLink(file);
+    if (!shell.writeShortcutLink(file,'update',{target,icon:target,iconIndex:0})) throw Error('legacy icon fixture');
+  },link);
+  execFileSync(sample,[],{windowsHide:true,timeout:10000});
   const info = await app.evaluate(({shell},file)=>shell.readShortcutLink(file),link);
   console.log('Shortcut identity',info.appUserModelId,info.iconIndex);
   assert.equal(info.target,exe);
-  assert.equal(info.icon,exe);
+  assert.equal(info.icon,source);
   assert.equal(info.iconIndex,0);
   assert.equal(info.appUserModelId, windowsAppId);
   const details = await app.evaluate(async ({app,screen,nativeImage},exe)=>{

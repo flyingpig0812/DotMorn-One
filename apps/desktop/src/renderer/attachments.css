@@ -1,3 +1,25 @@
+.dt-page.att-manager {
+  display: flex;
+  flex-direction: column;
+  padding-bottom: 16px;
+  overflow: hidden;
+}
+.att-manager > .att-controls {
+  flex: 0 1 auto;
+  min-height: 0;
+  overflow: auto;
+  overflow-wrap: anywhere;
+}
+.att-manager > .dt-list {
+  flex: 1 0 min(120px, 40%);
+  max-height: none;
+  align-content: start;
+}
+.att-manager > .dt-list > button {
+  grid-column: 1 / -1;
+  justify-self: start;
+  margin-top: 8px;
+}
 .att-row,.att-card,.att-progress{display:flex;align-items:center;gap:12px;justify-content:space-between}
 .att-row{margin:10px 0;flex-wrap:wrap}
 .att-card,.att-progress,.att-view table td,.att-view table th{border:1px solid color-mix(in srgb,currentColor 16%,transparent)}

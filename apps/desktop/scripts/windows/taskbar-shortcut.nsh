@@ -34,8 +34,10 @@ FunctionEnd
 !macro DotTaskShortcut Link
   StrCpy $R0 "${Link}"
   ClearErrors
-  CreateShortCut "$R0" "$INSTDIR\DotTask.exe" "" "$INSTDIR\DotTask.exe" 0
+  CreateShortCut "$R0" "$INSTDIR\DotTask.exe" "" "$INSTDIR\resources\app\dist\desktop\dottask.ico" 0
   ${IfNot} ${Errors}
     Call SetDotTaskIdentity
+    ; SHCNE_UPDATEITEM / SHCNF_PATHW: refresh only this shortcut.
+    System::Call 'shell32::SHChangeNotify(i 0x2000, i 0x5, w "$R0", p 0)'
   ${EndIf}
 !macroend

@@ -35,7 +35,7 @@ DotTask brings notes, tasks and a knowledge graph into one workspace. Connect so
 
 ## Quick start
 
-**Windows x64** is supported. This page describes the source tree. Check the release notes for the features in each download.
+DotTask supports **Windows x64**. See the [v0.12.2 release notes](docs/releases/v0.12.2.md) or the [full changelog](CHANGELOG.md) (both in Chinese).
 
 [Check GitHub Releases](https://github.com/flyingpig0812/DotTask/releases) · [Changelog](CHANGELOG.md)
 
@@ -78,7 +78,7 @@ Combine bold and italic on the same selection with Ctrl+B and Ctrl+I. Press Ctrl
 | Plan work | Filter a list, calendar or board by project, priority and due date. Adding a task to today's plan leaves the due date intact. Use subtasks, recurring inbox tasks and reminders. |
 | Task statistics | Compare the last seven days with the previous seven, track streaks and explore trends and a heatmap. Filter by project or source and select a day for details. History stays on this device, separately for each vault. [Guide in Chinese](docs/user-guide.md#任务统计) |
 | Connect ideas | Follow `[[wiki links]]`, tags, search results and graph connections. Link cards on a canvas. |
-| Attachments | Drop files into notes or paste them. Browse a list or grid by type, size, references and duplicates. Preview images, PDFs, DOCX, XLSX, CSV, source files and ZIP listings. Play compatible audio and video. [Guide in Chinese](docs/user-guide.md#文件与附件) |
+| Attachments | Drop files into notes or paste them. Browse a list or grid by type, size, references and duplicates. Both views expand to fit the window and keep filters accessible as you scroll. Preview images, PDFs, DOCX, XLSX, CSV, source files and ZIP listings. Play compatible audio and video. [Guide in Chinese](docs/user-guide.md#文件与附件) |
 | Database views | Display YAML properties as a table or cards. Browse the same notes by project, status or owner. |
 | Connect AI clients | Enable local MCP in Settings, grant folder access, and configure Codex, Claude Code, Cursor, VS Code, Claude Desktop or Gemini CLI. [MCP guide](docs/mcp/README.md) |
 | Adjust the workspace | Choose Light, Dark or Lavender, or follow the system theme. Customize fonts, line height, editor width, sidebars and toolbar. |
@@ -193,6 +193,8 @@ Use 切换主题 to switch immediately between Light, Dark, Lavender and the sys
 </details>
 
 ## Windows system tray
+
+At startup, the installed app checks its Start menu, desktop and reminder shortcuts for outdated icons. The main window and detached notes refresh their taskbar icons when moved between monitors with different display scales.
 
 **Closing the main window with × or Alt+F4 hides it by default.** Double-click the tray icon to resume work. To exit the desktop app, right-click and select 退出 DotTask.
 
