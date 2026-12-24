@@ -23,7 +23,7 @@ const time=(n:number)=>n?new Date(n).toLocaleString('zh-CN'):'尚未检查';
 function Notes({text}:{text:string}){
  return <div className="du-notes"><ReactMarkdown skipHtml components={{img:()=>null,a:({children})=><span>{children}</span>}}>{text}</ReactMarkdown></div>;
 }
-function Choice({title,value,options,change,disabled}:{title:string;value:string;options:Record<string,string>;change:(v:string)=>void;disabled?:boolean}){
+export function Choice({title,value,options,change,disabled}:{title:string;value:string;options:Record<string,string>;change:(v:string)=>void;disabled?:boolean}){
  const [open,toggle]=useState(false),ref=useRef<HTMLDivElement>(null);
  useEffect(()=>{
    if(!open)return;

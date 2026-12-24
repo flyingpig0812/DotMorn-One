@@ -20,6 +20,7 @@ let syncManager:SyncManager|undefined;
 import { app, clipboard, safeStorage, screen, BrowserWindow, dialog, globalShortcut, ipcMain, Menu, powerMonitor, shell } from 'electron';
 import { watch, constants, existsSync, writeFileSync, promises as fs } from 'node:fs';
 import path from 'node:path';
+import { windowsAppId } from './windows-identity.ts';
 import { programPath } from './program-path.ts';
 import {working,validateMerged,writeVersion} from './conflict-files.ts';
 import { History } from './history.ts';
@@ -31,8 +32,12 @@ import { DraftStore } from './drafts.ts';
 import { readSaveSettings, writeSaveSettings } from './save-settings.ts';
 import type { DraftAction, DraftInput, DraftKey, SaveSettings } from '../shared/drafts.ts';
 import { FileManagement } from './file-management.ts';
-import { attachmentFile, importAttachments } from './attachments.ts';
-import type { AttachmentInput, MoveRequest, TrashItem } from '../shared/file-management.ts';
+import {protocol} from 'electron';
+import {group as assetGroup,restricted} from '../shared/attachment-formats.ts';
+import {startBatch,chunk,finishBatch,discard} from './attachment-import.ts';
+import {serveMedia,attachmentPreview} from './attachment-preview.ts';
+import { attachmentFile } from './attachments.ts';
+import type { MoveRequest, TrashItem } from '../shared/file-management.ts';
 import { KnowledgeIndex } from './knowledge-index.ts';
 import { evaluateBase } from './bases.ts';
 import { changeBaseView, describeBaseEditor, manageBaseView } from './base-editor.ts';
@@ -57,7 +62,41 @@ if (!app.commandLine.hasSwitch('user-data-dir') && existsSync(legacyProfile)) {
 }
 import {DesktopTray} from './tray.ts';
 let tray:DesktopTray|undefined;
-const windowIcon = path.join(__dirname, 'dottask.png');
+// Keep the PNG for the tray, which builds its own scale representations.
+const trayIcon = path.join(__dirname, 'dottask.png');
+const icoPath = path.join(__dirname, 'dottask.ico');
+const windowIcon = process.platform === 'win32' && existsSync(icoPath) ? icoPath : trayIcon;
+
+function configureTaskbar(win: BrowserWindow) {
+  if (process.platform !== 'win32') return;
+  if (app.isPackaged) {
+    // A portable app's process.execPath points into a temporary extraction directory.
+    const executable = programPath();
+    win.setAppDetails({
+      appId: windowsAppId,
+      appIconPath: executable,
+      appIconIndex: 0,
+      relaunchCommand: '"' + executable + '"',
+      relaunchDisplayName: 'DotTask',
+    });
+  }
+  let lastDisplay = '';
+  function refresh() {
+    if (win.isDestroyed() || win.isMinimized()) return;
+    const display = screen.getDisplayMatching(win.getBounds());
+    const key = display.id + ':' + display.scaleFactor;
+    if (key === lastDisplay) return;
+    lastDisplay = key;
+    win.setIcon(windowIcon);
+  }
+  refresh();
+  // Windows emits move without moved for programmatic monitor changes.
+  win.on('move', refresh);
+  win.on('restore', refresh);
+  win.on('show', refresh);
+  screen.on('display-metrics-changed', refresh);
+  win.once('closed', () => screen.removeListener('display-metrics-changed', refresh));
+}
 registerTaskNotificationIdentity();
 let frames:Record<string,Bounds>={};
 const framesFile=()=>path.join(app.getPath('userData'),'frames.json');
@@ -230,6 +269,8 @@ async function recentVaults():Promise<string[]>{
     return Array.isArray(list)?list.filter(v=>typeof v==='string'&&path.isAbsolute(v)).slice(0,15):[];
   }catch{return []}
 }
+import {connectStatistics} from './statistics/service.ts';
+let queryStatistics:ReturnType<typeof connectStatistics>|undefined;
 async function openVault(root: string) {
   const next = await Vault.open(root);
   if(!path.relative(next.root,app.getPath('userData')))throw Error('请勿将应用数据目录作为笔记库。');
@@ -266,6 +307,7 @@ async function openVault(root: string) {
     await fs.rename(config + '.tmp', config);
   }catch(e){manager.stop();throw e}
   stopTaskWatch?.();await jobs?.close();clearTransfer();syncManager?.stop();
+  queryStatistics=connectStatistics(next,app.getPath('userData'));
   vault=next;history=archive;files=new FileManagement(next,app.getPath('userData'));
   drafts=store;syncManager=manager;
   draftNotice = '';
@@ -324,7 +366,7 @@ function registerHandlers() {
     'knowledge:set-property','knowledge:batch-set-property','knowledge:edit-task','knowledge:set-task','work:batchTasks',
     'knowledge:create-inbox-task','knowledge:edit-inbox-task','knowledge:delete-inbox-task','knowledge:move-inbox-task',
     'knowledge:clear-inbox-completed','knowledge:import-inbox-tasks','files:move','files:trash','files:restore-trash',
-    'files:import','files:fix-broken-links',
+    'files:finishAssets','files:fix-broken-links',
   ]);
   function handle(channel: string, handler: (...args: any[]) => unknown) {
     ipcMain.handle(channel, (event, ...args) => {
@@ -413,6 +455,7 @@ function registerHandlers() {
       if(remove)await write(recentFile(),(await recentVaults()).filter(v=>v!==current.root));
     }catch(e){await write(config,{root:current.root});throw e}
     stopTaskWatch?.();stopTaskWatch=undefined;
+    queryStatistics=undefined;
     jobs=undefined;taskReminders=null;knowledge=null;files=null;vault=null;
     syncManager?.stop();syncManager=undefined;clearTransfer();
     for(const key of auxiliary.keys())dropPane(key);
@@ -738,6 +781,12 @@ function registerHandlers() {
     getVault();
     return knowledge!.state();
   });
+  handle('knowledge:statistics',async(root:string,request:import('../shared/statistics.ts').Request)=>{
+    const target=checkedVault(root);
+    const result=await queryStatistics!(request,knowledge!.tasks());
+    if(target!==vault)throw Error('笔记库已切换');
+    return result;
+  });
   handle('knowledge:tasks', (root: string) => {
     if (getVault().root !== root) throw new Error('当前笔记库已切换。');
     return knowledge!.tasks();
@@ -997,13 +1046,25 @@ function registerHandlers() {
     await refreshAfterFileChange().catch(() => {});
     return file;
   }));
-  handle('files:import', (root: string, note: string, input: AttachmentInput[],rule:import('../shared/library.ts').AssetRule) => mutate(() => {
-    currentFiles(root);
-    return importAttachments(getVault(), note, input,rule);
-  }));
+  handle('files:beginAssets',(root,note,items,rule,options)=>{currentFiles(root);return startBatch(getVault(),note,items,rule,options)});
+  handle('files:assetChunk',(id,i,data)=>chunk(getVault(),id,i,data));
+  handle('files:finishAssets',id=>mutate(()=>finishBatch(getVault(),id,async message=>
+    (await dialog.showMessageBox(window!,{message,buttons:['确定','取消'],cancelId:1})).response===0)));
+  handle('files:cancelAssets',id=>discard(id));
+  handle('files:assetView',(root,p,info)=>{currentFiles(root);if(!assetGroup(p))throw Error('无效附件');return attachmentPreview(getVault(),p,info)});
+  handle('files:assetSave',async(root,p)=>{
+    currentFiles(root);if(!assetGroup(p))throw Error('无效附件');
+    const file=await getVault().resolve(p);
+    const picked=await dialog.showSaveDialog(window!,{defaultPath:path.basename(p)});
+    if(!picked.canceled&&picked.filePath){
+      if(path.extname(picked.filePath).toLowerCase()!==path.extname(p).toLowerCase())throw Error('请保留原扩展名');
+      await fs.copyFile(file,picked.filePath,constants.COPYFILE_EXCL);
+    }
+  });
   handle('files:open-attachment', async (note: string, href: string) => {
     const file = await attachmentFile(getVault(), note, href);
     if (!file) throw new Error('找不到可打开的附件。');
+    if(restricted(file))throw Error('此类型仅支持安全预览或定位文件');
     const error = await shell.openPath(file);
     if (error) throw new Error('无法使用系统默认应用打开此附件。');
   });
@@ -1014,6 +1075,7 @@ function registerHandlers() {
   });
 }
 
+protocol.registerSchemesAsPrivileged([{scheme:'dt-media',privileges:{standard:true,secure:true,stream:true}}]);
 if (!app.requestSingleInstanceLock()) {
   app.quit();
 } else {
@@ -1021,6 +1083,7 @@ if (!app.requestSingleInstanceLock()) {
     tray?.restore();
   });
   app.whenReady().then(async () => {
+    protocol.handle('dt-media',req=>serveMedia(req,getVault()).catch(()=>new Response(null,{status:404})));
     profileStatus=await preserveProfile(app.getPath('userData'),app.getVersion(),programPath()).catch(()=>'配置副本未完成，请在升级前手动保留整个配置目录。');
     theme = await loadTheme();
     quickAddSettings = await loadQuickAddSettings();
@@ -1057,8 +1120,9 @@ if (!app.requestSingleInstanceLock()) {
     });
 
     // 只允许主页面为当前库请求的一次性空白视图。文件 IPC 仍只接受主页面。
+    configureTaskbar(window);
     watchWindow(window,'main');
-    tray=new DesktopTray(window,windowIcon,()=>Array.from(auxiliary.values()).flatMap(p=>p.child?[p.child]:[]),()=>{
+    tray=new DesktopTray(window,trayIcon,()=>Array.from(auxiliary.values()).flatMap(p=>p.child?[p.child]:[]),()=>{
       const now=new Date();
       const date=new Date(now.getTime()-now.getTimezoneOffset()*60000).toISOString().slice(0,10);
       return {root:vault?.root||'',theme,counts:knowledge?.taskDeadlineCounts(date)};
@@ -1089,6 +1153,7 @@ if (!app.requestSingleInstanceLock()) {
       const pane=auxiliary.get(frameName);
       if(!pane){child.destroy();return}
       if(window&&!window.isVisible())child.once('show',()=>{if(window&&!window.isVisible())tray?.hide()});
+      configureTaskbar(child);
       pane.child=child;watchWindow(child,'pane'+[...auxiliary.keys()].indexOf(frameName));
       child.webContents.setWindowOpenHandler(()=>({action:'deny'}));
       child.webContents.on('will-navigate',event=>event.preventDefault());

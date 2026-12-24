@@ -4,7 +4,7 @@ import path from 'node:path';
 import { programPath } from './program-path.ts';
 import type { TaskDeadlineCounts, WindowsTaskNotificationStatus } from '../shared/contracts.ts';
 
-const appId = 'MyNode.Personal.Notes';
+import { windowsAppId as appId } from './windows-identity.ts';
 const activator = '{D46A8124-E62E-4084-A7B7-BC4A52B407C3}';
 const shortcutName = 'DotTask - 到期提醒.lnk';
 const active = new Map<'test' | 'reminder', Notification>();
@@ -52,7 +52,7 @@ export async function configureTaskNotificationShortcut(): Promise<WindowsTaskNo
   if (taskNotificationStatus() === 'ready') return 'ready';
   const target = programPath();
   if (!shell.writeShortcutLink(file, existing ? 'replace' : 'create', {
-    target, cwd: path.dirname(target), description: 'DotTask 任务到期提醒', appUserModelId: appId, toastActivatorClsid: activator,
+    target, icon: target, iconIndex: 0, cwd: path.dirname(target), description: 'DotTask 任务到期提醒', appUserModelId: appId, toastActivatorClsid: activator,
   })) {
     throw new Error('无法在开始菜单写入通知快捷方式。');
   }

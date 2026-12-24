@@ -6,51 +6,45 @@
 
 <p align="center">
   <strong>连接知识，付诸行动。</strong><br>
-  本地优先的 Markdown 笔记与任务管理工具
+  开源、本地优先的 Markdown 笔记与任务管理工具
 </p>
 
 <p align="center">
-  <a href="https://github.com/flyingpig0812/DotTask/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/flyingpig0812/DotTask/actions/workflows/ci.yml/badge.svg?branch=main"></a>
   <a href="https://github.com/flyingpig0812/DotTask/releases/latest"><img alt="Release" src="https://img.shields.io/github/v/release/flyingpig0812/DotTask"></a>
-  <a href="CHANGELOG.md"><img alt="Source 0.11.0" src="https://img.shields.io/badge/source-0.11.0-6754cc"></a>
   <a href="#快速开始"><img alt="Windows x64" src="https://img.shields.io/badge/platform-Windows%20x64-2563a5"></a>
   <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-12816a"></a>
 </p>
 
 <p align="center">
   <strong>简体中文</strong> · <a href="README_EN.md">English</a> &nbsp; | &nbsp;
-  <a href="#快速开始">快速开始</a> · <a href="#核心功能">核心功能</a> · <a href="#mcp-与-ai-工具">MCP</a> · <a href="#windows-系统托盘">系统托盘</a> · <a href="#常见问题">常见问题</a> · <a href="#同步与备份">同步与备份</a> · <a href="#本地开发">本地开发</a> · <a href="#路线图">路线图</a> · <a href="#参与贡献">参与贡献</a>
+  <a href="#快速开始">快速开始</a> · <a href="#核心功能">核心功能</a> · <a href="#mcp-与-ai-工具">MCP 与 AI 工具</a> · <a href="#同步与备份">同步与备份</a> · <a href="#软件更新">软件更新</a> · <a href="#技术架构">技术架构</a> · <a href="#本地构建">本地构建</a> · <a href="#参与贡献">参与贡献</a>
 </p>
 
 在技术笔记里写下 `- [ ] 核对分页参数`，保存后就能在任务清单里看到它。勾选完成，DotTask 会更新原笔记。想回顾当时的查询语句？点击任务来源，就能跳回那条待办所在的行。
 
-笔记和独立任务都保存在你选择的文件夹中。无需注册，离线可用，也可以用其他编辑器打开 Markdown 文件。
+DotTask 把笔记、任务清单和知识图谱放在同一个工作空间。你可以用双向链接串起资料，在看板或月历中安排工作，也可以授权 Codex 等 AI 工具查询笔记和任务。
 
 ![浅紫主题下的星河周刊发布手记，含文件树、表格、待办与大纲](docs/assets/screenshots/overview-lavender.png)
 
+## 设计理念
+
+- **本地优先**　笔记和独立任务保存在你选择的文件夹中，离线可用，无需注册。
+- **开放格式**　笔记和待办使用 Markdown，换一个文本编辑器也能继续工作。
+- **自主授权**　MCP 默认关闭。启用后，你可以限定 AI 工具能读取的目录和允许执行的操作。
+- **开源共享**　DotTask 采用 [MIT 许可证](LICENSE)，允许个人和商业使用、修改及分发。
+
 ## 快速开始
 
-当前验证平台为 **Windows x64**。macOS、Linux、Android 和 iOS 仍处于[规划阶段](docs/cross-platform-roadmap.md)。
+支持 **Windows x64**。本文介绍当前源码中的功能，下载版请参阅对应的版本说明。
 
 [查看 GitHub Releases](https://github.com/flyingpig0812/DotTask/releases) · [更新记录](CHANGELOG.md)
 
 - **安装版（推荐）** 在 Releases 下载以 `-Setup.exe` 结尾的程序。选择可写的新目录或空目录，可选开始菜单及桌面快捷方式。重装沿用原目录。卸载前请完全退出并备份笔记。
 - **单文件版** 在 [Releases](https://github.com/flyingpig0812/DotTask/releases) 下载 `DotTask-<版本>-win-x64.exe`，直接运行。
 - **目录版** 完整解压后，保留同目录的资源和依赖，运行 `DotTask.exe`。
-- **源码版** 如果 Releases 暂无适合的构建，可按下方步骤运行。
+- **源码版**　参见[本地构建](#本地构建)。
 
 当前 Windows 构建未签名。可用 `Get-FileHash 文件名 -Algorithm SHA256` 与同一版本的 `SHA256SUMS.txt` 核对。升级前请从托盘完全退出旧版。
-
-**从源码启动**　准备 Node.js 24、npm 和 Git。首次启动或打包需要获取对应版本的 Electron 运行时。
-
-```sh
-git clone https://github.com/flyingpig0812/DotTask.git
-cd DotTask
-npm run bootstrap
-npm run dev
-```
-
-要自己生成单文件程序，在仓库根目录运行 `npm run portable`。首次构建的输出为 `apps/desktop/release/DotTask-<版本>-portable/DotTask.exe`。重复构建会保留旧程序，以终端打印的新路径为准。
 
 ### 用示例库试一次笔记待办
 
@@ -67,27 +61,25 @@ npm run dev
 
 [使用手册](docs/user-guide.md) · [同步指南](docs/sync-guide.md) · [更新记录](CHANGELOG.md)
 
-## 大型笔记库
-
-打开目录后，文件树逐步显示。点击底部进度可暂停、继续、取消或查看未处理文件。索引期间，搜索和任务列表可能只包含部分结果。「设置 → 索引与性能」可检查与重建索引。默认自动创建 SQLite 全文索引，无需手动执行 SQL。索引包含正文副本，可切换为内存检索。左下角笔记库菜单可关闭当前库或关闭并移除记录，原始文件保留。[后台任务](docs/architecture/background-tasks.md) · [索引与隐私](docs/architecture/sqlite-index.md)
-
 ## 核心功能
 
-Windows 版可在「设置 → 关于与更新」选择手动或自动更新。下载完成后由用户确认安装。详见[更新与发布说明](docs/architecture/software-update.md)。
-
-### 0.11.0 编辑与任务
+### Markdown 编辑器
 
 选中文字后可以依次按 Ctrl+B、Ctrl+I 叠加粗体和斜体，再按一次取消对应格式。Ctrl+Shift+T 插入独占一行的 [TOC] 标记。工具栏的更多操作可生成静态目录，静态目录不会自动更新。设置中的 Markdown 页可配置目录层级、编号、折叠和渲染扩展。
 
-阅读模式支持提示块、脚注、公式、Mermaid 图表和笔记片段嵌入。即时预览中双击渲染块正文可回到源码。保存笔记后任务清单会收到变更通知。详见[示例笔记](docs/examples/markdown-showcase.md)及[兼容性说明](docs/v0.11.0.md)。
+阅读模式支持提示块、脚注、公式、Mermaid 图表和笔记片段嵌入。即时预览中双击渲染块正文可回到源码。保存笔记后任务清单会收到变更通知。详见[示例笔记](docs/examples/markdown-showcase.md)。
 
+### 任务管理与知识库
 
 | 使用场景 | 可以做什么 |
 | --- | --- |
 | 写技术笔记 | 在即时预览、源码、分栏和阅读模式之间切换。使用多标签页、今日笔记、模板、表格、图片和 PDF 预览。 |
 | 整理代码 | 在代码块里选择语言，高亮显示语法，在本地排版 JSON 和 SQL。数据库脚本可选 MySQL、SQL Server、PostgreSQL、SQLite 和 Oracle 等。 |
 | 安排任务 | 用列表、月历或看板查看任务，按项目、优先级和截止日期筛选。加入今天计划不会改动截止日期。独立任务支持子任务、重复和提醒。 |
-| 组织知识库 | 用 `[[双向链接]]`、标签、全文搜索和关系图谱找回上下文。在白板上连接卡片，用 YAML 属性生成表格或卡片视图。 |
+| 任务统计 | 在「任务清单 → 统计」对比最近两周的完成量，查看连续天数、趋势图与热力图。按项目和来源筛选，点击日期查看明细。统计历史按库保存在本机。[统计规则](docs/user-guide.md#任务统计) |
+| 组织知识库 | 用 `[[双向链接]]`、标签、全文搜索和关系图谱找回上下文。在白板上连接卡片。 |
+| 管理附件 | 拖入文件或粘贴到笔记，在列表和网格中按类型、大小、引用和重复内容查找。可预览图片、PDF、DOCX、XLSX、CSV、源码及 ZIP 目录，播放兼容的音视频。[使用说明](docs/user-guide.md#文件与附件) |
+| 数据库视图 | 将笔记中的 YAML 属性显示为表格或卡片。例如，用项目、状态和负责人浏览同一组笔记。 |
 | 连接 AI 工具 | 在「设置 → MCP 与 AI 工具」管理 6 种客户端、按目录授权并查看调用记录。[MCP 使用指南](docs/mcp/README.md) |
 | 调整工作区 | 选择浅色、深色、浅紫或跟随系统，调整字体、行高、编辑宽度、侧栏和工具条。 |
 
@@ -158,6 +150,10 @@ Windows 版可在「设置 → 关于与更新」选择手动或自动更新。�
 ```
 
 </details>
+
+## 大型笔记库
+
+打开目录后，文件树逐步显示。点击底部进度可暂停、继续、取消或查看未处理文件。索引期间，搜索和任务列表可能只包含部分结果。「设置 → 索引与性能」可检查与重建索引。默认自动创建 SQLite 全文索引，无需手动执行 SQL。索引包含正文副本，可切换为内存检索。左下角笔记库菜单可关闭当前库或关闭并移除记录，原始文件保留。[后台任务](docs/architecture/background-tasks.md) · [索引与隐私](docs/architecture/sqlite-index.md)
 
 ## MCP 与 AI 工具
 
@@ -240,6 +236,12 @@ Windows 版可在「设置 → 关于与更新」选择手动或自动更新。�
 
 </details>
 
+## 软件更新
+
+在「设置 → 关于与更新」选择手动或自动更新。手动模式下，点击「检查更新」并选择是否下载。自动模式默认每天检查正式版，在后台下载，也可以改为每次启动或每周检查。
+
+两种模式都会在下载和校验完成后询问是否安装。选择「稍后安装」可以继续工作，之后从设置中安装。
+
 ## 常见问题
 
 **免费吗？需要账户吗？** DotTask 使用 MIT 许可证。本地写作和任务管理无需注册。第三方同步和 AI 服务可能需要独立账户并收费。
@@ -252,15 +254,7 @@ Windows 版可在「设置 → 关于与更新」选择手动或自动更新。�
 
 **如何停止后台运行？** 在「启动与退出」关闭开机自动启动并保存，从托盘退出。若还需要停止 AI 访问，另行禁用 MCP。
 
-## 云端构建与发布
-
-- 推送到 main 或向 main 提交 PR 时，CI 使用 Windows 和 Node.js 24 运行测试和构建。
-- 在 [Windows Build](https://github.com/flyingpig0812/DotTask/actions/workflows/build.yml) 点击 Run workflow，选择 all、installer、portable 或 zip。默认运行测试，完成后可在该次运行的 Artifacts 下载，保留 7 天。
-- 维护者先更新桌面版本、锁文件和 CHANGELOG.md，再推送对应标签（例如 `v0.11.0`）。版本校验、测试、打包和校验和检查通过后生成 Release 草稿。检查说明与附件后手动发布，公开下载入口才会生效。
-
-- 同版重构仅由维护者在 main 手动运行 Draft Release，填写已发布标签。工作流核验版本、测试并上传带运行编号的临时附件，公开内容仅限可分发的正式产物。核对摘要后由维护者切换附件名和标签，保留旧包备份。
-
-## 本地开发
+## 技术架构
 
 <p>
   <a href="apps/desktop/package.json"><img alt="Electron 45" src="https://img.shields.io/badge/Electron-45-334155"></a>
@@ -270,12 +264,37 @@ Windows 版可在「设置 → 关于与更新」选择手动或自动更新。�
 
 桌面端用 React 和 CodeMirror 6 实现编辑界面，通过 Electron 预加载脚本调用 Node.js 文件服务。Vite 构建渲染进程，esbuild 构建主进程和预加载脚本。
 
+```mermaid
+flowchart TB
+    UI["React · CodeMirror 6"] --> Bridge["Electron preload · IPC"]
+    Bridge --> Main["Electron 主进程"]
+    Main --> Vault["本地笔记库 · Markdown 与附件"]
+    Main --> Index["全文检索 · SQLite 或内存"]
+    AI["AI 客户端"] -->|stdio| MCP["独立 MCP 服务"]
+    MCP -->|按目录和操作授权| Vault
+```
+
+索引用于加速检索，笔记正文保存在 Markdown 文件中。独立的 MCP 服务按授权访问笔记库，桌面窗口关闭后也可以由客户端启动。
+
 | 目录 | 内容 |
 | --- | --- |
 | [apps/desktop](apps/desktop) | 桌面源码、静态资源、依赖锁文件、测试与 Windows 打包脚本 |
 | [packages/core](packages/core) | 跨平台复用的重复任务规则和文本差异算法 |
 | [tools/windows](tools/windows) | 源码归档及完整性校验 |
-| [docs](docs) | 使用手册、技术架构和开发计划 |
+| [docs](docs) | 使用手册与技术架构 |
+
+## 本地构建
+
+**从源码启动**　准备 Node.js 24、npm 和 Git。首次启动或打包需要获取对应版本的 Electron 运行时。
+
+```sh
+git clone https://github.com/flyingpig0812/DotTask.git
+cd DotTask
+npm run bootstrap
+npm run dev
+```
+
+要自己生成单文件程序，在仓库根目录运行 `npm run portable`。首次构建的输出为 `apps/desktop/release/DotTask-<版本>-portable/DotTask.exe`。重复构建会保留旧程序，以终端打印的新路径为准。
 
 在仓库根目录完成 `npm run bootstrap` 后运行以下命令。
 
@@ -289,16 +308,6 @@ Windows 版可在「设置 → 关于与更新」选择手动或自动更新。�
 | `npm run package` / `npm run portable` | 生成 Windows 程序目录或便携单文件 |
 | `npm run release:inventory` | 检查已安装依赖及许可清单 |
 
-## 路线图
-
-- [x] Windows 系统托盘、三套主题及本地 MCP 服务。
-- [x] Windows 桌面版、Markdown 编辑、独立任务和笔记待办。
-- [ ] 验证移动端编辑体验、文件授权和冲突恢复，逐步提取共享业务逻辑。
-- [ ] 验证本地全文索引在以下平台的兼容性： macOS、Linux、Android 和 iOS。
-- [ ] 完成五端同步验证和自动化发布。插件扩展列入远期规划。
-
-[工程架构](docs/architecture.md) · [五平台开发计划与原型验收](docs/cross-platform-roadmap.md)
-
 ## 参与贡献
 
 <p>
@@ -311,8 +320,10 @@ Windows 版可在「设置 → 关于与更新」选择手动或自动更新。�
 
 安全问题请按[安全反馈规范](SECURITY.md)私下报告。请勿在公开讨论中上传真实笔记、账号凭据或完整配置。
 
+也欢迎改进文档、分享使用示例或提交 Pull Request。如果 DotTask 对你有帮助，欢迎在 GitHub 上为项目点亮一颗 Star。
+
 ## 致谢与许可
 
 感谢 [Electron](https://www.electronjs.org/)、[React](https://react.dev/)、[CodeMirror](https://codemirror.net/)、[remark](https://remark.js.org/)、[Lucide](https://lucide.dev/) 和 [Playwright](https://playwright.dev/) 等开源项目。
 
-DotTask 采用 [MIT 许可证](LICENSE)。其他组件的许可与来源见[第三方声明](THIRD_PARTY_NOTICES.md)。
+DotTask 采用 [MIT 许可证](LICENSE)。分发软件副本或实质性部分时，请保留原版权声明和许可声明。其他组件的许可与来源见[第三方声明](THIRD_PARTY_NOTICES.md)。

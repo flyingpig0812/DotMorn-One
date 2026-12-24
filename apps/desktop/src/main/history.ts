@@ -1,3 +1,4 @@
+import {digestFile} from './attachment-import.ts';
 import {createHash,randomUUID} from 'node:crypto';
 import {promises as fs} from 'node:fs';
 import path from 'node:path';
@@ -97,6 +98,17 @@ export class History {
         return;
       }
       if(!info.isFile())throw Error('无法备份 '+relative);
+      if(attachmentType(relative)&&info.size>12*1024**2){
+        const hash=await digestFile(file),blob=path.join(store,hash+'.blob');
+        const tmp=path.join(store,'.asset-'+randomUUID());
+        try{
+          await fs.copyFile(file,tmp,1);
+          if(await digestFile(tmp)!==hash)throw Error('备份期间附件已变化');
+          await fs.copyFile(tmp,blob,1).catch(e=>{if(e.code!=='EEXIST')throw e});
+          if(await digestFile(blob)!==hash)throw Error('备份内容损坏');
+        }finally{await fs.unlink(tmp).catch(()=>{})}
+        files.push({path:relative,hash,bytes:info.size});return;
+      }
       const raw=await bytes(file);
       if(!raw)throw Error('源文件已变化 '+relative);
       const hash=digest(raw),blob=path.join(store,hash+'.blob');

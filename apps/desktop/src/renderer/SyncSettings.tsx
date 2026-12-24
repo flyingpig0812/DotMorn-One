@@ -134,8 +134,8 @@ export default function SyncSettings({sync,git,refreshGit,startPage,form,edit,ap
             <p>首次确认完成后生效。离线时按 30 秒、1 分钟、5 分钟、15 分钟重试。冲突、权限异常或删除需手动处理。</p>
           </>}
           <h3>同步范围</h3>
-          <div className="sync-checks">{(Object.keys(scopeLabels) as Category[]).map(k=>bool(k,scopeLabels[k]))}</div>
-          <small>笔记内的勾选任务随笔记同步。独立任务只包括有托管标记的任务收件箱。隐藏目录、缓存和本地历史默认排除。</small>
+          <div className="sync-checks">{(Object.keys(scopeLabels) as Category[]).filter(k=>k!=='extendedAssets'||!gitMode).map(k=>bool(k,scopeLabels[k]))}</div>
+          <small>Git 保留原同步范围。WebDAV 和 S3 扩展附件默认关闭，需同时勾选附件。开启前请检查私密文件并配置排除规则，首次同步请核对清单。受限脚本和宏工作簿不包含在扩展范围内。笔记内的勾选任务随笔记同步。独立任务只包括有托管标记的任务收件箱。隐藏目录、缓存和本地历史默认排除。</small>
           <label>排除规则<textarea rows={3} placeholder={'每行一个目录名、相对路径或 *.zip'} value={c.ignore} onChange={e=>change({ignore:e.target.value})}/></label>
           {remote&&!dirty&&<details><summary>基线维护</summary><p>隔离当前同步记录中的文件比较基线，保留笔记和历史。重新比较时不会推断删除。</p>
             <button className="button" disabled={s.busy} onClick={()=>{if(confirm('已备份并确认要重建当前目标的比较基线？'))void run('reset')}}>重建基线</button></details>}
@@ -157,7 +157,7 @@ function Review({plan:p,sync,conflicts,run}:{plan:Plan;sync:VaultSync;conflicts:
   function choice(name:string,choice:Decision,text?:string){decide(old=>({...old,[name]:{choice,text}}));allow(false);confirmRisk(false)}
   return <div aria-label="变更预览">
     <h3>{p.first?'首次同步预览':'变更预览'} · {p.changes.length} 项</h3>
-    <p>{Object.entries(actions).map(([key,label])=>label+' '+p.changes.filter(i=>i.kind===key).length).join('　')}　未变化 {p.unchanged}　已排除 {p.ignored}</p>
+    <p>{Object.entries(actions).map(([key,label])=>label+' '+p.changes.filter(i=>i.kind===key).length).join('　')}　未变化 {p.unchanged}　已排除 {p.ignored}</p>{!!p.oversize?.length&&<details><summary>超过 128 MiB，已跳过 {p.oversize.length} 个附件</summary>{p.oversize.join('、')}</details>}
     {high&&<p className="risk">{p.empty?'一端目录为空。':'包含批量删除或删除冲突。'}请先核对目录和备份。</p>}
     {p.changes.length>8&&<input aria-label="筛选变更" value={needle} onChange={e=>find(e.target.value)} placeholder="按路径筛选"/>}
     {conflicts&&!issues.length&&<p>当前预览没有冲突。</p>}

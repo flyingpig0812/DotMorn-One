@@ -41,7 +41,7 @@ function sourceOf(node: Text, source: string) {
   return source.slice(node.position.start.offset, node.position.end.offset);
 }
 
-type ParsedTask = Pick<TaskItem, 'text' | 'line' | 'offset' | 'completed' | 'dueDate' | 'priority' | 'project' | 'recurrence' | 'editable'|'parent'|'depth'>;
+type ParsedTask = Pick<TaskItem, 'text' | 'line' | 'offset' | 'completed' | 'dueDate' | 'priority' | 'project' | 'recurrence' | 'editable'|'parent'|'depth'|'completedDate'|'externalId'>;
 
 function taskDetails(text: string) {
   const date = /(?:^|\s)📅\s*(\d{4}-\d{2}-\d{2})(?=\s|$)/u.exec(text)?.[1] ?? null;
@@ -100,6 +100,9 @@ export function extractTasks(source: string, tree = markdown.parse(maskMetadata(
     const taskLine = start.line + (prefix.slice(0, checkbox.index).match(/\r\n|\r|\n/g)?.length ?? 0);
     const bounds = lineBounds(source, taskLine);
     const rawLine = bounds ? source.slice(bounds.start, bounds.end) : '';
+    const completion=/(?:^|\s)✅\s*(\d{4}-\d{2}-\d{2})(?=\s|$)/u.exec(details.text)?.[1]
+      ?? /<!--\s*dottask:[^>]*?completed=(\d{4}-\d{2}-\d{2})/.exec(rawLine)?.[1];
+    const externalId=/<!--\s*dottask:id=([\w-]{1,80})[;\s]/.exec(rawLine)?.[1];
     const hasOnlySimpleChildren = paragraph.children.every((child) => child.type === 'text' || (child.type === 'html' && !!repeat && child===paragraph.children.at(-1)));
     const editable = singleLine && hasOnlySimpleChildren && /^\s*(?:>\s*)*(?:[-*+]|\d+[.)])\s+\[[ xX]\]\s+.+$/u.test(rawLine);
     const offset=start.offset+shift+checkbox.index+1;
@@ -109,6 +112,8 @@ export function extractTasks(source: string, tree = markdown.parse(maskMetadata(
       offset,...(chain.length?{parent:parents.get(chain.at(-1)!),depth:chain.length}:{}),
       line: taskLine,
       completed: item.checked,
+      ...(completion&&isTaskDate(completion)?{completedDate:completion}:{}),
+      ...(externalId?{externalId}:{}),
       ...details,
       dueDate: repeat?.dueDate ?? details.dueDate,
       recurrence: repeat?.recurrence ?? null,

@@ -1,9 +1,10 @@
 import { useMemo } from 'react';
-import { CalendarDays, CircleAlert, CircleCheck, FileCheck2, Hash, Inbox, ListChecks, type LucideIcon } from 'lucide-react';
+import { ChartNoAxesCombined, CalendarDays, CircleAlert, CircleCheck, FileCheck2, Hash, Inbox, ListChecks, type LucideIcon } from 'lucide-react';
 import type { TaskItem } from '../shared/contracts.ts';
 import { inboxView, matchStatus, taskSection, taskView, type TaskView } from '../shared/task-view.ts';
 
-export function TaskSidebar({ records, today, view, choose,onlyInbox,registered=[] }: {
+export function TaskSidebar({ records, today, view, choose,onlyInbox,registered=[],stats,statistics }: {
+  stats?:boolean;statistics?:()=>void;
   registered?:string[];
   onlyInbox?:boolean;
   records: TaskItem[] | null; today: string; view: TaskView; choose: (next: TaskView) => void;
@@ -25,7 +26,7 @@ export function TaskSidebar({ records, today, view, choose,onlyInbox,registered=
     const selected = project ? current === '项目' && view.project === name : current === name;
     const label = project ? '项目 ' + name : name;
     return <button key={label} type="button" className="task-category" title={label} aria-label={label}
-      aria-current={selected ? 'page' : undefined} onClick={() => choose(next)}>
+      aria-current={!stats&&selected ? 'page' : undefined} onClick={() => choose(next)}>
       <Icon size={16} aria-hidden="true" /><span>{name}</span><small>{records ? count : '…'}</small>
     </button>;
   }
@@ -38,6 +39,7 @@ export function TaskSidebar({ records, today, view, choose,onlyInbox,registered=
       {item(CircleAlert, '已逾期', counts.overdue, taskView({ filter: '已逾期' }))}
       {item(CircleCheck, '已完成', counts.completed, taskView({ filter: '已完成' }))}
       {item(ListChecks, '全部任务', total, taskView())}
+      <button type="button" className="task-category" aria-current={stats?'page':undefined} title="统计" onClick={statistics}><ChartNoAxesCombined size={16}/><span>统计</span></button>
     </section>
     {!onlyInbox&&<section aria-label="笔记关联">
       <h2>笔记关联</h2>

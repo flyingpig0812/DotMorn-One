@@ -1,3 +1,5 @@
+import {Embedded,settings as assetSettings} from './attachment-ui.tsx';
+import {group as assetGroup,viewer} from '../shared/attachment-formats.ts';
 import {lazy,Suspense,useMemo} from 'react';
 import {useMarkdown} from './MarkdownSettings.tsx';
 import {maskMetadata} from '../shared/md-mask.ts';
@@ -170,7 +172,7 @@ export function Preview(props:PreviewProps) {
               : e.currentTarget.nextElementSibling?.textContent?.replace(/\n$/,'')??'';
             void copyText(e.currentTarget,code);
           }}>复制代码</button><pre>{children}</pre></div>},
-        img: ({ src, alt, node, title }) => <VaultImage title={title??undefined}
+        img: ({ src, alt, node, title }) => root&&typeof src==='string'&&assetGroup(src)&&(viewer(src)!=='image'||!assetSettings(root).images)?<Embedded root={root} note={note} href={src} open={openNote}/>:<VaultImage title={title??undefined}
           align={widthTag.exec(text.slice(node?.position?.end.offset))?.[2]} width={Number(widthTag.exec(text.slice(node?.position?.end.offset))?.[1])||undefined} key={note + ':' + src} desktop={desktop} note={note}
           href={typeof src === 'string' ? src : ''} alt={alt ?? ''} />,
         a: ({ href, children, node }) => {
@@ -181,9 +183,10 @@ export function Preview(props:PreviewProps) {
           const target = node?.properties.dataWikiTarget;
           if (typeof target === 'string') {
             const [filename,fragment='']=target.split('#');
+            if(root&&assetGroup(filename))return <Embedded root={root} note={note} href={filename} open={openNote} wiki/>;
             const matches = resolveWiki(filename.replace(/\.md$/i,''));
             if(node?.properties.dataEmbed==='yes'&&o.embed){
-              if(/\.(?:png|webp|gif|jpe?g|bmp|svg)$/i.test(filename))
+              if(viewer(filename)==='image')
                 return <VaultImage desktop={desktop} note={note} href={filename} alt={filename} width={Math.min(2000,Number(children))||undefined}/>;
               if(!embedded&&matches.length===1&&matches[0].path!==note&&/\.md$/i.test(matches[0].path))
                 return <Include props={props} path={matches[0].path} target={fragment}/>;
@@ -193,6 +196,7 @@ export function Preview(props:PreviewProps) {
             return <a href="#" title={title} data-wiki-state={matches.length === 0 ? 'missing' : 'found'}
               onClick={(event) => { event.preventDefault(); openWiki(target); }}>{children}</a>;
           }
+          if(root&&href&&!/^(?:[a-z]+:|\/|#)/i.test(href)&&assetGroup(href))return <Embedded root={root} note={note} href={href} open={openNote}/>;
           if (!href) return <span>{children}</span>;
           return <a href={href} onClick={(event) => {
             event.preventDefault();

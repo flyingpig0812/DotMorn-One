@@ -1,3 +1,4 @@
+import {Choice} from './UpdateDialog.tsx';
 import {IndexSettings} from './Background.tsx';
 import {MarkdownSettings} from './MarkdownSettings.tsx';
 import {Suspense,lazy,type ReactNode} from 'react';
@@ -25,6 +26,7 @@ import { useEffect, useState } from 'react';
 import {SavePreferences} from './SaveSettings.tsx';
 import {defaultSaves,type SaveSettings} from '../shared/drafts.ts';
 import { Settings2, Keyboard, Monitor, X, Save, FileClock,Cloud } from 'lucide-react';
+import {AssetPrefs,settings as assetSettings} from './attachment-ui.tsx';
 import { readLocal, writeLocal } from './local.ts';
 import { ThemeCards } from './ThemePicker.tsx';
 import { applyTheme } from './theme.ts';
@@ -82,6 +84,7 @@ export function Settings({initialIndex,dirty,root,theme,done,backups,hidden,save
   initialIndex?:boolean;sync:VaultSync;git:ReactNode;refreshGit:()=>void;startPage?:SyncPage;
   layouts: (cancel: () => void) => ReactNode;
   dirty:boolean;saveOptions:SaveSettings;commitSaveOptions:(value:SaveSettings)=>void;manage:()=>void;draftCount:number;hidden:boolean;backups:()=>Promise<boolean>;root:string;theme:Theme;done:(value?:Theme)=>void}){
+  const [assetOpts,opts]=useState(()=>assetSettings(root||""));
   const [assetRule,rule]=useState(readLocal<string>('asset:'+root,'Assets'));
   const [compress,compressSet]=useState(readLocal('compress:'+root,false));
   const [language,setLanguage]=useState(readLocal<string>('defaultCode','recent'));
@@ -122,6 +125,7 @@ export function Settings({initialIndex,dirty,root,theme,done,backups,hidden,save
     error('');bind({...keys,[id]:value});
   }
   async function save(){
+    if(root&&(assetOpts.single>assetOpts.total||assetOpts.folder.split('/').some(p=>!p||p.startsWith('.')||/[\\:*?"<>|]|[. ]$/.test(p)))){error('请检查附件目录及大小限制');show('附件管理');return}
     if(!v.font.trim()||!v.mono.trim()||v.size<11||v.size>32||v.height<1||v.height>3){error('请检查字体、字号和行高');return}
     if(mcpDraft){
       try{await window.desktop.mcp({op:'save',policy:mcpDraft});editMcp(undefined)}
@@ -129,7 +133,7 @@ export function Settings({initialIndex,dirty,root,theme,done,backups,hidden,save
     }
     if(!await applySync())return;
     try{
-      if(root&&(!writeLocal('asset:'+root,assetRule)||!writeLocal('compress:'+root,compress))||!writeLocal('defaultCode',language)||!apply(v,true)||!writeLocal('bindings',keys)||!writeLocal('editor',v)||root&&(!writeLocal('sort:'+root,order)||!writeLocal('locate:'+root,locate))) throw Error();
+      if(root&&(!writeLocal('attachments:'+root,assetOpts)||!writeLocal('asset:'+root,assetRule)||!writeLocal('compress:'+root,compress))||!writeLocal('defaultCode',language)||!apply(v,true)||!writeLocal('bindings',keys)||!writeLocal('editor',v)||root&&(!writeLocal('sort:'+root,order)||!writeLocal('locate:'+root,locate))) throw Error();
       if(!writeLocal('appearance',look)||!writeLocal('workspaceRestore',restore))throw Error();
       await window.desktop.setTheme(actual);
       await window.desktop.setSaveSettings(saving);
@@ -147,10 +151,12 @@ export function Settings({initialIndex,dirty,root,theme,done,backups,hidden,save
   return <div className="modal-layer" style={hidden?{display:'none'}:undefined}><section className="modal prefs" role="dialog" aria-label="设置" aria-modal="true"
     onKeyDown={e=>{e.stopPropagation();if(e.key==='Escape')cancel()}}>
     <header><Settings2 size={19}/><strong>设置</strong><button className="icon-button" aria-label="关闭设置" onClick={cancel}><X size={16}/></button></header>
-    <div className="pref-body"><nav>{['外观与编辑','快捷键','文件树','保存与恢复','启动与退出','同步','工具条与侧栏','MCP 与 AI 工具','索引与性能','偏好迁移','Markdown','关于与更新'].map((name,i)=>
+    <div className="pref-body"><nav>{['外观与编辑','快捷键','文件树','保存与恢复','启动与退出','同步','工具条与侧栏','MCP 与 AI 工具','索引与性能','偏好迁移','Markdown','附件管理','关于与更新'].map((name,i)=>
       <button key={name} className={name==='MCP 与 AI 工具'?'mcp-nav':undefined} aria-pressed={tab===name} onClick={()=>show(name)}>{i===1?<Keyboard size={15}/>:i===3?<Save size={15}/>:name==='同步'?<Cloud size={15}/>:<Monitor size={15}/>}{name}</button>)}{root&&<button onClick={async()=>{error("");if(!await backups())error("笔记未能保存，请先处理草稿或外部修改。")}}><FileClock size={15}/>本地历史与备份</button>}</nav>
     <div key={tab}>
-    {tab==='Markdown'?<MarkdownSettings/>:tab==='启动与退出'?tray?trayFields.map(([key,label,help,title])=>{
+    {tab==='附件管理'?root?<><h3>附件管理</h3>        {root&&<><div className="att-row">新附件目录<Choice title="新附件目录" value={assetRule} change={rule} options={{Assets:'统一目录',here:'笔记所在目录',named:'同名子目录'}}/></div>
+        <p>例如　{assetRule==='Assets'?assetOpts.folder+'/截图.png':assetRule==='named'?'日记/今天.assets/截图.png':'日记/截图.png'} · 已有附件保留原位</p>
+        <label>粘贴前选择图片压缩<input type="checkbox" checked={compress} onChange={e=>compressSet(e.target.checked)}/></label></>}<AssetPrefs o={assetOpts} set={opts}/></>:<p>请先打开笔记库</p>:tab==='Markdown'?<MarkdownSettings/>:tab==='启动与退出'?tray?trayFields.map(([key,label,help,title])=>{
         if(key==='close')return <fieldset className="close-choice" key={key}>
           <legend>点击主窗口右上角 × 时</legend>
           {[false,true].map(hide=>{
@@ -232,9 +238,7 @@ export function Settings({initialIndex,dirty,root,theme,done,backups,hidden,save
         }}/><button className="button" onClick={()=>assign(id,'',area)}>清除</button>
         <button className="button" onClick={()=>assign(id,def,area)}>重置</button></div>)}</>:<>
         <h3>当前笔记库</h3><p>{root||'请先打开笔记库'}</p>
-        {root&&<><label>新附件目录<select value={assetRule} onChange={e=>rule(e.target.value)}><option value="Assets">库内 Assets 目录</option><option value="here">笔记所在目录</option><option value="named">同名子目录</option></select></label>
-        <p>例如　{assetRule==='Assets'?'Assets/截图.png':assetRule==='named'?'日记/今天.assets/截图.png':'日记/截图.png'} · 已有附件保留原位</p>
-        <label>粘贴前选择图片压缩<input type="checkbox" checked={compress} onChange={e=>compressSet(e.target.checked)}/></label></>}
+
         <label>自动定位当前笔记<input type="checkbox" checked={locate} onChange={e=>loc(e.target.checked)}/></label>
         <label>默认排序<select value={order} onChange={e=>sort(+e.target.value)}>{treeSorts.map((name,i)=><option key={i} value={i}>{name}</option>)}</select></label>
       </>}

@@ -1,6 +1,7 @@
 import { execFileSync } from 'node:child_process';
 import { readFile, writeFile, readdir, mkdir, stat, realpath, access } from 'node:fs/promises';
 import path from 'node:path';
+import { windowsAppId } from '../../src/main/windows-identity.ts';
 
 const { version } = JSON.parse(await readFile('package.json', 'utf8'));
 if (process.platform !== 'win32' || process.arch !== 'x64' || !/^\d+\.\d+\.\d+$/.test(version))
@@ -34,11 +35,14 @@ const uninstall = [
 ].join('\r\n');
 const src = String.raw`Unicode true
 !include "MUI2.nsh"
+!define DOTTASK_ID "@APPID@"
+
 Name "DotTask @VERSION@"
 OutFile "@OUT@"
 InstallDir "$LOCALAPPDATA\Programs\DotTask"
 RequestExecutionLevel user
 SetCompressor /SOLID zlib
+!include "@SHORTCUT@"
 ShowInstDetails show
 VIProductVersion "@VERSION@.0"
 VIAddVersionKey "ProductName" "DotTask"
@@ -118,12 +122,14 @@ failed:
 done:
 SectionEnd
 Section "开始菜单快捷方式"
- IfFileExists "$INSTDIR\.dottask-qa" +2
- CreateShortCut "$SMPROGRAMS\DotTask.lnk" "$INSTDIR\DotTask.exe"
+ IfFileExists "$INSTDIR\.dottask-qa" skipLink
+ !insertmacro DotTaskShortcut "$SMPROGRAMS\DotTask.lnk"
+skipLink:
 SectionEnd
 Section /o "桌面快捷方式"
- IfFileExists "$INSTDIR\.dottask-qa" +2
- CreateShortCut "$DESKTOP\DotTask.lnk" "$INSTDIR\DotTask.exe"
+ IfFileExists "$INSTDIR\.dottask-qa" skipLink
+ !insertmacro DotTaskShortcut "$DESKTOP\DotTask.lnk"
+skipLink:
 SectionEnd
 Section "Uninstall"
  SetShellVarContext current
@@ -144,6 +150,8 @@ remove:
  RMDir "$INSTDIR"
 SectionEnd`;
 const script = src
+  .replace('@APPID@', windowsAppId)
+  .replace('@SHORTCUT@', () => path.resolve('scripts/windows/taskbar-shortcut.nsh'))
   .replaceAll('##REG##', '$' + '{REG}')
   .replaceAll('@VERSION@', version)
   .replace('@OUT@', () => dest)

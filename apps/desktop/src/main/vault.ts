@@ -20,6 +20,7 @@ const imageTypes: Record<string, string> = {
   '.jpeg': 'image/jpeg',
   '.webp': 'image/webp',
   '.avif': 'image/avif',
+  '.bmp':'image/bmp','.ico':'image/x-icon','.svg':'image/svg+xml',
 };
 
 function isMissing(error: unknown): boolean {
@@ -135,6 +136,9 @@ export class Vault {
     this.root = root;
   }
 
+  statistics?:(file:string,before:string,after:string)=>Promise<undefined|((ok:boolean)=>Promise<void>)>;
+  statisticsMove?:(from:string,to:string)=>Promise<void>;
+  statisticsFailed=false;
   snapshot?: (reason:string,files:string[])=>Promise<void>;
   static async open(root: string) {
     const resolved = await fs.realpath(root);
@@ -487,11 +491,14 @@ export class Vault {
     if (root !== this.root) throw new Error('当前笔记库已切换。');
     if (!Array.isArray(entries) || entries.length > 500) throw new Error('单次导入最多支持 500 条任务。');
     const lines: string[] = [];
-    const skipped=0,invalid:string[]=[];
+    let skipped=0; // 已有完成日期的重复导入项（completedDate）
+    const invalid:string[]=[];
     for (const [index,item] of entries.entries()) {
       try {
         if(item.completed!==undefined&&typeof item.completed!=='boolean'||typeof item.text!=='string'||/[\r\n]/.test(item.text))throw Error('任务内容或状态无效');
-        lines.push(taskLine(item, item.completed === true));
+        if(item.completedDate&&!isTaskDate(item.completedDate))throw Error('无效完成日期');
+        const line=taskLine(item, item.completed === true);
+        lines.push(item.completed&&item.completedDate&&!line.includes('✅')?line+' ✅ '+item.completedDate:line);
       } catch {
         invalid.push(String(index+1));
       }
@@ -500,6 +507,13 @@ export class Vault {
     if (!lines.length) return { ok: true, added: 0, skipped, note: null as Note | null };
     const file = destination ?? await this.inboxForAppend();
     const current = await this.ensureTaskInbox(file);
+    const datedImport=new Set(current.text.split(/\r\n?|\n/));
+    for(let i=0;i<lines.length;i++){
+      if(!lines[i].startsWith('- [x] ')||!lines[i].includes('✅'))continue;
+      if(datedImport.has(lines[i])){lines.splice(i--,1);skipped++}
+      else datedImport.add(lines[i]);
+    }
+    if(!lines.length)return {ok:true,added:0,skipped,note:null};
     const newline = /\r\n|\r|\n/u.exec(current.text)?.[0] ?? '\n';
     const hasTasks = extractTasks(current.text).length > 0;
     const endsWithNewline = /(?:\r\n|\r|\n)$/u.test(current.text);
@@ -719,8 +733,14 @@ export class Vault {
     const previous = this.autoHistory.get(relative);
     const now = Date.now();
     const merge = automatic && previous?.revision===expected && now>=previous.since && now-previous.since<60_000;
-    const result = await this.replaceVersion(relative,current,text,noteLimit,()=>this.read(relative),
-      merge ? null : automatic ? '自动保存' : '保存');
+    const finish=await this.statistics?.(relative,current.text,text).catch(()=>{this.statisticsFailed=true});
+    let result:SaveResult|undefined;
+    try{
+      result=await this.replaceVersion(relative,current,text,noteLimit,()=>this.read(relative),
+        merge ? null : automatic ? '自动保存' : '保存');
+    }finally{
+      if(finish)await finish(!!result?.ok).catch(()=>{this.statisticsFailed=true});
+    }
     if (automatic && result.ok && current.text!==text) {
       this.autoHistory.set(relative,{ revision:result.note.revision, since:merge ? previous.since : now });
     } else if (!automatic || !result.ok) this.autoHistory.delete(relative);
@@ -819,6 +839,7 @@ export class Vault {
       const mime = imageTypes[path.extname(relative).toLowerCase()];
       if (!mime) return null;
       const bytes = await readLimited(await this.resolve(relative), imageLimit);
+      if(mime==='image/svg+xml'&&(!/^\s*(<\?xml[^>]*>\s*)?<svg\b/i.test(bytes.toString())||/<!|<\s*(script|foreignObject|style|image|use|animate|set|a)\b|\bon\w+\s*=|href\s*=|url\s*\(|@import/i.test(bytes.toString())))return null;
       return 'data:' + mime + ';base64,' + bytes.toString('base64');
     } catch {
       return null;

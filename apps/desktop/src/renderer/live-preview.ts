@@ -1,3 +1,7 @@
+import {group as assetGroup,viewer} from '../shared/attachment-formats.ts';
+import {createElement} from 'react';
+import {createRoot,type Root} from 'react-dom/client';
+import {Embedded,settings as assetOptions} from './attachment-ui.tsx';
 import type {Options} from './MarkdownSettings.tsx';
 import {inspectImage} from './image-tools.ts';
 import {isolateHistory} from '@codemirror/commands';
@@ -8,6 +12,19 @@ import { Decoration, EditorView, ViewPlugin, WidgetType } from '@codemirror/view
 import type { DecorationSet, ViewUpdate } from '@codemirror/view';
 import type { Range } from '@codemirror/state';
 
+class AssetWidget extends WidgetType{
+ root?:Root;
+ constructor(readonly key:string,readonly target:string,readonly wiki:boolean,readonly open:(kind:string,value:string)=>void){super()}
+ eq(other:AssetWidget){return other.key===this.key&&other.target===this.target&&other.wiki===this.wiki}
+ toDOM(view:EditorView){
+ const el=view.dom.ownerDocument.createElement('span');
+ const [root,note]=JSON.parse(this.key);
+ this.root=createRoot(el);
+ this.root.render(createElement(Embedded,{root,note,href:this.target,wiki:this.wiki,open:href=>this.open('markdown',href)}));
+ return el;
+ }
+ destroy(){const r=this.root;queueMicrotask(()=>r?.unmount())}
+}
 class SymbolWidget extends WidgetType {
   constructor(readonly text: string) { super(); }
   eq(other: SymbolWidget) { return this.text === other.text; }
@@ -108,7 +125,9 @@ const quote = Decoration.replace({ widget: new SymbolWidget('│') });
 const markerNames = new Set(['EmphasisMark', 'StrikethroughMark', 'HeaderMark']);
 const rule = Decoration.line({ attributes: { class: 'cm-live-rule' } });
 
-function decorate(view: EditorView, loadImage: ImageLoader,o:Options): DecorationSet {
+function decorate(view: EditorView, loadImage: ImageLoader,o:Options,tableKey:string,openLink:(kind:string,value:string)=>void): DecorationSet {
+  const root=tableKey.startsWith('[')?JSON.parse(tableKey)[0]:null;
+  const prefs=root?assetOptions(root):null;
   const state = view.state;
   const syntax = syntaxTree(state);
   const ranges: Range<Decoration>[] = [];
@@ -226,6 +245,7 @@ function decorate(view: EditorView, loadImage: ImageLoader,o:Options): Decoratio
           if (url && markers.length >= 2) {
             const target = state.sliceDoc(url.from, url.to).replace(/^<|>$/g, '');
             if (!/^[/#?]|^[a-z][a-z\d+.-]*:/iu.test(target)) {
+              if(prefs&&assetGroup(target)&&(viewer(target)!=='image'||!prefs.images)){add(Decoration.replace({widget:new AssetWidget(tableKey,target,false,openLink)}),from,to,'attachment');return false}
               const alt = state.sliceDoc(markers[0].to, markers[1].from).replace(/\\([\[\]\\])/g, '$1');
               const tag=widthTag.exec(state.sliceDoc(to,Math.min(to+60,state.doc.length)))?.[0]??'';
               add(Decoration.replace({ widget: new ImageWidget(target, alt, loadImage,to,tag) }), from, to+tag.length, 'image');
@@ -242,6 +262,7 @@ function decorate(view: EditorView, loadImage: ImageLoader,o:Options): Decoratio
           const wiki = /^\[\[([^\[\]\r\n|]+)(?:\|([^\[\]\r\n|]+))?\]\]$/.exec(raw);
           const escapes = state.sliceDoc(line.from, from - 1).match(/\\+$/)?.[0].length ?? 0;
           if (wiki && escapes % 2 === 0) {
+            if(prefs&&assetGroup(wiki[1])&&!editLine(from)){add(Decoration.replace({widget:new AssetWidget(tableKey,wiki[1],true,openLink)}),from-1-(state.sliceDoc(Math.max(0,from-2),from-1)==='!'?1:0),to+1,'attachment');return false}
             const labelFrom = wiki[2] ? from + 1 + wiki[1].length + 1 : from + 1;
             hide(from - 1, labelFrom);
             markLink(labelFrom, to - 1, wiki[1].trim(), 'wiki');
@@ -254,6 +275,7 @@ function decorate(view: EditorView, loadImage: ImageLoader,o:Options): Decoratio
         const markers = node.node.getChildren('LinkMark');
         if (!url || markers.length < 2 || state.doc.lineAt(from).number !== state.doc.lineAt(to).number) return;
         const link = state.sliceDoc(url.from, url.to).replace(/^<|>$/g, '');
+        if(prefs&&prefs.cards&&!editLine(from)&&assetGroup(link)&&!/^([a-z]+:|\/)/i.test(link)){add(Decoration.replace({widget:new AssetWidget(tableKey,link,false,openLink)}),from,to,'attachment');return false}
         if (name === 'Autolink') {
           hide(from, url.from);
           markLink(url.from, url.to, link, 'markdown');
@@ -280,13 +302,13 @@ export function livePreview(openLink: (kind: string, value: string) => void, loa
     decorations: DecorationSet;
 
     constructor(view: EditorView) {
-      this.decorations = decorate(view, loadImage,o);
+      this.decorations = decorate(view, loadImage,o,tableKey,openLink);
     }
 
     update(update: ViewUpdate) {
       if (update.docChanged || update.selectionSet || update.viewportChanged || update.focusChanged ||
           syntaxTree(update.startState) !== syntaxTree(update.state)) {
-        this.decorations = decorate(update.view, loadImage,o);
+        this.decorations = decorate(update.view, loadImage,o,tableKey,openLink);
       }
     }
   }, { decorations: (plugin) => plugin.decorations });

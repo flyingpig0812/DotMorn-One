@@ -1,0 +1,90 @@
+.task-center.st-host{
+  --st-bg:var(--panel);--st-card:var(--paper);--st-grid:var(--line);
+  --st-green:#168461;--st-orange:#c76614;--st-violet:#6754cc;
+  --h0:#ebedf0;--h1:#c6e9da;--h2:#8fd6b7;--h3:#43af83;--h4:#168461;
+  width:100%;background:var(--st-bg);container:statistics / inline-size;position:relative;overflow:hidden
+}
+[data-mode=dark] .st-host{
+  --st-bg:var(--paper);--st-card:var(--panel);--st-green:#57d89a;--st-orange:#ffbc66;--st-violet:#b6a5ff;
+  --h0:#353940;--h1:#18513e;--h2:#197a58;--h3:#26a875;--h4:#57d89a
+}
+[data-theme=lavender] .st-host{
+  --st-bg:#f8f9fc;--st-green:#07936d;--st-violet:var(--accent);
+  --h0:#eef7f4;--h1:#d4efe6;--h2:#9eddcb;--h3:#4dbf9e;--h4:#10b981
+}
+.st-page{overflow:auto;padding:34px clamp(20px,4cqw,48px) 50px;color:var(--muted);font-size:14px;font-variant-numeric:tabular-nums;scrollbar-gutter:stable}
+.st-page>*{margin:0 auto 16px;max-width:1180px}
+.st-row,.st-filters,.st-line,.st-legend,.st-chart-switch{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.st-row>:first-child,.st-legend span,.st-filters select:last-of-type{margin-right:auto}
+.st-heading{color:var(--accent);font-weight:600;margin-bottom:22px}
+.st-heading span{color:var(--muted);font-weight:400}
+.st-page h1,.st-page h3,.st-page strong{color:var(--text)}
+.st-page h1{font-size:28px;line-height:1.25;margin:7px 0}
+.st-page h3{font-size:16px;margin:4px 0;font-weight:600}
+.st-page small{font-size:12px;color:var(--muted)}
+.st-page>small{display:block}
+.st-page button:not(.button),.st-page select,.st-page input{color:inherit;background:transparent;border:0;padding:5px 8px;border-radius:6px;font:inherit;display:inline-flex;align-items:center;gap:4px;cursor:pointer}
+.st-page select,.st-page input{color:var(--text);background:var(--st-card);border:1px solid var(--line);max-width:100%;min-width:0;padding:7px 10px}
+.st-page button:not(.button):hover,.st-page button[aria-pressed=true]:not(.button){color:var(--accent);background:var(--accent-soft)}
+.st-page button:disabled{opacity:.65;cursor:default}
+.st-heading .primary{padding:9px 16px}
+.st-heading div button{padding-left:0!important}
+.st-cards,.st-bottom,.st-compare{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.st-bottom,.st-compare{grid-template-columns:repeat(2,minmax(0,1fr))}
+.st-card,.st-cover aside{background:var(--st-card);border:1px solid var(--line);border-radius:12px;padding:21px;min-width:0;overflow-wrap:anywhere}
+.st-kpi{display:flex;align-items:flex-start;gap:13px}
+.st-kpi b{display:grid;place-items:center;width:36px;height:36px;flex:none;color:var(--st-orange);background:color-mix(in srgb,currentColor 12%,transparent);border-radius:10px}
+.st-kpi:nth-child(2) b{color:var(--st-violet)}
+.st-kpi:last-child b{color:var(--st-green)}
+.st-kpi strong{font-size:28px;line-height:1.35}
+.st-compare{margin-top:22px;gap:24px}
+.st-compare strong{float:right}
+.st-bar{display:block;height:7px;border-radius:6px;overflow:hidden;background:var(--line)}
+.st-compare .st-bar{margin-top:8px}
+.st-bar i{display:block;height:100%;border-radius:inherit;background:linear-gradient(100deg,var(--accent),var(--st-green))}
+.st-compare>div:first-child i{background:color-mix(in srgb,var(--accent) 44%,var(--line))}
+.st-blank{display:grid;place-items:center;min-height:115px}
+.st-chart-switch{justify-content:flex-end;gap:4px;margin-top:6px}
+.st-plot{position:relative;height:160px;margin:18px 14px 40px 40px}
+.st-grid{position:absolute;width:100%;border-top:1px dashed var(--st-grid)}
+.st-grid span{position:absolute;right:101%;transform:translateY(-55%);font-size:11px}
+.st-plot svg{position:absolute;width:100%;height:100%;color:var(--accent)}
+.st-page .st-plot button{position:absolute;top:0;height:100%;padding:0;border-radius:0}
+.st-page .st-plot button:not(.button):hover{background:color-mix(in srgb,var(--accent) 8%,transparent)}
+.st-plot small{position:absolute;top:103%;left:50%;transform:translateX(-50%);white-space:nowrap}
+.st-tip{position:absolute;top:-20px;padding:6px 10px;border-radius:6px;transform:translateX(-50%);color:var(--text);background:var(--panel);border:1px solid var(--line);font-size:12px;pointer-events:none;white-space:nowrap}
+.st-heat-scroll{overflow-x:auto;margin:18px 0 10px;padding:3px}
+.st-heat{display:grid;min-width:650px;gap:clamp(2px,.28cqw,4px);grid-template-rows:20px repeat(7,auto);align-items:center}
+.st-heat small{white-space:nowrap;font-size:11px;line-height:1}
+.st-page .st-heat button,.st-legend i{display:block;border-radius:3px;aspect-ratio:1;padding:0;background:var(--heat);width:100%}
+.st-legend i{width:11px}
+.st-legend{gap:4px;font-size:12px}
+.st-page [data-level="0"]{--heat:var(--h0)}
+.st-page [data-level="1"]{--heat:var(--h1)}
+.st-page [data-level="2"]{--heat:var(--h2)}
+.st-page [data-level="3"]{--heat:var(--h3)}
+.st-page [data-level="4"]{--heat:var(--h4)}
+.st-untracked{opacity:.55}
+.st-heat button:hover,.st-heat button:focus-visible{outline:2px solid var(--accent)}
+.st-line{justify-content:space-between;padding:7px 0}
+.st-page .st-group:not(.button){display:grid;width:100%;grid-template-columns:minmax(50px,1fr) 1.5fr auto;text-align:left;gap:12px;padding:9px 4px}
+.st-group span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.st-cover{position:absolute;inset:0;max-width:none;margin:0;background:#0003;z-index:4;display:flex;justify-content:end}
+.st-cover aside{width:min(400px,100%);overflow:auto;border-radius:0;box-shadow:-8px 0 35px #0001}
+.st-page .st-entry:not(.button){width:100%;flex-direction:column;align-items:flex-start;text-align:left;border-bottom:1px solid var(--line);padding:14px 8px;overflow-wrap:anywhere}
+.st-cover .st-row{margin:12px 0}
+@container statistics (width < 900px){
+  .st-bottom{grid-template-columns:1fr}
+  .st-card{padding:16px}
+  .st-kpi{gap:8px}
+  .st-kpi b{width:27px;height:27px}
+}
+@container statistics (width < 720px){
+  .st-cards{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .st-kpi:last-child{grid-column:1/-1}
+}
+@container statistics (width < 560px){
+  .st-cards,.st-compare{grid-template-columns:1fr;gap:10px}
+  .st-page{padding:20px 14px}
+  .st-plot small{font-size:10px}
+}

@@ -1,3 +1,6 @@
+import {lazy,Suspense} from 'react';
+import {ChartNoAxesCombined} from 'lucide-react';
+const Statistics=lazy(()=>import('./statistics/Statistics.tsx'));
 import {taskContext,distinctTasks,identity} from '../shared/task-context.ts';
 import {TaskViews,BatchBar} from './TaskViews.tsx';
 import {useLocal} from './local.ts';
@@ -74,6 +77,7 @@ export function TaskCenter({ root, index, busy, open, change:commitCompletion, c
   onQuickAddHandled?: () => void;
   onImported?: () => Promise<void>;
 }) {
+  const [stats,showStats]=useState(false);
   const loadId=useRef(0);
   const [all, setRecords] = useState<TaskItem[] | null>(null);
   const [onlyInbox,restrict]=useLocal('task-only:'+root,false);
@@ -204,7 +208,7 @@ export function TaskCenter({ root, index, busy, open, change:commitCompletion, c
   useLayoutEffect(() => {
     setLimit(position.current.limit || pageSize);
     if (scroll.current) scroll.current.scrollTop = position.current.scroll;
-  }, [view, !!records, position]);
+  }, [view, !!records, position, stats]);
 
   function predict(task:TaskItem,patch:Partial<TaskItem>|null) {
     ++loadId.current;
@@ -467,10 +471,12 @@ export function TaskCenter({ root, index, busy, open, change:commitCompletion, c
     }
   }
 
-  return <section className="task-center" aria-label="任务清单">
+  return <section className={stats?"task-center st-host":"task-center"} aria-label="任务清单">
     {/* 侧栏、菜单和统计共用这一份任务快照，不额外读取笔记库。 */}
-    {sidebarHost && createPortal(<TaskSidebar registered={registered} onlyInbox={onlyInbox} records={records} today={today} view={view} choose={t=>{showPlan(false);chooseView(t)}} />, sidebarHost)}
+    {sidebarHost && createPortal(<TaskSidebar stats={stats} statistics={()=>showStats(true)} registered={registered} onlyInbox={onlyInbox} records={records} today={today} view={view} choose={t=>{showStats(false);showPlan(false);chooseView(t)}} />, sidebarHost)}
     {toolsHost && createPortal(<>
+      <RailAction icon={ChartNoAxesCombined} label="统计" selected={stats} onClick={()=>showStats(!stats)}/>
+      {!stats&&<>
       <RailAction icon={Plus} label="新建任务" disabled={busy || saving} onClick={startCreate} />
       <RailAction icon={Bell} label="到期提醒" disabled={!reminderSettings || busy || saving || notificationBusy}
         expanded={!!reminderDraft} onClick={() => {
@@ -481,7 +487,10 @@ export function TaskCenter({ root, index, busy, open, change:commitCompletion, c
         onClick={() => { setQuickAddDraft(null); setReminderDraft(null); setIoOpen((old) => !old); }} />
       <RailAction icon={Keyboard} label="全局快录" disabled={busy || saving} expanded={!!quickAddDraft}
         onClick={() => { setIoOpen(false); setReminderDraft(null); void toggleQuickAddPanel(); }} />
+    </>}
     </>, toolsHost)}
+    {stats&&failed&&<p role="alert">任务列表读取失败。<button onClick={()=>void reloadRecords()}>重试</button></p>}
+    {stats?<Suspense fallback={<p>正在加载统计数据…</p>}><Statistics root={root} tasks={all} today={today} busy={busy||saving} indexing={!!index?.indexing} create={startCreate} open={open} back={()=>showStats(false)}/></Suspense>:<>
     {statsHost && records && createPortal(<>
       <span>当前视图 {results.length} 项</span><span>未完成 {results.length - completed} 项</span><span>已完成 {completed} 项</span>
     </>, statsHost)}
@@ -711,6 +720,7 @@ export function TaskCenter({ root, index, busy, open, change:commitCompletion, c
           </button>}
       </div>}
 
+    </>}
     {form && <div className="task-dialog-backdrop" role="presentation" onMouseDown={(event) => {
       if (event.target === event.currentTarget) closeForm();
     }}>

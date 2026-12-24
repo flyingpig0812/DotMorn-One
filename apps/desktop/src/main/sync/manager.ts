@@ -186,7 +186,7 @@ export class SyncManager{
       }
       if(!this.profile.ready||plan.first)await probe(this.task!.remote);
       await this.task!.apply(scheduled?{kind:'apply',id:plan.id}:req);
-      this.message='同步完成 · '+this.task!.completed+' 项变更，'+plan.unchanged+' 项未变化。';
+      this.message=plan.oversize?.length?'部分同步 · 附件超过 128 MiB，已跳过 '+plan.oversize.length+' 项。':'同步完成 · '+this.task!.completed+' 项变更，'+plan.unchanged+' 项未变化。';
     }
     this.check();
     await this.persist({...this.profile,ready:true,last:Date.now()});

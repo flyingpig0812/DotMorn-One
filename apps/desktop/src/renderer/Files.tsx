@@ -1,3 +1,4 @@
+import {FileIcon} from './attachment-ui.tsx';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode, type DragEvent } from 'react';
 import { ChevronDown, ChevronRight, Ellipsis, FileText, Folder, Image, LayoutGrid, Paperclip, TableProperties } from 'lucide-react';
 import type { Entry } from '../shared/contracts.ts';
@@ -229,7 +230,7 @@ function Rows({entries,depth,state,...props}:RowsProps) {
             onDrop={e=>state.drop(e,entry.children?entry.path:entry.path.split('/').slice(0,-1).join('/'),true)}
             onClick={e=>{if(!state.choose(entry.path,e.ctrlKey||e.metaKey,e.shiftKey))entry.children?state.toggle(entry.path):open(entry.path)}}>
             {entry.children && (expanded ? <ChevronDown size={13} /> : <ChevronRight size={13} />)}
-            <Icon size={15} /><span>{entry.name}</span>
+            {attachment&&!entry.children?<FileIcon path={entry.path}/>:<Icon size={15} />}<span>{entry.name}</span>
           </button>
           <button type="button" className="icon-button file-entry-menu" aria-label={'文件操作：' + entry.path}
             aria-haspopup="menu" aria-expanded={menuOpen} title="文件操作"

@@ -106,6 +106,7 @@ export type WorkTab = (
   | { id: string; kind: 'tasks' }
   | { id: string; kind: 'properties' }
   | { id: string; kind: 'broken-links' }
+  | { id: string; kind: 'attachment'; path:string }
   | { id: string; kind: 'pdf'; path:string }
   | { id:'assets'|'review'|'share';kind:'assets'|'review'|'share' }
   | { id: string; kind: 'base'; path: string }

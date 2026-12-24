@@ -103,8 +103,7 @@ export function Outgoing({path,text,notes,entries,open,choose,repair,jump}:{
       const lines=new Map<number,number>();
       return <section className="outgoing-group" key={key}>
         <button className="knowledge-row" title={matches.map(m=>m.path).join('\n')||label}
-          onClick={()=>matches.length===1?(attachmentType(matches[0].path)?
-            void window.desktop.openAttachment('root.md',matches[0].path.split('/').map(encodeURIComponent).join('/')).catch(()=>{}):open(matches[0].path)):matches.length?choose(matches):repair()}>
+          onClick={()=>matches.length===1?open(matches[0].path):matches.length?choose(matches):repair()}>
           <span>{label}</span><small>{matches.length===1?'打开':matches.length?'同名 · 选择':'缺失 · 检查'}</small>
         </button>
         <details><summary>{refs.length} 处引用</summary>{refs.map(l=>{

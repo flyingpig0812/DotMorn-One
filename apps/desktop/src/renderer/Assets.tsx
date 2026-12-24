@@ -1,3 +1,6 @@
+import {Choice} from './UpdateDialog.tsx';
+import {group,labels,bytes,viewer} from '../shared/attachment-formats.ts';
+import {FileIcon,Thumb,sendFiles} from './attachment-ui.tsx';
 import { useEffect, useMemo, useState } from 'react';
 import type { Catalog } from '../shared/library.ts';
 import { attachmentType } from '../shared/file-management.ts';
@@ -9,6 +12,7 @@ export default function Assets({
   root: string;
   open: (path: string, line?: number, card?: string) => void;
 }) {
+  const [grid,layout]=useState(false);
   const [data, load] = useState<Catalog>(),
     [err, error] = useState(''),
     [rev, reload] = useState(0),
@@ -31,7 +35,6 @@ export default function Assets({
   }
   useEffect(() => {
     view(undefined);
-    tell('');
   }, [root, rev, q, kind, order, size, since, refs]);
   useEffect(() => {
     let live = true;
@@ -52,7 +55,7 @@ export default function Assets({
           const type = attachmentType(f.path);
           return (
             type &&
-            (!kind || type === kind || (kind === 'pdf' && /\.pdf$/i.test(f.path))) &&
+            (!kind || group(f.path) === kind || (kind === 'pdf' && /\.pdf$/i.test(f.path))) &&
             f.path.toLowerCase().includes(q.toLowerCase()) &&
             f.size >= size * 1024 &&
             (!since || f.modified >= Date.parse(since + 'T00:00')) &&
@@ -60,7 +63,7 @@ export default function Assets({
           );
         })
         .sort((a, b) =>
-          order === 'time'
+          order==='name'?a.path.localeCompare(b.path):order === 'time'
             ? b.modified - a.modified
             : order === 'refs'
               ? b.refs.length - a.refs.length
@@ -77,7 +80,11 @@ export default function Assets({
     }
   return (
     <section className="dt-page">
-      <h2>附件管理</h2>
+      <div className="att-row"><h2>附件管理</h2><button onClick={()=>layout(!grid)}>{grid?'列表':'网格'}</button><button className="button primary" onClick={()=>{
+ const input=document.createElement('input');input.type='file';input.multiple=true;
+ input.onchange=()=>{if(input.files?.length)void sendFiles(root,'',Array.from(input.files)).then(items=>{reload(n=>n+1);tell('添加 '+items.length+' 个附件')}).catch(e=>tell(e.message))};input.click()
+ }}>＋ 添加附件</button></div>
+ <div className="dt-row">{Object.entries(labels).map(([key,label])=>{const files=data?.files.filter(f=>group(f.path)===key)||[];return files.length?<button key={key} aria-pressed={kind===key} onClick={()=>setKind(kind===key?'':key)}>{label} · {files.length} · {bytes(files.reduce((n,x)=>n+x.size,0))}</button>:null})}</div>
       <div className="dt-row">
         <input
           className="dt-input"
@@ -85,23 +92,9 @@ export default function Assets({
           value={q}
           onChange={(e) => filter(e.target.value)}
         />
-        <select aria-label="附件类型" value={kind} onChange={(e) => setKind(e.target.value)}>
-          <option value="">全部类型</option>
-          <option value="image">图片</option>
-          <option value="pdf">PDF</option>
-          <option value="document">文档</option>
-        </select>
-        <select aria-label="引用情况" value={refs} onChange={(e) => count(e.target.value)}>
-          <option value="">所有引用</option>
-          <option value="used">已引用</option>
-          <option value="unused">未引用候选</option>
-          <option value="same">相同内容</option>
-        </select>
-        <select aria-label="附件排序" value={order} onChange={(e) => sort(e.target.value)}>
-          <option value="size">最大在前</option>
-          <option value="time">最近修改</option>
-          <option value="refs">引用最多</option>
-        </select>
+        <Choice title="附件类型" value={kind} change={setKind} options={{'':'全部类型',...labels,pdf:'PDF'}}/>
+        <Choice title="引用情况" value={refs} change={count} options={{'':'所有引用',used:'已引用',unused:'未引用候选',same:'相同内容'}}/>
+        <Choice title="附件排序" value={order} change={sort} options={{name:'名称',size:'最大在前',time:'最近修改',refs:'引用最多'}}/>
         <button onClick={() => reload((n) => n + 1)}>重新检查</button>
       </div>
       <div className="dt-row">
@@ -126,7 +119,7 @@ export default function Assets({
       ) : (
         <>
           <p className="dt-note">
-            {rows.length} 个附件 · {groups.size} 组重复内容，重复占用约 {Math.ceil(extra / 1024)} KiB ·
+            {rows.length} 个附件 · {bytes(rows.reduce((n,x)=>n+x.size,0))} · {rows.filter(x=>!x.refs.length).length} 个未引用候选 · {groups.size} 组重复内容，重复占用约 {Math.ceil(extra / 1024)} KiB ·
             仅列出候选，不删除文件
           </p>
           {!!data.uncertain.length && (
@@ -136,11 +129,11 @@ export default function Assets({
             </details>
           )}
           {message && <p role="alert">{message}</p>}
-          <div className="dt-list">
+          <div className={grid?"dt-list att-tiles":"dt-list"}>
             {rows.slice(0, limit).map((f) => (
               <div key={f.path}>
                 <div className="dt-row">
-                  <strong>{f.path}</strong>
+                  {grid&&viewer(f.path)==="image"?<Thumb path={f.path}/>:<FileIcon path={f.path}/>}<strong>{f.path}</strong>
                   <span className="dt-note">
                     {Math.ceil(f.size / 1024)} KiB · {new Date(f.modified).toLocaleDateString()}
                   </span>

@@ -2,7 +2,7 @@ import { execFileSync } from 'node:child_process';
 import { createRequire } from 'node:module';
 import { cp, mkdir, rename, writeFile, readFile } from 'node:fs/promises';
 import path from 'node:path';
-import { Resvg } from '@resvg/resvg-js';
+
 import { Data, NtExecutable, NtExecutableResource, Resource } from 'resedit';
 
 const require = createRequire(import.meta.url);
@@ -18,11 +18,7 @@ await cp(path.dirname(electron), target, { recursive: true, force: false, errorO
 const binary = path.join(target, productName + '.exe');
 await rename(path.join(target, path.basename(electron)), binary);
 // 只修改此次打包生成的副本。图标的各个尺寸均由同一份矢量源生成。
-const logo = await readFile('public/dottask.svg');
-const icons = [16, 20, 24, 32, 40, 48, 64, 128, 256].map(size => {
-  const png = new Resvg(logo,{fitTo:{mode:'width',value:size}}).render().asPng();
-  return Data.RawIconItem.from(png, size, size, 32);
-});
+const icons = Data.IconFile.from(await readFile('dist/desktop/dottask.ico')).icons.map(item => item.data);
 const exe = NtExecutable.from(await readFile(binary), { ignoreCert: true });
 const resources = NtExecutableResource.from(exe);
 const groups = Resource.IconGroupEntry.fromEntries(resources.entries);

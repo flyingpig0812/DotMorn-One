@@ -1,19 +1,19 @@
 export const providers={local:'仅本地存储',external:'外部同步文件夹',webdav:'WebDAV',git:'Git',s3:'S3 兼容对象存储 / MinIO'} as const;
 export type Provider=keyof typeof providers;
-export const scopeLabels={notes:'Markdown 笔记',tasks:'独立任务',canvas:'白板',bases:'数据库',assets:'附件'};
+export const scopeLabels={notes:'Markdown 笔记',tasks:'独立任务',canvas:'白板',bases:'数据库',assets:'附件',extendedAssets:'扩展附件（Office、音视频、代码等）'};
 export type Category=keyof typeof scopeLabels;
 export const defaults={
   provider:'local' as Provider, endpoint:'', prefix:'DotTask', username:'', bucket:'', region:'us-east-1', pathStyle:true,
   auto:false, minutes:5, startup:true, onSave:false, onExit:false, autoCommit:false,
   message:'DotTask 同步 {date} {time}', paused:false, ignore:'',
-  notes:true, tasks:true, canvas:true, bases:true, assets:true
+  notes:true, tasks:true, canvas:true, bases:true, assets:true, extendedAssets:false
 };
 export type SyncConfig=typeof defaults;
 export type SyncKeys={password:string;access:string};
 export const actions={upload:'上传',download:'下载',removeLocal:'删除本地',removeRemote:'删除远端',conflict:'冲突'};
 export type Decision='local'|'remote'|'both'|'merge';
 export type Change={path:string;kind:keyof typeof actions;size:number;renamed?:string;local:boolean;remote:boolean};
-export type Plan={id:string;changes:Change[];first:boolean;danger:boolean;empty:boolean;unchanged:number;ignored:number;deletes:number};
+export type Plan={id:string;changes:Change[];first:boolean;danger:boolean;empty:boolean;unchanged:number;ignored:number;oversize?:string[];deletes:number};
 export type Comparison={local?:string;remote?:string;base?:string;text:boolean;image:boolean};
 export type Log={at:number;provider:Provider;status:'成功'|'失败'|'待确认'|'已停止';detail:string;trigger:string;count:number;elapsed:number};
 export type SyncRequest={

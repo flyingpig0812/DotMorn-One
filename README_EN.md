@@ -6,49 +6,45 @@
 
 <p align="center">
   <strong>Connect ideas. Take action.</strong><br>
-  Local-first Markdown notes and task management
+  Open-source, local-first Markdown notes and task management
 </p>
 
 <p align="center">
-  <a href="CHANGELOG.md"><img alt="Source 0.11.0" src="https://img.shields.io/badge/source-0.11.0-6754cc"></a>
+  <a href="https://github.com/flyingpig0812/DotTask/releases/latest"><img alt="Release" src="https://img.shields.io/github/v/release/flyingpig0812/DotTask"></a>
   <a href="#quick-start"><img alt="Windows x64" src="https://img.shields.io/badge/platform-Windows%20x64-2563a5"></a>
   <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-12816a"></a>
 </p>
 
 <p align="center">
   <a href="README.md">简体中文</a> · <strong>English</strong> &nbsp; | &nbsp;
-  <a href="#quick-start">Quick start</a> · <a href="#features">Features</a> · <a href="#mcp-and-ai-clients">MCP</a> · <a href="#windows-system-tray">System tray</a> · <a href="#faq">FAQ</a> · <a href="#sync">Sync</a> · <a href="#development">Development</a> · <a href="#roadmap">Roadmap</a> · <a href="#contributing">Contributing</a>
+  <a href="#quick-start">Quick start</a> · <a href="#features">Features</a> · <a href="#mcp-and-ai-clients">MCP and AI clients</a> · <a href="#sync">Sync</a> · <a href="#software-updates">Software updates</a> · <a href="#architecture">Architecture</a> · <a href="#local-build">Local build</a> · <a href="#contributing">Contributing</a>
 </p>
 
 Write `- [ ] Check pagination` next to a query in a note and save it. The task appears in your task list. Check it off there and DotTask updates the original Markdown file. Click the source to jump back to the line that explains why the task matters.
 
-Notes and standalone tasks live in a folder you choose. Work offline without an account and open your Markdown files in any text editor.
+DotTask brings notes, tasks and a knowledge graph into one workspace. Connect sources with wiki links, schedule work on a board or calendar, and give AI clients such as Codex access to selected notes and tasks.
 
 ![Lavender theme with weekly publication notes, a file tree, table, checklist and outline](docs/assets/screenshots/overview-lavender.png)
 
+## Design principles
+
+- **Local first.** Keep notes and standalone tasks in a folder you choose. Work offline without an account.
+- **Open formats.** Notes and tasks use Markdown, so you can edit them with another text editor.
+- **Explicit access.** MCP is off by default. Choose which folders AI clients can read and which actions they can perform.
+- **Open source.** The [MIT license](LICENSE) allows personal and commercial use, modification and redistribution.
+
 ## Quick start
 
-**Windows x64** is the currently tested target. See the [platform roadmap](docs/cross-platform-roadmap.md) for macOS, Linux, Android and iOS plans.
+**Windows x64** is supported. This page describes the source tree. Check the release notes for the features in each download.
 
 [Check GitHub Releases](https://github.com/flyingpig0812/DotTask/releases) · [Changelog](CHANGELOG.md)
 
 - **Installer (recommended)** — Download the Windows x64 file ending in `-Setup.exe`. Choose an empty writable directory. Exit the app before upgrading in place or uninstalling.
-- **Standalone build** — Run `DotTask.exe` directly.
+- **Standalone build** — Run `DotTask-<version>-win-x64.exe` directly.
 - **Directory build** — Extract the complete folder and run `DotTask.exe` alongside its resources.
-- **Source** — If a suitable build is unavailable, follow the steps below.
+- **Source** — See [Local build](#local-build).
 
 Windows builds are unsigned. Check the SHA256SUMS.txt included in the release. Exit the previous version from the tray before upgrading.
-
-**To run from source**, install Node.js 24, npm and Git. The first launch or package build needs access to the matching Electron runtime.
-
-```sh
-git clone https://github.com/flyingpig0812/DotTask.git
-cd DotTask
-npm run bootstrap
-npm run dev
-```
-
-Run `npm run portable` at the repository root to build a standalone executable. The first build writes to `apps/desktop/release/DotTask-<version>-portable/DotTask.exe`. Later builds preserve existing output and print the new path.
 
 ### Try a task in the sample vault
 
@@ -67,25 +63,23 @@ To capture a task without writing a note, open **任务清单 → 收件箱** (T
 
 [User guide](docs/user-guide.md) · [Sync guide](docs/sync-guide.md) · [Changelog](CHANGELOG.md) (in Chinese)
 
-## Large libraries
-
-Browse files while indexing continues. Open the status bar progress indicator to pause, resume, cancel or inspect skipped files. Search and task results can be incomplete during indexing. DotTask automatically creates a local SQLite full-text index containing a copy of note text. No SQL setup is required. You can disable persistent indexing in Settings. Close a library from the lower-left menu to stop background jobs. Removing a recent entry preserves the files. See [index privacy](docs/architecture/sqlite-index.md).
-
 ## Features
 
-Windows users can choose manual or automatic updates in Settings → About & Updates. Installation always requires confirmation. See the [update and release guide (Chinese)](docs/architecture/software-update.md).
-
-### Editing and tasks in 0.11.0
+### Markdown editor
 
 Combine bold and italic on the same selection with Ctrl+B and Ctrl+I. Press Ctrl+Shift+T to insert a dynamic table of contents, or generate a static list from the toolbar. Markdown settings control heading levels, numbering and rendering. Reading mode supports callouts, KaTeX, Mermaid and single-level note embeds. Saved note changes notify the task list. See the [sample note](docs/examples/markdown-showcase.md).
 
+### Tasks and knowledge management
 
 | Workflow | What you can do |
 | --- | --- |
 | Write notes | Switch between live preview, source, split and reading modes. Use tabs, daily notes, templates, tables, images and PDF previews. |
 | Keep code examples | Set a language for each fenced block, highlight syntax and format JSON and SQL locally. SQL options include MySQL, SQL Server, PostgreSQL, SQLite and Oracle. |
 | Plan work | Filter a list, calendar or board by project, priority and due date. Adding a task to today's plan leaves the due date intact. Use subtasks, recurring inbox tasks and reminders. |
-| Connect ideas | Follow `[[wiki links]]`, tags, search results and graph connections. Link cards on a canvas or turn YAML properties into table and card views. |
+| Task statistics | Compare the last seven days with the previous seven, track streaks and explore trends and a heatmap. Filter by project or source and select a day for details. History stays on this device, separately for each vault. [Guide in Chinese](docs/user-guide.md#任务统计) |
+| Connect ideas | Follow `[[wiki links]]`, tags, search results and graph connections. Link cards on a canvas. |
+| Attachments | Drop files into notes or paste them. Browse a list or grid by type, size, references and duplicates. Preview images, PDFs, DOCX, XLSX, CSV, source files and ZIP listings. Play compatible audio and video. [Guide in Chinese](docs/user-guide.md#文件与附件) |
+| Database views | Display YAML properties as a table or cards. Browse the same notes by project, status or owner. |
 | Connect AI clients | Enable local MCP in Settings, grant folder access, and configure Codex, Claude Code, Cursor, VS Code, Claude Desktop or Gemini CLI. [MCP guide](docs/mcp/README.md) |
 | Adjust the workspace | Choose Light, Dark or Lavender, or follow the system theme. Customize fonts, line height, editor width, sidebars and toolbar. |
 
@@ -156,6 +150,10 @@ My notes/
 ```
 
 </details>
+
+## Large libraries
+
+Browse files while indexing continues. Open the status bar progress indicator to pause, resume, cancel or inspect skipped files. Search and task results can be incomplete during indexing. DotTask automatically creates a local SQLite full-text index containing a copy of note text. No SQL setup is required. You can disable persistent indexing in Settings. Close a library from the lower-left menu to stop background jobs. Removing a recent entry preserves the files. See [index privacy](docs/architecture/sqlite-index.md).
 
 ## MCP and AI clients
 
@@ -238,6 +236,12 @@ Storage is local by default. Choose one method per vault in **设置 → 同步*
 
 </details>
 
+## Software updates
+
+Choose manual or automatic updates in **Settings → About & Updates**. In manual mode, check for updates and choose whether to download. Automatic mode checks for stable releases daily and downloads in the background. You can also check at launch or weekly.
+
+Both modes ask before installation once the download has been verified. Choose **Install later** to keep working and install from Settings when ready.
+
 ## FAQ
 
 **Is DotTask free?** The MIT-licensed desktop app works offline without an account. Third-party sync and AI providers may require an account or charge fees.
@@ -250,7 +254,7 @@ Storage is local by default. Choose one method per vault in **设置 → 同步*
 
 **How do I stop background activity?** Disable login startup under 启动与退出, save and exit from the tray. Disable MCP separately to stop AI access.
 
-## Development
+## Architecture
 
 <p>
   <a href="apps/desktop/package.json"><img alt="Electron 45" src="https://img.shields.io/badge/Electron-45-334155"></a>
@@ -260,12 +264,37 @@ Storage is local by default. Choose one method per vault in **设置 → 同步*
 
 The React and CodeMirror 6 interface calls local Node.js file services through an Electron preload bridge. Vite builds the renderer. esbuild bundles the main process and preload script.
 
+```mermaid
+flowchart TB
+    UI["React · CodeMirror 6"] --> Bridge["Electron preload · IPC"]
+    Bridge --> Main["Electron main process"]
+    Main --> Vault["Local vault · Markdown and attachments"]
+    Main --> Index["Full-text search · SQLite or memory"]
+    AI["AI client"] -->|stdio| MCP["Standalone MCP service"]
+    MCP -->|Authorized folders and actions| Vault
+```
+
+The search index speeds up queries. Markdown files hold the original notes. An AI client can launch the standalone MCP service even when the desktop window is closed. Searches and edits are limited by the permissions you grant.
+
 | Directory | Contents |
 | --- | --- |
 | [apps/desktop](apps/desktop) | Desktop source, assets, lockfile, tests and Windows packaging scripts |
 | [packages/core](packages/core) | Shared recurrence rules and line comparison algorithms |
 | [tools/windows](tools/windows) | Source archives and integrity checks |
-| [docs](docs) | Guides, architecture and roadmap in Chinese |
+| [docs](docs) | User guides and architecture in Chinese |
+
+## Local build
+
+**To run from source**, install Node.js 24, npm and Git. The first launch or package build needs access to the matching Electron runtime.
+
+```sh
+git clone https://github.com/flyingpig0812/DotTask.git
+cd DotTask
+npm run bootstrap
+npm run dev
+```
+
+Run `npm run portable` at the repository root to build a standalone executable. The first build writes to `apps/desktop/release/DotTask-<version>-portable/DotTask.exe`. Later builds preserve existing output and print the new path.
 
 After `npm run bootstrap`, run these commands from the repository root.
 
@@ -279,16 +308,6 @@ After `npm run bootstrap`, run these commands from the repository root.
 | `npm run package` / `npm run portable` | Build a Windows app directory or a standalone executable |
 | `npm run release:inventory` | Inspect installed dependencies and license metadata |
 
-## Roadmap
-
-- [x] Windows tray, three themes and local MCP service.
-- [x] Windows desktop app, Markdown editing, standalone tasks and tasks from notes.
-- [ ] Test mobile editing, folder permissions and conflict recovery. Extract shared business logic.
-- [ ] Test SQLite indexing on macOS, Linux, Android and iOS.
-- [ ] Verify sync across all five platforms and automate releases. Plugin support is a longer-term goal.
-
-[Architecture](docs/architecture.md) · [Platform roadmap and prototype criteria](docs/cross-platform-roadmap.md)
-
 ## Contributing
 
 <p>
@@ -301,8 +320,10 @@ After `npm run bootstrap`, run these commands from the repository root.
 
 Please follow the [security policy](SECURITY.md) to report vulnerabilities privately. Keep real notes, credentials and complete configuration files out of public discussions.
 
+Documentation improvements, examples and pull requests are welcome. If DotTask helps you, consider starring the project on GitHub.
+
 ## Credits and license
 
 Thanks to [Electron](https://www.electronjs.org/), [React](https://react.dev/), [CodeMirror](https://codemirror.net/), [remark](https://remark.js.org/), [Lucide](https://lucide.dev/), [Playwright](https://playwright.dev/) and the wider open source community.
 
-DotTask is available under the [MIT license](LICENSE). See [third-party notices](THIRD_PARTY_NOTICES.md) for dependency licenses and sources.
+DotTask is available under the [MIT license](LICENSE). Include the copyright and permission notices in copies or substantial portions of the software. See [third-party notices](THIRD_PARTY_NOTICES.md) for dependency licenses and sources.

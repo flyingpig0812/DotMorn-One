@@ -1,0 +1,41 @@
+!include "Win\COM.nsh"
+!include "Win\Propkey.nsh"
+
+; Preserve the standard shortcut even if Windows cannot store the grouping ID.
+Function SetDotTaskIdentity
+  !insertmacro ComHlpr_CreateInProcInstance ${CLSID_ShellLink} ${IID_IShellLink} r0 ""
+  ${If} $0 P<> 0
+    ${IUnknown::QueryInterface} $0 '("${IID_IPersistFile}",.r1)'
+    ${If} $1 P<> 0
+      ${IPersistFile::Load} $1 '("$R0",2).r2'
+      ${If} $2 = 0
+        ${IUnknown::QueryInterface} $0 '("${IID_IPropertyStore}",.r2)'
+        ${If} $2 P<> 0
+          System::Call '*${SYSSTRUCT_PROPERTYKEY}(${PKEY_AppUserModel_ID})p.r3'
+          System::Call '*(&w64 "${DOTTASK_ID}")p.r4'
+          System::Call '*${SYSSTRUCT_PROPVARIANT}(${VT_LPWSTR},,p r4)p.r5'
+          ${IPropertyStore::SetValue} $2 '($3,$5).r6'
+          ${If} $6 = 0
+            ${IPropertyStore::Commit} $2 ""
+            ${IPersistFile::Save} $1 '("$R0",1)'
+          ${EndIf}
+          System::Free $5
+          System::Free $4
+          System::Free $3
+          ${IUnknown::Release} $2 ""
+        ${EndIf}
+      ${EndIf}
+      ${IUnknown::Release} $1 ""
+    ${EndIf}
+    ${IUnknown::Release} $0 ""
+  ${EndIf}
+FunctionEnd
+
+!macro DotTaskShortcut Link
+  StrCpy $R0 "${Link}"
+  ClearErrors
+  CreateShortCut "$R0" "$INSTDIR\DotTask.exe" "" "$INSTDIR\DotTask.exe" 0
+  ${IfNot} ${Errors}
+    Call SetDotTaskIdentity
+  ${EndIf}
+!macroend

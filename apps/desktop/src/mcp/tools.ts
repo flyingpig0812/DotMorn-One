@@ -1,4 +1,6 @@
+import {group as assetGroup,originalAsset} from '../shared/attachment-formats.ts';
 import {searchText} from '../shared/knowledge.ts';
+import {attachStatistics} from '../main/statistics/journal.ts';
 import {applyRules,loadPrefs} from '../main/index-settings.ts';
 import {cache} from '../main/index-cache.ts';
 import { z } from 'zod';
@@ -133,6 +135,7 @@ export async function run(profile: string, policy: Policy, name: Tool, raw: unkn
   const root = v.root;
   const prefs=await loadPrefs(profile,root);
   applyRules(profile,v,prefs);
+  attachStatistics(v,profile);
   const files = new FileManagement(v, profile);
   const slice = <T>(items: T[]) => ({
     total: items.length,
@@ -165,7 +168,7 @@ export async function run(profile: string, policy: Policy, name: Tool, raw: unkn
   const entries = async () =>
     flatten(await v.list()).filter((e) => {
       try {
-        return permitted(policy, e.path);
+        return (e.children||!assetGroup(e.path)||originalAsset(e.path))&&permitted(policy, e.path);
       } catch {
         return false;
       }

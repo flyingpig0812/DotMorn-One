@@ -1,0 +1,16 @@
+.att-row,.att-card,.att-progress{display:flex;align-items:center;gap:12px;justify-content:space-between}
+.att-row{margin:10px 0;flex-wrap:wrap}
+.att-card,.att-progress,.att-view table td,.att-view table th{border:1px solid color-mix(in srgb,currentColor 16%,transparent)}
+.att-card{display:inline-flex;max-width:100%;text-align:left;border-radius:9px;background:color-mix(in srgb,currentColor 4%,transparent);padding:8px 14px;color:inherit;vertical-align:middle}
+.att-card small{display:block;opacity:.7;font-size:.86em}
+.att-card:hover,.att-view button[aria-pressed=true],.dt-page .dt-row button[aria-pressed=true]{color:var(--accent,#6754cc)}
+.att-progress:not([open]){display:none}.att-progress{background:var(--panel,Canvas);color:inherit;border-radius:14px;padding:20px;flex-direction:column;max-width:min(450px,90vw);overflow-wrap:anywhere}.att-progress progress{width:100%;accent-color:var(--accent)}
+.att-progress::backdrop{background:#10152550}
+.att-view{overflow:auto;min-width:0;background:var(--panel,Canvas);overflow-wrap:anywhere}
+.att-tiles{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(245px,1fr));gap:12px}.att-tiles>div{border:1px solid color-mix(in srgb,currentColor 15%,transparent);border-radius:10px;padding:12px;overflow-wrap:anywhere;min-width:0}
+.att-thumb,.att-view article img{max-height:240px;object-fit:contain;max-width:100%}
+.att-photo{overflow:auto;height:65vh;cursor:grab;text-align:center;touch-action:none}
+.att-player video,.att-player audio{display:block;width:min(100%,860px);max-height:68vh;margin:12px auto}
+.att-grid,.att-code{max-height:65vh;overflow:auto}.att-view table{border-collapse:collapse}.att-view th,.att-view td{white-space:pre;padding:6px 12px;user-select:text}
+.att-view article{max-width:820px;margin:1em auto;white-space:pre-wrap;user-select:text}
+.att-view pre{user-select:text;overflow:auto}.att-view .dt-row{flex-wrap:wrap;margin:10px 0}

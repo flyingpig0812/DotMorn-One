@@ -1,6 +1,6 @@
 import {createHash} from 'node:crypto';
 import {isInboxFile,isInboxPath} from '../../shared/contracts.ts';
-import {attachmentType} from '../../shared/file-management.ts';
+import {originalAsset,group,restricted} from '../../shared/attachment-formats.ts';
 import {parseCanvas} from '../../shared/workbench.ts';
 import {baseFileLimit} from '../../shared/bases.ts';
 import {defaults,providers,remoteMode,type Category,type SyncConfig,type Change} from '../../shared/sync.ts';
@@ -54,7 +54,7 @@ export function cleanConfig(input:SyncConfig){
   const cfg={...defaults};
   if(!input||!Object.hasOwn(providers,input.provider))throw new SyncProblem('请选择同步方式。');
   for(const key of Object.keys(cfg) as (keyof SyncConfig)[]){
-    const v=input[key];
+    const v=key==='extendedAssets'?input[key]??false:input[key];
     if(typeof v!==typeof cfg[key]||typeof v==='string'&&(v.length>2048||v.includes('\0')))throw new SyncProblem('同步设置无效。');
     Object.assign(cfg,{[key]:typeof v==='string'?v.trim():v});
   }
@@ -84,7 +84,7 @@ export function cleanConfig(input:SyncConfig){
   return cfg;
 }
 export const identity=(c:SyncConfig)=>hash(JSON.stringify([c.provider,c.endpoint,c.bucket,c.region,c.username,c.prefix]));
-export const target=(c:SyncConfig)=>hash(JSON.stringify([identity(c),c.notes,c.tasks,c.assets,c.canvas,c.bases,c.ignore]));
+export const target=(c:SyncConfig)=>hash(JSON.stringify([identity(c),c.notes,c.tasks,c.assets,c.canvas,c.bases,c.ignore,...(c.extendedAssets?[true]:[])]));
 export const textFile=(name:string)=>/\.(md|base|canvas|txt|csv|json)$/i.test(name);
 export function maxSize(file:string){
   return /\.base$/i.test(file)?baseFileLimit:/\.(md|canvas)$/i.test(file)?4*1024**2:128*1024**2;
@@ -97,12 +97,14 @@ export function category(file:string,managed=false):Category|undefined{
   if(/\.md$/i.test(file))return managed?'tasks':'notes';
   if(/\.canvas$/i.test(file))return 'canvas';
   if(/\.base$/i.test(file))return 'bases';
-  if(attachmentType(file))return 'assets';
+  if(originalAsset(file))return 'assets';
+  if(group(file)&&!restricted(file))return 'extendedAssets';
 }
 export function scope(c:SyncConfig){
   const rules=c.ignore.split(/\r?\n/).map(s=>s.trim().replaceAll('\\','/').replace(/^\/|\/$/g,'')).filter(Boolean);
   return (file:string,managed?:boolean)=>{
     const kind=category(file,managed);
+    if(kind==='extendedAssets'&&(!c.assets||c.provider==='git'))return false;
     if(!kind||!(managed===undefined&&isInboxPath(file)?c.tasks||c.notes:c[kind]))return false;
     if(file.split('/').some(skipFolder)||/(?:^|\/)(?:credentials?|secrets?|tokens?|auth|service[-_]account|config|settings|passwords?)(?:[. -]|$)|\.(?:bak|tmp|old)\./i.test(file))return false;
     const n=folded(file);

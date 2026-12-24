@@ -46,6 +46,9 @@ const Sessions=lazy(()=>import('./Sessions.tsx').then(m=>({default:m.Sessions}))
 const Preview = lazy(() => import('./Preview.tsx').then((module) => ({ default: module.Preview })));
 const Review=lazy(()=>import("./Review.tsx"));
 const Assets=lazy(()=>import('./Assets.tsx'));
+import {external,settings as assetSettings,sendFiles} from './attachment-ui.tsx';
+import {errors,viewer,restricted} from '../shared/attachment-formats.ts';
+const AttachmentViewer=lazy(()=>import('./AttachmentViewer.tsx'));
 const PdfView=lazy(()=>import('./PdfView.tsx'));
 const CanvasView = lazy(() => import('./Diagrams.tsx').then((module) => ({ default: module.CanvasView })));
 const GraphView = lazy(() => import('./Diagrams.tsx').then((module) => ({ default: module.GraphView })));
@@ -512,8 +515,7 @@ export function App({ initialTheme }: { initialTheme: Theme }) {
   }
   function openResource(path:string,line?:number,card?:string){
     focusCard(card?{path,id:card}:undefined);
-    if(attachmentType(path)&&!/\.pdf$/i.test(path))void desktop.openAttachment('root.md',path.split('/').map(encodeURIComponent).join('/')).catch(e=>setMessage(describe(e)));
-    else void open(path,line);
+    void open(path,line);
   }
   async function open(path: string, line?: number, expectedRevision?: string, newTab = false, navigating=false) {
     const previous=position();
@@ -541,6 +543,13 @@ export function App({ initialTheme }: { initialTheme: Theme }) {
     }
     await run(async () => {
       if (!(await save())) return;
+      if(attachmentType(path)&&workspace){
+        const o=assetSettings(workspace.root),kind=viewer(path);
+        if(!restricted(path)&&((kind==='pdf'&&!o.pdf)||(['docx','xlsx'].includes(kind)&&!o.office)||(['csv','tsv','code'].includes(kind)&&!o.text))){
+          await external(workspace.root,path);return;
+        }
+        if(kind!=='pdf'){showTab({id:'tab:'+crypto.randomUUID(),kind:'attachment',path},false);updateDraft(null);return}
+      }
       if (/\.pdf$/i.test(path)) {showTab({id:'tab:'+crypto.randomUUID(),kind:'pdf',path},!newTab);updateDraft(null);return}
       if (/\.base$/iu.test(path)) {
         showTab({ id: 'tab:' + crypto.randomUUID(), kind: 'base', path }, !newTab);
@@ -1411,21 +1420,16 @@ export function App({ initialTheme }: { initialTheme: Theme }) {
     const { from, to } = dropPosition === undefined
       ? editor.state.selection.main : { from: dropPosition, to: dropPosition };
     void run(async () => {
-      if (files.length > 12 || files.some((file) => file.size > 12 * 1024 * 1024) ||
-          files.reduce((bytes, file) => bytes + file.size, 0) > 24 * 1024 * 1024) {
-        throw new Error('一次可添加 12 个附件，单个不超过 12 MiB，合计不超过 24 MiB。');
-      }
+      const issues=errors(files,assetSettings(root));if(issues.length)throw Error(issues.join('\n'));
       const base=editor.state.doc;
       if(readLocal('compress:'+root,false)){
         const selected:File[]=[];
-        for(const f of files){const result=await compressChoice(f,editor.dom.ownerDocument);if(!result)return;selected.push(result)}
+        for(const f of files){if(f.size>12*1024**2){selected.push(f);continue}const result=await compressChoice(f,editor.dom.ownerDocument);if(!result)return;selected.push(result)}
         files=selected;
       }
       if(editor.state.doc!==base||!editor.dom.isConnected)throw Error('原文已变化，请重新粘贴');
-      const input = await Promise.all(files.map(async (file) => ({
-        name: file.name, bytes: new Uint8Array(await file.arrayBuffer()),
-      })));
-      const attachments = await desktop.importAttachments(root, draft.path, input,readLocal<import('../shared/library.ts').AssetRule>('asset:'+root,'Assets'));
+      const attachments=await sendFiles(root,draft.path,files);
+      if(!attachments.length){setMessage('已跳过全部附件');return}
       if(editor.state.doc!==base||!editor.dom.isConnected)throw Error('附件已导入，原文已变化，请从附件管理核对');
       const links = attachments.map(({ path, label, image }) =>
         (image ? '!' : '') + '[' + label.replace(/[[\]\\]/g, '\\$&') + '](' + path + ')');
@@ -1614,6 +1618,14 @@ export function App({ initialTheme }: { initialTheme: Theme }) {
 
   function followWiki(target: string) {
     const [name,fragment]=target.split('#');
+    if(workspace&&attachmentType(name)){
+      void desktop.catalog(workspace.root,false).then(c=>{
+        if(workspace.root!==workspaceRef.current?.root)return;
+        const hits=c.files.filter(x=>x.path===name||x.path.endsWith('/'+name));
+        const f=hits.find(x=>x.path===name)??(hits.length===1?hits[0]:null);
+        if(f)void open(f.path);else setMessage('请核对附件路径或重名文件');
+      }).catch(e=>setMessage(describe(e)));return;
+    }
     const matches = name?resolveWiki(name.replace(/\.md$/i,'')):draft?[{path:draft.path,title:draft.path}]:[];
     if(fragment&&matches.length===1){
       const path=matches[0].path;
@@ -1639,11 +1651,7 @@ export function App({ initialTheme }: { initialTheme: Theme }) {
       }
       const relative = decodeURIComponent(href.split(/[?#]/)[0]);
       if (/[:\\]/.test(relative) || relative.startsWith('/')) return;
-      if (attachmentType(relative)&&!/\.pdf$/i.test(relative)) {
-        void desktop.openAttachment(source, href).catch((error) => setMessage(describe(error)));
-        return;
-      }
-      if (!/\.(md|canvas|pdf)$/i.test(relative)) return;
+      if (!attachmentType(relative)&&!/\.(md|canvas|pdf)$/i.test(relative)) return;
       const target = source.split('/').slice(0, -1);
       for (const segment of relative.split('/')) {
         if (segment === '..') {
@@ -1838,7 +1846,7 @@ export function App({ initialTheme }: { initialTheme: Theme }) {
           <button type="button" className="icon-button task-reminder-dismiss" aria-label="关闭到期提醒"
             disabled={busy} onClick={dismissTaskReminder}><X size={16} /></button>
         </aside>}
-        {activeTab.kind==='pdf'&&workspace?<Suspense fallback={<p>正在打开 PDF…</p>}><PdfView key={activeTab.path} root={workspace.root} path={activeTab.path}/></Suspense>
+        {activeTab.kind==='attachment'&&workspace?<Suspense fallback={<p>正在读取附件…</p>}><AttachmentViewer key={workspace.root+activeTab.path} root={workspace.root} path={activeTab.path}/></Suspense>:activeTab.kind==='pdf'&&workspace?<Suspense fallback={<p>正在打开 PDF…</p>}><PdfView key={activeTab.path} root={workspace.root} path={activeTab.path}/></Suspense>
         :activeTab.kind==='share'&&workspace?<Suspense fallback={null}><Share key={workspace.root} files={[...available]} source={shareSource} submit={async r=>{
          const result=await desktop.transfer(workspace.root,r);
          if(r.format==='import'&&result.ok?.length&&workspaceRef.current?.root===workspace.root)await refreshFiles(workspace.root);
@@ -1946,8 +1954,7 @@ export function App({ initialTheme }: { initialTheme: Theme }) {
                   }).catch((error) => setMessage(describe(error)));
                 } else void open(path);
               } else if (attachmentType(path)) {
-                void desktop.openAttachment('root.md', path.split('/').map(encodeURIComponent).join('/'))
-                  .catch((error) => setMessage(describe(error)));
+                void open(path)
               }
             }}
             openLink={(url) => {

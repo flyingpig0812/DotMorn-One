@@ -1,7 +1,7 @@
 import type { GitAction, GitConflict, GitConflictResolution, GitHistory, GitHistoryVersion, GitState, GraphData, WorkspaceSession } from './workbench.ts';
 import type { Theme } from './theme.ts';
 import type { DraftApi } from './drafts.ts';
-import type { Attachment, AttachmentInput, MovePreview, MoveRequest, TrashItem } from './file-management.ts';
+import type { Attachment, MovePreview, MoveRequest, TrashItem } from './file-management.ts';
 import type { PropertyViewAction, PropertyViewState } from './property-views.ts';
 
 export type Entry = { name: string; path: string; children?: Entry[]; managed?: boolean };
@@ -36,6 +36,8 @@ export type TaskAnchor = { path: string; revision: string; offset: number };
 export type BatchTaskOp={field:'completed'|'dueDate'|'priority'|'project'|'delete';value:string};
 export type BatchTaskResult={preview:string[];token:string;done:string[];failed:string;remaining:string[]};
 export type TaskItem = TaskAnchor & {
+  completedDate?:string;
+  externalId?:string;
   parent?:number; depth?:number;
   title: string;
   text: string;
@@ -84,7 +86,7 @@ export type TaskDeadlineFilter = '今天到期' | '已逾期';
 export type TaskReminderSettings = { enabled: boolean; time: string; systemNotification?: boolean };
 export type TaskQuickAddSettings = { enabled: boolean; accelerator: string };
 export type TaskQuickAddState = { settings: TaskQuickAddSettings; active: boolean; error: string | null };
-export type TaskImportEntry = TaskDraft & { completed?: boolean };
+export type TaskImportEntry = TaskDraft & { completed?: boolean; completedDate?:string };
 export type TaskImportResult = { ok: boolean; added: number; skipped: number };
 export type WindowsTaskNotificationStatus = 'unsupported' | 'needsShortcut' | 'ready';
 export type TaskDeadlineCounts = { dueToday: number; overdue: number };
@@ -188,7 +190,12 @@ export interface DesktopApi extends DraftApi {
   listTrash(root: string): Promise<TrashItem[]>;
   purgeTrash(root: string, item: TrashItem): Promise<void>;
   restoreTrash(root: string, id: string, alternate?: string): Promise<string>;
-  importAttachments(root: string, note: string, files: AttachmentInput[],rule?:import('./library.ts').AssetRule): Promise<Attachment[]>;
+  beginAssets(root:string,note:string,items:import('./attachment-formats.ts').Meta[],rule:import('./library.ts').AssetRule,o:import('./attachment-formats.ts').Options):Promise<string>;
+  assetChunk(id:string,index:number,data:Uint8Array):Promise<void>;
+  finishAssets(id:string):Promise<Attachment[]>;
+  cancelAssets(id:string):Promise<void>;
+  assetView(root:string,path:string,info?:boolean):Promise<import('../main/attachment-preview.ts').PreviewData>;
+  assetSave(root:string,path:string):Promise<void>;
   openAttachment(note: string, href: string): Promise<void>;
   save(path: string, text: string, revision: string, root: string, automatic?: boolean): Promise<SaveResult>;
   today(template?: string): Promise<{ path: string; note: Note }>;
@@ -208,6 +215,7 @@ export interface DesktopApi extends DraftApi {
   gitHistoryVersion(root: string, file: string, commit: string): Promise<GitHistoryVersion>;
   gitAct(action: GitAction, value?: string): Promise<GitState>;
   indexState(): Promise<IndexState>;
+  statistics(root:string,request:import('./statistics.ts').Request):Promise<import('./statistics.ts').Report>;
   tasks(root: string): Promise<TaskItem[]>;
   noteProperties(root: string): Promise<NoteProperty[]>;
   readNoteProperty(root: string, path: string, field: string): Promise<NotePropertyCell>;

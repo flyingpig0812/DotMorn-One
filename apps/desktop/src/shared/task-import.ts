@@ -28,6 +28,7 @@ export function parseTasks(raw: string, existing: string[] = []) {
       error('请输入 1–500 字单行任务，属性单独填写');
     const dueDate = r.dueDate === '' ? null : (r.dueDate ?? null);
     if (dueDate !== null && (typeof dueDate !== 'string' || !isTaskDate(dueDate))) error('日期无效');
+    if(r.completedDate!=null&&(typeof r.completedDate!=='string'||!isTaskDate(r.completedDate)))error('完成日期无效');
     const project = r.project === '' ? null : (r.project ?? null);
     if (project !== null && (typeof project !== 'string' || !/^[\p{L}\p{N}_/-]{1,80}$/u.test(project)))
       error('项目格式无效');
@@ -53,6 +54,7 @@ export function parseTasks(raw: string, existing: string[] = []) {
       dueDate,
       project,
       priority,
+      ...(r.completedDate?{completedDate:r.completedDate}:{}),
       completed: r.completed === true || r.completed === 'true' || r.completed === '已完成',
     } as TaskImportEntry);
   };

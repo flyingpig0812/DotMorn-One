@@ -40,8 +40,11 @@ test('导入预检、隐私提示、导出可携带副本，变更后中止', as
   await assert.rejects(deliver(plan, items, out), /预览后/);
   await fs.writeFile(path.join(incoming, '介绍.md'), '内容');
   await fs.writeFile(path.join(incoming, '未知.doc'), '未知');
+  await fs.writeFile(path.join(incoming, '不支持.exe'), '不可导入');
   await fs.writeFile(path.join(incoming, '损坏.md'), Buffer.from([255, 254, 0]));
   const p = await planTransfer(v, { paper, scope: '', format: 'import' }, incoming);
+  assert.ok(p.rows.some(r=>r.path==="未知.doc"&&r.attachment&&!r.skip));
+  assert.ok(p.rows.find(r=>r.path==="不支持.exe")?.skip);
   assert.equal(p.rows.filter((r) => r.skip).length, 2);
   assert.equal(p.rows.find((r) => r.path === '介绍.md')!.warnings.length, 1);
   const b = await deliver(p, ['介绍.md'], root);

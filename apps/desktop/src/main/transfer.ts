@@ -1,3 +1,4 @@
+import {digestFile} from './attachment-import.ts';
 import { promises as fs } from 'node:fs';
 import path from 'node:path';
 import { randomUUID, createHash } from 'node:crypto';
@@ -33,6 +34,12 @@ const disjoint = (a: string, b: string) =>
   [path.relative(a, b), path.relative(b, a)].every(
     (p) => path.isAbsolute(p) || p === '..' || p.startsWith('..' + path.sep),
   );
+async function checkedAsset(base:string,p:string){
+  if(!safe(p)||!attachmentType(p))throw Error('路径无效');
+  const full=path.resolve(base,p),st=await fs.lstat(full);
+  if(!st.isFile()||st.size>1024**3||path.relative(full,await fs.realpath(full)))throw Error('附件无效或超过 1 GiB');
+  return {full,size:st.size,hash:await digestFile(full)};
+}
 async function raw(base: string, file: string) {
   if (!safe(file)) throw Error('路径无效');
   const full = path.resolve(base, file);
@@ -127,6 +134,12 @@ export async function planTransfer(v: Vault, request: TransferRequest, folder?: 
     }
     seen.add(key(p));
     if (names.has(key(p.split('/')[0]))) row.warnings.push('库内同名，将放入新目录');
+    if(row.attachment&&/\.svg$/i.test(p)&&!bundle&&!copy){row.skip='单页导出不嵌入 SVG';continue}
+    if(row.attachment&&(bundle||copy)&&(!textFile(p)||((await fs.lstat(path.resolve(base,p)).catch(()=>null))?.size??0)>4*1024**2)){
+      try{const meta=await checkedAsset(base,p);row.hash=meta.hash;row.size=meta.size;if(textFile(p))row.warnings.push('大文本未扫描敏感内容，请自行检查')}
+      catch{row.skip='附件超出 1 GiB、链接或不可读'}
+      continue;
+    }
     let data: Buffer;
     try {
       data = await raw(base, p);
@@ -181,7 +194,7 @@ export async function verifyPlan(plan: Plan, include: string[]) {
   if (plan.text !== undefined && plan.rows.some((r) => !r.skip && !include.includes(r.path)))
     throw Error('页面资源已变更，请重新预览');
   for (const item of items)
-    if (hash(await raw(plan.base, item.path)) !== item.hash)
+    if ((item.attachment?(await checkedAsset(plan.base,item.path)).hash:hash(await raw(plan.base, item.path))) !== item.hash)
       throw Error('预览后文件变化，请重试 · ' + item.path);
   return items;
 }
@@ -221,6 +234,14 @@ export async function deliver(
   try {
     for (const row of items) {
       doing = row.path;
+      if(row.attachment&&(copy||format==='markdown')){
+        const src=await checkedAsset(plan.base,row.path),dest=path.join(tmp,row.path);
+        if(src.hash!==row.hash)throw Error('附件已变化');
+        await fs.mkdir(path.dirname(dest),{recursive:true});
+        await fs.copyFile(src.full,dest,1);
+        if(await digestFile(dest)!==row.hash)throw Error('附件核对失败');
+        ok.push(row.path);continue;
+      }
       let file = row.path,
         data: Buffer = await raw(plan.base, file);
       if (hash(data) !== row.hash) throw Error('预览后源文件变化');

@@ -276,3 +276,17 @@ test('Git 使用本机裸仓库，自动提交仅包含范围内变更，手动�
   git('restore','--staged','A.md');await unlink(f.file());
   assert.ok((await f.request({kind:'preview'})).error);assert.equal(git('show','origin/main:A.md'),'新内容');
 });
+
+test('扩展附件需明确选择，超限不会触发远端删除或阻塞正常笔记',async t=>{
+ const f=await setup(t);
+ await f.write('原文件','会议.mp4');await f.start();
+ assert.equal(f.remote('会议.mp4'),undefined);
+ await f.configure({extendedAssets:true});
+ assert.equal((await f.preview()).first,true);
+ await f.apply();assert.equal(f.remote('会议.mp4'),'原文件');
+ const {truncate}=await import('node:fs/promises');
+ await truncate(f.file('会议.mp4'),129*1024**2);await f.write('新内容');
+ const p=await f.preview();assert.deepEqual(p.oversize,['会议.mp4']);
+ assert.ok(!p.changes.some(c=>c.path==='会议.mp4'));
+ await f.apply();assert.equal(f.remote('会议.mp4'),'原文件');assert.equal(f.remote(),'新内容');
+});

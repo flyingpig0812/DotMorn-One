@@ -9,7 +9,7 @@ import type {Vault} from '../vault.ts';
 import type {History} from '../history.ts';
 import {Baseline,atomic} from './store.ts';
 import {assertFresh,strong,type Remote} from './remote.ts';
-import {SyncProblem,hash,missing,scope,skipFolder,safeName,withinLimit,textFile,validateBody,difference,
+import {SyncProblem,hash,missing,scope,skipFolder,safeName,maxSize,withinLimit,textFile,validateBody,difference,
   remoteIssue,type Stamp,type Index,type RemoteEntry} from './policy.ts';
 
 export interface Host {
@@ -45,7 +45,7 @@ async function localStamp(file:string,name:string,old?:Stamp,strict=false):Promi
 }
 export async function scanLocal(host:Host,cfg:SyncConfig,base:Index){
   const files:Index=new Map(),accept=scope(cfg),invalid=new Set<string>();
-  let ignored=0,hashed=0;
+  const oversize=new Set<string>();let ignored=0,hashed=0;
   const walk=async(dir:string)=>{
     host.check();
     const abs=dir?await host.vault.resolve(dir):await fs.realpath(host.vault.root);
@@ -66,6 +66,7 @@ export async function scanLocal(host:Host,cfg:SyncConfig,base:Index){
       if(!accept(name)){ignored++;continue}
       host.check();
       tasks.push(async()=>{
+        if(attachmentType(name)&&(await fs.lstat(path.join(abs,item.name))).size>maxSize(name)){oversize.add(name);return}
         const old=base.get(name),v=await localStamp(path.join(abs,item.name),name,old);
         if(old!==v)hashed++;
         if(accept(name,v.managed))files.set(name,v);else invalid.add(name);
@@ -75,7 +76,7 @@ export async function scanLocal(host:Host,cfg:SyncConfig,base:Index){
     await flush();
   };
   await walk('');
-  return {files,ignored,hashed,invalid};
+  return {files,ignored,hashed,invalid,oversize};
 }
 
 export class SyncRun{
@@ -117,7 +118,7 @@ export class SyncRun{
   }
   async preview(){
     await this.base.load();
-    const base=this.base.data,accept=scope(this.cfg);
+    const base=new Map(this.base.data),accept=scope(this.cfg);
     const scan=await scanLocal(this.host,this.cfg,base);
     this.local=scan.files;
     this.host.progress('正在读取远端目录…');
@@ -127,6 +128,7 @@ export class SyncRun{
       this.host.check();
       safeName(name);
       if(!accept(name)){ignored++;continue}
+      if(scan.oversize.has(name)||attachmentType(name)&&r.size>maxSize(name)){scan.oversize.add(name);continue}
       withinLimit(name,r.size);strong(r.tag);
       const old=base.get(name);
       const item=old&&old.tag===r.tag&&old.size===r.size?old:await this.incoming(name,r);
@@ -135,6 +137,7 @@ export class SyncRun{
       if(accept(name,item.managed))this.other.set(name,item);else scan.invalid.add(name);
       if(this.other.size%100===0)this.host.progress('已检查远端 '+this.other.size+' 项');
     }
+    for(const n of scan.oversize){this.local.delete(n);this.other.delete(n);base.delete(n);ignored++}
     for(const n of scan.invalid){this.local.delete(n);this.other.delete(n);base.delete(n);ignored++}
     for(const n of base.keys())if(!this.other.has(n)){
       // 列表截断或服务异常不能作为删除指令。
@@ -142,7 +145,7 @@ export class SyncRun{
     }
     const {settled,...result}=difference(base,this.local,this.other);
     this.settled=settled;
-    this.plan={...result,id:randomUUID(),first:this.base.first,ignored};
+    this.plan={...result,id:randomUUID(),first:this.base.first,oversize:[...scan.oversize],ignored};
     return this.plan;
   }
   private async requireLocal(name:string,expected?:Stamp){
@@ -299,7 +302,7 @@ export class SyncRun{
         await this.base.remember(await fs.readFile(await this.host.vault.resolve(name)),value.hash);
       this.base.data.set(name,value);
     }
-    for(const name of this.base.data.keys())if(!this.local.has(name)&&!this.other.has(name))this.base.data.delete(name);
+    for(const name of this.base.data.keys())if(!plan.oversize?.includes(name)&&!this.local.has(name)&&!this.other.has(name))this.base.data.delete(name);
     await this.base.save();
     const queue=[...plan.changes].sort((a,b)=>Number(willDelete.has(a.path))-Number(willDelete.has(b.path)));
     for(const item of queue){

@@ -227,6 +227,7 @@ export class FileManagement {
       if (unresolved.length) throw new Error('移动中断，以下路径需要核对：' + unresolved.join('、'), { cause: error });
       throw error;
     }
+    await this.vault.statisticsMove?.(plan.from,plan.to).catch(()=>{this.vault.statisticsFailed=true});
     return { from: plan.from, to: plan.to, affected: plan.rewrites.map((item) => movedPath(item.path, plan.from, plan.to)) };
   }
 

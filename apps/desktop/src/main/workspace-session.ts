@@ -1,3 +1,4 @@
+import {group as assetGroup} from '../shared/attachment-formats.ts';
 import { createHash, randomUUID } from 'node:crypto';
 import { promises as fs } from 'node:fs';
 import path from 'node:path';
@@ -52,6 +53,10 @@ function tabFrom(value: unknown, available?: Set<string>): WorkTab | null {
       return relative ? { ...pin, id: id ?? 'file:' + relative, kind: 'document', path: relative } : null;
     }
     case 'assets': case 'review': case 'share':return {id:tab.kind,kind:tab.kind};
+    case 'attachment': {
+      const relative=documentPath(tab.path,available,/\.[a-z0-9]+$/i);
+      return relative&&assetGroup(relative)?{...pin,id:id??'attachment:'+relative,kind:'attachment',path:relative}:null;
+    }
     case 'pdf': {
       const relative=documentPath(tab.path,available,/\.pdf$/iu);
       return relative?{...pin,id:id??'pdf:'+relative,kind:'pdf',path:relative}:null;
@@ -68,7 +73,7 @@ function tabFrom(value: unknown, available?: Set<string>): WorkTab | null {
 function documentPaths(entries: Entry[], result = new Set<string>()) {
   for (const entry of entries) {
     if (entry.children) documentPaths(entry.children, result);
-    else if (!entry.managed && /\.(md|canvas|base|pdf)$/i.test(entry.path)) result.add(entry.path);
+    else if (!entry.managed && (/\.(md|canvas|base|pdf)$/i.test(entry.path)||assetGroup(entry.path))) result.add(entry.path);
   }
   return result;
 }
