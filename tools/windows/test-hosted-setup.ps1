@@ -21,7 +21,9 @@ if ($first -ne $setup[0].FullName -and (Get-ItemProperty $key).DisplayVersion -n
 $shortcut=Join-Path ([Environment]::GetFolderPath('Programs')) 'DotTask.lnk'
 function Assert-DotTaskStartIcon([string]$Mode = 'check') {
   $desktop = Join-Path $PSScriptRoot '../../apps/desktop'
+  $env:DOTTASK_LINK_REPORT = Join-Path $env:RUNNER_TEMP "shortcut-$([guid]::NewGuid()).log"
   node "$desktop/node_modules/electron/cli.js" "$desktop/scripts/windows/check-start-menu.cjs" $shortcut $dir $Mode
+  if (Test-Path -LiteralPath $env:DOTTASK_LINK_REPORT) { Get-Content -LiteralPath $env:DOTTASK_LINK_REPORT }
   if ($LASTEXITCODE) { throw "Start menu shortcut check failed ($Mode)" }
 }
 if ((Get-ItemProperty $key).InstallLocation -ne $dir -or !(Test-Path $shortcut)) { throw 'Installation failed' }

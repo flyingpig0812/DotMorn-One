@@ -9,6 +9,9 @@ Function SetDotTaskIdentity
     ${If} $1 P<> 0
       ${IPersistFile::Load} $1 '("$R0",2).r2'
       ${If} $2 = 0
+        ; Explicitly persist Unicode paths even on a non-Chinese system.
+        ${IShellLink::SetPath} $0 '("$INSTDIR\DotTask.exe").r6'
+        ${IShellLink::SetIconLocation} $0 '("$INSTDIR\resources\app\dist\desktop\dottask.ico",0).r6'
         ${IUnknown::QueryInterface} $0 '("${IID_IPropertyStore}",.r2)'
         ${If} $2 P<> 0
           System::Call '*${SYSSTRUCT_PROPERTYKEY}(${PKEY_AppUserModel_ID})p.r3'
