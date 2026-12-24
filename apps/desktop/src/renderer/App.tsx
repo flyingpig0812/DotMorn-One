@@ -377,9 +377,14 @@ export function App({ initialTheme }: { initialTheme: Theme }) {
     }
   }
 
+  const refreshSequence=useRef(0);
+  useEffect(()=>desktop.onIndexChanged(root=>{
+    if(workspaceRef.current?.root===root)void refreshIndex(root).catch(()=>{});
+  }),[]);
   async function refreshIndex(root: string) {
+    const seq=++refreshSequence.current;
     const next = await desktop.indexState();
-    if (next.root !== root || workspaceRef.current?.root !== root) return;
+    if (seq!==refreshSequence.current || next.root !== root || workspaceRef.current?.root !== root) return;
     setIndex((old) => old?.root === root && old.revision === next.revision &&
       old.indexing === next.indexing && old.skipped === next.skipped && old.inboxTaskCount===next.inboxTaskCount && old.activeTaskCount === next.activeTaskCount ? old : next);
   }
@@ -758,15 +763,18 @@ export function App({ initialTheme }: { initialTheme: Theme }) {
     return applied;
   }
 
-  function updateTask(task: TaskItem, completed: boolean) {
-    void run(async () => {
+  async function updateTask(task: TaskItem, completed: boolean) {
+    let saved=false;
+    await run(async () => {
       const root = workspaceRef.current?.root;
       if (!root || tabsRef.current.active !== 'tasks') return;
       const { path, revision, offset } = task;
       const applied = await desktop.setTask({ root, path, revision, offset, completed });
+      saved=applied;
       if (!applied) setMessage('来源笔记已变化，任务列表已刷新，请重新确认。');
       await refreshIndex(root);
     });
+    return saved;
   }
 
   async function taskMutation(action: (root: string) => Promise<boolean>) {
@@ -776,7 +784,6 @@ export function App({ initialTheme }: { initialTheme: Theme }) {
       if (!root || tabsRef.current.active !== 'tasks') return;
       applied = await action(root);
       if (!applied) setMessage('任务或收件箱已发生变化，请刷新列表后重试。');
-      updateEntries(await desktop.list());
       await refreshIndex(root);
     });
     return applied;
@@ -1564,7 +1571,18 @@ export function App({ initialTheme }: { initialTheme: Theme }) {
   }, [mode, returnToOutline]);
 
   function followWiki(target: string) {
-    const matches = resolveWiki(target.split('#')[0]);
+    const [name,fragment]=target.split('#');
+    const matches = name?resolveWiki(name.replace(/\.md$/i,'')):draft?[{path:draft.path,title:draft.path}]:[];
+    if(fragment&&matches.length===1){
+      const path=matches[0].path;
+      const jump=(text:string)=>{
+        const line=fragment.startsWith('^')?text.split(/\r?\n/).findIndex(l=>l.trimEnd().endsWith(fragment))+1:outline(text).find(h=>h.text===fragment||h.id===fragment)?.line;
+        if(line)void open(path,line);else setMessage('未找到目标章节或内容块');
+      };
+      if(draft?.path===path)jump(draft.text);
+      else void desktop.read(path).then(n=>n&&jump(n.text)).catch(e=>setMessage(describe(e)));
+      return;
+    }
     if (matches.length === 0) setMessage('找不到链接目标：' + target);
     else if (matches.length === 1) void open(matches[0].path);
     else setLinkOptions(matches);

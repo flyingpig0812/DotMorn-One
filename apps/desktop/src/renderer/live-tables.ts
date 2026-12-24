@@ -150,7 +150,7 @@ class TableWidget extends WidgetType{
         const cell=doc.createElement(r===0?'th':'td');
         cell.dataset.cell=r+'-'+c;cell.tabIndex=0;cell.title='单击编辑 · 右键操作行列';
         const raw=value.trim();
-        cell.textContent=raw.replace(/\\\|/g,'|')||'\u00a0';
+        renderCell(cell,raw.replace(/\\\|/g,'|')||'\u00a0');
         const separator=this.rows[1][c].value.trim();
         cell.style.textAlign=separator.endsWith(':')?(separator.startsWith(':')?'center':'right'):'left';
         cell.onclick=()=>startEditing(view,this.first,r,c,cell);
@@ -211,4 +211,19 @@ export function liveTables(file:string){
     update:(set,tr)=>tr.docChanged||tr.selection||syntaxTree(tr.startState)!==syntaxTree(tr.state)?tables(tr.state):set,
     provide:field=>EditorView.decorations.from(field),
   });
+}
+
+function renderCell(el:HTMLElement,text:string,depth=0){
+  if(depth>=10){el.append(text);return}
+  const tags:Record<string,string>={'**':'strong','__':'strong','*':'em','_':'em','~~':'del','==':'mark','\x60':'code'};
+  let offset=0;
+  for(const hit of text.matchAll(/(\x60|\*\*|__|~~|==|\*|_)(.+?)\1|<(u|sup|sub|kbd|mark)>(.+?)<\/\3>|<br\s*\/?>/gi)){
+    el.append(text.slice(offset,hit.index));
+    const tag=tags[hit[1]]??hit[3]?.toLowerCase()??'br';
+    const child=el.ownerDocument.createElement(tag);
+    if(tag==='code')child.textContent=hit[2];
+    else if(tag!=='br')renderCell(child,hit[2]??hit[4],depth+1);
+    el.append(child);offset=hit.index!+hit[0].length;
+  }
+  el.append(text.slice(offset));
 }

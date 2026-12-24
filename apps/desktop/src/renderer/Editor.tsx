@@ -1,3 +1,8 @@
+import './markdown011.css';
+import {liveBlocks} from './live-blocks.tsx';
+import {useMarkdown} from './MarkdownSettings.tsx';
+import {activeStyles,listIndent} from './format-state.ts';
+import {format,type FormatAction} from './editor-format.ts';
 import {WritingTools,writingPlugin,codeIndent} from './WritingTools.tsx';
 import { useLayoutEffect, useRef,useState } from 'react';
 import { basicSetup, EditorView } from 'codemirror';
@@ -58,6 +63,8 @@ export function Editor({ tableKey, initial, resume, selection, hidden, live, cho
   const wrap=useLocal('wrap',true)[0], numbers=useLocal('numbers',true)[0];
   const wrapping=useRef(new Compartment());
   const [tools,setTools]=useState<EditorView|null>(null);
+  const [md]=useMarkdown(),prefs=useRef(md);
+  prefs.current=md;
   const options = useRef({ initial, choices, onChange, onReady, openLink, onAttachments, loadImage });
   options.current = { initial, choices, onChange, onReady, openLink, onAttachments, loadImage };
 
@@ -98,6 +105,10 @@ export function Editor({ tableKey, initial, resume, selection, hidden, live, cho
             },
           }),
           basicSetup,
+          Prec.highest(keymap.of(([
+            ['Mod-b','bold'],['Mod-i','italic'],['Mod-u','underline'],['Mod-Shift-h','highlight'],['Mod-Shift-s','strike'],['Mod-Shift-t','toc'],['Mod-\\','clear'],
+            ...[1,2,3,4,5,6].map(heading=>['Mod-Alt-'+heading,{heading}])
+          ] as [string,FormatAction][]).map(([key,action])=>({key,run:v=>{if(v.composing)return false;format(v,action);return true}})))),
           resume ? historyField.init(() => resume.history) : [],
           editing.of([]),
           markdown({ base: markdownLanguage }),
@@ -105,13 +116,20 @@ export function Editor({ tableKey, initial, resume, selection, hidden, live, cho
           preview.current.of([]),
           wikiCompletion(() => options.current.choices),
           syntaxHighlighting(ink),
-          Prec.highest(keymap.of([{key:'Tab',run:v=>editTable(v,'next')||codeIndent(v,false)},{key:'Shift-Tab',run:v=>editTable(v,'prev')||codeIndent(v,true)}])),
+          Prec.highest(keymap.of([{key:'Tab',run:v=>editTable(v,'next')||codeIndent(v,false)||(prefs.current.list&&listIndent(v,false))},{key:'Shift-Tab',run:v=>editTable(v,'prev')||codeIndent(v,true)||(prefs.current.list&&listIndent(v,true))}])),
           wrapping.current.of([]),
           EditorState.lineSeparator.of(initial.includes('\r\n') ? '\r\n' : '\n'),
           // 粘贴时只统一新片段的换行，已有正文保持原样。避免在 CRLF 文件里插入孤立 LF。
           EditorView.clipboardInputFilter.of((text,state)=>text.replace(/\r\n?|\n/g,state.lineBreak)),
           EditorView.contentAttributes.of({ 'aria-label': 'Markdown 编辑器' }),
           EditorView.updateListener.of((update) => {
+            if(update.selectionSet||update.focusChanged||update.docChanged){
+              const parent=update.view.dom.closest('.document')?.previousElementSibling;
+              if(parent?.matches('.editor-toolbar')){
+                const active=activeStyles(update.state);
+                parent.querySelectorAll('[data-style]').forEach(b=>b.setAttribute('aria-pressed',String(active.includes(b.getAttribute('data-style')!))));
+              }
+            }
             if (update.docChanged) options.current.onChange(update.state.sliceDoc());
           }),
         ],
@@ -130,9 +148,9 @@ export function Editor({ tableKey, initial, resume, selection, hidden, live, cho
 
   useLayoutEffect(() => {
     editor.current?.dispatch({
-      effects: preview.current.reconfigure(live ? livePreview((kind, target) => options.current.openLink(kind, target), (href) => options.current.loadImage(href),tableKey) : []),
+      effects: preview.current.reconfigure(live ? [liveBlocks(tableKey,md,()=>options.current.choices,(kind,value)=>options.current.openLink(kind,value)),livePreview((kind, target) => options.current.openLink(kind, target), (href) => options.current.loadImage(href),tableKey,md)] : []),
     });
-  }, [live,tableKey]);
+  }, [live,tableKey,JSON.stringify(md)]);
 
   useLayoutEffect(()=>{editor.current?.dispatch({effects:wrapping.current.reconfigure(wrap ? EditorView.lineWrapping : [])})},[wrap]);
   return <div data-numbers={numbers} className={'editor-host' + (live ? ' live' : '')} hidden={hidden} ref={host}>{tools&&!hidden&&<WritingTools v={tools}/>}</div>;

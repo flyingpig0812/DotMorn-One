@@ -12,7 +12,7 @@
 <p align="center">
   <a href="https://github.com/flyingpig0812/DotTask/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/flyingpig0812/DotTask/actions/workflows/ci.yml/badge.svg?branch=main"></a>
   <a href="https://github.com/flyingpig0812/DotTask/releases/latest"><img alt="Release" src="https://img.shields.io/github/v/release/flyingpig0812/DotTask"></a>
-  <a href="CHANGELOG.md"><img alt="Source 0.10.0" src="https://img.shields.io/badge/source-0.10.0-6754cc"></a>
+  <a href="CHANGELOG.md"><img alt="Source 0.11.0" src="https://img.shields.io/badge/source-0.11.0-6754cc"></a>
   <a href="#快速开始"><img alt="Windows x64" src="https://img.shields.io/badge/platform-Windows%20x64-2563a5"></a>
   <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-12816a"></a>
 </p>
@@ -68,6 +68,13 @@ npm run dev
 [使用手册](docs/user-guide.md) · [同步指南](docs/sync-guide.md) · [更新记录](CHANGELOG.md)
 
 ## 核心功能
+
+### 0.11.0 编辑与任务
+
+选中文字后可以依次按 Ctrl+B、Ctrl+I 叠加粗体和斜体，再按一次取消对应格式。Ctrl+Shift+T 插入独占一行的 [TOC] 标记。工具栏的更多操作可生成静态目录，静态目录不会自动更新。设置中的 Markdown 页可配置目录层级、编号、折叠和渲染扩展。
+
+阅读模式支持提示块、脚注、公式、Mermaid 图表和笔记片段嵌入。即时预览中双击渲染块正文可回到源码。保存笔记后任务清单会收到变更通知。详见[示例笔记](docs/examples/markdown-showcase.md)及[兼容性说明](docs/v0.11.0.md)。
+
 
 | 使用场景 | 可以做什么 |
 | --- | --- |
@@ -243,7 +250,7 @@ npm run dev
 
 - 推送到 main 或向 main 提交 PR 时，CI 使用 Windows 和 Node.js 24 运行测试和构建。
 - 在 [Windows Build](https://github.com/flyingpig0812/DotTask/actions/workflows/build.yml) 点击 Run workflow，选择 all、installer、portable 或 zip。默认运行测试，完成后可在该次运行的 Artifacts 下载，保留 7 天。
-- 维护者先更新桌面版本、锁文件和 CHANGELOG.md，再推送对应标签（例如 `v0.10.0`）。版本校验、测试、打包和校验和检查通过后生成 Release 草稿。检查说明与附件后手动发布，公开下载入口才会生效。
+- 维护者先更新桌面版本、锁文件和 CHANGELOG.md，再推送对应标签（例如 `v0.11.0`）。版本校验、测试、打包和校验和检查通过后生成 Release 草稿。检查说明与附件后手动发布，公开下载入口才会生效。
 
 - 同版重构仅由维护者在 main 手动运行 Draft Release，填写已发布标签。工作流核验版本、测试并上传带运行编号的临时附件，公开内容仅限可分发的正式产物。核对摘要后由维护者切换附件名和标签，保留旧包备份。
 

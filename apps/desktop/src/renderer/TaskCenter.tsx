@@ -49,14 +49,14 @@ function todayKeys(tasks:TaskItem[]){
  return map;
 }
 type UserFilter={view:TaskView;order:string;name:string;today:boolean;inbox:boolean};
-export function TaskCenter({ root, index, busy, open, change, create, edit, remove, move, clearCompleted,
+export function TaskCenter({ root, index, busy, open, change:commitCompletion, create, edit, remove, move, clearCompleted,
   reminderSettings, saveReminderSettings, view, changeView, position, sidebarHost, toolsHost, statsHost,
   initialTask,quickAddRequested, onQuickAddHandled, onImported }: {
   root: string;
   index: IndexState | null;
   busy: boolean;
   open: (task: TaskItem) => void;
-  change: (task: TaskItem, completed: boolean) => void;
+  change: (task: TaskItem, completed: boolean) => Promise<boolean>;
   create: (draft: TaskDraft) => Promise<boolean>;
   edit: (task: TaskItem, draft: TaskDraft) => Promise<boolean>;
   remove: (task: TaskItem) => Promise<boolean>;
@@ -74,6 +74,7 @@ export function TaskCenter({ root, index, busy, open, change, create, edit, remo
   onQuickAddHandled?: () => void;
   onImported?: () => Promise<void>;
 }) {
+  const loadId=useRef(0);
   const [all, setRecords] = useState<TaskItem[] | null>(null);
   const [onlyInbox,restrict]=useLocal('task-only:'+root,false);
   const [registered,setRegistered]=useState<string[]>([]);
@@ -140,11 +141,12 @@ export function TaskCenter({ root, index, busy, open, change, create, edit, remo
   useEffect(() => {
     if (!index || index.indexing) return;
     let active = true;
+    const id=++loadId.current;
     window.desktop.tasks(root).then((tasks) => {
-      if (!active) return;
+      if (!active || id!==loadId.current) return;
       setRecords(tasks);
       setFailed(false);
-    }).catch(() => { if (active) setFailed(true); });
+    }).catch(() => { if (active && id===loadId.current) setFailed(true); });
     return () => { active = false; };
   }, [root, index?.indexing, index?.revision, retry]);
 
@@ -204,12 +206,29 @@ export function TaskCenter({ root, index, busy, open, change, create, edit, remo
     if (scroll.current) scroll.current.scrollTop = position.current.scroll;
   }, [view, !!records, position]);
 
-  async function reloadRecords() {
+  function predict(task:TaskItem,patch:Partial<TaskItem>|null) {
+    ++loadId.current;
+    setRecords(old=>old?.flatMap(row=>identity(row)!==identity(task)?[row]:patch?[{...row,...patch}]:[])??null);
+  }
+  async function change(task:TaskItem,completed:boolean) {
+    if (busy || saving) return;
+    predict(task,{completed});
     try {
-      setRecords(await window.desktop.tasks(root));
+      if(!await commitCompletion(task,completed)){
+        setRecords(all);
+        setNotice('本次状态未保存，正在核对来源文件。');
+      }
+    } finally { await reloadRecords(); }
+  }
+  async function reloadRecords() {
+    const id=++loadId.current;
+    try {
+      const rows=await window.desktop.tasks(root);
+      if(id!==loadId.current)return;
+      setRecords(rows);
       setFailed(false);
     } catch {
-      setFailed(true);
+      if(id===loadId.current)setFailed(true);
     }
   }
 
@@ -235,11 +254,16 @@ export function TaskCenter({ root, index, busy, open, change, create, edit, remo
     const continueCreating = keepOpen && form.kind === 'new';
     setSaving(true);
     setNotice('');
+    if(form.kind==='new'&&!continueCreating){
+      setForm(null);
+      setNotice('正在保存「'+draft.text+'」…');
+    }
     try {
+      if(form.kind==='edit')predict(form.task,{text:draft.text,dueDate:draft.dueDate,priority:draft.priority,project:draft.project});
       const ok = form.kind === 'edit' ? await edit(form.task, draft) : await create(draft);
-      if (!ok) { setNotice('任务或来源笔记已变化，请刷新后重试。'); await reloadRecords(); return; }
+      if (!ok) { setForm(form);setRecords(all); setNotice('任务或来源笔记已变化，请刷新后重试。'); await reloadRecords(); return; }
       if (!continueCreating) setForm(null);
-      if (form.kind === 'new' && !continueCreating && !canReorder) setNotice('已保存到任务收件箱。');
+      if(form.kind==='new'&&!continueCreating)setNotice(canReorder?'':'已保存到任务收件箱。');
       await reloadRecords();
       if (continueCreating) {
         setDraft(emptyDraft);
@@ -253,7 +277,9 @@ export function TaskCenter({ root, index, busy, open, change, create, edit, remo
   async function deleteTask(task: TaskItem) {
     const count=childrenOf(task).length;
     if (!window.confirm('删除收件箱任务“'+task.text+'”'+(count?'及全部 '+count+' 项子任务':'')+'？')) return;
+    predict(task,null);
     const ok = await remove(task);
+    if(!ok)setRecords(all);
     if (!ok) setNotice('任务或收件箱已变化，请刷新后重试。');
     await reloadRecords();
   }
@@ -594,7 +620,8 @@ export function TaskCenter({ root, index, busy, open, change, create, edit, remo
       select={select} disabled={saving||busy} finish={finish}/>}
     {index?.skipped ? <p className="task-hint">有 {index.skipped} 篇笔记暂时无法读取。</p> : null}
     {notice && <p className="task-hint" role="status">{notice}</p>}
-    {failed ? <div className="task-empty">
+    {failed && records && <p role="alert">暂时无法刷新，保留上次任务。<button onClick={()=>void reloadRecords()}>重试</button></p>}
+    {failed && !records ? <div className="task-empty">
       <p role="alert">无法读取任务列表。</p>
       <button className="button" onClick={() => { setFailed(false); setRecords(null); setRetry((old) => old + 1); }}>重试</button>
     </div> : !records ? <p className="task-empty">正在读取任务列表…</p>

@@ -34,5 +34,17 @@
     "source": "https://github.com/aws/aws-sdk-js-v3/blob/v3.1196.0/LICENSE",
     "file": "aws.txt",
     "sha256": "4186c3f89c23f27b4c0caab574737c49ee5137c36a3c103484feaca4aeec2310"
+  },
+  "remark-math@6.0.0": {
+    "license": "MIT",
+    "source": "https://github.com/remarkjs/remark-math/blob/d5d0660b150810a535bbb07eac6cc96a4510aa24/license",
+    "file": "remark-math.txt",
+    "sha256": "cb992262f361a5359e6771c28740d33c7041e15332ae8537fae40538992591a9"
+  },
+  "rehype-katex@7.0.1": {
+    "license": "MIT",
+    "source": "https://github.com/remarkjs/remark-math/blob/88a9497e1ede93b958237c85edbf5651faeca7af/license",
+    "file": "rehype-katex.txt",
+    "sha256": "cb992262f361a5359e6771c28740d33c7041e15332ae8537fae40538992591a9"
   }
 }

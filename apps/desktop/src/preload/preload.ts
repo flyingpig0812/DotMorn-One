@@ -18,6 +18,11 @@ const desktop: DesktopApi = {
   },
   mcp:request=>ipcRenderer.invoke('mcp:manage',request),
   reportEditing:(root,paths)=>ipcRenderer.invoke('mcp:editing',root,paths),
+  onIndexChanged:cb=>{
+    const notify=(_:unknown,root:string)=>cb(root);
+    ipcRenderer.on('knowledge:changed',notify);
+    return ()=>{ipcRenderer.removeListener('knowledge:changed',notify)};
+  },
   onVaultSaved:cb=>{
     const notify=(_:unknown,root:string)=>cb(root);
     ipcRenderer.on('sync:saved',notify);

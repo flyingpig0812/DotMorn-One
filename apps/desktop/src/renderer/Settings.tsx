@@ -1,3 +1,4 @@
+import {MarkdownSettings} from './MarkdownSettings.tsx';
 import {Suspense,lazy,type ReactNode} from 'react';
 import type {VaultSync,SyncPage} from './use-vault-sync.tsx';
 import type {SyncConfig,SyncKeys} from '../shared/sync.ts';
@@ -140,10 +141,10 @@ export function Settings({dirty,root,theme,done,backups,hidden,saveOptions,commi
   return <div className="modal-layer" style={hidden?{display:'none'}:undefined}><section className="modal prefs" role="dialog" aria-label="设置" aria-modal="true"
     onKeyDown={e=>{e.stopPropagation();if(e.key==='Escape')cancel()}}>
     <header><Settings2 size={19}/><strong>设置</strong><button className="icon-button" aria-label="关闭设置" onClick={cancel}><X size={16}/></button></header>
-    <div className="pref-body"><nav>{['外观与编辑','快捷键','文件树','保存与恢复','启动与退出','同步','工具条与侧栏','MCP 与 AI 工具','偏好迁移','关于与更新'].map((name,i)=>
+    <div className="pref-body"><nav>{['外观与编辑','快捷键','文件树','保存与恢复','启动与退出','同步','工具条与侧栏','MCP 与 AI 工具','偏好迁移','Markdown','关于与更新'].map((name,i)=>
       <button key={name} className={name==='MCP 与 AI 工具'?'mcp-nav':undefined} aria-pressed={tab===name} onClick={()=>show(name)}>{i===1?<Keyboard size={15}/>:i===3?<Save size={15}/>:name==='同步'?<Cloud size={15}/>:<Monitor size={15}/>}{name}</button>)}{root&&<button onClick={async()=>{error("");if(!await backups())error("笔记未能保存，请先处理草稿或外部修改。")}}><FileClock size={15}/>本地历史与备份</button>}</nav>
     <div key={tab}>
-    {tab==='启动与退出'?tray?trayFields.map(([key,label,help,title])=>{
+    {tab==='Markdown'?<MarkdownSettings/>:tab==='启动与退出'?tray?trayFields.map(([key,label,help,title])=>{
         if(key==='close')return <fieldset className="close-choice" key={key}>
           <legend>点击主窗口右上角 × 时</legend>
           {[false,true].map(hide=>{

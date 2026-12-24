@@ -1,3 +1,4 @@
+import type {Options} from './MarkdownSettings.tsx';
 import {inspectImage} from './image-tools.ts';
 import {isolateHistory} from '@codemirror/commands';
 import {liveTables} from './live-tables.ts';
@@ -107,7 +108,7 @@ const quote = Decoration.replace({ widget: new SymbolWidget('│') });
 const markerNames = new Set(['EmphasisMark', 'StrikethroughMark', 'HeaderMark']);
 const rule = Decoration.line({ attributes: { class: 'cm-live-rule' } });
 
-function decorate(view: EditorView, loadImage: ImageLoader): DecorationSet {
+function decorate(view: EditorView, loadImage: ImageLoader,o:Options): DecorationSet {
   const state = view.state;
   const syntax = syntaxTree(state);
   const ranges: Range<Decoration>[] = [];
@@ -141,6 +142,23 @@ function decorate(view: EditorView, loadImage: ImageLoader): DecorationSet {
   }
 
   for (const visible of view.visibleRanges) {
+    for(let i=state.doc.lineAt(visible.from).number;i<=state.doc.lineAt(visible.to).number;i++){
+      const line=state.doc.line(i);
+      if(editLine(line.from))continue;
+      for(const hit of line.text.matchAll(/(?<!\\)(==|%%|\^|~)(?!~)([^\n]+?)\1(?!~)|<(u|mark|sup|sub|kbd)>(.+?)<\/\3>/gi)){
+        const start=line.from+hit.index!,end=start+hit[0].length;
+        let node=syntax.resolveInner(start,1);
+        while(node&&!/^(?:InlineCode|CodeBlock|FencedCode|URL|Table)$/.test(node.name))node=node.parent!;
+        if(node)continue;
+        const k=hit[1];
+        if(k==='%%'){if(o.comments)hide(start,end);continue}
+        if(k==='=='&&!o.highlight||!k&&!o.html||k==='~'&&(!o.subscript||line.text[hit.index!-1]==='~'))continue;
+        const tag=k==='=='?'mark':k==='^'?'sup':k==='~'?'sub':hit[3].toLowerCase();
+        const width=k?.length??tag.length+2;
+        hide(start,start+width);hide(end-width-(k?0:1),end);
+        add(Decoration.mark({tagName:tag}),start,end,tag);
+      }
+    }
     syntax.iterate({
       from: visible.from,
       to: visible.to,
@@ -149,7 +167,7 @@ function decorate(view: EditorView, loadImage: ImageLoader): DecorationSet {
         const heading = /^(?:ATX|Setext)Heading([1-6])$/.exec(name);
         if (heading) {
           const line = state.doc.lineAt(from);
-          add(Decoration.line({ attributes: { class: 'cm-live-h' + heading[1] } }), line.from, line.from, 'heading');
+          add(Decoration.line({ attributes: { class: 'cm-live-h' + heading[1],'data-md-line':String(line.number) } }), line.from, line.from, 'heading');
           return;
         }
         if (markerNames.has(name)) {
@@ -257,18 +275,18 @@ function linkAt(event: MouseEvent) {
   return event.target.closest<HTMLElement>('[data-note-link]');
 }
 
-export function livePreview(openLink: (kind: string, value: string) => void, loadImage: ImageLoader,tableKey:string) {
+export function livePreview(openLink: (kind: string, value: string) => void, loadImage: ImageLoader,tableKey:string,o:Options) {
   const presentation = ViewPlugin.fromClass(class {
     decorations: DecorationSet;
 
     constructor(view: EditorView) {
-      this.decorations = decorate(view, loadImage);
+      this.decorations = decorate(view, loadImage,o);
     }
 
     update(update: ViewUpdate) {
       if (update.docChanged || update.selectionSet || update.viewportChanged || update.focusChanged ||
           syntaxTree(update.startState) !== syntaxTree(update.state)) {
-        this.decorations = decorate(update.view, loadImage);
+        this.decorations = decorate(update.view, loadImage,o);
       }
     }
   }, { decorations: (plugin) => plugin.decorations });

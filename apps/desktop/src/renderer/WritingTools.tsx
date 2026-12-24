@@ -44,11 +44,14 @@ const commands: Record<string, (v: EditorView) => unknown> = {
   },
 };
 const slash: [string, FormatAction][] = [
+  ['目录 toc','toc'],['静态目录','staticToc'],['公式 math','math'],['流程图 mermaid','diagram'],
+  ['提示 tip','tip'],['警告 warning','warning'],['脚注 footnote','footnote'],['嵌入 embed','embed'],['注释 comment','comment'],
+  ['引用 quote','quote'],['四级标题 h4',{heading:4}],['五级标题 h5',{heading:5}],['六级标题 h6',{heading:6}],
   ['一级标题 h1', { heading: 1 }],
   ['二级标题 h2', { heading: 2 }],
   ['三级标题 h3', { heading: 3 }],
   ['表格 table', 'table'],
-  ['任务待办 todo', 'task'],
+  ['任务待办 task todo', 'task'],
   ['链接 link', 'link'],
   ['代码块 code', 'code-block'],
 ];

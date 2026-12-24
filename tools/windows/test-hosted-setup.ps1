@@ -10,10 +10,19 @@ function Invoke-TestSetup([string]$File,[string]$Arguments) {
   $proc=Start-Process -FilePath $File -ArgumentList $Arguments -Wait -PassThru -WindowStyle Hidden
   if ($proc.ExitCode) { throw "Setup exit code $($proc.ExitCode)" }
 }
-Invoke-TestSetup $setup[0].FullName "/S /D=$dir"
+$first=$setup[0].FullName
+if ($setup[0].Name -eq 'DotTask-0.11.0-win-x64-Setup.exe') {
+  $first=Join-Path $env:RUNNER_TEMP 'DotTask-0.10.0-win-x64-Setup.exe'
+  Invoke-WebRequest -Uri 'https://github.com/flyingpig0812/DotTask/releases/download/v0.10.0/DotTask-0.10.0-win-x64-Setup.exe' -OutFile $first -MaximumRetryCount 3
+  if ((Get-FileHash -LiteralPath $first -Algorithm SHA256).Hash -ne 'ba9c60ff441c5a9b2d906442fab10c239fe0df9e020cfe0c274447859fefd1b2') { throw 'Previous release checksum mismatch' }
+}
+Invoke-TestSetup $first "/S /D=$dir"
+if ($first -ne $setup[0].FullName -and (Get-ItemProperty $key).DisplayVersion -ne '0.10.0') { throw 'Unexpected baseline' }
 $shortcut=Join-Path ([Environment]::GetFolderPath('Programs')) 'DotTask.lnk'
 if ((Get-ItemProperty $key).InstallLocation -ne $dir -or !(Test-Path $shortcut)) { throw 'Installation failed' }
 Set-Content "$dir/personal.md" 'keep'
+Invoke-TestSetup $setup[0].FullName '/S'
+if ((Get-ItemProperty $key).DisplayVersion -ne $setup[0].VersionInfo.ProductVersion -or (Get-Content "$dir/personal.md") -ne 'keep') { throw 'Upgrade failed' }
 Invoke-TestSetup $setup[0].FullName '/S'
 if ((Get-ItemProperty $key).InstallLocation -ne $dir -or !(Test-Path "$dir/DotTask.exe")) { throw 'Reinstall failed' }
 Invoke-TestSetup "$dir/Uninstall.exe" '/S'

@@ -34,6 +34,7 @@ function attribution(): Plugin {
 export default defineConfig({
   plugins: [attribution()],
   build: {
+    assetsInlineLimit: file=>/\.(woff2?|ttf)$/i.test(file)?false:undefined,
     rollupOptions: {
       output: {
         manualChunks(id) {

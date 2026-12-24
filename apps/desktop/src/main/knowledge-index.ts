@@ -54,8 +54,29 @@ export class KnowledgeIndex {
   private closed = false;
   private ready = false;
 
-  constructor(vault: Vault) {
+  constructor(vault: Vault, privateNotify?: () => void) {
     this.vault = vault;
+    this.notify = privateNotify;
+  }
+
+  private notify?: () => void;
+  private queued = false;
+  private signal() {
+    if (!this.notify || this.queued) return;
+    this.queued = true;
+    queueMicrotask(() => {
+      this.queued = false;
+      if (!this.closed) this.notify?.();
+    });
+  }
+
+  async refreshFile(path:string) {
+    if (this.closed || !this.ready || !/\.md$/i.test(path) || isTemplate(path)) return;
+    const existing=this.docs.get(path);
+    const {note,stamp}=await this.vault.indexFile(path,existing?.stamp);
+    if (this.closed || this.docs.get(path)!==existing || !note) return;
+    if (existing?.revision===note.revision) { existing.stamp=stamp; return; }
+    this.record(path,note);
   }
 
   close() {
@@ -64,6 +85,7 @@ export class KnowledgeIndex {
 
   private changed() {
     this.revision++;
+    this.signal();
     this.relationships = null;
     this.cachedTags = null;
     this.cachedActiveTaskCount = null;
@@ -176,6 +198,7 @@ export class KnowledgeIndex {
         [...this.docs.keys()].some((file) => !next.has(file))) this.changed();
     this.docs = next;
     this.skipped = skipped;
+    if(!this.ready)this.signal();
     this.ready = true;
   }
 

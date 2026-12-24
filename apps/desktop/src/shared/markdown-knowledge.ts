@@ -1,3 +1,4 @@
+import {maskMetadata} from './md-mask.ts';
 import type { Root, Text } from 'mdast';
 import { toString } from 'mdast-util-to-string';
 import type { TaskItem } from './contracts.ts';
@@ -72,7 +73,7 @@ function lineBounds(source: string, lineNumber: number) {
   return { start, end };
 }
 
-export function extractTasks(source: string, tree = markdown.parse(source)): ParsedTask[] {
+export function extractTasks(source: string, tree = markdown.parse(maskMetadata(source))): ParsedTask[] {
   const tasks: ParsedTask[] = [];
   // 解析器忽略 UTF-8 BOM，写回位置仍要包含原文件中的这个字符。
   const shift = source.charCodeAt(0) === 0xfeff ? 1 : 0;
@@ -118,6 +119,7 @@ export function extractTasks(source: string, tree = markdown.parse(source)): Par
 }
 
 export function extractKnowledge(source: string) {
+  source=maskMetadata(source);
   const tags = new Map<string, string>();
   const links = new Map<string, number>();
   const tree = markdown.parse(source);
@@ -170,12 +172,12 @@ export function remarkWikiLinks() {
             data: { hProperties: { dataBaseEmbed: token.target } },
           });
         } else {
-          if (token.embed) replacement.push({ type: 'text', value: '!' });
+
           replacement.push({
             type: 'link',
             url: '#',
             children: [{ type: 'text', value: token.label }],
-            data: { hProperties: { dataWikiTarget: token.target } },
+            data: { hProperties: { dataWikiTarget: token.target, dataEmbed:token.embed?'yes':'no' } },
           });
         }
         offset = token.index + token.raw.length;

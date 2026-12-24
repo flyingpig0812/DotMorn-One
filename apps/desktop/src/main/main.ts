@@ -12,7 +12,7 @@ import {SyncProblem} from './sync/policy.ts';
 import type {SyncRequest} from '../shared/sync.ts';
 let syncManager:SyncManager|undefined;
 import { app, clipboard, safeStorage, screen, BrowserWindow, dialog, globalShortcut, ipcMain, Menu, powerMonitor, shell } from 'electron';
-import { constants, existsSync, writeFileSync, promises as fs } from 'node:fs';
+import { watch, constants, existsSync, writeFileSync, promises as fs } from 'node:fs';
 import path from 'node:path';
 import { programPath } from './program-path.ts';
 import {working,validateMerged,writeVersion} from './conflict-files.ts';
@@ -237,6 +237,7 @@ async function openVault(root: string) {
   await fs.rename(config + '.tmp', config);
   const reminders = taskReminders?.root === next.root
     ? taskReminders : await TaskReminders.open(app.getPath('userData'), next.root);
+  stopTaskWatch?.();
   knowledge?.close();
   // 切库时先让渲染进程卸载旧编辑器，再释放宿主窗口。
   clearTransfer();
@@ -257,7 +258,25 @@ async function openVault(root: string) {
     refresh:async()=>{if(vault===next&&knowledge)await knowledge.refreshChangedFiles(await next.list())}
   }).init();
   draftNotice = '';
-  const index = new KnowledgeIndex(next);
+  const index = new KnowledgeIndex(next,()=>{
+    if(knowledge===index && window && !window.isDestroyed()) window.webContents.send('knowledge:changed',next.root);
+  });
+  // 文件事件仅用于加速刷新，原有扫描继续覆盖漏报、删除和重命名。
+  const pending=new Map<string,ReturnType<typeof setTimeout>>();
+  try {
+    const watcher=watch(next.root,{recursive:true,persistent:false},(_,name)=>{
+      if(!name || !/\.md$/i.test(name) || knowledge!==index || pending.size>256)return;
+      const file=name.replaceAll('\\','/');
+      if(file.split('/').some(segment=>segment.startsWith('.')))return;
+      clearTimeout(pending.get(file));
+      pending.set(file,setTimeout(()=>{
+        pending.delete(file);
+        if(knowledge===index)void index.refreshFile(file).catch(()=>{});
+      },90));
+    });
+    watcher.on('error',()=>watcher.close());
+    stopTaskWatch=()=>{watcher.close();pending.forEach(clearTimeout);pending.clear()};
+  } catch { stopTaskWatch=undefined; }
   knowledge = index;
   taskReminders = reminders;
   void index.refresh(entries).then(() => {
@@ -269,6 +288,7 @@ async function openVault(root: string) {
   return { root: next.root, name: path.basename(next.root) || next.root, entries, session };
 }
 
+let stopTaskWatch: (()=>void)|undefined;
 function registerHandlers() {
   async function changeBase(request: BaseEditorRequest, save: boolean): Promise<BaseEditorResult> {
     const target = getVault();

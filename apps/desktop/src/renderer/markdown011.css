@@ -1,0 +1,10 @@
+.dt-toc,.dt-embed,.dt-callout,.dt-diagram{padding:12px 16px;margin:1em 0;border:1px solid var(--line);border-radius:8px;background:var(--panel);white-space:normal;overflow-wrap:anywhere}
+.dt-toc header,.dt-md-options label{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:6px 0}
+.dt-toc>div{display:grid;grid-template-columns:24px 1fr}
+.dt-toc button,.dt-diagram button,.dt-embed>button{background:transparent;color:inherit;border:0;cursor:pointer;text-align:left;padding:4px}
+.dt-toc button:hover,.dt-toc [aria-current],.dt-md-options [aria-pressed=true],.dt-embed>button{color:var(--accent)}
+.dt-callout{border-inline-start:4px solid var(--accent)}.dt-callout:is(.WARNING,.CAUTION){border-color:#d99c45}.dt-callout:is(.DANGER,.BUG){border-color:#de5252}
+.dt-callout summary{font-weight:600;cursor:pointer}.dt-diagram{overflow:auto}.dt-diagram img{display:block;margin:auto;max-width:100%}.dt-diagram img.large{max-width:none;width:150%}
+.dt-embed .preview{height:auto;max-height:45vh;padding:6px}.dt-md-options input{width:140px}.katex-display{overflow:auto;padding:6px}
+
+.dt-live-block{white-space:normal}.dt-live-block .markdown-body{padding:0;max-width:none}.dt-live-block .dt-toc{margin:6px 0}

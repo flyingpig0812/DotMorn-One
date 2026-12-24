@@ -1,3 +1,27 @@
+import {lazy,Suspense,useMemo} from 'react';
+import {useMarkdown} from './MarkdownSettings.tsx';
+import {maskMetadata} from '../shared/md-mask.ts';
+import {extras} from './md-extras.ts';
+import {outline,section} from './markdown.ts';
+import {Toc} from './Toc.tsx';
+import './markdown011.css';
+const Diagram=lazy(()=>import('./Diagram.tsx'));
+const kinds:Record<string,string>={NOTE:'注意',INFO:'信息',TIP:'技巧',IMPORTANT:'重要',WARNING:'警告',CAUTION:'谨慎',DANGER:'危险',SUCCESS:'成功',FAILURE:'失败',QUESTION:'问题',EXAMPLE:'示例',QUOTE:'引用',TODO:'待办',BUG:'缺陷'};
+function Include({path,target,props}:{path:string;target:string;props:PreviewProps}){
+ const [body,show]=useState('加载中…');
+ useEffect(()=>{
+   let active=true;
+   let version=0;
+   const read=()=>{const request=++version;return props.desktop.read(path).then(n=>{
+     if(active&&request===version)show(n?section(n.text,target)||'未找到章节或内容块':'笔记不存在');
+   }).catch(()=>{if(active&&request===version)show('无法读取嵌入笔记')})};
+   void read();
+   const off=props.desktop.onIndexChanged(root=>{if(root===props.root)void read()});
+   return()=>{active=false;off()};
+ },[path,target,props.root,props.desktop]);
+ return <aside className="dt-embed"><button onClick={()=>props.openWiki(path+(target?'#'+target:''))}>{path} ↗</button>
+ <Preview {...props} note={path} text={body} embedded/></aside>;
+}
 import {inspectImage} from './image-tools.ts';
 import {widthTag, copyText} from './markdown-tools.ts';
 import { useEffect, useState,useRef } from 'react';
@@ -84,7 +108,7 @@ function EmbeddedBase({ desktop, root, note, target, openNote }: {
   </div>;
 }
 
-export function Preview({ desktop, root, note, text, openNote, openWiki, resolveWiki }: {
+type PreviewProps={embedded?:boolean;
   desktop: DesktopApi;
   root?: string;
   note: string;
@@ -92,7 +116,19 @@ export function Preview({ desktop, root, note, text, openNote, openWiki, resolve
   openNote: (href: string) => void;
   openWiki: (target: string) => void;
   resolveWiki: (target: string) => NoteChoice[];
-}) {
+};
+export function Preview(props:PreviewProps) {
+  const {desktop,root,note,openNote,openWiki,resolveWiki,embedded}=props;
+  const [o]=useMarkdown();
+  const text=useMemo(()=>{
+    let value=maskMetadata(props.text,o.comments);
+    if(o.wikiToc)value=value.replace(/^\[\[toc\]\]$/gim,'[TOC]');
+    return value;
+  },[props.text,o.comments,o.wikiToc]);
+  const items=useMemo(()=>outline(text),[text]);
+  const [math,setMath]=useState<typeof import('./math-render.ts')>();
+  const needsMath=o.math&&text.includes('$');
+  useEffect(()=>{if(needsMath)void import('./math-render.ts').then(setMath)},[needsMath]);
   const [highlightOptions, setHighlightOptions] = useState<Awaited<ReturnType<typeof getCodeHighlightOptions>> | null>(null);
   useEffect(() => {
     let active = true;
@@ -104,17 +140,36 @@ export function Preview({ desktop, root, note, text, openNote, openWiki, resolve
 
   return <article className="markdown-body">
     <ReactMarkdown
-      remarkPlugins={[remarkGfm, remarkWikiLinks]}
-      rehypePlugins={highlightOptions ? [rehypeSlug, [rehypeHighlight, highlightOptions]] : [rehypeSlug]}
+      remarkRehypeOptions={{footnoteLabel:"脚注",footnoteBackLabel:()=>"返回正文"}}
+      remarkPlugins={[[remarkGfm,{singleTilde:!o.subscript}],...(needsMath&&math?[math.parse]:[]),remarkWikiLinks,[extras,{o,items}]]}
+      rehypePlugins={[rehypeSlug,...(needsMath&&math?[math.render]:[]),...(highlightOptions?[[rehypeHighlight, highlightOptions] as [typeof rehypeHighlight,typeof highlightOptions]]:[])]}
       components={{
+        p:({node,children})=>{
+          if(node?.properties.dataToc)return <Toc items={items}/>;
+          if(node?.children.some(n=>n.type==='element'&&(n.properties.dataEmbed||n.properties.dataBaseEmbed||n.properties.dataFootnoteRef)))return <div>{children}</div>;
+          return <p>{children}</p>;
+        },
+        blockquote:({node,children})=>{
+          const k=String(node?.properties.dataCallout||'');
+          if(!k)return <blockquote>{children}</blockquote>;
+          const title=String(node?.properties.dataTitle||kinds[k]);
+          return <details className={'dt-callout '+k} open={node?.properties.dataFold!=='-'}><summary>{title}</summary>{children}</details>
+        },
         table: ({children}) => <div className="read-table"><table>{children}</table></div>,
-        pre: ({node,children}) => <div className="read-code">
+        pre: ({node,children}) => {
+          const raw=text.slice(node?.position?.start.offset,node?.position?.end.offset);
+          if(o.diagram&&/^\s*(?:~{3,}|\x60{3,})mermaid\s*\r?\n/i.test(raw)){
+            const source=raw.split(/\r?\n/).slice(1);
+            if(/^\s*(?:~{3,}|\x60{3,})\s*$/.test(source.at(-1)??''))source.pop();
+            return <Suspense fallback={<pre>{children}</pre>}><Diagram source={source.join('\n')}/></Suspense>;
+          }
+          return <div className="read-code">
           <button className="code-copy" onClick={e=>{
             const raw=text.slice(node?.position?.start.offset,node?.position?.end.offset);
             const code=/^(?:~{3,}|`{3,})/.test(raw)?raw.replace(/^[^\n]*\n/,'').replace(/(?:^|\r?\n)\s{0,3}(?:~{3,}|`{3,})[ \t]*$/,'')
               : e.currentTarget.nextElementSibling?.textContent?.replace(/\n$/,'')??'';
             void copyText(e.currentTarget,code);
-          }}>复制代码</button><pre>{children}</pre></div>,
+          }}>复制代码</button><pre>{children}</pre></div>},
         img: ({ src, alt, node, title }) => <VaultImage title={title??undefined}
           align={widthTag.exec(text.slice(node?.position?.end.offset))?.[2]} width={Number(widthTag.exec(text.slice(node?.position?.end.offset))?.[1])||undefined} key={note + ':' + src} desktop={desktop} note={note}
           href={typeof src === 'string' ? src : ''} alt={alt ?? ''} />,
@@ -125,7 +180,14 @@ export function Preview({ desktop, root, note, text, openNote, openWiki, resolve
           }
           const target = node?.properties.dataWikiTarget;
           if (typeof target === 'string') {
-            const matches = resolveWiki(target);
+            const [filename,fragment='']=target.split('#');
+            const matches = resolveWiki(filename.replace(/\.md$/i,''));
+            if(node?.properties.dataEmbed==='yes'&&o.embed){
+              if(/\.(?:png|webp|gif|jpe?g|bmp|svg)$/i.test(filename))
+                return <VaultImage desktop={desktop} note={note} href={filename} alt={filename} width={Math.min(2000,Number(children))||undefined}/>;
+              if(!embedded&&matches.length===1&&matches[0].path!==note&&/\.md$/i.test(matches[0].path))
+                return <Include props={props} path={matches[0].path} target={fragment}/>;
+            }
             const title = matches.length === 0 ? '找不到笔记：' + target
               : matches.length > 1 ? '存在同名笔记：' + target : matches[0].path;
             return <a href="#" title={title} data-wiki-state={matches.length === 0 ? 'missing' : 'found'}
@@ -134,6 +196,11 @@ export function Preview({ desktop, root, note, text, openNote, openWiki, resolve
           if (!href) return <span>{children}</span>;
           return <a href={href} onClick={(event) => {
             event.preventDefault();
+            if(href.startsWith('#')){
+              let id=href.slice(1);try{id=decodeURIComponent(id)}catch{return}
+              const anchor=event.currentTarget.closest('article')?.querySelector('#'+CSS.escape(id));
+              if(anchor){anchor.scrollIntoView({block:'start'});return}
+            }
             if (/^https?:\/\//i.test(href)) {
               void desktop.openLink(href).catch(() => {});
             } else {

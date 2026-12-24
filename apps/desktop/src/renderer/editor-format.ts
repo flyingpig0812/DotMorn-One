@@ -1,3 +1,4 @@
+import {applyStyle,insertSnippet,snippets,styles,type Extra} from './format-state.ts';
 import {readLocal} from './local.ts';
 import {selectableLanguage} from './code-languages.ts';
 import {editTable,type TableAction} from './markdown-tools.ts';
@@ -6,13 +7,10 @@ import { EditorSelection, Text } from '@codemirror/state';
 import type { EditorState } from '@codemirror/state';
 import type { EditorView } from '@codemirror/view';
 
-export type FormatAction = 'undo' | 'redo' | 'bold' | 'italic' | 'strike' | 'inline-code' |
+export type FormatAction = Extra | 'undo' | 'redo' | 'bold' | 'italic' | 'strike' | 'inline-code' |
   'quote' | 'bullet' | 'number' | 'task' | 'link' | 'code-block' | 'table' | 'rule' |
   { heading: number } | { table:TableAction };
 
-const markers = {
-  bold: ['**', '**'], italic: ['*', '*'], strike: ['~~', '~~'],
-} as const;
 const listMarker = /^(?:[-+*]|\d{1,9}[.)])[ \t]+/;
 const taskMarker = /^(?:[-+*]|\d{1,9}[.)])[ \t]+\[[ xX]\](?:[ \t]+|$)/;
 
@@ -134,9 +132,6 @@ export function format(view: EditorView, action: FormatAction) {
   else switch (action) {
     case 'undo': undo(view); break;
     case 'redo': redo(view); break;
-    case 'bold':
-    case 'italic':
-    case 'strike': wrap(view, markers[action][0], markers[action][1]); break;
     case 'inline-code': {
       const longest = view.state.selection.ranges.reduce((max, { from, to }) =>
         Math.max(max, longestBackticks(view.state.doc.sliceString(from, to))), 0);
@@ -149,7 +144,11 @@ export function format(view: EditorView, action: FormatAction) {
     case 'number': prefixLines(view, /^\d{1,9}[.)][ \t]+/, (index) => index + 1 + '. ', listMarker); break;
     case 'task': prefixLines(view, taskMarker, () => '- [ ] ', listMarker, true); break;
     case 'link': insertLink(view); break;
-    default: insertBlock(view, action);
+    default:
+      if(action==='code-block'||action==='table'||action==='rule')insertBlock(view,action);
+      else if(action==='clear'||action in styles)applyStyle(view,action as keyof typeof styles|'clear');
+      else { const error=insertSnippet(view,action as keyof typeof snippets);if(error)return error; }
+
   }
   view.focus();
 }

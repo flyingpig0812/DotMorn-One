@@ -1,9 +1,9 @@
 import {cleanLayout,initialLayout,controls} from '../shared/preferences.ts';
 import {useLocal} from './local.ts';
 import {useLayoutEffect,useRef,useState} from 'react';
-import {Ellipsis} from 'lucide-react';
+import {Highlighter,Underline,RemoveFormatting,ListTree,Superscript,Subscript,Keyboard,Network,Sigma,Info,MessageSquare,FilePlus,BookOpen,TextQuote,Ellipsis} from 'lucide-react';
 import {Popup} from './Popup.tsx';
-import {tableActions,type TableAction} from './markdown-tools.ts';
+import {tableActions} from './markdown-tools.ts';
 import type { LucideIcon } from 'lucide-react';
 import { Bold, Code2, FileCode2, Heading2, Heading3, Italic, Link, List, ListOrdered,
   Minus, Quote, Redo2, SquareCheck, Strikethrough, Table2, Undo2 } from 'lucide-react';
@@ -44,19 +44,31 @@ export function EditorToolbar({ disabled, act }: { disabled: boolean; act: (acti
   const [settings]=useLocal("appearance",initialLayout);
   const layout=cleanLayout(settings);
   const custom=!!layout.omit.length||controls.some((name,i)=>layout.tools[i]!==name);
-  const compact=custom||width<696;
+
+  const extras:Control[]=[
+    {label:'目录',icon:ListTree,action:'toc'},{label:'高亮',icon:Highlighter,action:'highlight'},
+    {label:'下划线',icon:Underline,action:'underline'},{label:'清除格式',icon:RemoveFormatting,action:'clear'},
+    {label:'生成静态目录',icon:ListTree,action:'staticToc'},{label:'上标',icon:Superscript,action:'sup'},
+    {label:'下标',icon:Subscript,action:'sub'},{label:'键盘按键',icon:Keyboard,action:'kbd'},
+    {label:'提示块',icon:Info,action:'tip'},{label:'公式',icon:Sigma,action:'math'},
+    {label:'Mermaid 图表',icon:Network,action:'diagram'},{label:'脚注',icon:BookOpen,action:'footnote'},
+    {label:'注释',icon:MessageSquare,action:'comment'},{label:'嵌入笔记',icon:FilePlus,action:'embed'},
+    {label:'折叠内容',icon:TextQuote,action:'details'}];
+
   const defaults:Control[]=[...history,{label:'二级标题',action:{heading:2},icon:Heading2},
     inline[0],inline[1],inline[3],blocks[1],blocks[3],insert[1],insert[0],insert[2],
     {label:'三级标题',action:{heading:3},icon:Heading3},inline[2],blocks[0],blocks[2],insert[3]];
-  const priority=custom?layout.tools.map(t=>defaults.find(c=>c.label===t)!).filter(Boolean).sort((a,b)=>Number(layout.omit.includes(a.label))-Number(layout.omit.includes(b.label))):defaults;
-  const count=Math.min(priority.length-layout.omit.length,Math.max(0,Math.floor((width-47)/30)));
+  const configured=custom?layout.tools.map(t=>defaults.find(c=>c.label===t)!).filter(Boolean).sort((a,b)=>Number(layout.omit.includes(a.label))-Number(layout.omit.includes(b.label))):defaults;
+  const visible=configured.length-layout.omit.length;
+  const priority=[...configured.slice(0,visible),...extras,...configured.slice(visible)];
+  const count=Math.min(visible+4,Math.max(0,Math.floor((width-55)/34)));
   function button({ label, action, icon: Icon }: Control) {
-    return <button className="icon-button" type="button" key={label} disabled={disabled}
+    return <button className="icon-button" data-style={typeof action==="string"?action:undefined} type="button" key={label} disabled={disabled}
       aria-label={label} title={label} onMouseDown={(event) => event.preventDefault()}
       onClick={() => act(action)}><Icon size={16} aria-hidden="true" /></button>;
   }
   return <div ref={bar} className="editor-toolbar" role="toolbar" aria-label="Markdown 编辑工具条">
-    {compact?<>
+    <>
       <div className="format-group">{priority.slice(0,count).map(button)}</div>
       <button disabled={disabled} className="icon-button format-more" title="更多编辑操作" aria-label="更多编辑操作"
         aria-haspopup="menu" aria-expanded={!!menu} onMouseDown={e=>e.preventDefault()} onClick={e=>{
@@ -67,21 +79,6 @@ export function EditorToolbar({ disabled, act }: { disabled: boolean; act: (acti
         <hr/>{[1,2,3,4,5,6].map(heading=><button key={heading} role="menuitem" onClick={()=>act({heading})}>H{heading} 标题</button>)}
         <hr/>{tableActions.map(table=><button role="menuitem" key={table} onClick={()=>act({table})}>{table}</button>)}
       </Popup>}
-    </>:<>
-    <div className="format-group">{history.map(button)}</div>
-    <div className="format-group">
-      {button({ label: '二级标题', action: { heading: 2 }, icon: Heading2 })}
-      {button({ label: '三级标题', action: { heading: 3 }, icon: Heading3 })}
-      <select aria-label="标题级别" title="标题级别" disabled={disabled} value=""
-        onChange={(event) => act({ heading: Number(event.target.value) })}>
-        <option value="" disabled>标题</option>
-        {[1, 2, 3, 4, 5, 6].map((level) => <option key={level} value={level}>H{level} 标题</option>)}
-      </select>
-    </div>
-    {[inline, blocks, insert].map((group) =>
-      <div className="format-group" key={group[0].label}>{group.map(button)}</div>)}
-    <select value="" aria-label="表格操作" title="表格操作" disabled={disabled} onChange={e=>act({table:e.target.value as TableAction})}>
-      <option value="" disabled>表格</option>{tableActions.map(t=><option key={t}>{t}</option>)}
-    </select></>}
+    </>
   </div>;
 }

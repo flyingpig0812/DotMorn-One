@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  <a href="CHANGELOG.md"><img alt="Source 0.10.0" src="https://img.shields.io/badge/source-0.10.0-6754cc"></a>
+  <a href="CHANGELOG.md"><img alt="Source 0.11.0" src="https://img.shields.io/badge/source-0.11.0-6754cc"></a>
   <a href="#quick-start"><img alt="Windows x64" src="https://img.shields.io/badge/platform-Windows%20x64-2563a5"></a>
   <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-12816a"></a>
 </p>
@@ -68,6 +68,11 @@ To capture a task without writing a note, open **任务清单 → 收件箱** (T
 [User guide](docs/user-guide.md) · [Sync guide](docs/sync-guide.md) · [Changelog](CHANGELOG.md) (in Chinese)
 
 ## Features
+
+### Editing and tasks in 0.11.0
+
+Combine bold and italic on the same selection with Ctrl+B and Ctrl+I. Press Ctrl+Shift+T to insert a dynamic table of contents, or generate a static list from the toolbar. Markdown settings control heading levels, numbering and rendering. Reading mode supports callouts, KaTeX, Mermaid and single-level note embeds. Saved note changes notify the task list. See the [sample note](docs/examples/markdown-showcase.md).
+
 
 | Workflow | What you can do |
 | --- | --- |

@@ -136,6 +136,7 @@ export interface DesktopApi extends DraftApi {
   onTrayAction(cb:(cmd:TrayCommand)=>void):()=>void;
   mcp(request:import('./mcp.ts').Request):Promise<import('./mcp.ts').State>;
   reportEditing(root:string,paths:string[]):Promise<void>;
+  onIndexChanged:(cb:(root:string)=>void)=>()=>void;
   onVaultSaved:(cb:(root:string)=>void)=>()=>void;
   sync:(root:string,request:import('./sync.ts').SyncRequest)=>Promise<import('./sync.ts').SyncReply>;
   readPasteText():Promise<string>;
