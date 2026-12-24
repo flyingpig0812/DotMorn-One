@@ -19,19 +19,14 @@ if ($setup[0].Name -eq 'DotTask-0.11.0-win-x64-Setup.exe') {
 Invoke-TestSetup $first "/S /D=$dir"
 if ($first -ne $setup[0].FullName -and (Get-ItemProperty $key).DisplayVersion -ne '0.10.0') { throw 'Unexpected baseline' }
 $shortcut=Join-Path ([Environment]::GetFolderPath('Programs')) 'DotTask.lnk'
-function Assert-DotTaskStartIcon {
-  $link = (New-Object -ComObject WScript.Shell).CreateShortcut($shortcut)
-  $icon = Join-Path $dir 'resources\app\dist\desktop\dottask.ico'
-  if ($link.TargetPath -ne (Join-Path $dir 'DotTask.exe') -or
-      ($link.IconLocation -replace ',\s*0$', '') -ne $icon -or !(Test-Path -LiteralPath $icon)) {
-    throw 'Incorrect Start menu icon or launch target'
-  }
+function Assert-DotTaskStartIcon([string]$Mode = 'check') {
+  $desktop = Join-Path $PSScriptRoot '../../apps/desktop'
+  node "$desktop/node_modules/electron/cli.js" "$desktop/scripts/windows/check-start-menu.cjs" $shortcut $dir $Mode
+  if ($LASTEXITCODE) { throw "Start menu shortcut check failed ($Mode)" }
 }
 if ((Get-ItemProperty $key).InstallLocation -ne $dir -or !(Test-Path $shortcut)) { throw 'Installation failed' }
 if ($first -eq $setup[0].FullName) { Assert-DotTaskStartIcon }
-$legacyLink = (New-Object -ComObject WScript.Shell).CreateShortcut($shortcut)
-$legacyLink.IconLocation = "$dir\DotTask.exe,0"
-$legacyLink.Save()
+Assert-DotTaskStartIcon 'legacy'
 Set-Content "$dir/personal.md" 'keep'
 Invoke-TestSetup $setup[0].FullName '/S'
 Assert-DotTaskStartIcon
