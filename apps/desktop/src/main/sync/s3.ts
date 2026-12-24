@@ -1,3 +1,15 @@
+import {Agent as HttpAgent} from 'node:http';
+import {Agent as HttpsAgent} from 'node:https';
+import {HttpProxyAgent} from 'http-proxy-agent';
+import {HttpsProxyAgent} from 'https-proxy-agent';
+import {SocksProxyAgent} from 'socks-proxy-agent';
+
+function agents(proxy?:string){
+  if(proxy===undefined)return {};
+  if(!proxy)return {httpAgent:new HttpAgent({keepAlive:true}),httpsAgent:new HttpsAgent({keepAlive:true})};
+  if(proxy.startsWith('socks5:'))return {httpAgent:new SocksProxyAgent(proxy),httpsAgent:new SocksProxyAgent(proxy)};
+  return {httpAgent:new HttpProxyAgent(proxy),httpsAgent:new HttpsProxyAgent(proxy)};
+}
 import {S3Client,ListObjectsV2Command,GetObjectCommand,PutObjectCommand,DeleteObjectCommand,HeadObjectCommand,
   CreateMultipartUploadCommand,UploadPartCommand,AbortMultipartUploadCommand,CompleteMultipartUploadCommand} from '@aws-sdk/client-s3';
 import {createReadStream} from 'node:fs';
@@ -15,12 +27,12 @@ function s3Error(e:unknown){
 const partSize=8*1024**2;
 export class S3Remote implements Remote{
   client:S3Client;bucket:string;prefix:string;signal:AbortSignal;
-  constructor(c:SyncConfig,k:SyncKeys,signal:AbortSignal){
+  constructor(c:SyncConfig,k:SyncKeys,signal:AbortSignal,proxy?:string){
     this.bucket=c.bucket;this.prefix=c.prefix?c.prefix+'/':'';this.signal=signal;
     this.client=new S3Client({endpoint:c.endpoint,region:c.region,forcePathStyle:c.pathStyle,
       credentials:{accessKeyId:k.access,secretAccessKey:k.password},maxAttempts:1,followRegionRedirects:false,
       requestChecksumCalculation:'WHEN_REQUIRED',responseChecksumValidation:'WHEN_REQUIRED',
-      requestHandler:{connectionTimeout:15000,requestTimeout:120000,throwOnRequestTimeout:true}});
+      requestHandler:{...agents(proxy),connectionTimeout:15000,requestTimeout:120000,throwOnRequestTimeout:true}});
   }
   private options(){return {abortSignal:this.signal}}
   private key(file:string){return {Bucket:this.bucket,Key:this.prefix+safeName(file)}}

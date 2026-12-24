@@ -2,7 +2,7 @@ import {UpdateProgress} from './UpdateDialog.tsx';
 import { useEffect, useState } from 'react';
 import { diagnostics, type Info } from '../shared/release.ts';
 
-export default function About({ dirty }: { dirty: boolean }) {
+export default function About({ dirty,network }: { dirty: boolean;network:()=>void }) {
   const [notices, setNotices] = useState('');
   const [info, show] = useState<Info>(),
     [digest, setDigest] = useState(''),
@@ -32,7 +32,7 @@ export default function About({ dirty }: { dirty: boolean }) {
       <p>
         本地 Markdown 笔记与任务管理。支持安装版与便携版。右键标签页可恢复最近关闭的文件，布局管理移至「设置 → 外观与编辑 → 工作区」。
       </p>
-      <UpdateProgress/>
+      <UpdateProgress network={network}/>
       {info && (
         <>
           <p>

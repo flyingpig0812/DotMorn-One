@@ -32,7 +32,29 @@ import { DraftStore } from './drafts.ts';
 import { readSaveSettings, writeSaveSettings } from './save-settings.ts';
 import type { DraftAction, DraftInput, DraftKey, SaveSettings } from '../shared/drafts.ts';
 import { FileManagement } from './file-management.ts';
-import {protocol} from 'electron';
+import {protocol,session as electronSession} from 'electron';
+import {read as readConfig} from '../mcp/common.ts';
+import {defaults,validateNetwork,type NetworkSettings,type RouteTest} from '../shared/network.ts';
+import {configureNetwork,networkSettings,usingRoute,updateError} from './network.ts';
+import {probeRelease} from './update-download.ts';
+const networkFile=()=>path.join(app.getPath('userData'),'network.json');
+async function testNetwork(value:NetworkSettings):Promise<RouteTest[]>{
+  const prefs=validateNetwork(value);
+  const modes:NetworkSettings['mode'][]=prefs.mode==='auto'?['direct','system']:[prefs.mode];
+  return Promise.all(modes.map(async mode=>{
+    const start=Date.now();
+    let step='',proxyUsed=false;
+    const result=(ok:boolean,detail:string)=>({
+      route:mode==='direct'?'直连':mode==='custom'?'自定义代理':proxyUsed?'系统代理':'系统设置',
+      ok,detail,ms:Date.now()-start
+    });
+    try{
+      await usingRoute({...prefs,mode},send=>probeRelease(AbortSignal.timeout(25000),send,
+        name=>{step=name},updates.state.kind),fetch,(_,proxy)=>{proxyUsed||=!!proxy});
+      return result(true,mode==='system'&&!proxyUsed?'系统返回直连，更新地址可用':'版本、清单、签名及下载地址均可访问');
+    }catch(e){return result(false,step+' · '+updateError(e))}
+  }));
+}
 import {group as assetGroup,restricted} from '../shared/attachment-formats.ts';
 import {startBatch,chunk,finishBatch,discard} from './attachment-import.ts';
 import {serveMedia,attachmentPreview} from './attachment-preview.ts';
@@ -1014,7 +1036,14 @@ function registerHandlers() {
     }
     return updates.state;
   });
-  handle('about:check',(url:string)=>checkRelease(url,app.getVersion()));
+  handle('network:get',networkSettings);
+  handle('network:save',async(value:NetworkSettings)=>{
+    const prefs=validateNetwork(value);
+    await write(networkFile(),prefs);
+    configureNetwork(prefs);
+  });
+  handle('network:test',testNetwork);
+  handle('about:check',(url:string)=>usingRoute(networkSettings(),send=>checkRelease(url,app.getVersion(),send)));
   handle('about:verify',async(digest:string)=>{
     const chosen=await dialog.showOpenDialog(window!,{title:'选择需要校验的安装包或 ZIP',properties:['openFile'],filters:[{name:'DotTask',extensions:['exe','zip']}]});
     return chosen.canceled?null:verifyArtifact(chosen.filePaths[0],digest);
@@ -1090,6 +1119,14 @@ if (!app.requestSingleInstanceLock()) {
     applyQuickAddShortcut();
     await prepareMcp(app.getPath('userData')).catch(()=>console.warn('MCP 组件更新失败，请关闭客户端后在设置中测试服务。'));
     const kind=await packageKind(app.isPackaged,process.execPath,programPath());
+    const networkSession=electronSession.fromPartition('dottask-network');
+    const resolve=async(url:string)=>networkSession.resolveProxy(url);
+    try{
+      configureNetwork(await readConfig(networkFile(),defaults),resolve);
+    }catch{
+      configureNetwork({...defaults,mode:'direct'},resolve);
+      console.warn('网络配置读取失败，暂用直连');
+    }
     updates=new Updates(app.getPath('userData'),app.getVersion(),kind,DOTTASK_UPDATE_PUBLIC_KEY,state=>{
       if(!window||window.isDestroyed())return;
       window.webContents.send('updates:status',state);

@@ -1,4 +1,5 @@
 import type {SyncConfig,SyncKeys} from '../../shared/sync.ts';
+import {route,transport} from '../network.ts';
 import {randomUUID} from 'node:crypto';
 import {createReadStream} from 'node:fs';
 import {XMLParser,XMLValidator} from 'fast-xml-parser';
@@ -16,11 +17,12 @@ export interface Remote {
 }
 export async function connect(c:SyncConfig,keys:SyncKeys,signal:AbortSignal):Promise<Remote>{
   if(!keys.password||c.provider==='s3'&&!keys.access)throw new SyncProblem('请填写凭据。仅本次会话保存的凭据需要重新输入。');
+  const proxy=await route(c.endpoint);
   if(c.provider==='s3'){
     const {S3Remote}=await import('./s3.ts');
-    return new S3Remote(c,keys,signal);
+    return new S3Remote(c,keys,signal,proxy);
   }
-  return new DavRemote(c,keys,signal);
+  return new DavRemote(c,keys,signal,proxy);
 }
 export function strong(tag?:string){
   if(!tag||!/^"[^"\r\n]+"$/.test(tag))throw new SyncProblem('目标未提供强 ETag，已停用不安全的覆盖与删除。');
@@ -57,10 +59,12 @@ const propBody='<?xml version="1.0" encoding="utf-8"?><d:propfind xmlns:d="DAV:"
 const parser=new XMLParser({removeNSPrefix:true,parseTagValue:false,trimValues:true,ignoreAttributes:true});
 export class DavRemote implements Remote{
   config:SyncConfig;auth:string;signal:AbortSignal;dirs=new Set<string>();
-  constructor(c:SyncConfig,k:SyncKeys,signal:AbortSignal){
+  private client:ReturnType<typeof transport>;
+  constructor(c:SyncConfig,k:SyncKeys,signal:AbortSignal,proxy?:string){
+    this.client=transport(proxy);
     this.config=c;this.signal=signal;this.auth='Basic '+Buffer.from(c.username+':'+k.password).toString('base64');
   }
-  close(){}
+  close(){this.client.close()}
   private url(file:string){
     return this.config.endpoint+'/'+file.split('/').map(encodeURIComponent).join('/');
   }
@@ -69,7 +73,7 @@ export class DavRemote implements Remote{
     const init={method,headers:{...headers,Authorization:this.auth},redirect:'error',body,duplex:'half',
       signal:AbortSignal.any([this.signal,AbortSignal.timeout(120000)])} as RequestInit;
     let response:Response;
-    try{response=await fetch(this.url(file),init)}catch{throw remoteIssue(0)}
+    try{response=await this.client.send(this.url(file),init)}catch{throw remoteIssue(0)}
     if(!response.ok&&!allowed.includes(response.status)){
       await response.body?.cancel();throw remoteIssue(response.status);
     }

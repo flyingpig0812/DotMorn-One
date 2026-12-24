@@ -1,7 +1,7 @@
 import {promises as fs} from 'node:fs';
 import path from 'node:path';
 import {randomUUID} from 'node:crypto';
-import {setTimeout as delay} from 'node:timers/promises';
+import {withUpdateNetwork,updateError} from './network.ts';
 import {initial,preferences,due,compare,filename,type Status,type Command,type Preferences,type Kind,type RecordRow} from '../shared/update.ts';
 import {authenticate,discover,transfer} from './update-download.ts';
 import {verifyArtifact} from './updates.ts';
@@ -155,7 +155,9 @@ export class Updates {
     try{
       if(cmd==='check'){
         this.set({stage:'checking',message:'正在检查 GitHub 正式发布信息…',checked:Date.now()});
-        const found=await discover(s.current,s.kind,s.prefs.channel,this.key,AbortSignal.any([controller.signal,AbortSignal.timeout(25000)]),this.send);
+        const found=await withUpdateNetwork('check',controller.signal,
+          (send,signal)=>discover(s.current,s.kind,s.prefs.channel,this.key,signal,send),
+          message=>this.set({message}),this.send);
         controller.signal.throwIfAborted();
         if(retained?.release&&(!found||compare(found.release.version,retained.release.version)<=0)){
           this.set({stage:'deferred',message:'现有安装包已是最新版本，等待安装'});return s;
@@ -175,17 +177,9 @@ export class Updates {
       const part=this.file+'.part';
       this.set({stage:'downloading',message:'正在下载更新',speed:0});
       await this.persist();
-      for(let attempt=0;;attempt++){
-        controller.signal.throwIfAborted();
-        try{
-          await transfer(part,release.version,release.asset,controller.signal,(bytes,speed)=>this.set({bytes,speed}),this.send);
-          break;
-        }catch(e){
-          if(controller.signal.aborted||attempt>=3)throw e;
-          this.set({message:'下载中断，即将重试 '+(attempt+1)+'/3'});
-          await delay(1500*2**attempt,undefined,{signal:controller.signal});
-        }
-      }
+      await withUpdateNetwork('download',controller.signal,
+        (send,signal)=>transfer(part,release.version,release.asset,signal,(bytes,speed)=>this.set({bytes,speed}),send),
+        message=>this.set({message,speed:0}),this.send);
       this.set({stage:'verifying',message:'正在校验安装包',speed:0});
       await this.verify(part);
       controller.signal.throwIfAborted();
@@ -200,7 +194,7 @@ export class Updates {
         if(cancel&&s.release)await fs.rm(this.file+'.part',{force:true});
         this.set({stage:!s.release?'idle':cancel?'available':'paused',speed:0,message:cancel?'操作已取消':'下载已暂停',bytes:cancel?0:s.bytes});
       }else{
-        const message=e instanceof Error&&/^[\u4e00-\u9fff]|^GitHub/.test(e.message)?e.message:'更新失败，请检查网络、磁盘及文件权限';
+        const message=updateError(e);
         this.set({stage:'failed',message,speed:0});
         if(s.release)this.history(message,s.release.version);
       }

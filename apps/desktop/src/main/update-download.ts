@@ -10,11 +10,11 @@ export function selectRelease(list:any[],channel:Preferences['channel']){
     &&(channel==='preview'||(!row.prerelease&&!row.tag_name.includes('-'))))
     .map(row=>String(row.tag_name).slice(1)).sort((a,b)=>compare(b,a))[0];
 }
-async function request(url:string,signal:AbortSignal,offset=0,send=fetch){
+async function request(url:string,signal:AbortSignal,offset=0,send=fetch,probe=false){
   for(let i=0;i<5;i++){
     const target=new URL(url);
     if(target.protocol!=='https:'||target.username||target.password||target.port||!['api.github.com','github.com','release-assets.githubusercontent.com','objects.githubusercontent.com'].includes(target.hostname))throw Error('拒绝非官方地址');
-    const res=await send(target,{signal,credentials:'omit',redirect:'manual',headers:{'User-Agent':'DotTask-Update','Accept-Encoding':'identity',...(offset?{Range:'bytes='+offset+'-'}:{})}});
+    const res=await send(target,{signal,credentials:'omit',redirect:'manual',headers:{'User-Agent':'DotTask-Update','Accept-Encoding':'identity',...(probe?{Range:'bytes=0-0'}:offset?{Range:'bytes='+offset+'-'}:{})}});
     if([301,302,303,307,308].includes(res.status)&&res.headers.has('location')){
       await res.body?.cancel();url=new URL(res.headers.get('location')!,target).href;continue;
     }
@@ -27,6 +27,11 @@ async function request(url:string,signal:AbortSignal,offset=0,send=fetch){
   throw Error('更新地址跳转过多');
 }
 async function read(url:string,max:number,signal:AbortSignal,send:typeof fetch){
+  const timeout=AbortSignal.timeout(12000);
+  try{return await readBody(url,max,AbortSignal.any([signal,timeout]),send)}
+  catch(e){timeout.throwIfAborted();throw e}
+}
+async function readBody(url:string,max:number,signal:AbortSignal,send:typeof fetch){
   const res=await request(url,signal,0,send);
   const reader=res.body!.getReader();let total=0;
   const chunks:Uint8Array[]=[];
@@ -57,6 +62,21 @@ export async function discover(current:string,kind:Kind,channel:Preferences['cha
   const [raw,sig]=await Promise.all([read(assetUrl(version,'latest.json'),262144,signal,send),read(assetUrl(version,'latest.json.sig'),128,signal,send)]);
   return {raw,sig,release:authenticate(raw,sig,key,current,kind,channel,version)};
 }
+// 仅验证公开发布文件能否访问，不写入更新缓存或安装包。
+export async function probeRelease(signal:AbortSignal,send:typeof fetch,step:(value:string)=>void,kind:Kind){
+  step('版本信息');
+  const latest=JSON.parse((await read(api+'/latest',4000000,signal,send)).toString('utf8'));
+  const version=selectRelease([latest],'stable');
+  if(!version)throw Error('没有匹配的公开版本');
+  step('更新清单');
+  await read(assetUrl(version,'latest.json'),262144,signal,send);
+  step('签名文件');
+  await read(assetUrl(version,'latest.json.sig'),128,signal,send);
+  step('安装包下载地址');
+  const name=filename(version,kind==='dev'||kind==='unknown'?'setup':kind);
+  const res=await request(assetUrl(version,name),signal,0,send,true);
+  await res.body?.cancel();
+}
 export async function transfer(file:string,version:string,asset:Asset,abort:AbortSignal,progress:(bytes:number,speed:number)=>void,send=fetch){
   const st=await fs.lstat(file).catch(e=>{if(e.code!=='ENOENT')throw e;return null});
   if(st&&(!st.isFile()||st.isSymbolicLink()||st.nlink!==1))throw Error('下载缓存路径异常');
@@ -64,7 +84,7 @@ export async function transfer(file:string,version:string,asset:Asset,abort:Abor
   const disk=await fs.statfs(path.dirname(file));
   if(disk.bavail*disk.bsize<asset.size-bytes+33554432)throw Error('可用空间不足');
   const timer=new AbortController(),signal=AbortSignal.any([abort,timer.signal]);
-  let timeout=setTimeout(()=>timer.abort(),30000);
+  let timeout=setTimeout(()=>timer.abort(new DOMException('下载超时','TimeoutError')),30000);
   try{
     const res=await request(assetUrl(version,asset.name),signal,bytes,send);
     if(res.status===200)bytes=0;
@@ -88,5 +108,5 @@ export async function transfer(file:string,version:string,asset:Asset,abort:Abor
       await out.sync();
       if(bytes!==asset.size)throw Error('下载中断');
     }finally{await out.close()}
-  }finally{clearTimeout(timeout)}
+  }catch(e){timer.signal.throwIfAborted();throw e}finally{clearTimeout(timeout)}
 }

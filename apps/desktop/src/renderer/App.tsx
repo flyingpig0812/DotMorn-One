@@ -1140,8 +1140,9 @@ export function App({ initialTheme }: { initialTheme: Theme }) {
 
   const [cloneURL, setCloneURL]=useState<string>();
   const [newLibrary, nameLibrary]=useState<{name:string;sample:boolean}>();
+  const [networkPage,setNetworkPage]=useState(false);
   const [indexPage,setIndexPage]=useState(false);
-  useEffect(()=>{if(!settings)setIndexPage(false)},[settings]);
+  useEffect(()=>{if(!settings){setIndexPage(false);setNetworkPage(false)}},[settings]);
   function closeLibrary(remove:boolean){
     const current=workspaceRef.current;
     if(!current?.jobId)return;
@@ -1749,7 +1750,7 @@ export function App({ initialTheme }: { initialTheme: Theme }) {
 
   return <div style={sidebarStyle} className={'app' + (sidebar ? '' : ' hide-left') + (inspector ? '' : ' hide-right') +
     (compactRail ? ' rail-collapsed' : '') + (taskMode ? ' task-mode' : '')}>
-    <UpdateDialog busy={busy} install={async()=>{
+    <UpdateDialog network={()=>{setNetworkPage(true);configure(true)}} busy={busy} install={async()=>{
       let failure='当前正在处理其他任务，请稍后重试';
       await run(async()=>{
         failure='未能保存所有内容，请检查冲突、输入法及草稿';
@@ -2165,7 +2166,7 @@ export function App({ initialTheme }: { initialTheme: Theme }) {
     {review && workspace && <Suspense fallback={null}><DraftRecovery root={workspace.root} data={recovery}
       busy={busy} apply={applyRecovery} refresh={()=>refreshDrafts(workspace.root)}
       close={()=>{showRecovery(false);deferRecovery(true)}}/></Suspense>}
-    {settings && <Settings initialIndex={indexPage} sync={sync} startPage={syncPage} refreshGit={refreshGit}
+    {settings && <Settings initialNetwork={networkPage} initialIndex={indexPage} sync={sync} startPage={syncPage} refreshGit={refreshGit}
       git={<Suspense fallback={<p>正在加载 Git 面板…</p>}><GitPanel root={workspace?.root??''} clone={url=>chooseVault(undefined,url)}
           busy={busy||sync.state.busy} state={gitState} notice={gitNotice}
           refresh={refreshGit} act={gitAction} showDiff={path=>void run(async()=>{setGitDiff({path,text:await desktop.gitDiff(path)})})}

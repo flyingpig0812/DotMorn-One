@@ -42,7 +42,7 @@ export function Choice({title,value,options,change,disabled}:{title:string;value
  <button type="button" disabled={disabled} className="button" aria-label={title} aria-haspopup="listbox" aria-expanded={open} onClick={()=>toggle(!open)}>{options[value]}<ChevronDown size={15}/></button>
  {open&&<div role="listbox" aria-label={title}>{Object.entries(options).map(([k,label])=><button type="button" role="option" key={k} aria-selected={k===value} onClick={()=>{toggle(false);change(k);ref.current?.querySelector('button')?.focus()}}>{label}{value===k&&<Check size={15}/>}</button>)}</div>}</div>;
 }
-export function UpdateProgress({compact=false}:{compact?:boolean}){
+export function UpdateProgress({compact=false,network}:{compact?:boolean;network?:()=>void}){
  const s=useUpdate();if(!s)return null;
  const {release:r,stage,bytes,speed,prefs:p}=s;
  const ready=['ready','deferred'].includes(stage),running=['checking','downloading','verifying','preparing','installing'].includes(stage);
@@ -52,6 +52,7 @@ export function UpdateProgress({compact=false}:{compact?:boolean}){
  return <section className="dt-updates">
  <h3>软件更新</h3>
  <div className="du-line"><strong role="status">{s.message}</strong>
+ {stage==='failed'&&network&&<button className="button" onClick={network}>网络设置</button>}
  {!running&&stage!=='ready'&&btn('检查更新','check')}{ready&&btn('立即安装','show')}{stage==='checking'&&btn('取消','cancel')}</div>
  {!compact&&<small>当前 v{s.current} · {({setup:'安装版',portable:'便携版',zip:'ZIP 解压版',dev:'开发环境',unknown:'未知安装类型'})[s.kind]} · 上次检查 {time(s.checked)}</small>}
  {r&&<>
@@ -82,7 +83,7 @@ export function UpdateBar(){
  if(!s||['idle','latest','completed'].includes(s.stage)||s.release&&(s.release.version===s.ignored||s.remind>Date.now())&&s.stage==='available')return null;
  return <button className="job-trigger" onClick={()=>window.dispatchEvent(new Event('update-center'))}><ArrowDownToLine size={14}/>{s.stage==='downloading'&&s.release?'下载更新 '+Math.floor(s.bytes*100/s.release.asset.size)+'%':s.stage==='failed'?'更新失败':s.message}</button>;
 }
-export function UpdateDialog({busy,install}:{busy:boolean;install:()=>Promise<void>}){
+export function UpdateDialog({busy,install,network}:{network:()=>void;busy:boolean;install:()=>Promise<void>}){
  const s=useUpdate(),[center,show]=useState(false),[error,fail]=useState('');
  const ref=useRef<HTMLDialogElement>(null);
  const prompt=s?.stage==='ready'&&!!s.prompt,success=s?.stage==='completed'&&!!s.prompt;
@@ -110,6 +111,6 @@ export function UpdateDialog({busy,install}:{busy:boolean;install:()=>Promise<vo
  {s.kind==='zip'&&<p>新版将解压到相邻的新目录，原目录保留。</p>}
  {error&&<p role="alert">{error}</p>}
  <div className="du-actions"><button data-safe className="button" disabled={busy} onClick={dismiss}>稍后安装</button>
- <button className="button primary" disabled={busy} onClick={()=>{fail('');void install().catch(e=>fail(e.message))}}>立即安装</button></div></>:success?<><h2>更新已完成</h2><p>{s.message}</p><div className="du-actions"><button className="button" onClick={()=>void window.desktop.openLink(repo+'/releases/tag/v'+s.current)}>查看更新内容</button><button data-safe className="button" onClick={dismiss}>开始使用</button></div></>:<UpdateProgress compact/>}
+ <button className="button primary" disabled={busy} onClick={()=>{fail('');void install().catch(e=>fail(e.message))}}>立即安装</button></div></>:success?<><h2>更新已完成</h2><p>{s.message}</p><div className="du-actions"><button className="button" onClick={()=>void window.desktop.openLink(repo+'/releases/tag/v'+s.current)}>查看更新内容</button><button data-safe className="button" onClick={dismiss}>开始使用</button></div></>:<UpdateProgress compact network={()=>{dismiss();network()}}/>}
  </dialog>,document.body);
 }

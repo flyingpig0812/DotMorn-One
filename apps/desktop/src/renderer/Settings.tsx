@@ -80,14 +80,21 @@ export function command(e:KeyboardEvent,tasks:boolean){
   const keys=bindings();
   return commands.find(([id,,scope])=>keys[id]===value && (scope==='全局'||scope===(tasks?'任务':'笔记')))?.[0];
 }
-export function Settings({initialIndex,dirty,root,theme,done,backups,hidden,saveOptions,commitSaveOptions,manage,draftCount,layouts,sync,git,refreshGit,startPage}:{
-  initialIndex?:boolean;sync:VaultSync;git:ReactNode;refreshGit:()=>void;startPage?:SyncPage;
+import {NetworkPanel} from './NetworkPanel.tsx';
+import {validateNetwork,type NetworkSettings} from '../shared/network.ts';
+
+export function Settings({initialNetwork,initialIndex,dirty,root,theme,done,backups,hidden,saveOptions,commitSaveOptions,manage,draftCount,layouts,sync,git,refreshGit,startPage}:{
+  initialNetwork?:boolean;initialIndex?:boolean;sync:VaultSync;git:ReactNode;refreshGit:()=>void;startPage?:SyncPage;
   layouts: (cancel: () => void) => ReactNode;
   dirty:boolean;saveOptions:SaveSettings;commitSaveOptions:(value:SaveSettings)=>void;manage:()=>void;draftCount:number;hidden:boolean;backups:()=>Promise<boolean>;root:string;theme:Theme;done:(value?:Theme)=>void}){
   const [assetOpts,opts]=useState(()=>assetSettings(root||""));
   const [assetRule,rule]=useState(readLocal<string>('asset:'+root,'Assets'));
   const [compress,compressSet]=useState(readLocal('compress:'+root,false));
   const [language,setLanguage]=useState(readLocal<string>('defaultCode','recent'));
+  useEffect(()=>{if(initialNetwork)show('网络与代理')},[initialNetwork]);
+  const [network,setNetwork]=useState<NetworkSettings>();
+  const [networkChanged,touchNetwork]=useState(false);
+  useEffect(()=>{void window.desktop.getNetwork().then(setNetwork).catch(()=>error('无法读取网络配置。'))},[]);
   const [saving,setSaving]=useState(saveOptions);
   const [tray,updateTray]=useState<TrayOptions>();
   const [changedTray,markTray]=useState(false);
@@ -125,6 +132,9 @@ export function Settings({initialIndex,dirty,root,theme,done,backups,hidden,save
     error('');bind({...keys,[id]:value});
   }
   async function save(){
+    if(networkChanged&&network){
+      try{validateNetwork(network)}catch(e){error((e as Error).message);show('网络与代理');return}
+    }
     if(root&&(assetOpts.single>assetOpts.total||assetOpts.folder.split('/').some(p=>!p||p.startsWith('.')||/[\\:*?"<>|]|[. ]$/.test(p)))){error('请检查附件目录及大小限制');show('附件管理');return}
     if(!v.font.trim()||!v.mono.trim()||v.size<11||v.size>32||v.height<1||v.height>3){error('请检查字体、字号和行高');return}
     if(mcpDraft){
@@ -145,16 +155,17 @@ export function Settings({initialIndex,dirty,root,theme,done,backups,hidden,save
         await window.desktop.indexPrefs(indexDraft.id,indexDraft.value);
         writeLocal('job-progress',indexDraft.visible);
       }
+      if(networkChanged&&network)await window.desktop.saveNetwork(network);
       commitSaveOptions(saving);done(actual);
     }catch{error('本机偏好保存失败，请检查配置目录。')}
   }
   return <div className="modal-layer" style={hidden?{display:'none'}:undefined}><section className="modal prefs" role="dialog" aria-label="设置" aria-modal="true"
     onKeyDown={e=>{e.stopPropagation();if(e.key==='Escape')cancel()}}>
     <header><Settings2 size={19}/><strong>设置</strong><button className="icon-button" aria-label="关闭设置" onClick={cancel}><X size={16}/></button></header>
-    <div className="pref-body"><nav>{['外观与编辑','快捷键','文件树','保存与恢复','启动与退出','同步','工具条与侧栏','MCP 与 AI 工具','索引与性能','偏好迁移','Markdown','附件管理','关于与更新'].map((name,i)=>
+    <div className="pref-body"><nav>{['外观与编辑','快捷键','文件树','保存与恢复','启动与退出','网络与代理','同步','工具条与侧栏','MCP 与 AI 工具','索引与性能','偏好迁移','Markdown','附件管理','关于与更新'].map((name,i)=>
       <button key={name} className={name==='MCP 与 AI 工具'?'mcp-nav':undefined} aria-pressed={tab===name} onClick={()=>show(name)}>{i===1?<Keyboard size={15}/>:i===3?<Save size={15}/>:name==='同步'?<Cloud size={15}/>:<Monitor size={15}/>}{name}</button>)}{root&&<button onClick={async()=>{error("");if(!await backups())error("笔记未能保存，请先处理草稿或外部修改。")}}><FileClock size={15}/>本地历史与备份</button>}</nav>
     <div key={tab}>
-    {tab==='附件管理'?root?<><h3>附件管理</h3>        {root&&<><div className="att-row">新附件目录<Choice title="新附件目录" value={assetRule} change={rule} options={{Assets:'统一目录',here:'笔记所在目录',named:'同名子目录'}}/></div>
+    {tab==='网络与代理'?network?<NetworkPanel value={network} change={value=>{setNetwork(value);touchNetwork(true);error('')}}/>:<p>正在读取网络配置…</p>:tab==='附件管理'?root?<><h3>附件管理</h3>        {root&&<><div className="att-row">新附件目录<Choice title="新附件目录" value={assetRule} change={rule} options={{Assets:'统一目录',here:'笔记所在目录',named:'同名子目录'}}/></div>
         <p>例如　{assetRule==='Assets'?assetOpts.folder+'/截图.png':assetRule==='named'?'日记/今天.assets/截图.png':'日记/截图.png'} · 已有附件保留原位</p>
         <label>粘贴前选择图片压缩<input type="checkbox" checked={compress} onChange={e=>compressSet(e.target.checked)}/></label></>}<AssetPrefs o={assetOpts} set={opts}/></>:<p>请先打开笔记库</p>:tab==='Markdown'?<MarkdownSettings/>:tab==='启动与退出'?tray?trayFields.map(([key,label,help,title])=>{
         if(key==='close')return <fieldset className="close-choice" key={key}>
@@ -175,7 +186,7 @@ export function Settings({initialIndex,dirty,root,theme,done,backups,hidden,save
             onChange={e=>{markTray(true);updateTray(trayOptions({...tray,[key]:e.target.checked}))}}/>
         </label></div>
       }):<p>正在读取本机设置…</p>:tab==='MCP 与 AI 工具'?<Suspense fallback={<p>正在读取 MCP 配置…</p>}><McpSettings root={root} draft={mcpDraft} edit={editMcp}/></Suspense>:tab==='同步'?root?<Suspense fallback={<p>正在读取同步设置…</p>}><SyncSettings sync={sync} git={git} refreshGit={refreshGit}
-      startPage={startPage} form={form} edit={edit} apply={applySync}/></Suspense>:<p>请先打开要设置同步的笔记库。</p>:tab==='关于与更新'?<Suspense fallback={<p>正在读取版本信息…</p>}><About dirty={dirty}/></Suspense>:tab==='工具条与侧栏'?<>
+      startPage={startPage} form={form} edit={edit} apply={applySync}/></Suspense>:<p>请先打开要设置同步的笔记库。</p>:tab==='关于与更新'?<Suspense fallback={<p>正在读取版本信息…</p>}><About dirty={dirty} network={()=>show("网络与代理")}/></Suspense>:tab==='工具条与侧栏'?<>
        <h3>编辑工具条</h3><p>取消勾选后可从“更多编辑操作”使用。</p>
        {look.tools.map((n,i)=><div className="pref-tool" key={n}><label><input type="checkbox" checked={!look.omit.includes(n)} onChange={e=>choose({...look,omit:e.target.checked?look.omit.filter(a=>a!==n):[...look.omit,n]})}/>{n}</label>
        {[-1,1].map(d=><button className="button" key={d} aria-label={(d<0?'上移':'下移')+n} disabled={!look.tools[i+d]} onClick={()=>{const tools=look.tools.slice();tools.splice(i,1);tools.splice(i+d,0,n);choose({...look,tools})}}>{d<0?'↑':'↓'}</button>)}</div>)}

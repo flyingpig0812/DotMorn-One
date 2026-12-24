@@ -63,6 +63,8 @@ function conflictKind(basePath: string | null, oursPath: string | null, theirsPa
   return 'content';
 }
 
+import {networkSettings,route} from './network.ts';
+
 export class GitService {
   private readonly root: string;
 
@@ -74,11 +76,40 @@ export class GitService {
     return (await this.runBytes(args, allowedCodes)).toString('utf8');
   }
 
+  // 仅为本次 Git HTTP 子进程传入代理，SSH 和本地仓库沿用原行为。
+  private async gitNetwork(args:string[],env:NodeJS.ProcessEnv){
+    const [cmd]=args;
+    if(!['clone','fetch','pull','push'].includes(cmd))return [];
+    const prefs=networkSettings();
+    if(prefs.mode==='auto'&&!prefs.bypassLocal)return [];
+    const push=cmd==='push';
+    let remote='origin',url='';
+    if(cmd==='clone')url=args[args.length-2];
+    else{
+      const config=async(key:string)=>(await this.run(['config','--get',key],[1])).trim();
+      if(push&&args.length>1)remote=args[args.length-2];
+      else{
+        const branch=(await this.run(['symbolic-ref','--quiet','--short','HEAD'],[1])).trim();
+        remote=(push&&(await config('branch.'+branch+'.pushRemote')||await config('remote.pushDefault')))
+          ||(branch&&await config('branch.'+branch+'.remote'))||'origin';
+      }
+      if(remote==='.'||remote.startsWith('-'))return [];
+      url=(await this.run(['remote','get-url',...(push?['--push']:[]),remote],[2,128])).trim();
+    }
+    if(!/^https?:\/\//i.test(url))return [];
+    const proxy=await route(url,prefs);
+    if(proxy===undefined)return [];
+    for(const key of Object.keys(env))if(/^no_proxy$/i.test(key))delete env[key];
+    return ['-c','http.proxy='+proxy,'-c','remote.'+remote+'.proxy='+proxy];
+  }
+
   private async runBytes(args: string[], allowedCodes: number[] = []) {
     const env: NodeJS.ProcessEnv = { ...process.env, GIT_TERMINAL_PROMPT: '0', GCM_INTERACTIVE: 'Never', LC_ALL: 'C' };
     for (const key of ['GIT_DIR', 'GIT_COMMON_DIR', 'GIT_INDEX_FILE', 'GIT_WORK_TREE', 'GIT_PREFIX']) delete env[key];
+    const options=await this.gitNetwork(args,env);
     try {
       const { stdout } = await invoke('git', [
+        ...options,
         '--no-pager', '--literal-pathspecs', '-c', 'core.fsmonitor=false', '-c', 'core.hooksPath=/dev/null',
         '-C', this.root, ...args,
       ], {

@@ -33,6 +33,9 @@ const desktop: DesktopApi = {
   },
   sync:(root,request)=>ipcRenderer.invoke('sync:run',root,request),
   readPasteText:()=>ipcRenderer.invoke('work:pasteText'),
+  getNetwork:()=>ipcRenderer.invoke('network:get'),
+  saveNetwork:value=>ipcRenderer.invoke('network:save',value),
+  testNetwork:value=>ipcRenderer.invoke('network:test',value),
   updateCommand:(cmd,prefs)=>ipcRenderer.invoke('updates:command',cmd,prefs),
   onUpdate:callback=>{
     const listener=(_:unknown,state:import('../shared/update.ts').Status)=>callback(state);
