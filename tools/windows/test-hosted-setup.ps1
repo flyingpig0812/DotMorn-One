@@ -20,11 +20,24 @@ Invoke-TestSetup $first "/S /D=$dir"
 if ($first -ne $setup[0].FullName -and (Get-ItemProperty $key).DisplayVersion -ne '0.10.0') { throw 'Unexpected baseline' }
 $shortcut=Join-Path ([Environment]::GetFolderPath('Programs')) 'DotTask.lnk'
 function Assert-DotTaskStartIcon([string]$Mode = 'check') {
-  $desktop = Join-Path $PSScriptRoot '../../apps/desktop'
-  $env:DOTTASK_LINK_REPORT = Join-Path $env:RUNNER_TEMP "shortcut-$([guid]::NewGuid()).log"
-  node "$desktop/node_modules/electron/cli.js" "$desktop/scripts/windows/check-start-menu.cjs" $shortcut $dir $Mode
-  if (Test-Path -LiteralPath $env:DOTTASK_LINK_REPORT) { Get-Content -LiteralPath $env:DOTTASK_LINK_REPORT }
-  if ($LASTEXITCODE) { throw "Start menu shortcut check failed ($Mode)" }
+  $folder = (New-Object -ComObject Shell.Application).Namespace((Split-Path -Parent $shortcut))
+  $item = $folder.ParseName((Split-Path -Leaf $shortcut))
+  $link = $item.GetLink
+  $target = Join-Path $dir 'DotTask.exe'
+  $expected = Join-Path $dir 'resources\app\dist\desktop\dottask.ico'
+  if ($link.Path -ne $target -or !(Test-Path -LiteralPath $target)) { throw "Wrong launch target: $($link.Path)" }
+  $id = $item.ExtendedProperty('System.AppUserModel.ID')
+  if ($id -ne 'MyNode.Personal.Notes') { throw "Wrong shortcut identity: $id" }
+  if ($Mode -eq 'legacy') {
+    $link.SetIconLocation($target, 0)
+    $link.Save($shortcut)
+    $expected = $target
+    $link = $folder.ParseName((Split-Path -Leaf $shortcut)).GetLink
+  }
+  [string]$icon = ''
+  $index = $link.GetIconLocation([ref]$icon)
+  Write-Host "$Mode - $icon, $index"
+  if ($index -ne 0 -or $icon -ne $expected -or !(Test-Path -LiteralPath $icon)) { throw 'Incorrect Start menu icon' }
 }
 if ((Get-ItemProperty $key).InstallLocation -ne $dir -or !(Test-Path $shortcut)) { throw 'Installation failed' }
 if ($first -eq $setup[0].FullName) { Assert-DotTaskStartIcon }
