@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { EditorView, ViewPlugin, type ViewUpdate } from '@codemirror/view';
 import { syntaxTree } from '@codemirror/language';
 import { EditorSelection, Text } from '@codemirror/state';
+import {clipboardCommand} from './editor-clipboard.ts';
 import { selectNextOccurrence } from '@codemirror/search';
 import {
   moveLineUp,
@@ -313,21 +314,7 @@ export function WritingTools({ v }: { v: EditorView }) {
       v.contentDOM.removeEventListener('blur', hide);
     };
   });
-  async function clipboard(kind: string) {
-    const { doc, selection, readOnly } = v.state,
-      r = selection.main;
-    if (readOnly && kind !== 'copy') return;
-    try {
-      let input = '';
-      if (kind === 'paste') input = (await window.desktop.readPasteText()).replace(/\r\n?/g, '\n');
-      else await window.desktop.copyCode(v.state.sliceDoc(r.from, r.to));
-      if (kind !== 'copy' && doc === v.state.doc && selection.eq(v.state.selection) && !v.state.readOnly)
-        v.dispatch(v.state.replaceSelection(Text.of(input.split('\n'))));
-      v.focus();
-    } catch {
-      win.alert('系统剪贴板暂不可用，请使用键盘快捷键');
-    }
-  }
+  const clipboard=(kind:'copy'|'cut'|'paste'|'plain')=>clipboardCommand(v,kind);
   const disabled = v.state.readOnly;
   const enter = () => {
     if (mode !== 'line') return goto(pos + 1);
@@ -445,7 +432,8 @@ export function WritingTools({ v }: { v: EditorView }) {
             剪切
           </button>
           <button onClick={() => clipboard('copy')}>复制</button>
-          <button disabled={disabled} onClick={() => clipboard('paste')}>
+          <button disabled={disabled} onClick={() => clipboard('paste')}>粘贴</button>
+          <button disabled={disabled} onClick={() => clipboard('plain')}>
             粘贴为纯文本
           </button>
           <button disabled={disabled} onClick={() => format(v, 'link')}>

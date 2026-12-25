@@ -1055,9 +1055,11 @@ function registerHandlers() {
     const chosen=await dialog.showOpenDialog(window!,{title:'选择需要校验的安装包或 ZIP',properties:['openFile'],filters:[{name:'DotMorn One',extensions:['exe','zip']}]});
     return chosen.canceled?null:verifyArtifact(chosen.filePaths[0],digest);
   });
-  handle('work:pasteText',async()=>{
-    if(!window?.isFocused()&&![...auxiliary.values()].some(p=>p.child?.isFocused()))throw Error('请先切回应用');
-    const text=await clipboard.readText();if(text.length>4*1024**2)throw Error('粘贴内容过大');return text;
+  handle('work:editorClipboard',(action:unknown)=>{
+    const target=BrowserWindow.getFocusedWindow();
+    if(!target||target!==window&&![...auxiliary.values()].some(p=>p.child===target))throw Error('请先切回应用');
+    if(action!=='copy'&&action!=='cut'&&action!=='paste')throw Error('无效的剪贴板操作');
+    target.webContents[action]();
   });
   handle('files:folder', (root: string, folder: string, name: string) =>
     mutate(() => currentFiles(root).createFolder(folder, name)));

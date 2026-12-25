@@ -436,8 +436,17 @@ kbd { margin-left: auto; font: 11px var(--mono); opacity: .82; }
 .note-toolbar { min-height: 49px; }
 
 .editor-host .cm-cursor { border-color: var(--accent); }
-.editor-host .cm-selectionBackground, .editor-host .cm-focused .cm-selectionBackground,
-.editor-host .cm-content ::selection { background: var(--selection); }
+.editor-host .cm-editor { --note-selection: #454b54; }
+.editor-host .cm-editor.cm-focused { --note-selection: #264f78; }
+[data-mode="light"] .editor-host .cm-editor { --note-selection: #d5dde8; }
+[data-mode="light"] .editor-host .cm-editor.cm-focused { --note-selection: #a8ceff; }
+/* CodeMirror 默认隐藏原生选区，底层选区又会被当前行、行内代码和代码块的底色挡住。
+   主选区在文字上绘制，同时保留底层的跨行空白及多选区。 */
+.editor-host .cm-editor .cm-scroller .cm-selectionLayer .cm-selectionBackground,
+.editor-host .cm-editor .cm-content .cm-line::selection,
+.editor-host .cm-editor .cm-content .cm-line *::selection {
+  background-color: var(--note-selection) !important;
+}
 .editor-host .cm-tooltip { background: var(--raised); color: var(--text); border: 1px solid var(--line); }
 .editor-host .cm-tooltip-autocomplete ul li[aria-selected] { background: var(--accent-soft); color: var(--accent); }
 .editor-host .cm-panels { background: var(--panel); color: var(--text); border-color: var(--line); }
@@ -827,6 +836,25 @@ kbd { margin-left: auto; font: 11px var(--mono); opacity: .82; }
 }
 .sidebar .side-heading { flex-wrap: wrap; height: auto; min-height: 46px; padding: 7px 9px 7px 12px; gap: 2px; font-size: 13px; }
 .side-heading .file-heading-actions { display: flex; margin-left: auto; }
+.side-heading .tree-attachment-toggle { color: var(--muted); }
+.side-heading .tree-attachment-toggle:is([aria-pressed="true"], [aria-expanded="true"]) {
+  color: var(--accent);
+  background: var(--accent-soft);
+}
+.tree-attachment-heading { display: flex; align-items: center; gap: 6px; padding: 2px 5px; }
+.tree-attachment-heading strong { font-size: 13px; }
+.tree-attachment-heading span, .tree-type-count { color: var(--muted); font-variant-numeric: tabular-nums; }
+.tree-attachment-heading span { margin-right: auto; }
+.tree-type-count { margin-left: auto; }
+.file-context-menu .tree-attachment-heading button { width: auto; padding: 4px; min-height: 26px; color: var(--accent); }
+.tree-type-check {
+  display: grid; place-items: center; width: 15px; height: 15px;
+  border: 1px solid var(--control-line); border-radius: 4px; color: transparent;
+}
+.tree-attachment-options [aria-checked="true"] .tree-type-check {
+  border-color: var(--accent); color: var(--accent); background: var(--accent-soft);
+}
+.tree-type-check svg { max-width: 13px; max-height: 13px; stroke-width: 3; }
 .side-heading .file-heading-actions .icon-button { width: 26px; }
 @media (max-width: 990px) {
   .note-toolbar { flex-wrap: wrap; gap: 3px; padding-inline: 7px; }

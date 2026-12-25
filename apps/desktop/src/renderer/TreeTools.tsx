@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { Check, X, FilePlus2, FolderPlus, LayoutGrid, TableProperties, ListFilter, ChevronsDownUp, ChevronsUpDown, LocateFixed } from 'lucide-react';
 import type { Entry } from '../shared/contracts.ts';
 import { readLocal, writeLocal, useLocal } from './local.ts';
+import { AttachmentMenu } from './TreeAttachments.tsx';
 import { Popup } from './Popup.tsx';
 import { under } from '../shared/file-management.ts';
 
@@ -67,6 +68,8 @@ export function TreeOptions({root,entries,begin,point,close}:{
       <button role="menuitem" onClick={()=>window.dispatchEvent(new Event('reveal-note'))}><LocateFixed/>定位当前笔记</button>
       <button role="menuitem" onClick={()=>foldTree(root,treeFolders(entries),'',false)}><ChevronsUpDown/>全部展开</button>
       <button role="menuitem" onClick={()=>foldTree(root,treeFolders(entries),'',true)}><ChevronsDownUp/>全部折叠</button>
+      <hr/>
+      <AttachmentMenu root={root} />
       <hr/>{treeSorts.map((label,i)=><button role="menuitemradio" aria-checked={sort===i} key={i} onClick={()=>setSort(i)}>
         <Check style={{visibility:sort===i?'visible':'hidden'}}/>{label}</button>)}
     </Popup>}

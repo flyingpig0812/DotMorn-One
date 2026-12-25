@@ -29,6 +29,7 @@ import type { Theme, ThemeChoice } from '../shared/theme.ts';
 import { initialLayout } from '../shared/preferences.ts';
 import { NewEntry, TreeOptions, visibleFiles, type CreateKind } from './TreeTools.tsx';
 import { readLocal, writeLocal,useLocal } from './local.ts';
+import { AttachmentToggle } from './TreeAttachments.tsx';
 import { FileTree } from './Files.tsx';
 import { FileContextMenu } from './FileContextMenu.tsx';
 import { FileActions, type FileAction } from './FileActions.tsx';
@@ -1787,8 +1788,7 @@ export function App({ initialTheme }: { initialTheme: Theme }) {
             {leftView === 'files' && <div className="file-heading-actions">
               <button type="button" className="icon-button" title="新建笔记" aria-label="新建笔记"
                 disabled={!workspace || busy} onClick={() => showCreate('new')}><FilePlus2 size={17} /></button>
-              <button type="button" className="icon-button" title="新建数据库" aria-label="新建数据库文件"
-                disabled={!workspace || busy} onClick={() => showCreate('base')}><TableProperties size={17} /></button>
+              <AttachmentToggle key={workspace?.root} root={workspace?.root} />
               <button type="button" className="icon-button" title="新建文件夹" aria-label="新建文件夹"
                 disabled={!workspace || busy} onClick={() => showCreate('folder')}><FolderPlus size={17} /></button>
               {workspace && <TreeOptions root={workspace.root} entries={visible} begin={showCreate}/>}

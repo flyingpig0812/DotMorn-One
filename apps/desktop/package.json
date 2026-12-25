@@ -1,7 +1,7 @@
 {
   "name": "dotmorn-one",
   "productName": "DotMorn One",
-  "version": "0.13.0",
+  "version": "0.13.1",
   "private": true,
   "description": "本地 Markdown 笔记与任务清单",
   "main": "dist/desktop/main.cjs",

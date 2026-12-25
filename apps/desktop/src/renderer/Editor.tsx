@@ -1,4 +1,5 @@
 import './markdown011.css';
+import {editorClipboard} from './editor-clipboard.ts';
 import {liveBlocks} from './live-blocks.tsx';
 import {useMarkdown} from './MarkdownSettings.tsx';
 import {activeStyles,listIndent} from './format-state.ts';
@@ -60,6 +61,8 @@ export function Editor({ tableKey, initial, resume, selection, hidden, live, cho
   const host = useRef<HTMLDivElement>(null);
   const editor = useRef<EditorView | null>(null);
   const preview = useRef(new Compartment());
+  const liveMode=useRef(live);
+  liveMode.current=live;
   const wrap=useLocal('wrap',true)[0], numbers=useLocal('numbers',true)[0];
   const wrapping=useRef(new Compartment());
   const [tools,setTools]=useState<EditorView|null>(null);
@@ -104,6 +107,7 @@ export function Editor({ tableKey, initial, resume, selection, hidden, live, cho
               return true;
             },
           }),
+          editorClipboard(()=>liveMode.current),
           basicSetup,
           Prec.highest(keymap.of(([
             ['Mod-b','bold'],['Mod-i','italic'],['Mod-u','underline'],['Mod-Shift-h','highlight'],['Mod-Shift-s','strike'],['Mod-Shift-t','toc'],['Mod-\\','clear'],

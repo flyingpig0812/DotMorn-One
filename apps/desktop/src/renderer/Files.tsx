@@ -1,3 +1,5 @@
+import { filterTreeAttachments } from '../shared/tree-attachments.ts';
+import { useTreeAttachments } from './TreeAttachments.tsx';
 import {FileIcon} from './attachment-ui.tsx';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode, type DragEvent } from 'react';
 import { ChevronDown, ChevronRight, Ellipsis, FileText, Folder, Image, LayoutGrid, Paperclip, TableProperties } from 'lucide-react';
@@ -25,6 +27,9 @@ type Props = {
 const type = 'application/x-mynode-file';
 export function FileTree(props: Props) {
   const { root, entries, active, creating, move, busy }=props;
+  const {filter: attachmentFilter} = useTreeAttachments(root);
+  const activeTypes = attachmentFilter.enabled ? attachmentFilter.types.join(',') : '';
+  const filtered = useMemo(() => filterTreeAttachments(entries, attachmentFilter), [entries, activeTypes]);
   const [folds, setFolds]=useLocal<string[]>('tree-fold:'+root,[]);
   const [sort]=useLocal('sort:'+root,0);
   const [dates,setDates]=useState<Record<string,[number,number]>>({});
@@ -85,8 +90,8 @@ export function FileTree(props: Props) {
         const idx=sort<4?0:1;
         return ((dates[a.path]?.[idx]??0)-(dates[b.path]?.[idx]??0))*(sort%2?1:-1)||byName;
       });
-    return sort?order(entries):entries;
-  },[sort,dates,entries]);
+    return sort?order(filtered):filtered;
+  },[sort,dates,filtered]);
   const [q,filter]=useState(''),[multi,pick]=useState<string[]>([]),[dest,preview]=useState<string|null>(null);
   function search(list:Entry[]):Entry[]{return list.flatMap(f=>{
     const children=f.children&&search(f.children);
@@ -97,6 +102,17 @@ export function FileTree(props: Props) {
   const flat=useMemo(()=>flatten(tree),[tree,folded,q]),all=useMemo(()=>flatten(entries,true),[entries]);
   const picked=multi.filter(p=>all.some(f=>f.path===p)&&!multi.some(b=>b!==p&&under(p,b)));
   const anchor=useRef('');
+  useLayoutEffect(() => {
+    // Hidden files must not remain selected or reappear in a later batch operation.
+    if (!multi.length && !anchor.current) return;
+    const visiblePaths = new Set(flat.map(entry => entry.path));
+    const remaining = multi.filter(path => visiblePaths.has(path));
+    if (remaining.length !== multi.length) {
+      pick(remaining);
+      preview(null);
+    }
+    if (!visiblePaths.has(anchor.current)) anchor.current = '';
+  }, [activeTypes]);
   function choose(p:string,ctrl:boolean,shift:boolean){
     preview(null);
     const i=flat.findIndex(f=>f.path===anchor.current),j=flat.findIndex(f=>f.path===p);
@@ -121,7 +137,7 @@ export function FileTree(props: Props) {
         return <p key={p}>{p} → {target}　{under(dest,p)?'不能移入自身':all.some(f=>f.path.toLowerCase()===target.toLowerCase())||picked.filter(f=>f.split('/').at(-1)!.toLowerCase()===name.toLowerCase()).length>1?'目标重名':'可移动'}</p>})}<small>仅作预览，文件保持原位</small></>}
     </div>}
     {!creating?.parent && creating?.node}
-    {!entries.length && !creating && <p className="side-empty">这里还没有笔记或白板。</p>}
+    {!filtered.length && !creating && <p className="side-empty">{entries.length ? '当前没有可见的笔记，可通过回形针显示附件。' : '这里还没有笔记或白板。'}</p>}
     {point && <TreeOptions root={root} entries={entries} begin={props.begin} point={point} close={()=>setPoint(undefined)}/>}
     <Rows {...props} entries={tree} depth={0} state={state}/>
     {over!==null && <div className="drop-root-label">移动到笔记库根目录</div>}

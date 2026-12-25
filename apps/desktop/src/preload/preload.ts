@@ -32,7 +32,7 @@ const desktop: DesktopApi = {
     return ()=>{ipcRenderer.removeListener('sync:saved',notify)};
   },
   sync:(root,request)=>ipcRenderer.invoke('sync:run',root,request),
-  readPasteText:()=>ipcRenderer.invoke('work:pasteText'),
+  editorClipboard:action=>ipcRenderer.invoke('work:editorClipboard',action),
   getNetwork:()=>ipcRenderer.invoke('network:get'),
   saveNetwork:value=>ipcRenderer.invoke('network:save',value),
   testNetwork:value=>ipcRenderer.invoke('network:test',value),

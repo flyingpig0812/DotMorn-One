@@ -1,4 +1,5 @@
 import {group as assetGroup,viewer} from '../shared/attachment-formats.ts';
+import {entityText} from './markdown-clipboard.ts';
 import {createElement} from 'react';
 import {createRoot,type Root} from 'react-dom/client';
 import {Embedded,settings as assetOptions} from './attachment-ui.tsx';
@@ -26,13 +27,15 @@ class AssetWidget extends WidgetType{
  destroy(){const r=this.root;queueMicrotask(()=>r?.unmount())}
 }
 class SymbolWidget extends WidgetType {
-  constructor(readonly text: string) { super(); }
-  eq(other: SymbolWidget) { return this.text === other.text; }
+  constructor(readonly text: string,readonly entity=false) { super(); }
+  eq(other: SymbolWidget) { return this.text === other.text && this.entity===other.entity; }
   toDOM() {
     const span = document.createElement('span');
-    span.className = 'cm-live-symbol';
     span.textContent = this.text;
-    span.setAttribute('aria-hidden', 'true');
+    if(!this.entity){
+      span.className = 'cm-live-symbol';
+      span.setAttribute('aria-hidden', 'true');
+    }
     return span;
   }
 }
@@ -183,6 +186,13 @@ function decorate(view: EditorView, loadImage: ImageLoader,o:Options,tableKey:st
       to: visible.to,
       enter(node) {
         const { name, from, to } = node;
+        // 只显示解析出的实体文本，不解释为 HTML，也不改动文档。
+        if (name === 'Entity') {
+          const editing = view.hasFocus && state.selection.ranges.some(r => r.empty && from < r.head && r.head < to);
+          const raw=state.sliceDoc(from,to),text=entityText(raw);
+          if (!editing&&text!==raw) add(Decoration.replace({widget:new SymbolWidget(text,true)}), from, to, 'entity');
+          return;
+        }
         const heading = /^(?:ATX|Setext)Heading([1-6])$/.exec(name);
         if (heading) {
           const line = state.doc.lineAt(from);

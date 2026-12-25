@@ -35,7 +35,7 @@ DotMorn One brings notes, tasks and a knowledge graph into one workspace. Connec
 
 ## Quick start
 
-DotMorn One supports **Windows x64**. See the [v0.13.0 release notes](docs/releases/v0.13.0.md) or the [full changelog](CHANGELOG.md) (both in Chinese).
+DotMorn One supports **Windows x64**. See the [v0.13.1 release notes](docs/releases/v0.13.1.md) or the [full changelog](CHANGELOG.md) (both in Chinese).
 
 DotMorn One was previously called DotTask. **If you use DotTask v0.12.3 or earlier, download and install DotMorn One manually once.** You can then use in-app updates. Quit the old app from the tray before upgrading, keep the original installation folder and reopen your vault. Existing settings and task inboxes can stay in place.
 
@@ -76,10 +76,12 @@ Combine bold and italic on the same selection with Ctrl+B and Ctrl+I. Press Ctrl
 | Workflow | What you can do |
 | --- | --- |
 | Write notes | Switch between live preview, source, split and reading modes. Use tabs, daily notes, templates, tables, images and PDF previews. |
+| Copy and paste | Copy plain text in live preview or preserve Markdown formatting in source mode. In source mode, paste rich text, HTML tables and tab-separated rows as Markdown. Press `Ctrl+Shift+V` to paste plain text. |
 | Keep code examples | Set a language for each fenced block, highlight syntax and format JSON and SQL locally. SQL options include MySQL, SQL Server, PostgreSQL, SQLite and Oracle. |
 | Plan work | Filter a list, calendar or board by project, priority and due date. Adding a task to today's plan leaves the due date intact. Use subtasks, recurring inbox tasks and reminders. |
 | Task statistics | Compare the last seven days with the previous seven, track streaks and explore trends and a heatmap. Filter by project or source and select a day for details. History stays on this device, separately for each vault. [Guide in Chinese](docs/user-guide.md#任务统计) |
 | Connect ideas | Follow `[[wiki links]]`, tags, search results and graph connections. Link cards on a canvas. |
+| File tree | By default, the tree shows folders and Markdown notes. Click the paperclip to show or hide attachments. Right-click it to choose any of 11 file types. Each vault remembers its selection. The file tree menu also includes attachment filters and database creation. |
 | Attachments | Drop files into notes or paste them. Browse a list or grid by type, size, references and duplicates. Both views expand to fit the window and keep filters accessible as you scroll. Preview images, PDFs, DOCX, XLSX, CSV, source files and ZIP listings. Play compatible audio and video. [Guide in Chinese](docs/user-guide.md#文件与附件) |
 | Database views | Display YAML properties as a table or cards. Browse the same notes by project, status or owner. |
 | Connect AI clients | Enable local MCP in Settings, grant folder access, and configure Codex, Claude Code, Cursor, VS Code, Claude Desktop or Gemini CLI. [MCP guide](docs/mcp/README.md) |

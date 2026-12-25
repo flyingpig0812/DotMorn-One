@@ -144,7 +144,7 @@ export interface DesktopApi extends DraftApi {
   onIndexChanged:(cb:(root:string)=>void)=>()=>void;
   onVaultSaved:(cb:(root:string)=>void)=>()=>void;
   sync:(root:string,request:import('./sync.ts').SyncRequest)=>Promise<import('./sync.ts').SyncReply>;
-  readPasteText():Promise<string>;
+  editorClipboard(action:'copy'|'cut'|'paste'):Promise<void>;
   getNetwork():Promise<import('./network.ts').NetworkSettings>;
   saveNetwork(value:import('./network.ts').NetworkSettings):Promise<void>;
   testNetwork(value:import('./network.ts').NetworkSettings):Promise<import('./network.ts').RouteTest[]>;

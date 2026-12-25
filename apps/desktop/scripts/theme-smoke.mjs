@@ -159,6 +159,7 @@ try {
   assert.equal(await language.evaluate((select) => getComputedStyle(select).backgroundColor), 'rgb(244, 244, 244)');
   if (screenshot) await page.screenshot({ path: path.resolve(screenshot) });
 
+  await page.getByRole('button', { name: '显示附件', exact: true }).click();
   await sidebar.getByRole('button', { name: '工作白板', exact: true }).click();
   await page.getByRole('region', { name: '白板', exact: true }).waitFor();
   assert.equal(await page.locator('.canvas-card').evaluate((card) => getComputedStyle(card).backgroundColor), 'rgb(244, 244, 244)');

@@ -21,6 +21,7 @@ try{
  await writeFile(path.join(f.root,'test.zip'),pack({'hello.txt':'hello'}));
  await writeFile(path.join(f.root,'test.js'),'let x=1;');
  const page=await f.launch();
+ await f.button('显示附件').click();
  await f.settings();const modal=page.getByRole('dialog',{name:'设置'});
  await f.button('附件管理',modal).click();
  await f.button('单个附件上限').click();await page.getByRole('option',{name:'200 MiB'}).click();
