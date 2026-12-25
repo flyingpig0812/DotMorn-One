@@ -37,7 +37,7 @@ DotMorn One brings notes, tasks and a knowledge graph into one workspace. Connec
 
 DotMorn One supports **Windows x64**. See the [v0.13.0 release notes](docs/releases/v0.13.0.md) or the [full changelog](CHANGELOG.md) (both in Chinese).
 
-DotMorn One was previously called DotTask. Downloads through v0.12.3 keep their original names. Quit the old app from the tray before upgrading, keep the original installation folder and reopen your vault. Existing settings and task inboxes can stay in place.
+DotMorn One was previously called DotTask. **If you use DotTask v0.12.3 or earlier, download and install DotMorn One manually once.** You can then use in-app updates. Quit the old app from the tray before upgrading, keep the original installation folder and reopen your vault. Existing settings and task inboxes can stay in place.
 
 [Check GitHub Releases](https://github.com/flyingpig0812/DotMorn-One/releases) · [Changelog](CHANGELOG.md)
 

@@ -48,10 +48,11 @@ jobs:
           DOTTASK_UPDATE_PUBLIC_KEY: ${{ vars.DOTTASK_UPDATE_PUBLIC_KEY }}
           DOTTASK_UPDATE_PRIVATE_KEY: ${{ secrets.DOTTASK_UPDATE_PRIVATE_KEY }}
         run: |
-          python3 tools/windows/legacy-update.py assets "${GITHUB_REF_NAME#v}"
           node apps/desktop/scripts/generate-update-manifest.mjs assets "${GITHUB_REF_NAME#v}" notes.md
           cd assets
-          sha256sum DotTask-* latest.json latest.json.sig dotmorn-one.json dotmorn-one.json.sig >> SHA256SUMS.txt
+          sha256sum dotmorn-one.json dotmorn-one.json.sig >> SHA256SUMS.txt
+          test "$(find . -maxdepth 1 -type f | wc -l)" -eq 8
+          test "$(wc -l < SHA256SUMS.txt)" -eq 7
           sha256sum --check SHA256SUMS.txt
       - name: Create unpublished release
         if: github.event_name == 'push'

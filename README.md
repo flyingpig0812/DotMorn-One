@@ -37,7 +37,7 @@ DotMorn One 把笔记、任务清单和知识图谱放在同一个工作空间�
 
 支持 **Windows x64**。查看 [v0.13.0 更新说明](docs/releases/v0.13.0.md) 或 [完整更新记录](CHANGELOG.md)。
 
-DotMorn One 原名 DotTask。v0.12.3 及此前版本的下载文件保留原名。升级前请从托盘退出旧版，安装版沿用原安装目录，打开原笔记库即可继续使用。已有配置和任务收件箱无需手动改名。
+DotMorn One 原名 DotTask。**使用 DotTask v0.12.3 或更早版本的用户，请从下方发布页手动下载安装一次 DotMorn One。** 此后可在应用内更新。升级前请从托盘退出旧版，安装版沿用原安装目录，打开原笔记库即可继续使用。已有配置和任务收件箱无需手动改名。
 
 [查看 GitHub Releases](https://github.com/flyingpig0812/DotMorn-One/releases) · [更新记录](CHANGELOG.md)
 
