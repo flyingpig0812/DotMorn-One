@@ -8,7 +8,7 @@ export type Release={version:string;date:string;notes:string;asset:Asset};
 export type RecordRow={from:string;to:string;mode:Mode;checked:number;downloaded:number;time:number;error:string};
 export type Status={kind:Kind;current:string;prefs:Preferences;stage:Stage;message:string;checked:number;downloaded:number;bytes:number;speed:number;ignored:string;remind:number;release?:Release;history:RecordRow[];prompt:number};
 export type Command='status'|'configure'|'check'|'download'|'pause'|'cancel'|'ignore'|'later'|'show'|'install'|'ack';
-export const repo='https://github.com/flyingpig0812/DotTask';
+export const repo='https://github.com/flyingpig0812/DotMorn-One';
 export const versionPattern=/^(0|[1-9]\d{0,4})\.(0|[1-9]\d{0,4})\.(0|[1-9]\d{0,4})(?:-(alpha|beta|rc)\.(0|[1-9]\d{0,4}))?$/;
 export function compare(a:string,b:string){
   function parts(v:string){
@@ -29,5 +29,5 @@ export function due(p:Preferences,last:number,now:number,launch:boolean){
 }
 export function filename(v:string,k:Kind){
   if(!versionPattern.test(v)||!['setup','portable','zip'].includes(k))throw Error('当前版本不支持自动安装');
-  return 'DotTask-'+v+'-win-x64'+(k==='setup'?'-Setup.exe':k==='zip'?'.zip':'.exe');
+  return 'DotMorn-One-'+v+'-win-x64'+(k==='setup'?'-Setup.exe':k==='zip'?'.zip':'.exe');
 }

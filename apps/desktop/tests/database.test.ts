@@ -12,7 +12,7 @@ import {defaults,preferences,exclusions} from '../src/shared/scan-rules.ts';
 import {loadPrefs,storePrefs} from '../src/main/index-settings.ts';
 
 async function setup(t:TestContext){
-  const profile=await fs.mkdtemp(path.join(os.tmpdir(),'dottask-index-'));
+  const profile=await fs.mkdtemp(path.join(os.tmpdir(),'dotmorn-one-index-'));
   t.after(()=>fs.rm(profile,{recursive:true,force:true}));
   const root=path.join(profile,'A'),file=cachePath(profile,root);
   return {profile,root,file,open:(write=true)=>cache(profile,root,write)};

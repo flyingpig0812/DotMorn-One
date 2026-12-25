@@ -26,8 +26,8 @@ try{
   await until(async()=> (await f.read('查询优化')).includes('编辑二'),'保存二');
   await f.app().evaluate(({BrowserWindow})=>BrowserWindow.getAllWindows()[0].close());
   assert.equal(await f.app().evaluate(({BrowserWindow})=>BrowserWindow.getAllWindows()[0].isVisible()),false);
-  await until(async()=>http.files.get('DotTask/查询优化.md')?.toString().includes('编辑二'),'保存后触发',21);
-  assert.equal(http.requests.filter(x=>x==='PUT DotTask/查询优化.md').length,2);
+  await until(async()=>http.files.get('DotMorn-One/查询优化.md')?.toString().includes('编辑二'),'保存后触发',21);
+  assert.equal(http.requests.filter(x=>x==='PUT DotMorn-One/查询优化.md').length,2);
   await until(async()=>!(await call({kind:'status'})).busy,'写入结尾');
   await f.app().evaluate(({BrowserWindow})=>BrowserWindow.getAllWindows()[0].show());
   const log=(await call({kind:'history'})).log;
@@ -37,6 +37,6 @@ try{
   const close=p.waitForEvent('close',{timeout:16000});
   await f.app().evaluate(({app})=>app.quit());
   await close;await f.stop();
-  assert.equal(http.files.get('DotTask/退出检查.md')?.toString(),'退出前的内容');
+  assert.equal(http.files.get('DotMorn-One/退出检查.md')?.toString(),'退出前的内容');
   console.log('通过 · S3 打包运行、启动同步、连续两次保存合并为一次上传、退出等待与记录脱敏');
 }finally{http.close();await f.finish()}

@@ -527,7 +527,7 @@ export function TaskCenter({ root, index, busy, open, change:commitCompletion, c
       </label>
       <button className="button" type="submit" disabled={busy}>保存快捷键</button>
       {quickAddState?.error && <p role="alert">{quickAddState.error}</p>}
-      <p>默认关闭；注册成功后，在任意窗口按快捷键可唤起 DotTask 并打开新建任务。</p>
+      <p>默认关闭；注册成功后，在任意窗口按快捷键可唤起 DotMorn One 并打开新建任务。</p>
     </form>}
 
     {ioOpen && <section className="task-reminder-settings" aria-label="任务导入导出">
@@ -539,7 +539,7 @@ export function TaskCenter({ root, index, busy, open, change:commitCompletion, c
       </div>
       <label className="task-form-field">
         <span>批量导入到任务收件箱（支持 Markdown 待办、JSON 数组、CSV 或纯文本行）</span>
-        <textarea rows={4} value={importText} placeholder={'- [ ] 核对发布清单 📅 2026-12-20 ⏫ #项目/DotTask'}
+        <textarea rows={4} value={importText} placeholder={'- [ ] 核对发布清单 📅 2026-12-20 ⏫ #项目/DotMorn-One'}
           onChange={(event) => { setImportText(event.target.value); setImportPreview(null);review(undefined); }} />
       </label>
       <div className="base-editor-row">
@@ -566,7 +566,7 @@ export function TaskCenter({ root, index, busy, open, change:commitCompletion, c
           onChange={(event) => setReminderDraft({ ...reminderDraft, time: event.target.value })} />
       </label>
       <button className="button" type="submit" disabled={busy || notificationBusy}>保存提醒设置</button>
-      <p>按本机时间，在 DotTask 中显示当前笔记库的到期和逾期任务。</p>
+      <p>按本机时间，在 DotMorn One 中显示当前笔记库的到期和逾期任务。</p>
       <label className="task-reminder-field">
         <input type="checkbox" checked={reminderDraft.systemNotification === true}
           disabled={busy || notificationBusy || (!reminderDraft.systemNotification && notificationStatus !== 'ready')}

@@ -5,12 +5,12 @@ import type {AddressInfo} from 'node:net';
 const etag=(b:Buffer)=>'"'+createHash('sha256').update(b).digest('hex')+'"';
 const xml=(v:string)=>v.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 export async function mockStorage(){
-  const files=new Map<string,Buffer>(),requests:string[]=[],dirs=new Set(['','DotTask']);
+  const files=new Map<string,Buffer>(),requests:string[]=[],dirs=new Set(['','DotMorn-One']);
   const errors={status:0,drop:false,delay:0,weak:false,ignoreConditions:false,brokenList:false,failAfter:0};
   const parts=new Map<number,Buffer>();
   let writes=0;
   function put(name:string,content:Buffer|string){
-    const key='DotTask/'+name;
+    const key='DotMorn-One/'+name;
     for(let i=1;i<key.split('/').length;i++)dirs.add(key.split('/').slice(0,i).join('/'));
     files.set(key,Buffer.from(content));
   }

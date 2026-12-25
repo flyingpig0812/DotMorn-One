@@ -69,9 +69,9 @@ try {
   await p.locator('.pref-body > div').evaluate((el) => (el.scrollTop = 0));
   await screen('permissions');
   await click('保存设置');
-  client = new Client({ name: 'DotTask QA', version: '1' });
+  client = new Client({ name: 'DotMorn One QA', version: '1' });
   await client.connect(
-    new StdioClientTransport({ command: path.join(f.profile, 'MCP', 'DotTask.Mcp.exe'), args: ['--stdio'] }),
+    new StdioClientTransport({ command: path.join(f.profile, 'MCP', 'DotMornOne.Mcp.exe'), args: ['--stdio'] }),
   );
   const call = (name, args) => client.callTool({ name, arguments: args });
   await f.edit('未保存的编辑');

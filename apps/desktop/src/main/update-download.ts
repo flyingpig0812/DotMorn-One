@@ -2,7 +2,7 @@ import path from 'node:path';
 import {verify,createPublicKey} from 'node:crypto';
 import {promises as fs} from 'node:fs';
 import {repo,compare,versionPattern,filename,type Kind,type Preferences,type Release,type Asset} from '../shared/update.ts';
-const api='https://api.github.com/repos/flyingpig0812/DotTask/releases';
+const api='https://api.github.com/repos/flyingpig0812/DotMorn-One/releases';
 export function assetUrl(version:string,name:string){return repo+'/releases/download/v'+version+'/'+name}
 export function selectRelease(list:any[],channel:Preferences['channel']){
   if(!Array.isArray(list))throw Error('发布列表无效');
@@ -14,7 +14,7 @@ async function request(url:string,signal:AbortSignal,offset=0,send=fetch,probe=f
   for(let i=0;i<5;i++){
     const target=new URL(url);
     if(target.protocol!=='https:'||target.username||target.password||target.port||!['api.github.com','github.com','release-assets.githubusercontent.com','objects.githubusercontent.com'].includes(target.hostname))throw Error('拒绝非官方地址');
-    const res=await send(target,{signal,credentials:'omit',redirect:'manual',headers:{'User-Agent':'DotTask-Update','Accept-Encoding':'identity',...(probe?{Range:'bytes=0-0'}:offset?{Range:'bytes='+offset+'-'}:{})}});
+    const res=await send(target,{signal,credentials:'omit',redirect:'manual',headers:{'User-Agent':'DotMorn-One-Update','Accept-Encoding':'identity',...(probe?{Range:'bytes=0-0'}:offset?{Range:'bytes='+offset+'-'}:{})}});
     if([301,302,303,307,308].includes(res.status)&&res.headers.has('location')){
       await res.body?.cancel();url=new URL(res.headers.get('location')!,target).href;continue;
     }
@@ -47,7 +47,7 @@ export function authenticate(raw:Buffer,sig:Buffer,key:string,current:string,kin
   const pub=createPublicKey(key);
   if(pub.asymmetricKeyType!=='ed25519'||sig.length!==64||!verify(null,raw,pub,sig))throw Error('更新签名无效，已禁止安装');
   const data=JSON.parse(raw.toString('utf8'));
-  if(data.product!=='DotTask'||data.platform!=='win32'||data.arch!=='x64'||data.version!==version||compare(version,current)<=0||
+  if(data.product!=='DotMorn One'||data.platform!=='win32'||data.arch!=='x64'||data.version!==version||compare(version,current)<=0||
     channel==='stable'&&version.includes('-')||!Array.isArray(data.assets))throw Error('产品、平台或版本不匹配');
   const name=filename(version,kind),matches=data.assets.filter((a:any)=>a?.name===name);
   const a=matches[0];
@@ -59,7 +59,7 @@ export async function discover(current:string,kind:Kind,channel:Preferences['cha
   const version=selectRelease(channel==='stable'?[list]:list,channel);
   if(!version)throw Error('没有匹配的公开版本');
   if(compare(version,current)<=0)return;
-  const [raw,sig]=await Promise.all([read(assetUrl(version,'latest.json'),262144,signal,send),read(assetUrl(version,'latest.json.sig'),128,signal,send)]);
+  const [raw,sig]=await Promise.all([read(assetUrl(version,'dotmorn-one.json'),262144,signal,send),read(assetUrl(version,'dotmorn-one.json.sig'),128,signal,send)]);
   return {raw,sig,release:authenticate(raw,sig,key,current,kind,channel,version)};
 }
 // 仅验证公开发布文件能否访问，不写入更新缓存或安装包。
@@ -69,11 +69,12 @@ export async function probeRelease(signal:AbortSignal,send:typeof fetch,step:(va
   const version=selectRelease([latest],'stable');
   if(!version)throw Error('没有匹配的公开版本');
   step('更新清单');
-  await read(assetUrl(version,'latest.json'),262144,signal,send);
+  const manifest=compare(version,'0.12.3')<=0?'latest.json':'dotmorn-one.json';
+  await read(assetUrl(version,manifest),262144,signal,send);
   step('签名文件');
-  await read(assetUrl(version,'latest.json.sig'),128,signal,send);
+  await read(assetUrl(version,manifest+'.sig'),128,signal,send);
   step('安装包下载地址');
-  const name=filename(version,kind==='dev'||kind==='unknown'?'setup':kind);
+  const name=filename(version,kind==='dev'||kind==='unknown'?'setup':kind).replace(/^DotMorn-One-/,compare(version,'0.12.3')<=0?'DotTask-':'DotMorn-One-');
   const res=await request(assetUrl(version,name),signal,0,send,true);
   await res.body?.cancel();
 }

@@ -14,8 +14,8 @@ async function start() {
   const dir = path.dirname(isSea() ? process.execPath : __filename);
   const profile = path.dirname(dir);
   if (!process.argv.includes('--stdio') || path.basename(dir) !== 'MCP')
-    throw Error('请通过 DotTask 设置启动服务');
-  const server = new Server({ name: 'dottask', version: appManifest.version }, { capabilities: { tools: {} } });
+    throw Error('请通过 DotMorn One 设置启动服务');
+  const server = new Server({ name: 'dotmorn-one', version: appManifest.version }, { capabilities: { tools: {} } });
   const client = () => (server.getClientVersion()?.name ?? 'MCP').replace(/[^\p{L}\p{N} ._-]/gu, '').slice(0, 50);
   const session = path.join(dir, 'session-' + process.pid + '.json');
   const beat = () => write(session, { client: client(), time: Date.now() }).catch(() => {});
@@ -82,6 +82,6 @@ async function start() {
   await server.connect(new StdioServerTransport());
 }
 start().catch(() => {
-  console.error('DotTask MCP 启动失败');
+  console.error('DotMorn One MCP 启动失败');
   process.exitCode = 1;
 });

@@ -61,7 +61,7 @@ export function WorkbenchBar({ conflicts,paths,tabHost,reverse,ratio,tabs, activ
   return <header className="workbench-bar">
     <div className="library-top">
       <div className="navigation-heading">
-        {!collapsed && <strong><img src="./dottask.svg" alt="" width="21" height="21" />DotTask</strong>}
+        {!collapsed && <strong><img src="./dotmorn-one.svg" alt="" width="21" height="21" />DotMorn One</strong>}
         <button type="button" className="icon-button panel-toggle" title={railLabel} aria-label={railLabel}
           aria-expanded={!collapsed} onClick={toggleRail}>
           {collapsed ? <ChevronsRight size={17} /> : <ChevronsLeft size={17} />}

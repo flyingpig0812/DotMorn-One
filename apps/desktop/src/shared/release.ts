@@ -13,14 +13,14 @@ export type Info = {
 export type Latest = { version: string; newer: boolean; sha256?: string };
 export function diagnostics(info: Info) {
   const { version, platform, arch, electron, chrome, node } = info;
-  return { app: 'DotTask', version, platform, arch, electron, chrome, node, updates: 'configurable' };
+  return { app: 'DotMorn One', version, platform, arch, electron, chrome, node, updates: 'configurable' };
 }
 export const validVersion = (v: string) =>
   /^(?:0|[1-9]\d{0,4})\.(?:0|[1-9]\d{0,4})\.(?:0|[1-9]\d{0,4})$/.test(v);
 export function releaseData(value: unknown, current: string): Latest {
   const d = value as { product?: string; version?: string; sha256?: string; arch?: string };
   if (
-    d?.product !== 'DotTask' ||
+    d?.product !== 'DotMorn One' ||
     !d.version ||
     typeof d.version !== 'string' ||
     !validVersion(d.version) ||

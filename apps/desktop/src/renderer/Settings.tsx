@@ -8,7 +8,7 @@ import type {SyncConfig,SyncKeys} from '../shared/sync.ts';
 const McpSettings=lazy(()=>import('./McpSettings.tsx'));
 import {trayOptions,type TrayOptions} from '../shared/tray.ts';
 const trayFields:[keyof TrayOptions,string,string,string?][]=[
-  ['startup','开机自动启动','登录 Windows 后自动运行 DotTask。','启动'],
+  ['startup','开机自动启动','登录 Windows 后自动运行 DotMorn One。','启动'],
   ['quiet','开机启动时隐藏到托盘','手动启动仍会显示主窗口。'],
   ['enabled','显示系统托盘图标','右键图标可打开快捷菜单。','系统托盘'],
   ['close','关闭窗口时隐藏到托盘','点击关闭按钮后继续在后台运行。'],
@@ -204,7 +204,7 @@ export function Settings({initialNetwork,initialIndex,dirty,root,theme,done,back
       </>:tab==='索引与性能'?<IndexSettings draft={indexDraft} change={changeIndex}/>:tab==='偏好迁移'?<>
       <h3>导入或导出本机偏好</h3><p>仅共享主题、宽度、密度、工具条、侧栏和快捷键。忽略未知字段，其他设备信息留在本机。</p>
       <button className="button" onClick={()=>{
-       try{const link=document.createElement('a');link.href=URL.createObjectURL(new Blob([JSON.stringify(portable(),null,2)],{type:'application/json'}));link.download='DotTask-preferences.json';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),3000)}catch(e){error((e as Error).message)}
+       try{const link=document.createElement('a');link.href=URL.createObjectURL(new Blob([JSON.stringify(portable(),null,2)],{type:'application/json'}));link.download='DotMorn-One-preferences.json';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),3000)}catch(e){error((e as Error).message)}
       }}>导出偏好</button>
       <label>导入偏好<input type="file" accept=".json" onChange={async e=>{const f=e.target.files?.[0];preview(undefined);error('');if(!f)return;try{if(f.size>65536)throw Error('文件过大');preview(preferenceFile(JSON.parse(await f.text())))}catch(x){error(x instanceof SyntaxError?'偏好文件格式无效':(x as Error).message)}}}/></label>
       {pending&&<><h3>待应用的变更</h3>{([['主题',palette,pending.theme],['跟随系统',look.system,pending.layout.system],['宽度',look.width,pending.layout.width],['紧凑',look.dense,pending.layout.dense],['工具顺序',look.tools,pending.layout.tools],['隐藏工具',look.omit,pending.layout.omit],['隐藏侧栏',look.rail,pending.layout.rail],...commands.map(([id,n])=>[n,keys[id],pending.keys[id]])] as const)

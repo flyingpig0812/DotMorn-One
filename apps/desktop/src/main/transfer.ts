@@ -223,7 +223,7 @@ export async function deliver(
   if (copy ? parent !== plan.root : !disjoint(plan.root, parent))
     throw Error('请在笔记库之外选择单独的输出目录');
   const id = Date.now() + '-' + randomUUID().slice(0, 8);
-  const name = (copy ? '导入-' : 'DotTask-') + id,
+  const name = (copy ? '导入-' : 'DotMorn-One-') + id,
     tmp = path.join(parent, '.partial-' + name);
   await fs.mkdir(tmp);
   const ok: string[] = [],
@@ -266,7 +266,7 @@ export async function deliver(
     }
     doing = '清单及目录';
     if (!copy)
-      await fs.writeFile(path.join(tmp, 'DotTask-manifest.txt'), [...ok, ...warnings].join('\n'), {
+      await fs.writeFile(path.join(tmp, 'DotMorn-One-manifest.txt'), [...ok, ...warnings].join('\n'), {
         flag: 'wx',
       });
     await fs.rename(tmp, path.join(parent, name));

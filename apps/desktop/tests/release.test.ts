@@ -11,7 +11,7 @@ test('手动检查只读可信格式的清单，来源和网络失败均可重�
   const local =
     (version: string): typeof fetch =>
     async () =>
-      Response.json({ version, product: 'DotTask', arch: 'x64' });
+      Response.json({ version, product: 'DotMorn One', arch: 'x64' });
   await assert.rejects(checkRelease('', '0.36.0', local('0.36.1')), /未配置/);
   await assert.rejects(checkRelease('http://example.invalid/', '0.36.0', local('0.36.0')), /HTTPS/);
   assert.equal((await checkRelease(addr, '0.36.0', local('0.36.0'))).newer, false);

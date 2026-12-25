@@ -1,5 +1,30 @@
 # 更新记录
 
+## 0.13.0 · DotMorn One
+
+DotTask 正式更名为 **DotMorn One**。本次更新沿用原有笔记库、任务和客户端配置。
+
+### Windows x64 下载
+
+| 版本 | 下载 | 使用方式 |
+| --- | --- | --- |
+| 安装版（推荐） | [DotMorn-One-0.13.0-win-x64-Setup.exe](https://github.com/flyingpig0812/DotMorn-One/releases/download/v0.13.0/DotMorn-One-0.13.0-win-x64-Setup.exe) | 首次安装或覆盖升级 |
+| 单文件版 | [DotMorn-One-0.13.0-win-x64.exe](https://github.com/flyingpig0812/DotMorn-One/releases/download/v0.13.0/DotMorn-One-0.13.0-win-x64.exe) | 下载后直接运行 |
+| ZIP 版 | [DotMorn-One-0.13.0-win-x64.zip](https://github.com/flyingpig0812/DotMorn-One/releases/download/v0.13.0/DotMorn-One-0.13.0-win-x64.zip) | 完整解压到新目录，运行 `DotMorn One.exe` |
+
+### 本次变化
+
+- 窗口标题、系统托盘、到期提醒、设置和安装程序统一使用新名称。加宽了顶部品牌区域，完整显示 DotMorn One。
+- 新建笔记库的独立任务写入 `DotMorn One 任务/收件箱.md`。旧库继续使用原有的托管收件箱。发现多个托管收件箱时，可选择新任务的写入位置。
+- 新配置使用 MCP 服务名 `dotmorn-one`，已有的 `dottask` 配置可以继续使用。检测到新旧配置同时存在时，应用会提示检查，避免重复写入。
+- GitHub 仓库迁至 [flyingpig0812/DotMorn-One](https://github.com/flyingpig0812/DotMorn-One)。新旧客户端分别使用对应的签名更新清单。
+
+### 从 DotTask 升级
+
+请先保存笔记并从托盘完全退出旧版。安装版沿用原安装目录，打开原笔记库即可继续使用。无需改名或搬动笔记、任务文件和用户配置。已配置同步的用户请保留原远端目录。
+
+手动下载请选择 **DotMorn-One** 开头的文件。附件中以 `DotTask-` 开头的文件和 `latest.json` 供旧版自动更新使用，无需重复下载。
+
 ## 0.12.3 · 设置导航与编辑器偏好
 
 设置按使用场景分成常规、编辑器、文件与数据、连接与扩展、系统五组。左侧菜单与右侧内容可分别滚动，保存和取消按钮保留在底部。

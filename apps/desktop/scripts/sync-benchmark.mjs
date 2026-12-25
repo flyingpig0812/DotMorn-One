@@ -8,7 +8,7 @@ import {History} from '../src/main/history.ts';
 import {scanLocal} from '../src/main/sync/engine.ts';
 import {difference} from '../src/main/sync/policy.ts';
 import {defaults} from '../src/shared/sync.ts';
-const temp=await realpath(await mkdtemp(path.join(tmpdir(),'DotTask-Sync-Bench-')));
+const temp=await realpath(await mkdtemp(path.join(tmpdir(),'DotMorn-One-Sync-Bench-')));
 const root=path.join(temp,'notes');
 const tick=monitorEventLoopDelay({resolution:10});
 try{

@@ -68,7 +68,7 @@ async function makeGroup(root:string,side:Side,pages:Page[],active:string) {
       if (node instanceof HTMLLinkElement) (copy as HTMLLinkElement).href=node.href;
       doc.head.append(copy);
     });
-    syncStyle(win);doc.title=active+' · DotTask';
+    syncStyle(win);doc.title=active+' · DotMorn One';
     return {id,side,pages,active,win};
   }catch(error){await api.dropPane(id);throw error}
 }

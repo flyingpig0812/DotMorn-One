@@ -16,8 +16,8 @@ try {
   const sizes = icons.map(i=>i.width || 256).sort((a,b)=>a-b);
   console.log('EXE icon sizes',sizes);
   assert.deepEqual(sizes,[16,20,24,32,40,48,64,128,256]);
-  const svg = await readFile('public/dottask.svg');
-  const source = path.join(path.dirname(exe),'resources/app/dist/desktop/dottask.ico');
+  const svg = await readFile('public/dotmorn-one.svg');
+  const source = path.join(path.dirname(exe),'resources/app/dist/desktop/dotmorn-one.ico');
   const frames = Data.IconFile.from(await readFile(source)).icons.map(item=>item.data);
   for (const size of sizes) {
     const expected = new Resvg(svg,{fitTo:{mode:'width',value:size}}).render().asPng();
@@ -31,13 +31,13 @@ try {
   const dir = path.dirname(exe);
   const nsi = path.join(f.temp,'test.nsi');
   const sample = path.join(f.temp,'sample.exe');
-  const link = path.join(f.temp,'DotTask.lnk');
+  const link = path.join(f.temp,'DotMorn One.lnk');
   await writeFile(nsi, '\ufeff'+[
     'Unicode true','RequestExecutionLevel user','SilentInstall silent','OutFile "'+sample+'"',
-    '!include "LogicLib.nsh"','!define DOTTASK_ID "'+windowsAppId+'"',
+    '!include "LogicLib.nsh"','!define DOTMORN_ONE_ID "'+windowsAppId+'"',
     '!include "'+path.resolve('scripts/windows/taskbar-shortcut.nsh')+'"',
     'Section','StrCpy $INSTDIR "'+dir+'"','SetOutPath "$INSTDIR"',
-    '!insertmacro DotTaskShortcut "'+link+'"','SectionEnd'
+    '!insertmacro DotMornOneShortcut "'+link+'"','SectionEnd'
   ].join('\r\n'));
   execFileSync(path.resolve('node_modules/@nsis-u/makensis/makensis.exe'),['/V2',nsi],{windowsHide:true});
   execFileSync(sample,[],{windowsHide:true,timeout:10000});
@@ -55,7 +55,7 @@ try {
   assert.equal(info.iconIndex,0);
   assert.equal(info.appUserModelId, windowsAppId);
   const details = await app.evaluate(async ({app,screen,nativeImage},exe)=>{
-    const ico = app.getAppPath()+'\\dist\\desktop\\dottask.ico';
+    const ico = app.getAppPath()+'\\dist\\desktop\\dotmorn-one.ico';
     const image = nativeImage.createFromPath(ico);
     const extracted = await app.getFileIcon(exe,{size:'normal'});
     return {ico,size:image.getSize(),empty:extracted.isEmpty(),displays:screen.getAllDisplays().map(d=>({id:d.id,scale:d.scaleFactor}))};

@@ -8,7 +8,7 @@ $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName System.IO.Compression.FileSystem
 $root = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '../..'))
 $version = (Get-Content -LiteralPath (Join-Path $root 'apps/desktop/package.json') -Raw -Encoding UTF8 | ConvertFrom-Json).version
-$stem = "DotTask-$version"
+$stem = "DotMorn-One-$version"
 if ($Kind -eq 'source') {
   $name = "$stem-source"
   $include = @(
@@ -39,11 +39,11 @@ if ($Kind -eq 'source') {
 } else {
   $root = (Resolve-Path -LiteralPath $Program).Path
   $name = "$stem-win-x64"
-  foreach ($need in @('DotTask.exe','RELEASE.txt','THIRD-PARTY-NOTICES.txt','LICENSE-DotTask.txt','LICENSE','LICENSES.chromium.html','resources/app/dist/desktop/main.cjs')) {
+  foreach ($need in @('DotMorn One.exe','RELEASE.txt','THIRD-PARTY-NOTICES.txt','LICENSE-DotMorn-One.txt','LICENSE','LICENSES.chromium.html','resources/app/dist/desktop/main.cjs')) {
     if (!(Test-Path -LiteralPath (Join-Path $root $need) -PathType Leaf)) { throw "归档缺少 $need" }
   }
   $manifest = Get-Content -LiteralPath (Join-Path $root 'resources/app/package.json') -Raw -Encoding UTF8 | ConvertFrom-Json
-  if ($manifest.version -ne $version -or $manifest.productName -ne 'DotTask') { throw '版本不一致' }
+  if ($manifest.version -ne $version -or $manifest.productName -ne 'DotMorn One') { throw '版本不一致' }
   $include = @('.')
 }
 $dir = [IO.Directory]::CreateDirectory([IO.Path]::GetFullPath($Destination))
@@ -69,7 +69,7 @@ try {
  foreach ($f in $files | Sort-Object FullName) {
    if (!$f.FullName.StartsWith($base,[StringComparison]::OrdinalIgnoreCase) -or ($f.Attributes -band [IO.FileAttributes]::ReparsePoint)) { throw '路径不在候选目录或是链接' }
    $relative = $f.FullName.Substring($base.Length).Replace('\','/')
-   if ($Kind -eq 'source' -and $relative -match '(^|/)(node_modules|release|dist|output|coverage|\.git|\.env(\.[^/]*)?|\.npmrc|\.obsidian|\.mynode|\.dottask|\.gradle|Pods|DerivedData)(/|$)|\.(log|pem|pfx|key|kdbx|keystore|jks|mobileprovision|p12|exe|msi|apk|ipa)$') { throw "排除 $relative" }
+   if ($Kind -eq 'source' -and $relative -match '(^|/)(node_modules|release|dist|output|coverage|\.git|\.env(\.[^/]*)?|\.npmrc|\.obsidian|\.mynode|\.dotmorn-one|\.dottask|\.gradle|Pods|DerivedData)(/|$)|\.(log|pem|pfx|key|kdbx|keystore|jks|mobileprovision|p12|exe|msi|apk|ipa)$') { throw "排除 $relative" }
    [void][IO.Compression.ZipFileExtensions]::CreateEntryFromFile($zip,$f.FullName,"$name/$relative",[IO.Compression.CompressionLevel]::Optimal)
  }
 } finally { $zip.Dispose() }

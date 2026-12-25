@@ -1,12 +1,12 @@
 # 第三方组件声明
 
-DotTask 自有代码的许可见 [LICENSE](LICENSE)。各组件保留各自的版权和许可。项目图标源文件位于 [dottask.svg](apps/desktop/public/dottask.svg)，界面图标使用 lucide-react。
+DotMorn One 自有代码的许可见 [LICENSE](LICENSE)。各组件保留各自的版权和许可。项目图标源文件位于 [dotmorn-one.svg](apps/desktop/public/dotmorn-one.svg)，界面图标使用 lucide-react。
 
 ## Windows x64 构建记录
 
 [依赖声明](docs/licenses/THIRD-PARTY-NOTICES.txt)按 Windows x64 安装结果生成，可能包含未打入程序的依赖。运行 `npm run release:inventory` 可核对依赖、许可和平台可选项。
 
-程序目录中 LICENSE-DotTask.txt 对应本项目，LICENSE 和 LICENSES.chromium.html 分别随 Electron 与 Chromium 分发。THIRD-PARTY-NOTICES.txt 包含找到的许可文本与对应版本链接。
+程序目录中 LICENSE-DotMorn-One.txt 对应本项目，LICENSE 和 LICENSES.chromium.html 分别随 Electron 与 Chromium 分发。THIRD-PARTY-NOTICES.txt 包含找到的许可文本与对应版本链接。
 
 ## 补充许可来源
 

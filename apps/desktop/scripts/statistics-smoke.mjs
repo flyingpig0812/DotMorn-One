@@ -42,8 +42,8 @@ try{
     await p.locator('.theme-trigger').click();await p.getByRole('menuitemradio',{name:theme,exact:true}).click();
     await p.waitForTimeout(140);
     const m=await p.locator('.st-page').evaluate(el=>[el.clientWidth,el.scrollWidth,getComputedStyle(el.querySelector('.st-card')).backgroundColor]);
-    if(process.env.DOTTASK_STATS_PREVIEW&&theme==='浅紫'){
-      await p.locator('.st-page').screenshot({path:process.env.DOTTASK_STATS_PREVIEW});
+    if(process.env.DOTMORN_ONE_STATS_PREVIEW&&theme==='浅紫'){
+      await p.locator('.st-page').screenshot({path:process.env.DOTMORN_ONE_STATS_PREVIEW});
     }
     console.log(theme,m);assert.ok(m[1]<=m[0]+1);surfaces.add(m[2]);
     assert.equal(await p.locator('.st-filters select').first().inputValue(),'开发');

@@ -37,9 +37,9 @@ test('替换严格预检、第二次写入失败后停止、重启恢复和保�
   for (const name of ['A', 'B', 'C', 'D']) await v.create(name, source);
   await fs.mkdir(path.join(dir, 'Templates'));
   await fs.writeFile(path.join(dir, 'Templates/a.md'), source);
-  await fs.mkdir(path.join(dir, 'DotTask 任务'));
+  await fs.mkdir(path.join(dir, 'DotMorn One 任务'));
   const inbox = '<!-- mynode-task-inbox:v1 -->\n- [ ] 测试';
-  await fs.writeFile(path.join(dir, 'DotTask 任务', '收件箱.md'), inbox);
+  await fs.writeFile(path.join(dir, 'DotMorn One 任务', '收件箱.md'), inbox);
   const req = { kind: 'preview' as const, query: '测试', value: '验证' };
   const noHits = await batchReplace(v, h, profile, { ...req, query: '无此内容' }, []);
   assert.deepEqual(noHits.rows, []);
@@ -69,7 +69,7 @@ test('替换严格预检、第二次写入失败后停止、重启恢复和保�
   await fs.writeFile(path.join(dir, 'A.md'), '后续修改');
   await assert.rejects(batchReplace(v, hist, profile, { kind: 'undo' }, []));
   assert.equal((await v.read('A.md'))!.text, '后续修改');
-  assert.equal(await fs.readFile(path.join(dir, 'DotTask 任务', '收件箱.md'), 'utf8'), inbox);
+  assert.equal(await fs.readFile(path.join(dir, 'DotMorn One 任务', '收件箱.md'), 'utf8'), inbox);
   assert.equal(await fs.readFile(path.join(dir, 'Templates/a.md'), 'utf8'), source);
   assert.equal((await v.read('D.md'))!.text, source);
 });

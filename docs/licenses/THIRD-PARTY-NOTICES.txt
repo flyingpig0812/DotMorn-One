@@ -1,4 +1,4 @@
-DotTask 0.12.3
+DotMorn One 0.13.0
 Windows x64 dependency inventory including optional packages. See also LICENSE, LICENSES.chromium.html and resources/app/dist/desktop/Node-LICENSE.txt.
 
 -----

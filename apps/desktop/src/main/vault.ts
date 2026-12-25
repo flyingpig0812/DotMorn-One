@@ -375,7 +375,7 @@ export class Vault {
     }
     if(this.preferredInbox && found.includes(this.preferredInbox))return this.preferredInbox;
     const selected=await this.chooseInbox?.(found);
-    if(!selected || !found.includes(selected))throw Error('存在两个任务收件箱，请先选择写入位置。');
+    if(!selected || !found.includes(selected))throw Error('存在多个任务收件箱，请先选择写入位置。');
     this.preferredInbox=selected;
     return selected;
   }

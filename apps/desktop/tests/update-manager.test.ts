@@ -9,9 +9,9 @@ import {transfer,selectRelease,authenticate} from '../src/main/update-download.t
 import {Updates} from '../src/main/update-manager.ts';
 const key=generateKeyPairSync('ed25519');
 const pub=key.publicKey.export({type:'spki',format:'pem'}).toString();
-const data='DotTask isolated sample',version='0.12.0';
+const data='DotMorn One isolated sample',version='0.12.0';
 const asset={name:filename(version,'setup'),size:data.length,sha256:createHash('sha256').update(data).digest('hex')};
-const raw=Buffer.from(JSON.stringify({version,product:'DotTask',arch:'x64',platform:'win32',assets:[asset]}));
+const raw=Buffer.from(JSON.stringify({version,product:'DotMorn One',arch:'x64',platform:'win32',assets:[asset]}));
 const sig=sign(null,raw,key.privateKey);
 const row={draft:false,prerelease:false,tag_name:'v'+version};
 const send:typeof fetch=async url=>{

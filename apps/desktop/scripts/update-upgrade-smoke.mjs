@@ -8,22 +8,22 @@ import {build} from 'esbuild';
 import {manifest} from './generate-update-manifest.mjs';
 import {filename} from '../src/shared/update.ts';
 const [source,setup]=process.argv.slice(2).map(v=>path.resolve(v));
-const folder=await fs.mkdtemp(path.join(tmpdir(),'DotTask-update-'));
+const folder=await fs.mkdtemp(path.join(tmpdir(),'DotMorn-One-update-'));
 const program=path.join(folder,'模拟 旧版本'),client=path.join(program,'resources/app');
 const app=JSON.parse(await fs.readFile(path.join(source,'resources/app/package.json'),'utf8'));
 const version=app.version;
-assert.equal(app.productName,'DotTask');
+assert.equal(app.productName,'DotMorn One');
 assert.equal(path.basename(setup),filename(version,'setup'));
 await fs.cp(source,program,{recursive:true,force:false,errorOnExist:true});
-await fs.writeFile(path.join(program,'.dottask-qa'),'QA',{flag:'wx'});
-await fs.writeFile(path.join(program,'.dottask-install'),'DotTask 0.0.1');
+await fs.writeFile(path.join(program,'.dotmorn-one-qa'),'QA',{flag:'wx'});
+await fs.writeFile(path.join(program,'.dottask-install'),'DotMorn One 0.0.1');
 await fs.writeFile(path.join(program,'personal.md'),'不可覆盖');
 await fs.writeFile(path.join(client,'package.json'),JSON.stringify({...app,version:'0.0.1'}));
 const {publicKey,privateKey}=generateKeyPairSync('ed25519');
 const pub=publicKey.export({type:'spki',format:'pem'}).toString();
 await build({entryPoints:['src/main/main.ts'],outfile:path.join(client,'dist/desktop/main.cjs'),platform:'node',bundle:true,external:['electron'],target:'node24',alias:{'jsonc-parser':'jsonc-parser/lib/esm/main.js'},define:{DOTTASK_UPDATE_PUBLIC_KEY:JSON.stringify(pub)}});
 await fs.writeFile(path.join(client,'dist/desktop/update.ps1'),'\ufeff'+await fs.readFile('scripts/windows/update.ps1','utf8'));
-process.argv=[process.execPath,process.argv[1],path.join(program,'DotTask.exe')];
+process.argv=[process.execPath,process.argv[1],path.join(program,'DotMorn One.exe')];
 const {fixture,until}=await import('./save-fixture.mjs');
 const f=await fixture(),updates=path.join(f.profile,'updates'),dir=path.join(updates,'downloads',version);
 let closed=false;
@@ -33,7 +33,7 @@ try{
  for(const kind of ['portable','zip'])await fs.writeFile(path.join(dir,filename(version,kind)),'test fixture');
  await manifest(dir,version,'仅隔离测试',privateKey.export({type:'pkcs8',format:'pem'}).toString(),pub);
  const data=async name=>(await fs.readFile(path.join(dir,name))).toString('base64');
- await fs.writeFile(path.join(updates,'state.json'),JSON.stringify({prefs:{mode:'manual',restart:false},stage:'ready',snapshot:{version,raw:await data('latest.json'),sig:await data('latest.json.sig')}}));
+ await fs.writeFile(path.join(updates,'state.json'),JSON.stringify({prefs:{mode:'manual',restart:false},stage:'ready',snapshot:{version,raw:await data('dotmorn-one.json'),sig:await data('dotmorn-one.json.sig')}}));
  let page=await f.launch();
  const later=f.button('稍后安装');
  await later.waitFor();
@@ -75,5 +75,5 @@ try{
  console.log('升级后启动与更新历史通过');
 }finally{
  if(!closed)await f.finish();
- if(path.dirname(folder)===tmpdir()&&path.basename(folder).startsWith('DotTask-update-'))await fs.rm(folder,{recursive:true,force:true,maxRetries:5,retryDelay:300});
+ if(path.dirname(folder)===tmpdir()&&path.basename(folder).startsWith('DotMorn-One-update-'))await fs.rm(folder,{recursive:true,force:true,maxRetries:5,retryDelay:300});
 }

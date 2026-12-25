@@ -105,8 +105,8 @@ test('WebDAV、S3 和 Git 请求到达指定的临时 HTTP 代理',async t=>{
   const root=await mkdtemp(path.join(tmpdir(),'dt-git-network-'));
   t.after(()=>rm(root,{recursive:true,force:true}));
   await assert.rejects(new GitService(root).clone(endpoint+'/fixture.git'));
-  assert.ok(requests.some(url=>url.startsWith(endpoint+'/DotTask/hello.md')));
-  assert.ok(requests.some(url=>url.startsWith(endpoint+'/test-bucket/DotTask/hello.md')));
+  assert.ok(requests.some(url=>url.startsWith(endpoint+'/DotMorn-One/hello.md')));
+  assert.ok(requests.some(url=>url.startsWith(endpoint+'/test-bucket/DotMorn-One/hello.md')));
   assert.ok(requests.some(url=>url.startsWith(endpoint+'/fixture.git/info/refs')));
   const tunnels:string[]=[];
   server.on('connect',(req,socket)=>{tunnels.push(req.url!);socket.end('HTTP/1.1 502 Bad Gateway\r\n\r\n')});

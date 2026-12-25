@@ -45,7 +45,7 @@ export class DesktopTray {
     app.once('will-quit',()=>this.destroy());
   }
   get options(){return {...this.opts,startup:loginEnabled()}}
-  get quiet(){return !!this.icon&&this.opts.quiet&&process.argv.includes('--dottask-login')}
+  get quiet(){return !!this.icon&&this.opts.quiet&&(process.argv.includes('--dotmorn-one-login')||process.argv.includes('--dottask-login'))}
   get reminders(){return this.opts.reminders||this.main.isVisible()}
   get closeToTray(){return !!this.icon&&this.opts.close}
   private persist(opts:TrayOptions){
@@ -78,7 +78,7 @@ export class DesktopTray {
       const multi=nativeImage.createEmpty();
       for(const width of [16,20,24,32,48])multi.addRepresentation({scaleFactor:width/16,buffer:image.resize({width,height:width,quality:'best'}).toPNG()});
       const tray=this.icon=new Tray(multi);
-      tray.setToolTip('DotTask');
+      tray.setToolTip('DotMorn One');
       tray.on('click',()=>{
         clearTimeout(this.click);
         this.click=setTimeout(()=>{
@@ -112,7 +112,7 @@ export class DesktopTray {
       this.notified=true;
       try {
         this.persist(this.opts);
-        if(Notification.isSupported())new Notification({title:'DotTask 正在后台运行',body:'从系统托盘重新打开或完全退出。',silent:true}).show();
+        if(Notification.isSupported())new Notification({title:'DotMorn One 正在后台运行',body:'从系统托盘重新打开或完全退出。',silent:true}).show();
       } catch {}
     }
   }
@@ -121,7 +121,7 @@ export class DesktopTray {
     this.restore();
     this.confirming=true;
     try {
-      if(this.opts.confirm&&dialog.showMessageBoxSync(this.main,{type:'question',message:'确定完全退出 DotTask？',detail:'退出后将停止后台提醒和同步。',buttons:['退出','取消'],defaultId:1,cancelId:1})!==0)return;
+      if(this.opts.confirm&&dialog.showMessageBoxSync(this.main,{type:'question',message:'确定完全退出 DotMorn One？',detail:'退出后将停止后台提醒和同步。',buttons:['退出','取消'],defaultId:1,cancelId:1})!==0)return;
       this.exit();
     } finally {this.confirming=false}
   }
@@ -134,7 +134,7 @@ export class DesktopTray {
     const model:TrayModel={updateVersion:this.updateVersion,name,theme,counts:this.opts.counts&&root?counts:undefined,
       caption:this.opts.status?(s?.caption||''):'',canSync:!!s?.canSync,conflict:!!s?.conflict,
       font:s?.font||'',scale:s?.scale||1,accent:s?.accent||''};
-    const tip=['DotTask',name?name.slice(0,38):'未打开笔记库',model.counts?'今日待办 '+model.counts.dueToday+' 项 · 逾期 '+model.counts.overdue+' 项':'',model.caption].filter(Boolean).join('\n');
+    const tip=['DotMorn One',name?name.slice(0,38):'未打开笔记库',model.counts?'今日待办 '+model.counts.dueToday+' 项 · 逾期 '+model.counts.overdue+' 项':'',model.caption].filter(Boolean).join('\n');
     if(this.signature!==tip){this.icon.setToolTip(tip);this.signature=tip}
     if(this.showing&&this.menu&&!this.menu.isDestroyed()){
       this.shownRoot=root;

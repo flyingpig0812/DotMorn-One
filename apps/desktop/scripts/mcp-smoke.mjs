@@ -5,15 +5,15 @@ import { tmpdir } from 'node:os';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js';
 import { grants, presets } from '../src/shared/mcp.ts';
-const profile = await fs.mkdtemp(path.join(tmpdir(), 'dottask-mcp-test-')),
+const profile = await fs.mkdtemp(path.join(tmpdir(), 'dotmorn-one-mcp-test-')),
   root = path.join(profile, '笔记 库'),
   dir = path.join(profile, 'MCP'),
-  exe = path.join(dir, 'DotTask.Mcp.exe');
+  exe = path.join(dir, 'DotMornOne.Mcp.exe');
 const sessions = [];
 try {
   await fs.mkdir(root);
   await fs.mkdir(dir);
-  await fs.copyFile(process.argv[2] || 'dist/desktop/DotTask.Mcp.exe', exe);
+  await fs.copyFile(process.argv[2] || 'dist/desktop/DotMornOne.Mcp.exe', exe);
   const settings = {
     root: await fs.realpath(root),
     enabled: true,
@@ -25,7 +25,7 @@ try {
     fs.writeFile(path.join(dir, 'policy.json'), JSON.stringify({ ...settings, ...p }));
   await save();
   const start = async () => {
-    const c = new Client({ name: 'DotTask test', version: '1' });
+    const c = new Client({ name: 'DotMorn One test', version: '1' });
     sessions.push(c);
     await c.connect(new StdioClientTransport({ command: exe, args: ['--stdio'], stderr: 'inherit' }));
     assert.equal(c.getServerVersion()?.version, JSON.parse(await fs.readFile(new URL('../package.json', import.meta.url), 'utf8')).version);

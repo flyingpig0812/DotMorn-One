@@ -9,7 +9,7 @@ import { directory } from '../src/mcp/common.ts';
 const mock = { encryptString: (s: string) => Buffer.from(s), decryptString: (b: Buffer) => b.toString() };
 for (const name of clients)
   test('配置、重复、撤销、过期预览与无损保护 ' + name, async (t) => {
-    const profile = await fs.mkdtemp(path.join(tmpdir(), 'DotTask 配置 '));
+    const profile = await fs.mkdtemp(path.join(tmpdir(), 'DotMorn One 配置 '));
     t.after(() => fs.rm(profile, { recursive: true, force: true }));
     const paths = { profile, home: profile, appData: profile },
       file = locations(paths)[name];
@@ -21,6 +21,10 @@ for (const name of clients)
         : name === 'VS Code'
           ? '{\n // 保留注释\n "servers":{"existing":{"command":"test"}},\n}'
           : '{"other": true,"mcpServers":{"existing":{"command":"test"}}}';
+    const legacy = patch(name, profile, original).next.replace('dotmorn-one', 'dottask').replace('DotMornOne.Mcp.exe', 'DotTask.Mcp.exe');
+    assert.deepEqual(patch(name, profile, legacy), { configured: true, next: legacy });
+    assert.ok(!patch(name, profile, legacy, true).next.includes('DotTask.Mcp.exe'));
+    assert.throws(() => patch(name, profile, legacy.replace('DotTask.Mcp.exe', 'custom.exe')), /同名冲突/);
     await fs.writeFile(file, original);
     const op = (action: 'install' | 'restore' | 'remove', token?: string) =>
       manage(paths, mock, name, action, token);
@@ -35,15 +39,15 @@ for (const name of clients)
     };
     await apply('install');
     const after = await fs.readFile(file, 'utf8');
-    assert.ok(after.includes('existing') && after.includes('DotTask.Mcp.exe'));
+    assert.ok(after.includes('existing') && after.includes('DotMornOne.Mcp.exe'));
     if (original.includes('保留注释')) assert.ok(after.includes('保留注释'));
     assert.equal((await op('install')).status, '无需变更');
-    assert.throws(() => patch(name, profile, after.replace('DotTask.Mcp.exe', 'third.exe')));
+    assert.throws(() => patch(name, profile, after.replace('DotMornOne.Mcp.exe', 'third.exe')));
     await apply('restore');
     assert.equal(await fs.readFile(file, 'utf8'), original + '\n');
     await apply('install');
     await apply('remove');
-    assert.ok(!(await fs.readFile(file, 'utf8')).includes('DotTask.Mcp.exe'));
+    assert.ok(!(await fs.readFile(file, 'utf8')).includes('DotMornOne.Mcp.exe'));
     await fs.unlink(file);
     await apply('install');
     await apply('restore');

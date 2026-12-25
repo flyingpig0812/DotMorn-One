@@ -38,6 +38,7 @@ Desktop.ini
 *.mobileprovision
 .mynode/
 .dottask/
+.dotmorn-one/
 .obsidian/
 
 # Native application build trees
@@ -136,7 +137,7 @@ playwright-report/
 /apps/desktop/scripts/workspace-view-smoke.mjs
 /apps/desktop/scripts/writing-smoke.mjs
 
-# DotTask 本地升级验证、签名材料与下载缓存
+# DotMorn One 本地升级验证、签名材料与下载缓存
 *.part
 *.pem
 *.pfx

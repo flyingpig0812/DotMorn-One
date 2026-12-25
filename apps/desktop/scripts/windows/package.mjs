@@ -10,7 +10,7 @@ const { version, name, productName, description, main } = require('../../package
 if (process.platform !== 'win32') throw new Error('此脚本在 Windows 上打包本机架构。');
 const electron = require('electron');
 const stamp = new Date().toISOString().replace(/[:.]/g, '-');
-const target = path.resolve('release', `${productName}-${version}-win-${process.arch}-${stamp}`);
+const target = path.resolve('release', `DotMorn-One-${version}-win-${process.arch}-${stamp}`);
 const appDir = path.join(target, 'resources', 'app');
 
 await mkdir(path.dirname(target), { recursive: true });
@@ -18,7 +18,7 @@ await cp(path.dirname(electron), target, { recursive: true, force: false, errorO
 const binary = path.join(target, productName + '.exe');
 await rename(path.join(target, path.basename(electron)), binary);
 // 只修改此次打包生成的副本。图标的各个尺寸均由同一份矢量源生成。
-const icons = Data.IconFile.from(await readFile('dist/desktop/dottask.ico')).icons.map(item => item.data);
+const icons = Data.IconFile.from(await readFile('dist/desktop/dotmorn-one.ico')).icons.map(item => item.data);
 const exe = NtExecutable.from(await readFile(binary), { ignoreCert: true });
 const resources = NtExecutableResource.from(exe);
 const groups = Resource.IconGroupEntry.fromEntries(resources.entries);
@@ -39,15 +39,15 @@ for (const info of versions) {
 resources.outputResource(exe);
 await writeFile(binary, Buffer.from(exe.generate()));
 await mkdir(appDir, { recursive: true });
-await cp('../../LICENSE', path.join(target, 'LICENSE-DotTask.txt'));
+await cp('../../LICENSE', path.join(target, 'LICENSE-DotMorn-One.txt'));
 await cp('dist', path.join(appDir, 'dist'), { recursive: true });
 await writeFile(path.join(appDir, 'package.json'), JSON.stringify({ name, productName, version, description, main }));
 for (const file of ['LICENSE','LICENSES.chromium.html','resources/app/dist/desktop/Node-LICENSE.txt']) {
   if (!(await readFile(path.join(target,file))).length) throw Error('Missing runtime license: '+file);
 }
 execFileSync(process.execPath,['scripts/check-licenses.mjs',path.join(target,'THIRD-PARTY-NOTICES.txt')],{stdio:'inherit'});
-await writeFile(path.join(target,'RELEASE.txt'),'DotTask '+version+' Windows x64\n'+
- '请先完整解压，再运行 DotTask.exe。配置保存在本机用户数据目录，笔记保存在自行选择的库。\n'+
+await writeFile(path.join(target,'RELEASE.txt'),'DotMorn One '+version+' Windows x64\n'+
+ '请先完整解压，再运行 DotMorn One.exe。配置保存在本机用户数据目录，笔记保存在自行选择的库。\n'+
  '本版本未签名。更新前请保存并退出，另存旧程序、配置与笔记副本。\n'+
  '详情见设置中的关于与更新。第三方许可见 THIRD-PARTY-NOTICES.txt、LICENSE 与 LICENSES.chromium.html。\n');
 console.log(target);

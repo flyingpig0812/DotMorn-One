@@ -30,7 +30,7 @@ const sizesKiB = numberList('sizes-kib', [2], 1, 64);
 const runs = Number(options.runs ?? 3);
 if (!Number.isInteger(runs) || runs < 1 || runs > 5) throw new Error('--runs 需要是 1 到 5 之间的整数。');
 if (process.argv.includes('--help')) {
-  console.log('用法：npm run benchmark:performance -- --counts=100,1000,5000 --sizes-kib=2,8 --runs=3 [--executable=DotTask.exe]');
+  console.log('用法：npm run benchmark:performance -- --counts=100,1000,5000 --sizes-kib=2,8 --runs=3 [--executable=DotMorn One.exe]');
   process.exit(0);
 }
 

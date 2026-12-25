@@ -19,7 +19,7 @@ async function setup(t:import('node:test').TestContext){
 }
 test('标记和路径双重识别，普通同名笔记不得覆盖，组合检索与翻页',async t=>{
   const {vault,root}=await setup(t);
-  await fs.mkdir(path.join(root,'DotTask 任务'));
+  await fs.mkdir(path.join(root,'DotMorn One 任务'));
   await fs.writeFile(path.join(root,taskInboxPath),'普通文章');
   assert.equal(await vault.hasInbox(),false);
   await assert.rejects(vault.createInboxTask(root,{text:'工作',dueDate:null,project:null,priority:null}));
@@ -62,7 +62,7 @@ test('父子移动、清理保护、批量修订冲突和重复续期',async t=>
   assert.deepEqual(result.done,[taskInboxPath]);assert.equal((await items()).length,5);
   assert.equal((await items()).filter(v=>!v.completed).length,1);
   await assert.rejects(vault.batchTasks(records,op,plan.token));
-  await assert.rejects(vault.guardInbox('DotTask 任务'));
+  await assert.rejects(vault.guardInbox('DotMorn One 任务'));
 });
 test('多文件预检、保留引用前缀、同名任务精确定位',async t=>{
   const {vault,root}=await setup(t);
@@ -155,7 +155,7 @@ test('批改只匹配独立标记，清理保留格式特殊的已完成子项�
   await vault.batchTasks([anchor],op,plan.token);
   assert.equal((await vault.read(path))?.text,raw.replace('🔽','⏫'));
   const content=inboxMarker+'\n- [x] 父行\n  * [x] 格式不同的子项\n';
-  await fs.mkdir(root+'/DotTask 任务',{recursive:true});
+  await fs.mkdir(root+'/DotMorn One 任务',{recursive:true});
   const saved=await vault.createMarkdown(taskInboxPath, content);
   const tasks=extractTasks(content);
   assert.equal(tasks[1].parent,tasks[0].offset);

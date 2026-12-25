@@ -105,9 +105,9 @@ export function UpdateDialog({busy,install,network}:{network:()=>void;busy:boole
  const r=s.release;
  return createPortal(<dialog className="du-dialog" aria-label={prompt?'安装更新':'软件更新'} ref={ref} onCancel={e=>{e.preventDefault();dismiss()}} onKeyDown={e=>e.stopPropagation()}>
  <button disabled={busy&&prompt} aria-label="关闭更新窗口" className="icon-button du-close" onClick={dismiss}><X size={18}/></button>
- {prompt&&r?<><h2>新版本已准备就绪</h2><p>DotTask v{s.current} → v{r.version} · 已通过校验</p>
+ {prompt&&r?<><h2>新版本已准备就绪</h2><p>DotMorn One v{s.current} → v{r.version} · 已通过校验</p>
  <details><summary>查看完整更新内容</summary><Notes text={r.notes}/></details>
- <p>安装需要关闭 DotTask。{s.prefs.restart?'完成后将自动重新启动。':''}是否立即安装？</p>
+ <p>安装需要关闭 DotMorn One。{s.prefs.restart?'完成后将自动重新启动。':''}是否立即安装？</p>
  {s.kind==='zip'&&<p>新版将解压到相邻的新目录，原目录保留。</p>}
  {error&&<p role="alert">{error}</p>}
  <div className="du-actions"><button data-safe className="button" disabled={busy} onClick={dismiss}>稍后安装</button>

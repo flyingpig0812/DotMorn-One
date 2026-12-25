@@ -1,3 +1,3 @@
-# DotTask 发布摘要
+# DotMorn One 发布摘要
 
-[查看 v0.12.3 更新说明](v0.12.3.md) · [完整更新记录](../../CHANGELOG.md)
+[查看 v0.13.0 更新说明](v0.13.0.md) · [完整更新记录](../../CHANGELOG.md)

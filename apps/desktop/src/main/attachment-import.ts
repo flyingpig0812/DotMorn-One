@@ -30,7 +30,7 @@ export async function startBatch(v:Vault,note:string,items:Meta[],rule:AssetRule
  if(rule==='Assets'&&!folder)throw Error('请指定附件目录');
  for(const name of [...items.map(i=>i.name),...(folder?folder.split('/'):[])])try{validateSegment(name)}catch{issues.push('无效文件名 '+name)}
  if(issues.length)throw Error(issues.join('\n'));
- const id=randomUUID(),dir=await fs.mkdtemp(path.join(tmpdir(),'DotTask-import-'));
+ const id=randomUUID(),dir=await fs.mkdtemp(path.join(tmpdir(),'DotMorn-One-import-'));
  batches.set(id,{root:v.root,note,dir,folder,items,sizes:items.map(()=>0),options,last:Date.now()});
  return id;
 }

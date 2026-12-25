@@ -199,7 +199,7 @@ try {
   await reopened.keyboard.press('Control+,');
   const prefs = reopened.getByRole('dialog', { name: '设置', exact: true });
   // 只在本次临时目录里导出，验证同一份 JSON 可通过偏好迁移重新载入。
-  const exported = path.join(temporary, 'DotTask-preferences.json');
+  const exported = path.join(temporary, 'DotMorn-One-preferences.json');
   await app.evaluate(({ session }, file) => {
     session.defaultSession.once('will-download', (_event, item) => item.setSavePath(file));
   }, exported);

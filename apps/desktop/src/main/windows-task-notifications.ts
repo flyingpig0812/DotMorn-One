@@ -7,7 +7,7 @@ import type { TaskDeadlineCounts, WindowsTaskNotificationStatus } from '../share
 
 import { windowsAppId as appId } from './windows-identity.ts';
 const activator = '{D46A8124-E62E-4084-A7B7-BC4A52B407C3}';
-const shortcutName = 'DotTask - 到期提醒.lnk';
+const shortcutName = 'DotMorn One - 到期提醒.lnk';
 const active = new Map<'test' | 'reminder', Notification>();
 
 function available() {
@@ -30,7 +30,7 @@ function isOwned(link: Electron.ShortcutDetails) {
 
 function shortcutIcon() {
   const target = programPath();
-  const icon = path.join(__dirname, 'dottask.ico');
+  const icon = path.join(__dirname, 'dotmorn-one.ico');
   // Portable launches extract resources into a temporary directory.
   return target === process.execPath && existsSync(icon) ? icon : target;
 }
@@ -39,21 +39,44 @@ function matchesIcon(link: Electron.ShortcutDetails) {
   return link.icon?.toLowerCase() === shortcutIcon().toLowerCase() && link.iconIndex === 0;
 }
 
+// Upgrade only shortcuts owned by this installation, never a user-created name match.
+async function migrateShortcut(file: string, reminder: boolean) {
+  const target = programPath();
+  const previous = file.replace(/DotMorn One(?= - 到期提醒\.lnk$|\.lnk$)/, 'DotTask');
+  const info = await fs.lstat(previous).catch(() => null);
+  if (!info?.isFile() || info.isSymbolicLink()) return;
+  const old = shell.readShortcutLink(previous);
+  if (reminder ? !isOwned(old) : old.appUserModelId !== appId) return;
+  if (old.target.toLowerCase() !== path.join(path.dirname(target), 'DotTask.exe').toLowerCase()) return;
+  const exe = path.join(path.dirname(target), 'DotMorn One.exe');
+  if (!existsSync(exe)) return;
+  if (!existsSync(file)) {
+    if (!shell.writeShortcutLink(file, 'create', {
+      target: exe, cwd: path.dirname(exe), args: old.args, appUserModelId: appId,
+      icon: shortcutIcon(), iconIndex: 0, ...(reminder ? { toastActivatorClsid: activator } : {}),
+    })) return;
+  }
+  const next = shell.readShortcutLink(file);
+  if (next.target.toLowerCase() === exe.toLowerCase() && next.appUserModelId === appId &&
+      (!reminder || isOwned(next)) && next.args === old.args) await fs.unlink(previous);
+}
+
 export async function refreshShortcutIcons() {
   if (process.platform !== 'win32' || !app.isPackaged) return;
   const reminder = shortcutPath();
-  const files = [reminder, path.join(path.dirname(reminder), 'DotTask.lnk'), path.join(app.getPath('desktop'), 'DotTask.lnk')];
+  const files = [reminder, path.join(path.dirname(reminder), 'DotMorn One.lnk'), path.join(app.getPath('desktop'), 'DotMorn One.lnk')];
   for (const file of files) {
     try {
+      if (!app.commandLine.hasSwitch('user-data-dir')) await migrateShortcut(file, file === reminder);
       const stat = await fs.lstat(file);
       if (!stat.isFile() || stat.isSymbolicLink()) continue;
       const link = shell.readShortcutLink(file);
       if (file === reminder ? !isOwned(link) : link.appUserModelId !== appId) continue;
       if (link.target.toLowerCase() !== programPath().toLowerCase() || matchesIcon(link)) continue;
       if (!shell.writeShortcutLink(file, 'update', {target: link.target, icon: shortcutIcon(), iconIndex: 0}))
-        console.warn('DotTask 快捷方式图标更新失败');
+        console.warn('DotMorn One 快捷方式图标更新失败');
     } catch (error) {
-      if ((error as NodeJS.ErrnoException).code !== 'ENOENT') console.warn('无法检查 DotTask 快捷方式图标');
+      if ((error as NodeJS.ErrnoException).code !== 'ENOENT') console.warn('无法检查 DotMorn One 快捷方式图标');
     }
   }
 }
@@ -83,7 +106,7 @@ export async function configureTaskNotificationShortcut(): Promise<WindowsTaskNo
   if (existing && taskNotificationStatus() === 'ready' && matchesIcon(shell.readShortcutLink(file))) return 'ready';
   const target = programPath();
   if (!shell.writeShortcutLink(file, existing ? 'replace' : 'create', {
-    target, icon: shortcutIcon(), iconIndex: 0, cwd: path.dirname(target), description: 'DotTask 任务到期提醒', appUserModelId: appId, toastActivatorClsid: activator,
+    target, icon: shortcutIcon(), iconIndex: 0, cwd: path.dirname(target), description: 'DotMorn One 任务到期提醒', appUserModelId: appId, toastActivatorClsid: activator,
   })) {
     throw new Error('无法在开始菜单写入通知快捷方式。');
   }
@@ -93,7 +116,7 @@ export async function configureTaskNotificationShortcut(): Promise<WindowsTaskNo
 function send(kind: 'test' | 'reminder', body: string, onClick: () => void) {
   if (taskNotificationStatus() !== 'ready') throw new Error('请先创建或更新 Windows 通知快捷方式。');
   active.get(kind)?.close();
-  const toast = new Notification({ title: kind === 'test' ? 'DotTask 测试通知' : 'DotTask 任务到期提醒', body });
+  const toast = new Notification({ title: kind === 'test' ? 'DotMorn One 测试通知' : 'DotMorn One 任务到期提醒', body });
   active.set(kind, toast);
   toast.once('click', onClick);
   return new Promise<void>((resolve, reject) => {
@@ -116,7 +139,7 @@ function send(kind: 'test' | 'reminder', body: string, onClick: () => void) {
 }
 
 export async function sendTestTaskNotification(onClick: () => void) {
-  await send('test', '点击通知可回到 DotTask 任务中心。', onClick);
+  await send('test', '点击通知可回到 DotMorn One 任务中心。', onClick);
 }
 
 export async function sendTaskDeadlineNotification(counts: TaskDeadlineCounts, onClick: () => void) {

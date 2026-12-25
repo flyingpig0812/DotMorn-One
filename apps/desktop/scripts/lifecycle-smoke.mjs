@@ -84,9 +84,9 @@ try{
     const action=x=>page.evaluate(async([id,x])=>window.desktop.background(id,Number.MAX_SAFE_INTEGER,x),[id,x]);
     const pref=patch=>page.evaluate(async([id,patch])=>window.desktop.indexPrefs(id,{...await window.desktop.indexPrefs(id),...patch}),[id,patch]);
     if(exe){
-      const mcp=path.join(profile,'MCP'),server=path.join(mcp,'DotTask.Mcp.exe');
+      const mcp=path.join(profile,'MCP'),server=path.join(mcp,'DotMornOne.Mcp.exe');
       await mkdir(mcp,{recursive:true});
-      await copyFile(path.join(path.dirname(exe),'resources/app/dist/desktop/DotTask.Mcp.exe'),server);
+      await copyFile(path.join(path.dirname(exe),'resources/app/dist/desktop/DotMornOne.Mcp.exe'),server);
       await writeFile(path.join(mcp,'policy.json'),JSON.stringify({root:again.job.root,enabled:true,allow:[],deny:[],rights:['notes']}));
       const client=new Client({name:'lifecycle-smoke',version:'1'});
       try{

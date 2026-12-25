@@ -1,8 +1,8 @@
 <p align="center">
-  <img src="apps/desktop/public/dottask.svg" width="88" height="88" alt="DotTask">
+  <img src="apps/desktop/public/dotmorn-one.svg" width="88" height="88" alt="DotMorn One">
 </p>
 
-<h1 align="center">DotTask</h1>
+<h1 align="center">DotMorn One</h1>
 
 <p align="center">
   <strong>连接知识，付诸行动。</strong><br>
@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/flyingpig0812/DotTask/releases/latest"><img alt="Release" src="https://img.shields.io/github/v/release/flyingpig0812/DotTask"></a>
+  <a href="https://github.com/flyingpig0812/DotMorn-One/releases/latest"><img alt="Release" src="https://img.shields.io/github/v/release/flyingpig0812/DotMorn-One"></a>
   <a href="#快速开始"><img alt="Windows x64" src="https://img.shields.io/badge/platform-Windows%20x64-2563a5"></a>
   <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-12816a"></a>
 </p>
@@ -20,9 +20,9 @@
   <a href="#快速开始">快速开始</a> · <a href="#核心功能">核心功能</a> · <a href="#mcp-与-ai-工具">MCP 与 AI 工具</a> · <a href="#同步与备份">同步与备份</a> · <a href="#软件更新">软件更新</a> · <a href="#技术架构">技术架构</a> · <a href="#本地构建">本地构建</a> · <a href="#参与贡献">参与贡献</a>
 </p>
 
-在技术笔记里写下 `- [ ] 核对分页参数`，保存后就能在任务清单里看到它。勾选完成，DotTask 会更新原笔记。想回顾当时的查询语句？点击任务来源，就能跳回那条待办所在的行。
+在技术笔记里写下 `- [ ] 核对分页参数`，保存后就能在任务清单里看到它。勾选完成，DotMorn One 会更新原笔记。想回顾当时的查询语句？点击任务来源，就能跳回那条待办所在的行。
 
-DotTask 把笔记、任务清单和知识图谱放在同一个工作空间。你可以用双向链接串起资料，在看板或月历中安排工作，也可以授权 Codex 等 AI 工具查询笔记和任务。
+DotMorn One 把笔记、任务清单和知识图谱放在同一个工作空间。你可以用双向链接串起资料，在看板或月历中安排工作，也可以授权 Codex 等 AI 工具查询笔记和任务。
 
 ![浅紫主题下的星河周刊发布手记，含文件树、表格、待办与大纲](docs/assets/screenshots/overview-lavender.png)
 
@@ -31,17 +31,19 @@ DotTask 把笔记、任务清单和知识图谱放在同一个工作空间。你
 - **本地优先**　笔记和独立任务保存在你选择的文件夹中，离线可用，无需注册。
 - **开放格式**　笔记和待办使用 Markdown，换一个文本编辑器也能继续工作。
 - **自主授权**　MCP 默认关闭。启用后，你可以限定 AI 工具能读取的目录和允许执行的操作。
-- **开源共享**　DotTask 采用 [MIT 许可证](LICENSE)，允许个人和商业使用、修改及分发。
+- **开源共享**　DotMorn One 采用 [MIT 许可证](LICENSE)，允许个人和商业使用、修改及分发。
 
 ## 快速开始
 
-支持 **Windows x64**。查看 [v0.12.3 更新说明](docs/releases/v0.12.3.md) 或 [完整更新记录](CHANGELOG.md)。
+支持 **Windows x64**。查看 [v0.13.0 更新说明](docs/releases/v0.13.0.md) 或 [完整更新记录](CHANGELOG.md)。
 
-[查看 GitHub Releases](https://github.com/flyingpig0812/DotTask/releases) · [更新记录](CHANGELOG.md)
+DotMorn One 原名 DotTask。v0.12.3 及此前版本的下载文件保留原名。升级前请从托盘退出旧版，安装版沿用原安装目录，打开原笔记库即可继续使用。已有配置和任务收件箱无需手动改名。
+
+[查看 GitHub Releases](https://github.com/flyingpig0812/DotMorn-One/releases) · [更新记录](CHANGELOG.md)
 
 - **安装版（推荐）** 在 Releases 下载以 `-Setup.exe` 结尾的程序。选择可写的新目录或空目录，可选开始菜单及桌面快捷方式。重装沿用原目录。卸载前请完全退出并备份笔记。
-- **单文件版** 在 [Releases](https://github.com/flyingpig0812/DotTask/releases) 下载 `DotTask-<版本>-win-x64.exe`，直接运行。
-- **目录版** 完整解压后，保留同目录的资源和依赖，运行 `DotTask.exe`。
+- **单文件版** 在 [Releases](https://github.com/flyingpig0812/DotMorn-One/releases) 下载 `DotMorn-One-<版本>-win-x64.exe`，直接运行。
+- **目录版** 完整解压后，保留同目录的资源和依赖，运行 `DotMorn One.exe`。
 - **源码版**　参见[本地构建](#本地构建)。
 
 当前 Windows 构建未签名。可用 `Get-FileHash 文件名 -Algorithm SHA256` 与同一版本的 `SHA256SUMS.txt` 核对。升级前请从托盘完全退出旧版。
@@ -87,7 +89,7 @@ DotTask 把笔记、任务清单和知识图谱放在同一个工作空间。你
 
 ### 更多界面
 
-截图来自 Windows 桌面版，使用虚构的「星河工作室」笔记库。应用内置的入门示例是《欢迎使用 DotTask》和《接口排查》。
+截图来自 Windows 桌面版，使用虚构的「星河工作室」笔记库。应用内置的入门示例是《欢迎使用 DotMorn One》和《接口排查》。
 
 <details>
 <summary>编辑器 · 深色主题、分栏预览与 SQL 代码块</summary>
@@ -133,7 +135,7 @@ DotTask 把笔记、任务清单和知识图谱放在同一个工作空间。你
 | `Ctrl + Alt + G` | 跳到指定行 |
 | `Ctrl + ,` | 打开设置 |
 
-下面是一个笔记库示例。新库中的独立任务写入 `DotTask 任务/收件箱.md`，正文待办保留在原笔记中。白板和数据库视图也保存在库内。
+下面是一个笔记库示例。新库中的独立任务写入 `DotMorn One 任务/收件箱.md`，正文待办保留在原笔记中。白板和数据库视图也保存在库内。
 
 ```text
 我的笔记/
@@ -141,7 +143,7 @@ DotTask 把笔记、任务清单和知识图谱放在同一个工作空间。你
 │   └── 2026-12-23.md
 ├── 技术笔记/
 │   └── 接口排查.md
-├── DotTask 任务/
+├── DotMorn One 任务/
 │   └── 收件箱.md
 ├── Assets/
 │   └── 配图.png
@@ -157,11 +159,11 @@ DotTask 把笔记、任务清单和知识图谱放在同一个工作空间。你
 
 ## MCP 与 AI 工具
 
-在 **设置 → MCP 与 AI 工具** 中，可以为 Codex、Claude Code、Cursor、VS Code、Claude Desktop 和 Gemini CLI 配置本地服务。DotTask 提供 30 个工具，客户端实际可用的操作取决于授权。
+在 **设置 → MCP 与 AI 工具** 中，可以为 Codex、Claude Code、Cursor、VS Code、Claude Desktop 和 Gemini CLI 配置本地服务。DotMorn One 提供 30 个工具，客户端实际可用的操作取决于授权。
 
 1. 打开示例库，启用服务，先保留**只读模式**。在「访问权限」填写允许访问的相对目录。允许列表留空表示整个库，排除规则优先。
 2. 点击「应用 MCP 设置」并测试服务。在「客户端」检测并选择客户端，核对配置预览后确认。重载客户端，按提示完成信任确认。
-3. 试着问「用 dottask 列出今天到期的任务，按项目分组，附上来源笔记」。在「调用记录」确认查询结果。
+3. 试着问「用 dotmorn-one 列出今天到期的任务，按项目分组，附上来源笔记」。在「调用记录」确认查询结果。
 4. 需要写入时再开放所需权限。例如授权新建笔记后，可以要求「根据采访提纲，在周刊目录新建一篇采访纪要，保留原文」。
 
 > MCP 默认关闭。所有连接共用同一份授权。AI 客户端可能将检索结果发送给模型服务。即使退出桌面应用，客户端仍可按需启动独立服务。要停止授权，请关闭「启用服务」并应用设置。
@@ -198,7 +200,7 @@ DotTask 把笔记、任务清单和知识图谱放在同一个工作空间。你
 
 安装版启动时会检查并修正本程序的开始菜单、桌面和到期提醒快捷方式图标。主窗口和独立笔记窗口在不同缩放比例的显示器之间移动时，会自动刷新任务栏图标。
 
-**默认点击主窗口 × 或按 Alt+F4 会隐藏窗口。** 双击托盘图标可恢复当前工作。要完全退出桌面应用，右键图标选择「退出 DotTask」。
+**默认点击主窗口 × 或按 Alt+F4 会隐藏窗口。** 双击托盘图标可恢复当前工作。要完全退出桌面应用，右键图标选择「退出 DotMorn One」。
 
 | 操作 | 效果 |
 | --- | --- |
@@ -248,7 +250,7 @@ DotTask 把笔记、任务清单和知识图谱放在同一个工作空间。你
 
 ## 常见问题
 
-**免费吗？需要账户吗？** DotTask 使用 MIT 许可证。本地写作和任务管理无需注册。第三方同步和 AI 服务可能需要独立账户并收费。
+**免费吗？需要账户吗？** DotMorn One 使用 MIT 许可证。本地写作和任务管理无需注册。第三方同步和 AI 服务可能需要独立账户并收费。
 
 **笔记和任务在哪里？** 笔记待办保留在原文，独立任务保存在所选库的 Markdown 文件中。移动程序不会带走笔记、偏好或本机历史。
 
@@ -292,13 +294,13 @@ flowchart TB
 **从源码启动**　准备 Node.js 24、npm 和 Git。首次启动或打包需要获取对应版本的 Electron 运行时。
 
 ```sh
-git clone https://github.com/flyingpig0812/DotTask.git
-cd DotTask
+git clone https://github.com/flyingpig0812/DotMorn-One.git
+cd DotMorn-One
 npm run bootstrap
 npm run dev
 ```
 
-要自己生成单文件程序，在仓库根目录运行 `npm run portable`。首次构建的输出为 `apps/desktop/release/DotTask-<版本>-portable/DotTask.exe`。重复构建会保留旧程序，以终端打印的新路径为准。
+要自己生成单文件程序，在仓库根目录运行 `npm run portable`。首次构建的输出为 `apps/desktop/release/DotMorn-One-<版本>-portable/DotMorn One.exe`。重复构建会保留旧程序，以终端打印的新路径为准。
 
 在仓库根目录完成 `npm run bootstrap` 后运行以下命令。
 
@@ -315,19 +317,19 @@ npm run dev
 ## 参与贡献
 
 <p>
-  <a href="https://github.com/flyingpig0812/DotTask/stargazers"><img alt="GitHub stars" src="https://img.shields.io/github/stars/flyingpig0812/DotTask?style=flat"></a>
-  <a href="https://github.com/flyingpig0812/DotTask/issues"><img alt="Open issues" src="https://img.shields.io/github/issues/flyingpig0812/DotTask"></a>
-  <a href="https://github.com/flyingpig0812/DotTask/commits/main/"><img alt="Last commit" src="https://img.shields.io/github/last-commit/flyingpig0812/DotTask"></a>
+  <a href="https://github.com/flyingpig0812/DotMorn-One/stargazers"><img alt="GitHub stars" src="https://img.shields.io/github/stars/flyingpig0812/DotMorn-One?style=flat"></a>
+  <a href="https://github.com/flyingpig0812/DotMorn-One/issues"><img alt="Open issues" src="https://img.shields.io/github/issues/flyingpig0812/DotMorn-One"></a>
+  <a href="https://github.com/flyingpig0812/DotMorn-One/commits/main/"><img alt="Last commit" src="https://img.shields.io/github/last-commit/flyingpig0812/DotMorn-One"></a>
 </p>
 
-欢迎[反馈缺陷](https://github.com/flyingpig0812/DotTask/issues/new?template=bug_report.md)、[提出功能建议](https://github.com/flyingpig0812/DotTask/issues/new?template=feature_request.md)或[参与代码评审](https://github.com/flyingpig0812/DotTask/pulls)。请附上系统版本、复现步骤和脱敏样例。提交改动前请阅读[贡献指南](CONTRIBUTING.md)。
+欢迎[反馈缺陷](https://github.com/flyingpig0812/DotMorn-One/issues/new?template=bug_report.md)、[提出功能建议](https://github.com/flyingpig0812/DotMorn-One/issues/new?template=feature_request.md)或[参与代码评审](https://github.com/flyingpig0812/DotMorn-One/pulls)。请附上系统版本、复现步骤和脱敏样例。提交改动前请阅读[贡献指南](CONTRIBUTING.md)。
 
 安全问题请按[安全反馈规范](SECURITY.md)私下报告。请勿在公开讨论中上传真实笔记、账号凭据或完整配置。
 
-也欢迎改进文档、分享使用示例或提交 Pull Request。如果 DotTask 对你有帮助，欢迎在 GitHub 上为项目点亮一颗 Star。
+也欢迎改进文档、分享使用示例或提交 Pull Request。如果 DotMorn One 对你有帮助，欢迎在 GitHub 上为项目点亮一颗 Star。
 
 ## 致谢与许可
 
 感谢 [Electron](https://www.electronjs.org/)、[React](https://react.dev/)、[CodeMirror](https://codemirror.net/)、[remark](https://remark.js.org/)、[Lucide](https://lucide.dev/) 和 [Playwright](https://playwright.dev/) 等开源项目。
 
-DotTask 采用 [MIT 许可证](LICENSE)。分发软件副本或实质性部分时，请保留原版权声明和许可声明。其他组件的许可与来源见[第三方声明](THIRD_PARTY_NOTICES.md)。
+DotMorn One 采用 [MIT 许可证](LICENSE)。分发软件副本或实质性部分时，请保留原版权声明和许可声明。其他组件的许可与来源见[第三方声明](THIRD_PARTY_NOTICES.md)。

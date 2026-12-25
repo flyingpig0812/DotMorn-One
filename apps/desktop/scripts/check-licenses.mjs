@@ -4,7 +4,7 @@ import {createHash} from 'node:crypto';
 
 const inventory = JSON.parse(execFileSync(process.execPath,['scripts/release-inventory.mjs'],{encoding:'utf8'}));
 const load = async path => (await readFile(path,'utf8')).replaceAll('\r\n','\n');
-const entries = ['DotTask '+inventory.version+'\nWindows x64 dependency inventory including optional packages. See also LICENSE, LICENSES.chromium.html and resources/app/dist/desktop/Node-LICENSE.txt.'];
+const entries = ['DotMorn One '+inventory.version+'\nWindows x64 dependency inventory including optional packages. See also LICENSE, LICENSES.chromium.html and resources/app/dist/desktop/Node-LICENSE.txt.'];
 for (const item of inventory.dependencies) {
   if (!item.installed || item.role.includes('开发')) continue;
   const {name,version,license,source,override} = item;

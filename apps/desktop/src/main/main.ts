@@ -75,18 +75,18 @@ import type { GitAction, GitConflictResolution } from '../shared/workbench.ts';
 import { type BatchNotePropertyChange, type BrokenLinkFix, type Note, type NotePropertyChange, type TaskChange, type TaskDeadlineFilter, type TaskDraft, type TaskEdit, type TaskImportEntry, type TaskInboxEdit, type TaskInboxMove, type TaskInboxMutation, type TaskQuickAddSettings, type TaskQuickAddState } from '../shared/contracts.ts';
 import { isTheme, themeColors, type Theme } from '../shared/theme.ts';
 
-app.setName('DotTask');
+app.setName('DotMorn One');
 // Electron 默认按产品名定位配置。沿用存在的旧目录，不复制、不合并，也不覆盖测试指定的独立配置。
-const legacyProfile = path.join(app.getPath('appData'), 'MyNode');
-if (!app.commandLine.hasSwitch('user-data-dir') && existsSync(legacyProfile)) {
+const legacyProfile = ['MyNode', 'DotTask'].map(name => path.join(app.getPath('appData'), name)).find(existsSync);
+if (!app.commandLine.hasSwitch('user-data-dir') && legacyProfile) {
   app.setPath('userData', legacyProfile);
   app.setPath('sessionData', legacyProfile);
 }
 import {DesktopTray} from './tray.ts';
 let tray:DesktopTray|undefined;
 // Keep the PNG for the tray, which builds its own scale representations.
-const trayIcon = path.join(__dirname, 'dottask.png');
-const icoPath = path.join(__dirname, 'dottask.ico');
+const trayIcon = path.join(__dirname, 'dotmorn-one.png');
+const icoPath = path.join(__dirname, 'dotmorn-one.ico');
 const windowIcon = process.platform === 'win32' && existsSync(icoPath) ? icoPath : trayIcon;
 
 function configureTaskbar(win: BrowserWindow) {
@@ -99,7 +99,7 @@ function configureTaskbar(win: BrowserWindow) {
       appIconPath: executable,
       appIconIndex: 0,
       relaunchCommand: '"' + executable + '"',
-      relaunchDisplayName: 'DotTask',
+      relaunchDisplayName: 'DotMorn One',
     });
   }
   let lastDisplay = '';
@@ -307,7 +307,7 @@ async function openVault(root: string) {
   applyRules(app.getPath('userData'),next,prefs);
   next.chooseInbox=async paths=>{
     const {response}=await dialog.showMessageBox(window!,{
-      type:'question',title:'选择任务收件箱',message:'检测到两个托管收件箱',
+      type:'question',title:'选择任务收件箱',message:'检测到多个托管收件箱',
       detail:'本次打开笔记库期间，新建和导入任务写到哪里？已有任务仍在各自原文件中编辑。',
       buttons:[...paths,'取消'],cancelId:paths.length,defaultId:paths.length,noLink:true,
     });
@@ -1052,7 +1052,7 @@ function registerHandlers() {
   handle('network:test',testNetwork);
   handle('about:check',(url:string)=>usingRoute(networkSettings(),send=>checkRelease(url,app.getVersion(),send)));
   handle('about:verify',async(digest:string)=>{
-    const chosen=await dialog.showOpenDialog(window!,{title:'选择需要校验的安装包或 ZIP',properties:['openFile'],filters:[{name:'DotTask',extensions:['exe','zip']}]});
+    const chosen=await dialog.showOpenDialog(window!,{title:'选择需要校验的安装包或 ZIP',properties:['openFile'],filters:[{name:'DotMorn One',extensions:['exe','zip']}]});
     return chosen.canceled?null:verifyArtifact(chosen.filePaths[0],digest);
   });
   handle('work:pasteText',async()=>{
@@ -1127,7 +1127,7 @@ if (!app.requestSingleInstanceLock()) {
     applyQuickAddShortcut();
     await prepareMcp(app.getPath('userData')).catch(()=>console.warn('MCP 组件更新失败，请关闭客户端后在设置中测试服务。'));
     const kind=await packageKind(app.isPackaged,process.execPath,programPath());
-    const networkSession=electronSession.fromPartition('dottask-network');
+    const networkSession=electronSession.fromPartition('dotmorn-one-network');
     const resolve=async(url:string)=>networkSession.resolveProxy(url);
     try{
       configureNetwork(await readConfig(networkFile(),defaults),resolve);
@@ -1140,7 +1140,7 @@ if (!app.requestSingleInstanceLock()) {
       window.webContents.send('updates:status',state);
       if(tray)tray.updateVersion=['ready','deferred'].includes(state.stage)?state.release?.version:undefined;
       if(state.stage==='ready'&&(!window.isVisible()||window.isMinimized())&&UpdateNotification.isSupported()){
-        const notice=new UpdateNotification({title:'DotTask 更新已就绪',body:'打开应用确认是否安装 v'+state.release?.version});
+        const notice=new UpdateNotification({title:'DotMorn One 更新已就绪',body:'打开应用确认是否安装 v'+state.release?.version});
         notice.on('click',()=>tray?.restore());notice.show();
       }
     });
@@ -1254,7 +1254,7 @@ if (!app.requestSingleInstanceLock()) {
     await window.loadFile(path.join(__dirname, '..', 'index.html'));
     updates.start();
   }).catch((error) => {
-    dialog.showErrorBox('DotTask 无法启动', String(error));
+    dialog.showErrorBox('DotMorn One 无法启动', String(error));
     app.exit(1);
   });
   app.on('window-all-closed', () => app.quit());

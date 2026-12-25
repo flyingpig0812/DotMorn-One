@@ -33,7 +33,7 @@ export function assertFresh(actual:RemoteEntry|undefined,expected?:RemoteEntry){
 }
 // 只在专用的随机探测对象上验证条件请求，不触碰同名的既有对象。
 export async function probe(client:Remote){
-  const name='DotTask-check-'+randomUUID()+'.tmp',body=Buffer.from('DotTask');
+  const name='DotMorn-One-check-'+randomUUID()+'.tmp',body=Buffer.from('DotMorn One');
   let tag=await client.write(name,body,body.length);
   const mustReject=async(op:()=>Promise<unknown>)=>{
     try{await op()}catch(e){if(e instanceof SyncProblem&&e.message===remoteIssue(412).message)return;throw e}

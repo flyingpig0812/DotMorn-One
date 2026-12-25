@@ -3,13 +3,17 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { randomUUID } from 'node:crypto';
 import { app, safeStorage, shell } from 'electron';
-import { binary, manage, locations } from './clients.ts';
+import { binary, legacyBinary, manage, locations } from './clients.ts';
 import { clients, type Request, type State, type Log } from '../shared/mcp.ts';
 import { directory, checked, policy, read, write, policyFile, exclusive, projects, hash } from './common.ts';
 
-const source = () => path.join(__dirname, 'DotTask.Mcp.exe');
+const source = () => path.join(__dirname, 'DotMornOne.Mcp.exe');
 async function install(profile: string) {
-  const dest = binary(profile);
+  await installAt(profile, binary(profile));
+  const legacy = legacyBinary(profile);
+  if ((await fs.lstat(legacy).catch(() => null))?.isFile()) await installAt(profile, legacy);
+}
+async function installAt(profile: string, dest: string) {
   const data = await fs.readFile(source());
   const digest = hash(data);
   if (
@@ -37,7 +41,7 @@ export async function prepareMcp(profile: string) {
 async function selfTest(profile: string) {
   const { Client } = await import('@modelcontextprotocol/sdk/client/index.js');
   const { StdioClientTransport } = await import('@modelcontextprotocol/sdk/client/stdio.js');
-  const test = new Client({ name: 'DotTask self-test', version: appManifest.version });
+  const test = new Client({ name: 'DotMorn One self-test', version: appManifest.version });
   const transport = new StdioClientTransport({ command: binary(profile), args: ['--stdio'], stderr: 'ignore' });
   try {
     await test.connect(transport, { timeout: 8000 });
@@ -83,7 +87,7 @@ export async function manager(req: Request, root: string): Promise<State> {
     for (const file of await fs.readdir(dir).catch(() => [] as string[])) {
       if (!/^session-\d+\.json$/.test(file)) continue;
       const info = await read<{ time: number; client: string } | null>(path.join(dir, file), null);
-      if (info && Date.now() - info.time < 20000 && info.client !== 'DotTask self-test')
+      if (info && Date.now() - info.time < 20000 && info.client !== 'DotMorn One self-test')
         state.sessions.push(info.client);
     }
     state.logs = await read<Log[]>(path.join(dir, 'audit.json'), []);

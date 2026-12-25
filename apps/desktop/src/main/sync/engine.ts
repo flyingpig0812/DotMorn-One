@@ -185,7 +185,7 @@ export class SyncRun{
       await this.requireLocal(name,old);
       const dest=await this.directory(name);
       if(old)await this.host.history.capture('同步前 · 本地版本',[name]);
-      const temp=path.join(path.dirname(dest),'.dottask-'+randomUUID()+'.tmp');
+      const temp=path.join(path.dirname(dest),'.dotmorn-one-'+randomUUID()+'.tmp');
       try{
         if(source&&expected){
           await fs.copyFile(source,temp,fs.constants.COPYFILE_EXCL);

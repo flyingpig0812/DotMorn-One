@@ -1,8 +1,8 @@
 <p align="center">
-  <img src="apps/desktop/public/dottask.svg" width="88" height="88" alt="DotTask">
+  <img src="apps/desktop/public/dotmorn-one.svg" width="88" height="88" alt="DotMorn One">
 </p>
 
-<h1 align="center">DotTask</h1>
+<h1 align="center">DotMorn One</h1>
 
 <p align="center">
   <strong>Connect ideas. Take action.</strong><br>
@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/flyingpig0812/DotTask/releases/latest"><img alt="Release" src="https://img.shields.io/github/v/release/flyingpig0812/DotTask"></a>
+  <a href="https://github.com/flyingpig0812/DotMorn-One/releases/latest"><img alt="Release" src="https://img.shields.io/github/v/release/flyingpig0812/DotMorn-One"></a>
   <a href="#quick-start"><img alt="Windows x64" src="https://img.shields.io/badge/platform-Windows%20x64-2563a5"></a>
   <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-12816a"></a>
 </p>
@@ -20,9 +20,9 @@
   <a href="#quick-start">Quick start</a> · <a href="#features">Features</a> · <a href="#mcp-and-ai-clients">MCP and AI clients</a> · <a href="#sync">Sync</a> · <a href="#software-updates">Software updates</a> · <a href="#architecture">Architecture</a> · <a href="#local-build">Local build</a> · <a href="#contributing">Contributing</a>
 </p>
 
-Write `- [ ] Check pagination` next to a query in a note and save it. The task appears in your task list. Check it off there and DotTask updates the original Markdown file. Click the source to jump back to the line that explains why the task matters.
+Write `- [ ] Check pagination` next to a query in a note and save it. The task appears in your task list. Check it off there and DotMorn One updates the original Markdown file. Click the source to jump back to the line that explains why the task matters.
 
-DotTask brings notes, tasks and a knowledge graph into one workspace. Connect sources with wiki links, schedule work on a board or calendar, and give AI clients such as Codex access to selected notes and tasks.
+DotMorn One brings notes, tasks and a knowledge graph into one workspace. Connect sources with wiki links, schedule work on a board or calendar, and give AI clients such as Codex access to selected notes and tasks.
 
 ![Lavender theme with weekly publication notes, a file tree, table, checklist and outline](docs/assets/screenshots/overview-lavender.png)
 
@@ -35,13 +35,15 @@ DotTask brings notes, tasks and a knowledge graph into one workspace. Connect so
 
 ## Quick start
 
-DotTask supports **Windows x64**. See the [v0.12.3 release notes](docs/releases/v0.12.3.md) or the [full changelog](CHANGELOG.md) (both in Chinese).
+DotMorn One supports **Windows x64**. See the [v0.13.0 release notes](docs/releases/v0.13.0.md) or the [full changelog](CHANGELOG.md) (both in Chinese).
 
-[Check GitHub Releases](https://github.com/flyingpig0812/DotTask/releases) · [Changelog](CHANGELOG.md)
+DotMorn One was previously called DotTask. Downloads through v0.12.3 keep their original names. Quit the old app from the tray before upgrading, keep the original installation folder and reopen your vault. Existing settings and task inboxes can stay in place.
+
+[Check GitHub Releases](https://github.com/flyingpig0812/DotMorn-One/releases) · [Changelog](CHANGELOG.md)
 
 - **Installer (recommended)** — Download the Windows x64 file ending in `-Setup.exe`. Choose an empty writable directory. Exit the app before upgrading in place or uninstalling.
-- **Standalone build** — Run `DotTask-<version>-win-x64.exe` directly.
-- **Directory build** — Extract the complete folder and run `DotTask.exe` alongside its resources.
+- **Standalone build** — Run `DotMorn-One-<version>-win-x64.exe` directly.
+- **Directory build** — Extract the complete folder and run `DotMorn One.exe` alongside its resources.
 - **Source** — See [Local build](#local-build).
 
 Windows builds are unsigned. Check the SHA256SUMS.txt included in the release. Exit the previous version from the tray before upgrading.
@@ -87,7 +89,7 @@ Combine bold and italic on the same selection with Ctrl+B and Ctrl+I. Press Ctrl
 
 ### More screenshots
 
-These Windows screenshots show a fictional editorial team. The built-in sample vault contains two different notes, **欢迎使用 DotTask** and **接口排查**.
+These Windows screenshots show a fictional editorial team. The built-in sample vault contains two different notes, **欢迎使用 DotMorn One** and **接口排查**.
 
 <details>
 <summary>Editor · dark theme, split preview and SQL blocks</summary>
@@ -133,7 +135,7 @@ These Windows screenshots show a fictional editorial team. The built-in sample v
 | `Ctrl + Alt + G` | Go to a line |
 | `Ctrl + ,` | Open settings |
 
-In a new vault, standalone tasks go into `DotTask 任务/收件箱.md`. Tasks written in notes stay in their original files. Canvas and database views live alongside your notes.
+In a new vault, standalone tasks go into `DotMorn One 任务/收件箱.md`. Tasks written in notes stay in their original files. Canvas and database views live alongside your notes.
 
 ```text
 My notes/
@@ -141,7 +143,7 @@ My notes/
 │   └── 2026-12-23.md
 ├── Engineering/
 │   └── 接口排查.md
-├── DotTask 任务/
+├── DotMorn One 任务/
 │   └── 收件箱.md
 ├── Assets/
 │   └── figure.png
@@ -153,15 +155,15 @@ My notes/
 
 ## Large libraries
 
-Browse files while indexing continues. Open the status bar progress indicator to pause, resume, cancel or inspect skipped files. Search and task results can be incomplete during indexing. DotTask automatically creates a local SQLite full-text index containing a copy of note text. No SQL setup is required. You can disable persistent indexing in Settings. Close a library from the lower-left menu to stop background jobs. Removing a recent entry preserves the files. See [index privacy](docs/architecture/sqlite-index.md).
+Browse files while indexing continues. Open the status bar progress indicator to pause, resume, cancel or inspect skipped files. Search and task results can be incomplete during indexing. DotMorn One automatically creates a local SQLite full-text index containing a copy of note text. No SQL setup is required. You can disable persistent indexing in Settings. Close a library from the lower-left menu to stop background jobs. Removing a recent entry preserves the files. See [index privacy](docs/architecture/sqlite-index.md).
 
 ## MCP and AI clients
 
-Open **设置 → MCP 与 AI 工具** to configure Codex, Claude Code, Cursor, VS Code, Claude Desktop or Gemini CLI. DotTask provides 30 tools. Permissions determine which operations are available.
+Open **设置 → MCP 与 AI 工具** to configure Codex, Claude Code, Cursor, VS Code, Claude Desktop or Gemini CLI. DotMorn One provides 30 tools. Permissions determine which operations are available.
 
 1. Enable the service on a sample vault. Start in **read-only mode**. Under 访问权限, enter allowed folders relative to the vault. An empty allowlist covers the entire vault. Exclusions take precedence.
 2. Select 应用 MCP 设置 and test the service. Under 客户端, detect clients, review the proposed configuration and confirm. Reload the client and review any trust prompt.
-3. Ask “Use dottask to list tasks due today by project and include their source notes.” Check 调用记录 to verify the calls.
+3. Ask “Use dotmorn-one to list tasks due today by project and include their source notes.” Check 调用记录 to verify the calls.
 4. Grant write permissions only when needed. With note creation enabled, try “Create an interview summary in the weekly folder from the interview outline. Leave the original intact.”
 
 > MCP is off by default. All connected clients share the same permissions. Clients may send retrieved content to a model provider. They can start the independent service even after the desktop app exits. To revoke access, turn off 启用服务 and apply the change.
@@ -198,7 +200,7 @@ Use 切换主题 to switch immediately between Light, Dark, Lavender and the sys
 
 At startup, the installed app checks its Start menu, desktop and reminder shortcuts for outdated icons. The main window and detached notes refresh their taskbar icons when moved between monitors with different display scales.
 
-**Closing the main window with × or Alt+F4 hides it by default.** Double-click the tray icon to resume work. To exit the desktop app, right-click and select 退出 DotTask.
+**Closing the main window with × or Alt+F4 hides it by default.** Double-click the tray icon to resume work. To exit the desktop app, right-click and select 退出 DotMorn One.
 
 | Action | Result |
 | --- | --- |
@@ -229,7 +231,7 @@ Storage is local by default. Choose one method per vault in **设置 → 数据�
 | S3-compatible storage | Use a bucket and a dedicated prefix on MinIO or a compatible service |
 | Git | Use the local Git executable to manage changes, commits and history in a separate vault repository |
 
-> **Back up your vault before the first sync.** Test your provider and transfer scope in a disposable vault. Review conflicts and deletions. DotTask supports autosave, local drafts, pre-write history and trash. Automatic full backups are off by default. Choose a backup location outside the vault in **设置 → 本地历史与备份**.
+> **Back up your vault before the first sync.** Test your provider and transfer scope in a disposable vault. Review conflicts and deletions. DotMorn One supports autosave, local drafts, pre-write history and trash. Automatic full backups are off by default. Choose a backup location outside the vault in **设置 → 本地历史与备份**.
 
 [Setup and conflicts](docs/sync-guide.md) · [Sync architecture](docs/sync-architecture.md)
 
@@ -248,7 +250,7 @@ Both modes ask before installation once the download has been verified. Choose *
 
 ## FAQ
 
-**Is DotTask free?** The MIT-licensed desktop app works offline without an account. Third-party sync and AI providers may require an account or charge fees.
+**Is DotMorn One free?** The MIT-licensed desktop app works offline without an account. Third-party sync and AI providers may require an account or charge fees.
 
 **Where is my data?** Tasks from notes stay in their original Markdown files. Standalone tasks also live in the vault. Moving the executable does not move your vault, preferences or local history.
 
@@ -292,13 +294,13 @@ The search index speeds up queries. Markdown files hold the original notes. An A
 **To run from source**, install Node.js 24, npm and Git. The first launch or package build needs access to the matching Electron runtime.
 
 ```sh
-git clone https://github.com/flyingpig0812/DotTask.git
-cd DotTask
+git clone https://github.com/flyingpig0812/DotMorn-One.git
+cd DotMorn-One
 npm run bootstrap
 npm run dev
 ```
 
-Run `npm run portable` at the repository root to build a standalone executable. The first build writes to `apps/desktop/release/DotTask-<version>-portable/DotTask.exe`. Later builds preserve existing output and print the new path.
+Run `npm run portable` at the repository root to build a standalone executable. The first build writes to `apps/desktop/release/DotMorn-One-<version>-portable/DotMorn One.exe`. Later builds preserve existing output and print the new path.
 
 After `npm run bootstrap`, run these commands from the repository root.
 
@@ -315,19 +317,19 @@ After `npm run bootstrap`, run these commands from the repository root.
 ## Contributing
 
 <p>
-  <a href="https://github.com/flyingpig0812/DotTask/stargazers"><img alt="GitHub stars" src="https://img.shields.io/github/stars/flyingpig0812/DotTask?style=flat"></a>
-  <a href="https://github.com/flyingpig0812/DotTask/issues"><img alt="Open issues" src="https://img.shields.io/github/issues/flyingpig0812/DotTask"></a>
-  <a href="https://github.com/flyingpig0812/DotTask/commits/main/"><img alt="Last commit" src="https://img.shields.io/github/last-commit/flyingpig0812/DotTask"></a>
+  <a href="https://github.com/flyingpig0812/DotMorn-One/stargazers"><img alt="GitHub stars" src="https://img.shields.io/github/stars/flyingpig0812/DotMorn-One?style=flat"></a>
+  <a href="https://github.com/flyingpig0812/DotMorn-One/issues"><img alt="Open issues" src="https://img.shields.io/github/issues/flyingpig0812/DotMorn-One"></a>
+  <a href="https://github.com/flyingpig0812/DotMorn-One/commits/main/"><img alt="Last commit" src="https://img.shields.io/github/last-commit/flyingpig0812/DotMorn-One"></a>
 </p>
 
-[Report a bug](https://github.com/flyingpig0812/DotTask/issues/new?template=bug_report.md), [suggest a feature](https://github.com/flyingpig0812/DotTask/issues/new?template=feature_request.md) or [review pull requests](https://github.com/flyingpig0812/DotTask/pulls). Include your OS version, steps to reproduce and a sanitized example. Read the [contribution guide](CONTRIBUTING.md) before submitting changes.
+[Report a bug](https://github.com/flyingpig0812/DotMorn-One/issues/new?template=bug_report.md), [suggest a feature](https://github.com/flyingpig0812/DotMorn-One/issues/new?template=feature_request.md) or [review pull requests](https://github.com/flyingpig0812/DotMorn-One/pulls). Include your OS version, steps to reproduce and a sanitized example. Read the [contribution guide](CONTRIBUTING.md) before submitting changes.
 
 Please follow the [security policy](SECURITY.md) to report vulnerabilities privately. Keep real notes, credentials and complete configuration files out of public discussions.
 
-Documentation improvements, examples and pull requests are welcome. If DotTask helps you, consider starring the project on GitHub.
+Documentation improvements, examples and pull requests are welcome. If DotMorn One helps you, consider starring the project on GitHub.
 
 ## Credits and license
 
 Thanks to [Electron](https://www.electronjs.org/), [React](https://react.dev/), [CodeMirror](https://codemirror.net/), [remark](https://remark.js.org/), [Lucide](https://lucide.dev/), [Playwright](https://playwright.dev/) and the wider open source community.
 
-DotTask is available under the [MIT license](LICENSE). Include the copyright and permission notices in copies or substantial portions of the software. See [third-party notices](THIRD_PARTY_NOTICES.md) for dependency licenses and sources.
+DotMorn One is available under the [MIT license](LICENSE). Include the copyright and permission notices in copies or substantial portions of the software. See [third-party notices](THIRD_PARTY_NOTICES.md) for dependency licenses and sources.

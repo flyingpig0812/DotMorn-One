@@ -8,7 +8,7 @@ $version = (Get-Content apps/desktop/package.json -Raw | ConvertFrom-Json).versi
 if ($version -notmatch '^\d+\.\d+\.\d+$' -or ($Tag -and $Tag -cne "v$version")) {
   throw "Unexpected tag $Tag for version $version"
 }
-$prefix = "DotTask-$version-win-x64"
+$prefix = "DotMorn-One-$version-win-x64"
 $out = (New-Item -ItemType Directory -Path "output/assets-$([guid]::NewGuid())" ).FullName
 $release = 'apps/desktop/release'
 # 仅收集本次生成的目录，排除本机已有版本和 NSIS 中间文件。
@@ -18,10 +18,10 @@ npm run $target
 if ($LASTEXITCODE) { throw 'Packaging failed' }
 $created = Get-ChildItem $release -Directory | Where-Object { $_.FullName -notin $before }
 if ($Format -in 'portable','all') {
-  $portable = @($created | Where-Object Name -Like "DotTask-$version-*-portable")
-  if (!$portable.Count) { $portable = @($created | Where-Object Name -eq "DotTask-$version-portable") }
+  $portable = @($created | Where-Object Name -Like "DotMorn-One-$version-*-portable")
+  if (!$portable.Count) { $portable = @($created | Where-Object Name -eq "DotMorn-One-$version-portable") }
   if ($portable.Count -ne 1) { throw 'Expected one portable directory' }
-  $exe = Get-Item "$($portable[0].FullName)/DotTask.exe"
+  $exe = Get-Item "$($portable[0].FullName)/DotMorn One.exe"
   if ($exe.VersionInfo.ProductVersion -ne $version -or $exe.Length -lt 1MB) { throw 'Invalid portable executable' }
   Copy-Item $exe.FullName "$out/$prefix.exe"
 }
@@ -51,7 +51,7 @@ if ($Format -in 'all','zip') {
   [IO.Compression.ZipFile]::CreateFromDirectory($app[0].FullName, "$out/$prefix.zip")
   $zip = [IO.Compression.ZipFile]::OpenRead("$out/$prefix.zip")
   try {
-    foreach ($entry in 'DotTask.exe','resources/app/dist/desktop/main.cjs','resources/app/dist/index.html','THIRD-PARTY-NOTICES.txt') {
+    foreach ($entry in 'DotMorn One.exe','resources/app/dist/desktop/main.cjs','resources/app/dist/index.html','THIRD-PARTY-NOTICES.txt') {
       if (!$zip.GetEntry($entry).Length) { throw "Missing $entry" }
     }
   } finally { $zip.Dispose() }

@@ -85,7 +85,7 @@ export async function share(owner: BrowserWindow, v: Vault, r: TransferRequest):
   }
   const parent = format === 'import' ? v.root : await choose('选择独立的输出目录，将创建新文件夹');
   if (!parent) return cancel;
-  const staged = (await fs.readdir(parent)).filter((x) => x.startsWith('.partial-DotTask-'));
+  const staged = (await fs.readdir(parent)).filter((x) => x.startsWith('.partial-DotMorn-One-') || x.startsWith('.partial-DotTask-'));
   const result = await deliver(active, include, parent, format === 'pdf' ? await print(active) : undefined);
   if (staged.length)
     result.message = '目标有 ' + staged.length + ' 个未完成目录，本次使用新目录。 ' + (result.message || '');

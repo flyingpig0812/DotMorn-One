@@ -16,7 +16,7 @@ await build({
   external: ['electron'],
 });
 await writeFile('dist/desktop/update.ps1','\ufeff'+await readFile('scripts/windows/update.ps1','utf8'));
-const logo = await readFile('public/dottask.svg');
+const logo = await readFile('public/dotmorn-one.svg');
 const art = new Resvg(logo);
 if (process.platform === 'win32') {
   const ico = new Data.IconFile();
@@ -24,8 +24,8 @@ if (process.platform === 'win32') {
     const png = new Resvg(logo, {fitTo:{mode:'width',value:size}}).render().asPng();
     return {data: Data.RawIconItem.from(png, size, size, 32)};
   });
-  await writeFile('dist/desktop/dottask.ico', Buffer.from(ico.generate()));
+  await writeFile('dist/desktop/dotmorn-one.ico', Buffer.from(ico.generate()));
 }
-await writeFile('dist/desktop/dottask.png', art.render().asPng());
+await writeFile('dist/desktop/dotmorn-one.png', art.render().asPng());
 
 if(process.platform==='win32')await (await import('./windows/mcp.mjs')).buildMcp();

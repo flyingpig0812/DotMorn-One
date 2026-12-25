@@ -53,7 +53,7 @@ export default function SyncSettings({sync,git,refreshGit,startPage,form,edit,ap
   const exportLog=()=>{
     const link=document.createElement('a');
     link.href=URL.createObjectURL(new Blob([JSON.stringify(records,null,2)],{type:'application/json'}));
-    link.download='DotTask-sync-log.json';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),2000);
+    link.download='DotMorn-One-sync-log.json';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),2000);
   };
   const showPlan=plan&&!dirty&&page!=='记录'&&!gitMode;
   const saved=c.provider!==s.config.provider?'请输入':s.saved==='encrypted'?'系统加密保存':s.saved==='session'?'仅本次会话有效':s.saved==='locked'?'需要重新输入':'尚未保存';
@@ -68,7 +68,7 @@ export default function SyncSettings({sync,git,refreshGit,startPage,form,edit,ap
       say('');browse(undefined);expand(false);select('同步');toggle(false);
     }}>{modes.map(id=><option key={id} value={id}>{providers[id]}</option>)}</select></label>
     {c.provider==='local'&&<p className="sync-note">文件仅保存在所选目录。不会连接远端，也不会自动提交文件。</p>}
-    {c.provider==='external'&&<p className="sync-note">由外部客户端同步。请用 OneDrive、坚果云等客户端管理当前笔记库所在文件夹。DotTask 检测本地变化并保护未保存的编辑，远端进度请在客户端查看。</p>}
+    {c.provider==='external'&&<p className="sync-note">由外部客户端同步。请用 OneDrive、坚果云等客户端管理当前笔记库所在文件夹。DotMorn One 检测本地变化并保护未保存的编辑，远端进度请在客户端查看。</p>}
     {dirty&&<div className="sync-buttons"><button className="button primary" disabled={s.busy} onClick={async()=>{
       if(await apply()){say('');preview(undefined);browse(undefined);select('同步');await reload()}
     }}>应用同步设置</button><button className="button" disabled={s.busy} onClick={()=>{edit(undefined);say('');browse(undefined)}}>撤销更改</button></div>}
@@ -114,7 +114,7 @@ export default function SyncSettings({sync,git,refreshGit,startPage,form,edit,ap
             <label>访问标识<input type="password" autoComplete="new-password" placeholder={saved} value={keys.access} onChange={e=>key('access',e.target.value)}/></label>
           </>}
           <label>{web?'应用密码':'访问密钥'}<input type="password" autoComplete="new-password" placeholder={saved} value={keys.password} onChange={e=>key('password',e.target.value)}/></label>
-          {field('prefix',web?'远端目录':'对象前缀','DotTask')}
+          {field('prefix',web?'远端目录':'对象前缀','DotMorn-One')}
           <small>使用专用子目录。连接测试会临时创建、读写和移除一个随机测试文件。凭据可用时由系统加密，否则仅在本次会话保留。</small>
           <div className="sync-buttons">
             <button className="button" disabled={s.busy} onClick={()=>void run('test',{config:c,keys})}>测试连接</button>

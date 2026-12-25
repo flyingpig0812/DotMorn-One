@@ -11,7 +11,7 @@ try {
   const version = await f.app().evaluate(({ app }) => app.getVersion());
   assert.equal(version, expected);
   await settings
-    .getByText('DotTask ' + version, { exact: false })
+    .getByText('DotMorn One ' + version, { exact: false })
     .first()
     .waitFor();
   await settings.getByText('第三方组件许可',{exact:true}).click();

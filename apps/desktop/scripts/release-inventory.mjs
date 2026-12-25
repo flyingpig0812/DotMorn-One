@@ -18,4 +18,4 @@ for(const [location,item] of Object.entries(packages)){
     override:overrides[name+'@'+item.version],
     source:source?location+'/'+source:null,registry:'https://www.npmjs.com/package/'+name+'/v/'+item.version});
 }
-console.log(JSON.stringify({product:'DotTask',version:root.version,licenses,dependencies},null,2));
+console.log(JSON.stringify({product:'DotMorn One',version:root.version,licenses,dependencies},null,2));

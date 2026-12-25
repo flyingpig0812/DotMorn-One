@@ -1,4 +1,4 @@
-# 参与 DotTask
+# 参与 DotMorn One
 
 请先阅读[工程结构](docs/architecture.md)。每个改动围绕一个可复现的问题或一个独立功能，注明影响的平台和验证范围。
 

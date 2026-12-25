@@ -29,7 +29,7 @@ jobs:
           node-version: 24
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          name: DotTask-win-x64
+          name: DotMorn-One-win-x64
           path: assets
       - name: Verify assets and prepare notes
         env:
@@ -41,16 +41,17 @@ jobs:
           cd ..
           awk -v version="${TAG#v}" '/^## / { if (found) exit; found=($2==version); next } found' CHANGELOG.md > notes.md
           grep -q '[^[:space:]]' notes.md
-          printf '\nWindows x64 未签名。推荐安装 Setup.exe，单文件 EXE 可直接运行，ZIP 请完整解压后运行 DotTask.exe。\n' >> notes.md
+          printf '\nWindows x64 未签名。推荐安装 Setup.exe，单文件 EXE 可直接运行，ZIP 请完整解压后运行 DotMorn One.exe。\n' >> notes.md
       - name: Sign Windows update manifest and verify matching client key
         if: github.event_name == 'push'
         env:
           DOTTASK_UPDATE_PUBLIC_KEY: ${{ vars.DOTTASK_UPDATE_PUBLIC_KEY }}
           DOTTASK_UPDATE_PRIVATE_KEY: ${{ secrets.DOTTASK_UPDATE_PRIVATE_KEY }}
         run: |
+          python3 tools/windows/legacy-update.py assets "${GITHUB_REF_NAME#v}"
           node apps/desktop/scripts/generate-update-manifest.mjs assets "${GITHUB_REF_NAME#v}" notes.md
           cd assets
-          sha256sum latest.json latest.json.sig >> SHA256SUMS.txt
+          sha256sum DotTask-* latest.json latest.json.sig dotmorn-one.json dotmorn-one.json.sig >> SHA256SUMS.txt
           sha256sum --check SHA256SUMS.txt
       - name: Create unpublished release
         if: github.event_name == 'push'
@@ -58,7 +59,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release create "$GITHUB_REF_NAME" --draft --verify-tag \
-            --title "DotTask $GITHUB_REF_NAME" --notes-file notes.md assets/*
+            --title "DotMorn One $GITHUB_REF_NAME" --notes-file notes.md assets/*
       - name: Stage checked replacement assets without overwriting originals
         if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
         env:

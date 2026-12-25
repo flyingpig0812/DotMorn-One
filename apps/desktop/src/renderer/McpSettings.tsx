@@ -235,7 +235,7 @@ export default function McpSettings({
               <p>
                 {plan.action === 'restore'
                   ? '恢复上一次操作前的文件。原先不存在的文件会移除。'
-                  : '仅处理 dottask 节点，写入前在本机加密备份。'}{' '}
+                  : '仅处理 dotmorn-one 或已有的 dottask 节点，写入前在本机加密备份。'}{' '}
                 无法安全处理的项目会跳过。
               </p>
               {plan.rows.map((r) => (
@@ -314,7 +314,7 @@ export default function McpSettings({
                         onClick={() =>
                           act(async () => {
                             await navigator.clipboard.writeText(r.snippet);
-                            show('已复制 DotTask 配置片段');
+                            show('已复制 DotMorn One 配置片段');
                           })
                         }
                       >

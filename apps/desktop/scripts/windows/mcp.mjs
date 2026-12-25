@@ -5,8 +5,8 @@ import { tmpdir } from 'node:os';
 import { createRequire } from 'node:module';
 const { inject } = createRequire(import.meta.url)('postject');
 export async function buildMcp() {
-  const dir = await mkdtemp(path.join(tmpdir(), 'dottask-sea-'));
-  const exe = path.resolve('dist/desktop/DotTask.Mcp.exe');
+  const dir = await mkdtemp(path.join(tmpdir(), 'dotmorn-one-sea-'));
+  const exe = path.resolve('dist/desktop/DotMornOne.Mcp.exe');
   try {
     const main = path.resolve('dist/desktop/server.cjs'),
       output = path.join(dir, 'server.blob'),

@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os';
 import { _electron as electron } from 'playwright';
 import { chooseTheme } from './choose-theme.mjs';
 
-const temp = await mkdtemp(path.join(tmpdir(), 'DotTask-search-'));
+const temp = await mkdtemp(path.join(tmpdir(), 'DotMorn-One-search-'));
 const vault = path.join(temp, '示例笔记库');
 const output = process.argv[2];
 await mkdir(path.join(vault, '工作', 'OMS'), {recursive:true});

@@ -10,7 +10,7 @@ import {inboxMarker,legacyInboxPath,taskInboxPath} from '../src/shared/contracts
 import {loadSession,saveSession} from '../src/main/workspace-session.ts';
 
 async function setup(t:TestContext){
-  const temp=await fs.mkdtemp(path.join(tmpdir(),'DotTask-upgrade-'));
+  const temp=await fs.mkdtemp(path.join(tmpdir(),'DotMorn-One-upgrade-'));
   t.after(()=>fs.rm(temp,{force:true,recursive:true,maxRetries:4}));
   const root=await createLibrary(temp,'测试库');
   const profile=path.join(temp,'profile');
@@ -55,7 +55,7 @@ test('示例库只能新建，拒绝目录穿越、合并已有文件夹',async 
   await assert.rejects(createLibrary(temp,'../目录',true));
   await assert.rejects(createLibrary(temp,'测试库',true),/同名/);
   const example=await createLibrary(temp,'示例',true);
-  assert.deepEqual((await fs.readdir(example)).sort(),['欢迎使用 DotTask.md','接口排查.md'].sort());
+  assert.deepEqual((await fs.readdir(example)).sort(),['欢迎使用 DotMorn One.md','接口排查.md'].sort());
 });
 test('保留期限先预览，保留最后一份完整备份，重启后仍不会自动清理',async t=>{
   const {temp,vault,profile}=await setup(t);
@@ -73,4 +73,13 @@ test('保留期限先预览，保留最后一份完整备份，重启后仍不�
   assert.equal((await again.info()).retention,7);assert.equal((await again.info()).list.length,2);
   assert.equal((await again.action({kind:'retention',days:0})).info.expired.length,0);
   await assert.rejects(again.action({kind:'retention',days:-1}));
+});
+
+test('DotTask 任务继续写入原收件箱，不创建第二份',async t=>{
+  const {root,vault,write}=await setup(t);
+  const original='DotTask 任务/收件箱.md';
+  await write(original,inboxMarker+'\n- [ ] 原任务\n');
+  assert.ok((await vault.createInboxTask(root,draft)).ok);
+  assert.match((await vault.read(original))!.text,/原任务[\s\S]*追加一条/);
+  assert.ok(!(await vault.list()).some(n=>n.path===taskInboxPath));
 });

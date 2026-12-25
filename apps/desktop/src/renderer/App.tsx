@@ -1976,9 +1976,9 @@ export function App({ initialTheme }: { initialTheme: Theme }) {
             {(mode === '分栏' || mode === '阅读') && <div className="preview"><Suspense fallback={<p className="side-empty">正在加载预览…</p>}><Preview desktop={desktop} root={workspace?.root} note={draft.path} text={displayText} openNote={followLink} openWiki={followWiki} resolveWiki={resolveWiki} /></Suspense></div>}
           </div>}
         </> : <section className="welcome">
-          <div className="welcome-mark"><img src="./dottask.svg" alt="DotTask"/></div>
+          <div className="welcome-mark"><img src="./dotmorn-one.svg" alt="DotMorn One"/></div>
           <h1>{workspace ? '新标签页' : '打开你的笔记库'}</h1>
-          {!workspace && <p className="brand-line">DotTask · 连接知识，付诸行动。<small>笔记保存在你选择的本地文件夹。</small></p>}
+          {!workspace && <p className="brand-line">DotMorn One · 连接知识，付诸行动。<small>笔记保存在你选择的本地文件夹。</small></p>}
           <div className="welcome-actions">
             <button type="button" className="button primary" disabled={busy}
               onClick={() => workspace ? showCreate('new') : chooseVault()}>
@@ -1988,7 +1988,7 @@ export function App({ initialTheme }: { initialTheme: Theme }) {
             </button>
             {!workspace && !newLibrary && cloneURL===undefined && <>
               <button className="button" disabled={busy} onClick={()=>nameLibrary({name:'我的笔记',sample:false})}><FolderPlus size={16}/>创建笔记库</button>
-              <button className="button" disabled={busy} onClick={()=>nameLibrary({name:'DotTask 示例',sample:true})}><LibraryBig size={16}/>创建示例笔记库</button>
+              <button className="button" disabled={busy} onClick={()=>nameLibrary({name:'DotMorn One 示例',sample:true})}><LibraryBig size={16}/>创建示例笔记库</button>
               <button className="button" disabled={busy} aria-expanded={remoteStart} onClick={()=>selectRemote(!remoteStart)}><FolderOpen size={16}/>从远程打开</button>
               {remoteStart&&<>
                 <button className="button" disabled={busy} onClick={()=>chooseVault(undefined,undefined,undefined,true)}>选择本地目录并设置同步</button>

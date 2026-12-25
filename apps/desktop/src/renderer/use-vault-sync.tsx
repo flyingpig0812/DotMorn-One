@@ -95,7 +95,7 @@ export function SyncStatus({sync}:{sync:VaultSync}){
     <button className="sync-toggle" aria-label="同步状态" title={caption} aria-expanded={show} onClick={()=>toggle(!show)}><Icon size={14}/>{caption}</button>
     {show&&<section className="sync-actions" aria-label="同步操作">
       <strong>{providers[c.provider]}</strong>
-      <p>{external?'DotTask 只检测本地文件变化，传输进度请查看外部客户端。':s.progress||s.message||caption}</p>
+      <p>{external?'DotMorn One 只检测本地文件变化，传输进度请查看外部客户端。':s.progress||s.message||caption}</p>
       {!external&&<>
         {s.busy?<button onClick={()=>void request({kind:'stop'})}>停止同步</button>:
           <button disabled={c.paused} onClick={async()=>{toggle(false);const r=await request({kind:'preview'});if(r.plan||r.error)open('同步')}}>立即同步</button>}

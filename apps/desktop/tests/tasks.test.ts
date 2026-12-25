@@ -126,7 +126,7 @@ test('手动新建任务写入带标记的 Markdown 收件箱并索引截止日�
 test('普通笔记占用收件箱路径时不覆盖，并拒绝危险任务属性', async (t) => {
   const directory = await mkdtemp(path.join(tmpdir(), 'MyNode-task-inbox-collision-'));
   t.after(() => rm(directory, { recursive: true, force: true }));
-  await mkdir(path.join(directory, 'DotTask 任务'));
+  await mkdir(path.join(directory, 'DotMorn One 任务'));
   const original = '# 我自己的收件箱\n\n- [ ] 保留这篇笔记\n';
   await writeFile(path.join(directory, ...taskInboxPath.split('/')), original);
   const vault = await Vault.open(directory);

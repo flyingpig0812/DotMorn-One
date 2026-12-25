@@ -41,14 +41,14 @@ export function TrayMenu(){
   }
   return <div ref={panel} className="dt-tray" style={{fontFamily:model.font||undefined,fontSize:14*model.scale,
     '--tray-color':model.accent||'var(--accent)'} as React.CSSProperties}>
-    <header><img src="./dottask.svg" alt=""/><div><strong>DotTask</strong><small>{model.name||'未打开笔记库'}</small></div></header>
-    <hr/>{action('open',House,'打开 DotTask')}{action('note',FilePlus2,'快速新建笔记')}
+    <header><img src="./dotmorn-one.svg" alt=""/><div><strong>DotMorn One</strong><small>{model.name||'未打开笔记库'}</small></div></header>
+    <hr/>{action('open',House,'打开 DotMorn One')}{action('note',FilePlus2,'快速新建笔记')}
     {action('task',ListPlus,'快速添加任务')}{action('daily',CalendarDays,'打开今日笔记')}
     {model.counts!==undefined&&<><hr/>{action('today',Clock3,'今日待办',model.counts?.dueToday)}
       {action('overdue',AlarmClock,'逾期任务',model.counts?.overdue)}</>}
     <hr/>{action('sync',RefreshCw,model.conflict?'处理同步冲突':'立即同步')}
     {model.caption&&<small className="dt-sync-caption">{model.caption}</small>}
     {model.updateVersion&&action('update',RefreshCw,'安装 v'+model.updateVersion)}
-    {action('settings',Settings,'设置')}<hr/>{action('quit',Power,'退出 DotTask')}
+    {action('settings',Settings,'设置')}<hr/>{action('quit',Power,'退出 DotMorn One')}
   </div>;
 }

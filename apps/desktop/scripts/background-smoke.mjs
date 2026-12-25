@@ -4,7 +4,7 @@ import {mkdtemp, mkdir, writeFile, rm,readFile} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import path from 'node:path';
 import assert from 'node:assert/strict';
-const dir=await mkdtemp(path.join(tmpdir(),'DotTask-job-test-'));
+const dir=await mkdtemp(path.join(tmpdir(),'DotMorn-One-job-test-'));
 const a=path.join(dir,'A'),b=path.join(dir,'B'),profile=path.join(dir,'profile');
 let app;
 try{
@@ -97,5 +97,5 @@ try{
   console.log('PASS pause/resume, Esc, simultaneous save, failed file retry, cancellation, 20 switches, literal queries, interrupted restart');
 }finally{
   await app?.close();
-  if(path.dirname(dir)===path.resolve(tmpdir())&&path.basename(dir).startsWith('DotTask-job-test-'))await rm(dir,{recursive:true,force:true,maxRetries:3});
+  if(path.dirname(dir)===path.resolve(tmpdir())&&path.basename(dir).startsWith('DotMorn-One-job-test-'))await rm(dir,{recursive:true,force:true,maxRetries:3});
 }

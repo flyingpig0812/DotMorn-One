@@ -3,9 +3,9 @@ export type Provider=keyof typeof providers;
 export const scopeLabels={notes:'Markdown 笔记',tasks:'独立任务',canvas:'白板',bases:'数据库',assets:'附件',extendedAssets:'扩展附件（Office、音视频、代码等）'};
 export type Category=keyof typeof scopeLabels;
 export const defaults={
-  provider:'local' as Provider, endpoint:'', prefix:'DotTask', username:'', bucket:'', region:'us-east-1', pathStyle:true,
+  provider:'local' as Provider, endpoint:'', prefix:'DotMorn-One', username:'', bucket:'', region:'us-east-1', pathStyle:true,
   auto:false, minutes:5, startup:true, onSave:false, onExit:false, autoCommit:false,
-  message:'DotTask 同步 {date} {time}', paused:false, ignore:'',
+  message:'DotMorn One 同步 {date} {time}', paused:false, ignore:'',
   notes:true, tasks:true, canvas:true, bases:true, assets:true, extendedAssets:false
 };
 export type SyncConfig=typeof defaults;

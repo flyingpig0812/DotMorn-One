@@ -14,7 +14,7 @@ import {defaults,retryDelays,type SyncRequest,type SyncConfig} from '../src/shar
 import {taskInboxPath,inboxMarker} from '../src/shared/contracts.ts';
 
 async function setup(t:TestContext,provider:SyncConfig['provider']='webdav'){
-  const tmp=await realpath(await mkdtemp(path.join(tmpdir(),'DotTask-sync-')));
+  const tmp=await realpath(await mkdtemp(path.join(tmpdir(),'DotMorn-One-sync-')));
   const root=path.join(tmp,'库'),profile=path.join(tmp,'配置'),server=await mockStorage();
   await mkdir(root);await mkdir(profile);
   t.after(async()=>{server.close();await rm(tmp,{recursive:true,force:true,maxRetries:5,retryDelay:150})});
@@ -43,7 +43,7 @@ async function setup(t:TestContext,provider:SyncConfig['provider']='webdav'){
   const file=(name='A.md')=>path.join(root,name);
   const write=(text='原文',name='A.md')=>writeFile(file(name),text);
   const read=(name='A.md')=>readFile(file(name),'utf8');
-  const remote=(name='A.md')=>server.files.get('DotTask/'+name)?.toString();
+  const remote=(name='A.md')=>server.files.get('DotMorn-One/'+name)?.toString();
   const start=async()=>{await configure();await write();await preview();await apply()};
   return {tmp,root,profile,runtime,flags,manager,server,config,keys,request,configure,preview,apply,start,write,read,file,remote};
 }
@@ -82,20 +82,20 @@ for(const p of ['s3','webdav'] as const)test(p+' · T10 中文路径、双向传
   f.server.requests.length=0;
   const second=await f.preview();
   assert.equal(second.unchanged,6);assert.equal(second.changes.length,0);
-  assert.equal(f.server.requests.filter(s=>s.startsWith('GET DotTask/')).length,0);
+  assert.equal(f.server.requests.filter(s=>s.startsWith('GET DotMorn-One/')).length,0);
   await f.apply();
   await f.write('新版');f.server.put('记录/子目录/测试 1.md','更新');
   assert.equal((await f.preview()).changes.length,2);
   await f.apply();assert.equal(f.remote(),'新版');assert.equal(await f.read('记录/子目录/测试 1.md'),'更新');
   const list=await f.request({kind:'browse',config});
-  assert.ok(list.folders?.includes('DotTask/记录'),list.message);
+  assert.ok(list.folders?.includes('DotMorn-One/记录'),list.message);
 });
 test('S3 · 分片写入与下载二进制附件',async t=>{
   const f=await setup(t,'s3');await f.configure();
   const data=Buffer.alloc(9*1024*1024,79);await writeFile(f.file('附件.zip'),data);
   await f.preview();await f.apply();
-  assert.equal(hash(f.server.files.get('DotTask/附件.zip')!),hash(data));
-  assert.ok(f.server.requests.filter(s=>s==='PUT DotTask/附件.zip').length===2);
+  assert.equal(hash(f.server.files.get('DotMorn-One/附件.zip')!),hash(data));
+  assert.ok(f.server.requests.filter(s=>s==='PUT DotMorn-One/附件.zip').length===2);
   f.server.put('远端.pdf',data);await f.preview();await f.apply();
   assert.equal(hash(await readFile(f.file('远端.pdf'))),hash(data));
 });
@@ -220,7 +220,7 @@ test('范围隔离、任务标识、排除规则、改名提示、拒绝无条�
   const accept=scope(f.manager.config);
   assert.ok(accept(taskInboxPath,true));assert.ok(!accept(taskInboxPath,false));
   for(const name of ['.git/config','归档/a.txt','普通笔记.md','研发/临时/a.pdf','x.zip','credentials.json','backups/a.csv'])assert.ok(!accept(name),name);
-  await mkdir(f.file('DotTask 任务'));await f.write(inboxMarker+'\n- [ ] 待办',taskInboxPath);await f.write();
+  await mkdir(f.file('DotMorn One 任务'));await f.write(inboxMarker+'\n- [ ] 待办',taskInboxPath);await f.write();
   const plan=await f.preview();assert.deepEqual(plan.changes.map(c=>c.path),[taskInboxPath]);
   f.server.errors.ignoreConditions=true;
   assert.ok((await f.request({kind:'apply',id:plan.id})).error);assert.ok(!f.remote(taskInboxPath));
@@ -255,7 +255,7 @@ test('图片冲突可对比，手动改动收件箱标记会被阻止，空文�
   assert.equal(r.comparison?.image,true);assert.match(r.comparison!.local!,/^data:image\/png;base64,/);
   await f.apply({decisions:{'记录.png':{choice:'remote'}}});
   assert.equal(f.remote('零字节.md'),'');assert.equal(await f.read('记录.png'),'remote');
-  await mkdir(f.file('DotTask 任务'));await f.write(inboxMarker+'\n- [ ] 完成',taskInboxPath);
+  await mkdir(f.file('DotMorn One 任务'));await f.write(inboxMarker+'\n- [ ] 完成',taskInboxPath);
   f.server.put(taskInboxPath,'普通笔记');
   const error=await f.request({kind:'preview'});assert.ok(error.error);assert.match(error.message,/任务标记/);
 });
@@ -265,11 +265,11 @@ test('Git 使用本机裸仓库，自动提交仅包含范围内变更，手动�
   const git=(...args:string[])=>execFileSync('git',['-C',f.root,...args],{encoding:'utf8',windowsHide:true,stdio:'pipe'}).trim();
   const bare=path.join(f.tmp,'remote.git');
   git('init','--bare',bare);git('init','-b','main');
-  git('config','user.email','test@invalid.example');git('config','user.name','DotTask Test');
+  git('config','user.email','test@invalid.example');git('config','user.name','DotMorn One Test');
   await f.write();git('add','A.md');git('commit','-m','init');git('remote','add','origin',bare);git('push','-u','origin','main');
   await f.configure({autoCommit:true});await f.write('新内容');
   const r=await f.request({kind:'preview'});assert.ok(!r.error,r.message);
-  assert.match(git('log','-1','--format=%s'),/DotTask 同步 \d{4}-\d{2}-\d{2}/);
+  assert.match(git('log','-1','--format=%s'),/DotMorn One 同步 \d{4}-\d{2}-\d{2}/);
   assert.equal(git('show','origin/main:A.md'),'新内容');
   await f.write('手工暂存');git('add','A.md');await f.write('继续编辑');
   assert.ok((await f.request({kind:'preview'})).error);assert.equal(git('show',':A.md'),'手工暂存');

@@ -14,8 +14,8 @@ export async function packageKind(packaged:boolean,exe:string,launcher:string):P
   }
   const folder=path.dirname(exe);
   const marker=await fs.readFile(path.join(folder,'.dottask-install'),'utf8').catch(()=>'');
-  if(marker.startsWith('DotTask '))return 'setup';
-  return (await fs.readFile(path.join(folder,'RELEASE.txt'),'utf8').catch(()=>'')).startsWith('DotTask ')?'zip':'unknown';
+  if(/^(DotMorn One|DotTask) /.test(marker))return 'setup';
+  return /^(DotMorn One|DotTask) /.test(await fs.readFile(path.join(folder,'RELEASE.txt'),'utf8').catch(()=>''))?'zip':'unknown';
 }
 export async function prepareHelper(profile:string,program:string,state:Status,file:string){
   if(!['setup','portable','zip'].includes(state.kind)||!state.release)throw Error('当前环境不支持自动安装');

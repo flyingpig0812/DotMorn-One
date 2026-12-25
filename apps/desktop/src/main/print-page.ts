@@ -83,7 +83,7 @@ export function printPage(file: string, source: string, images: Map<string, stri
     (paper.wrap ? 'pre-wrap' : 'pre') +
     ';overflow:auto}img{max-width:100%;max-height:235mm}h1,h2,h3,h4{break-after:avoid}table{border-collapse:collapse;table-layout:fixed;width:100%}thead{font-weight:bold}tr,img{break-inside:avoid}td{border:1px solid #aaa;padding:5px}li>p{display:inline}blockquote{border-left:3px solid #bbb;padding-left:12px}';
   return (
-    '<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; img-src data:; style-src \'unsafe-inline\'; base-uri \'none\'; form-action \'none\'"><title>DotTask</title><style>' +
+    '<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; img-src data:; style-src \'unsafe-inline\'; base-uri \'none\'; form-action \'none\'"><title>DotMorn One</title><style>' +
     css +
     '</style><body>' +
     render(tree) +

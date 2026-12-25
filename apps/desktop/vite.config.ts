@@ -2,9 +2,9 @@ import { defineConfig, type Plugin } from 'vite';
 // 仅在本地验证时输出模块归属和压缩后的实际字节统计，不写入发行目录。
 function attribution(): Plugin {
   return {
-    name: 'dottask-module-review',
+    name: 'dotmorn-one-module-review',
     async generateBundle(_, bundle) {
-      if (!process.env.DOTTASK_SIZE_REPORT) return;
+      if (!process.env.DOTMORN_ONE_SIZE_REPORT) return;
       const { writeFile } = await import('node:fs/promises'),
         { gzipSync } = await import('node:zlib');
       const rows = Object.values(bundle).flatMap((item) =>

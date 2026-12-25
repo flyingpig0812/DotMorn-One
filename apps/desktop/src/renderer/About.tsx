@@ -20,14 +20,14 @@ export default function About({ dirty,network }: { dirty: boolean;network:()=>vo
     a.href = URL.createObjectURL(
       new Blob([JSON.stringify(diagnostics(info), null, 2)], { type: 'application/json' }),
     );
-    a.download = 'DotTask-environment.json';
+    a.download = 'DotMorn-One-environment.json';
     a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 2000);
   }
   return (
     <article className="dt-about">
       <h3>
-        DotTask {info?.version} · Windows {info?.arch}
+        DotMorn One {info?.version} · Windows {info?.arch}
       </h3>
       <p>
         本地 Markdown 笔记与任务管理。支持安装版与便携版。右键标签页可恢复最近关闭的文件，布局管理移至「设置 → 工作区布局」。
@@ -66,7 +66,7 @@ export default function About({ dirty,network }: { dirty: boolean;network:()=>vo
           <details>
             <summary>发布说明、许可与反馈</summary>
             <p>
-              Windows 版未签名，DotTask 自有代码采用 MIT 许可。随包附有 RELEASE.txt、THIRD-PARTY-NOTICES.txt 及
+              Windows 版未签名，DotMorn One 自有代码采用 MIT 许可。随包附有 RELEASE.txt、THIRD-PARTY-NOTICES.txt 及
               Electron 和 Chromium 声明。
             </p>
             <p>

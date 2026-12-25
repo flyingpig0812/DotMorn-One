@@ -21,10 +21,10 @@ export function isInboxFile(file: string, text: string) {
   return isInboxPath(file) &&
     text.replace(/^\uFEFF/, '').split(/\r\n?|\n/, 5).includes(inboxMarker);
 }
-export const taskInboxFolder = 'DotTask 任务';
+export const taskInboxFolder = 'DotMorn One 任务';
 export const taskInboxPath = taskInboxFolder + '/收件箱.md';
 export const legacyInboxPath = 'MyNode 任务/收件箱.md';
-export const inboxPaths = [taskInboxPath, legacyInboxPath];
+export const inboxPaths = [taskInboxPath, 'DotTask 任务/收件箱.md', legacyInboxPath];
 export function isInboxPath(file: string) {
   return typeof file==='string' && inboxPaths.some(p=>p.toLowerCase()===file.toLowerCase());
 }

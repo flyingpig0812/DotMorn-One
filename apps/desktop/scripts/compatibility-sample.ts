@@ -61,7 +61,7 @@ canvas.nodes[0].x = 80;
 assert.deepEqual(parseCanvas((await vault.read(board))!.text), canvas);
 assert.deepEqual(await readFile(path.join(checked, 'pic.png')), pixel);
 const report = {
-  app: 'DotTask 0.36.0', changes: ['status open → done', '原视图 → 复查视图', 'file1.x 0 → 80'],
+  app: 'DotMorn One 0.36.0', changes: ['status open → done', '原视图 → 复查视图', 'file1.x 0 → 80'],
   unchanged: ['image', 'CRLF', 'BOM', 'comments', 'table', 'children', 'extra fields'],
   obsidian: '待实机双向核对'
 };

@@ -53,7 +53,8 @@ async function installed(paths: Paths, name: Client) {
   }
   return false;
 }
-export const binary = (profile: string) => path.join(directory(profile), 'DotTask.Mcp.exe');
+export const legacyBinary = (profile: string) => path.join(directory(profile), 'DotTask.Mcp.exe');
+export const binary = (profile: string) => path.join(directory(profile), 'DotMornOne.Mcp.exe');
 const group = (name: Client) =>
   name === 'Codex' ? 'mcp_servers' : name === 'VS Code' ? 'servers' : 'mcpServers';
 function decode(name: Client, s: string) {
@@ -99,8 +100,8 @@ export function entry(name: Client, profile: string) {
   };
   const snippet =
     name === 'Codex'
-      ? '[mcp_servers.dottask]\ncommand = ' + JSON.stringify(val.command) + '\nargs = ["--stdio"]\n'
-      : JSON.stringify({ [group(name)]: { dottask: val } }, null, 2);
+      ? '[mcp_servers.dotmorn-one]\ncommand = ' + JSON.stringify(val.command) + '\nargs = ["--stdio"]\n'
+      : JSON.stringify({ [group(name)]: { 'dotmorn-one': val } }, null, 2);
   return { val, snippet };
 }
 export function patch(name: Client, profile: string, raw: string, remove = false) {
@@ -112,8 +113,11 @@ export function patch(name: Client, profile: string, raw: string, remove = false
     block = data[key];
   if (block !== undefined && (!block || typeof block !== 'object' || Array.isArray(block)))
     throw Error('配置节点不是对象');
-  const old = block?.dottask,
-    configured = !!old && isDeepStrictEqual(old, val, { skipPrototype: true });
+  if (block?.dottask !== undefined && block['dotmorn-one'] !== undefined) throw Error('新旧节点同时存在，请手动检查');
+  const id = block?.dottask !== undefined ? 'dottask' : 'dotmorn-one';
+  const expected = id === 'dottask' ? { ...val, command: legacyBinary(profile) } : val;
+  const old = block?.[id],
+    configured = !!old && isDeepStrictEqual(old, expected, { skipPrototype: true });
   if (old !== undefined && !configured) throw Error('同名冲突，请手动检查');
   if (configured !== remove) return { next: raw, configured };
   const eol = s.includes('\r\n') ? '\r\n' : '\n';
@@ -121,7 +125,7 @@ export function patch(name: Client, profile: string, raw: string, remove = false
   if (name === 'Codex') {
     if (remove) {
       const section =
-        /^\[mcp_servers\.dottask\][ \t]*\r?\ncommand = [^\r\n]+\r?\nargs = \["--stdio"\][ \t]*(?:\r?\n|$)/m;
+        /^\[mcp_servers\.(?:dottask|dotmorn-one)\][ \t]*\r?\ncommand = [^\r\n]+\r?\nargs = \["--stdio"\][ \t]*(?:\r?\n|$)/m;
       if (!section.test(s)) throw Error('已手动修改，停止移除');
       result = s.replace(section, '');
     } else result = s + (s && !s.endsWith('\n') ? eol : '') + snippet.replaceAll('\n', eol);
@@ -129,14 +133,14 @@ export function patch(name: Client, profile: string, raw: string, remove = false
     const base = s.trim() ? s : '{}';
     result = applyEdits(
       base,
-      modify(base, [key, 'dottask'], remove ? undefined : val, {
+      modify(base, [key, id], remove ? undefined : val, {
         formattingOptions: { insertSpaces: true, tabSize: 2, eol },
       }),
     );
   }
   if (!data[key]) data[key] = {};
-  if (remove) delete data[key].dottask;
-  else data[key].dottask = val;
+  if (remove) delete data[key][id];
+  else data[key][id] = val;
   const after = decode(name, result);
   if (remove && name === 'Codex' && !after[key] && !Object.keys(data[key]).length) delete data[key];
   if (!isDeepStrictEqual(data, after, { skipPrototype: true })) throw Error('其他配置可能受影响，停止写入');
