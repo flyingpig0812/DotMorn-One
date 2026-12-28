@@ -2,7 +2,7 @@
 
 v0.14.0 发布目标为 Windows 和 Linux x64。Tauri 2 承载 React 与 CodeMirror，默认配置目录使用应用标识 `app.dotmorn.one`。旧版配置不自动迁移。移动工程保留，暂停分发。
 
-[双平台验收](development/0.14.0/ACCEPTANCE.md) · [历史性能测量](migration/desktop-phase-one.md)
+[桌面模块开发指南](architecture/desktop-modules.md) · [双平台验收](development/0.14.0/ACCEPTANCE.md) · [历史性能测量](migration/desktop-phase-one.md)
 
 ## 模块与职责
 
@@ -11,7 +11,7 @@ v0.14.0 发布目标为 Windows 和 Linux x64。Tauri 2 承载 React 与 CodeMir
 | `apps/desktop/src/renderer` | 桌面笔记、任务、统计、工作区和设置，按需加载编辑器及大型预览 |
 | `apps/desktop/src/mobile` | 移动端独立导航、编辑、任务、统计、目录副本与手动同步 |
 | `apps/desktop/src/platform` | 领域接口、事件订阅、宿主选择、二进制传递与错误转换 |
-| `apps/desktop/src/shared`、`packages/core` | TypeScript 契约、视图与格式规则，供 React 和旧宿主使用 |
+| `apps/desktop/src/shared`、`packages/core` | TypeScript 契约、视图与格式规则，供 React 与对照测试使用 |
 | `apps/desktop/src-tauri` | Tauri 命令、系统对话框、窗口、菜单、提醒、更新与平台白名单 |
 | `apps/mcp-server` | 独立标准输入输出服务。与桌面共享授权、写入和任务规则 |
 | `crates/dotmorn-core` | 笔记库会话、权限校验、任务与知识库应用服务、移动库及 MCP |
@@ -21,7 +21,7 @@ v0.14.0 发布目标为 Windows 和 Linux x64。Tauri 2 承载 React 与 CodeMir
 | `crates/dotmorn-sync` | 按库隔离的同步会话、冲突确认、WebDAV、S3 与桌面 Git |
 | `crates/dotmorn-update` | Windows 更新清单、版本、签名、文件校验及安装恢复 |
 | `crates/tauri-plugin-vault-access` | Android 目录授权与 Keystore，iOS 文档选择、书签与文件协调 |
-| `apps/desktop/src/main`、`mcp` | Node.js 协议对照与测试样本，桌面运行时走 Rust |
+| `apps/desktop/tests/reference/main`、`apps/desktop/tests/reference/mcp` | Node.js 协议对照与测试样本，仅用于验证，生产代码禁止导入 |
 | `tests/fixtures`、`tools` | 公共文件样本、平台构建、实机与模拟器回归 |
 
 ## 一次保存如何落盘
