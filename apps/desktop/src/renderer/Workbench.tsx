@@ -1,3 +1,4 @@
+import {platform as hostPlatform} from '../platform/index.ts';
 import {shortTitle} from '../shared/locations.ts';
 import {List,ChevronRight,Copy,Minus,Square} from 'lucide-react';
 import {recentTabs,type TabHistory} from '../shared/workspace-view.ts';
@@ -11,7 +12,7 @@ import { Bookmark, ChevronsLeft, ChevronsRight, FileText, FolderOpen, Hash, Layo
   Network, PanelLeftClose, PanelRightClose, Plus, Search, X, TableProperties } from 'lucide-react';
 
 function WindowControls() {
-  const controls = window.desktop.windowControls;
+  const controls = hostPlatform.shell.windowControls;
   const [maximized, setMaximized] = useState(false);
   useEffect(() => {
     if (!controls) return;

@@ -1,0 +1,32 @@
+import {native} from './native-harness.mjs';
+import {writeFile,readFile,mkdir} from 'node:fs/promises';
+import {execFileSync} from 'node:child_process';
+import path from 'node:path';
+import assert from 'node:assert/strict';
+const name='笔记.md';
+await native(async({p,invoke,root})=>{
+  await p.locator('[data-item="笔记.md"]').first().waitFor();
+  const act=(...args)=>invoke('git:act',...args);
+  const state=()=>invoke('git:state');
+  assert.equal((await state()).repository,false);
+  assert.equal((await act('initialize')).repository,true);
+  const git=(...args)=>execFileSync('git',['-C',root,...args],{windowsHide:true,encoding:'utf8',stdio:'pipe'});
+  git('config','user.name','Local Test');git('config','user.email','test@example.invalid');
+  const stage=await act('stage',name);assert.equal(stage.changes.find(e=>e.path===name).staged,'A');
+  assert.ok((await invoke('git:diff',name)).includes('初始内容'));
+  await act('commit','first');
+  const version=(await invoke('git:history',root,name)).entries[0];
+  assert.equal((await invoke('git:history-version',root,name,version.commit)).text,'初始内容');
+  await assert.rejects(invoke('git:history',root+'-old',name));
+  const sub=Array.from({length:7},(_,i)=>'说明'.repeat(16)+i).join('/');
+  await mkdir(path.join(root,sub),{recursive:true});
+  const file=sub+'/超长路径.md';
+  await writeFile(path.join(root,file),'old');
+  const n=await invoke('vault:read',file);
+  const r=await invoke('vault:save',file,'new',n.revision,root);
+  assert.ok(r.ok);assert.equal(await readFile(path.join(root,file),'utf8'),'new');
+},async({profile,root})=>{
+  await writeFile(path.join(root,name),'初始内容');
+  await writeFile(path.join(profile,'workspace.json'),JSON.stringify({root}));
+});
+console.log('PASS: Tauri Git management, history, stale root and long path save');

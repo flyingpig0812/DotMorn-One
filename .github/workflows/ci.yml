@@ -9,7 +9,7 @@ permissions:
 jobs:
   check:
     runs-on: windows-2025
-    timeout-minutes: 30
+    timeout-minutes: 95
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -23,4 +23,5 @@ jobs:
       - run: node scripts/check-licenses.mjs
         working-directory: apps/desktop
       - run: npm test
-      - run: npm run build
+      - run: npm --prefix apps/desktop run build:web
+      - run: cargo metadata --locked --format-version 1 --no-deps > $null

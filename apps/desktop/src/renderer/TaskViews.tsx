@@ -1,3 +1,5 @@
+import {TaskPages} from './TaskPages.tsx';
+import {platform as hostPlatform} from '../platform/index.ts';
 import {useEffect,useRef,useState} from 'react';
 import type {TaskItem,BatchTaskOp,BatchTaskResult} from '../shared/contracts.ts';
 import {nextTaskDate} from '../shared/task-recurrence.ts';
@@ -19,7 +21,7 @@ export function BatchBar({items,visible,root,select,finish,disabled}:{
     wait(true);error('');
     const token=plan?.token;
     try{
-      const result=await window.desktop.batchTasks(root,items.map(({offset,path,revision})=>({offset,path,revision})),op,apply?token:undefined);
+      const result=await hostPlatform.tasks.batchTasks(root,items.map(({offset,path,revision})=>({offset,path,revision})),op,apply?token:undefined);
       if(!apply){review(result);return}
       const message='已处理 '+result.done.join('、')+(result.failed?'。中止于 '+result.failed+'。未执行 '+result.remaining.join('、')+'。可从本地历史恢复。':'');
       await finish(message);
@@ -69,8 +71,8 @@ export function TaskViews({kind,context,tasks,root,projects,change,edit,open,cre
         }
         try{
           const op={field,value},list=[{path:t.path,offset:t.offset,revision:t.revision}];
-          const plan=await window.desktop.batchTasks(root,list,op);
-          const done=await window.desktop.batchTasks(root,list,op,plan.token);
+          const plan=await hostPlatform.tasks.batchTasks(root,list,op);
+          const done=await hostPlatform.tasks.batchTasks(root,list,op,plan.token);
           await finish(done.failed||'已更新 '+t.text);
         }catch(e){await finish(String(e))}
       }};
@@ -92,16 +94,23 @@ export function TaskViews({kind,context,tasks,root,projects,change,edit,open,cre
         {t.editable!==false?<button disabled={disabled} onClick={()=>edit(t)}>编辑</button>:<small>格式复杂，请在来源编辑</small>}</div>
     </article>
   }
-  if(kind==='看板')return <div className="board-wrap">
+  if(kind==='看板'){
+    const columns=new Map<string,TaskItem[]>();
+    for(const task of tasks){
+      const key=byProject?(task.project??''):task.completed?'yes':'no';
+      const group=columns.get(key)??[];group.push(task);columns.set(key,group);
+    }
+    return <div className="board-wrap">
     <select className="field" aria-label="看板分组" value={byProject?'project':'status'} onChange={e=>group(e.target.value==='project')}>
       <option value="status">按状态</option><option value="project">按项目</option></select>
     <div className="task-board">{(byProject?['',...projects]:['no','yes']).map(key=>{
-      const rows=tasks.filter(t=>byProject?(t.project??'')===key:t.completed===(key==='yes'));
+      const rows=columns.get(key)??[];
       return <section key={key} className={rows.length?'':'empty-column'} {...target(byProject?'project':'completed',key)}>
         <strong>{byProject?key||'未设置项目':key==='yes'?'已完成':'未完成'} · {rows.length}</strong>
-        {rows.length?rows.map(card):<div className="drop-hint">拖动任务到这里</div>}
+        {rows.length?<TaskPages items={rows}>{card}</TaskPages>:<div className="drop-hint">拖动任务到这里</div>}
       </section>})}</div>
   </div>
+  }
   const first=(new Date(year,m-1,1).getDay()+6)%7;
   const groups=new Map<string,TaskItem[]>();
   for(const t of tasks){const key=t.dueDate||'';const list=groups.get(key)??[];list.push(t);groups.set(key,list)}
@@ -120,6 +129,6 @@ export function TaskViews({kind,context,tasks,root,projects,change,edit,open,cre
             onDragStart={e=>{drag.current=t;e.dataTransfer.setData('text/plain',t.text)}} onDragEnd={()=>drag.current=null}>{t.text}</button>)}
         </div>})}</div>
     <div className="inline-fields"><strong>{day||'未排期'} · {groups.get(day)?.length??0} 项</strong><button className="button" onClick={()=>create(day)}>在此新建任务</button></div>
-    {(groups.get(day)??[]).map(card)}
+    <TaskPages items={groups.get(day)??[]}>{card}</TaskPages>
   </div>
 }

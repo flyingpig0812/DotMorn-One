@@ -1,0 +1,309 @@
+name: Desktop packages and integration tests
+on:
+  workflow_call:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      check_large:
+        description: Test a temporary 100k-file library on both desktop engines
+        type: boolean
+        default: false
+      check_upgrade:
+        description: Rehearse EXE and ZIP upgrades with two temporary test builds on Windows
+        type: boolean
+        default: false
+      check_minio:
+        description: Build a test-only MinIO server and check S3 on loopback
+        type: boolean
+        default: false
+permissions:
+  contents: read
+env:
+  CARGO_INCREMENTAL: "0"
+  CARGO_TERM_COLOR: always
+  CARGO_BUILD_JOBS: "3"
+jobs:
+  windows:
+    runs-on: windows-2025
+    timeout-minutes: 100
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - run: npm run bootstrap
+      - run: rustup toolchain install stable --profile minimal --no-self-update
+      - run: rustup override set stable
+      - run: rustup component add rustfmt
+      - run: cargo fmt --all --check
+      - run: npm test
+      - run: node scripts/check-licenses.mjs
+        working-directory: apps/desktop
+      - run: cargo build --locked -p dotmorn-mcp
+      - run: cargo test --workspace --locked --no-fail-fast
+      - name: Check WebView2 on the disposable Windows runner
+        env:
+          HOST_KIND: ${{ runner.environment }}
+        shell: pwsh
+        run: |
+          if ($env:HOST_KIND -ne 'github-hosted' -or $env:GITHUB_ACTIONS -ne 'true' -or $env:RUNNER_OS -ne 'Windows') { throw 'Expected disposable Windows runner' }
+          $ErrorActionPreference='Stop'
+          function Get-PreviewWebViewVersion {
+            foreach ($root in 'HKLM:\SOFTWARE\WOW6432Node','HKCU:\SOFTWARE','HKLM:\SOFTWARE') {
+              $reg=Join-Path $root 'Microsoft\EdgeUpdate\Clients\{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}'
+              if (Test-Path -LiteralPath $reg) {
+                $v=(Get-ItemProperty -LiteralPath $reg -Name pv -ErrorAction SilentlyContinue).pv
+                if ($v -and [version]$v -gt [version]'0.0.0.0') { return $v }
+              }
+            }
+          }
+          $v=Get-PreviewWebViewVersion
+          Write-Host "Hosted WebView2 initial version = [$v], interactive = $([Environment]::UserInteractive), session = $([System.Diagnostics.Process]::GetCurrentProcess().SessionId)"
+          if (!$v) {
+            $bootstrap=Join-Path $env:RUNNER_TEMP 'MicrosoftEdgeWebView2Setup.exe'
+            Invoke-WebRequest -Uri 'https://go.microsoft.com/fwlink/p/?LinkId=2124703' -OutFile $bootstrap -TimeoutSec 90
+            $signature=Get-AuthenticodeSignature -LiteralPath $bootstrap
+            if ($signature.Status -ne 'Valid' -or $signature.SignerCertificate.Subject -notmatch '(^|, )CN=Microsoft Corporation(,|$)') { throw 'Microsoft bootstrapper signature invalid' }
+            $p=Start-Process -FilePath $bootstrap -ArgumentList '/silent /install' -WindowStyle Hidden -Wait -PassThru
+            Write-Host "WebView2 bootstrapper exit = $($p.ExitCode)"
+            $v=Get-PreviewWebViewVersion
+          }
+          if (!$v) { throw 'WebView2 runtime missing' }
+          Write-Host "PASS hosted WebView2 runtime $v"
+      - name: Prepare a standard privilege test process for WebView2
+        shell: pwsh
+        run: |
+          $ErrorActionPreference='Stop'
+          $zip=Join-Path $env:RUNNER_TEMP 'preview-gsudo.zip'
+          $folder=Join-Path $env:RUNNER_TEMP 'preview-gsudo'
+          Invoke-WebRequest -Uri 'https://github.com/gerardog/gsudo/releases/download/v2.6.1/gsudo.portable.zip' -OutFile $zip -TimeoutSec 90
+          if ((Get-FileHash $zip -Algorithm SHA256).Hash -ne '21130bf178d7b9891207f00bff56f05b6b363ce9cec7b2d084e45fb12ee51f44') { throw 'Portable tool checksum mismatch' }
+          Expand-Archive -LiteralPath $zip -DestinationPath $folder
+          $runner=@(Get-ChildItem -LiteralPath $folder -Recurse -Filter 'gsudo.exe'|Where-Object {$_.Directory.Name -in 'x64','amd64'})
+          if ($runner.Count -ne 1) { throw "Need one x64 permission dropper, found $($runner.Count)" }
+          $tool=$runner[0].FullName
+          $before=(whoami /groups | Out-String) -match 'S-1-16-12288'
+          $groups=(& $tool --direct --wait -i Medium whoami.exe /groups | Out-String)
+          if ($LASTEXITCODE -or $groups -notmatch 'S-1-16-8192' -or $groups -match 'S-1-16-12288') { throw 'Could not obtain a medium integrity test process' }
+          Write-Host "PASS hosted high integrity = $before, test integrity = Medium"
+          "TEST_RUNNER=$tool" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+      - name: Test Windows desktop with WebView2 at normal user integrity
+        run: |
+          # Keep the same build steps as verify-windows.mjs. Cargo owns its existing lock at
+          # runner integrity. The WebView2 tests must execute at normal user integrity.
+          npm --prefix apps/desktop run build:web
+          if ($LASTEXITCODE) { throw 'Renderer build failed' }
+          cargo build --locked -p dotmorn-mcp
+          if ($LASTEXITCODE) { throw 'MCP build failed' }
+          cargo build --locked -p dotmorn-one --features custom-protocol
+          if ($LASTEXITCODE) { throw 'Desktop build failed' }
+          & $env:TEST_RUNNER --direct --wait -i Medium node.exe tools/verify-windows.mjs --built --all
+          if ($LASTEXITCODE) { throw "Windows tests failed ($LASTEXITCODE)" }
+      - name: Check the source archive and its Rust workspace
+        run: |
+          ./tools/windows/bundle.ps1 -Kind source -Destination "$env:RUNNER_TEMP/source-preview"
+          $zip = Get-ChildItem -LiteralPath "$env:RUNNER_TEMP/source-preview" -Filter '*-source.zip'
+          Expand-Archive -LiteralPath $zip.FullName -DestinationPath "$env:RUNNER_TEMP/source-check"
+          Set-Location "$env:RUNNER_TEMP/source-check/$($zip.BaseName)"
+          cargo metadata --format-version=1 --locked --no-deps | Out-Null
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: Source
+          if-no-files-found: error
+          retention-days: 7
+          path: ${{ runner.temp }}/source-preview/*-source.zip
+      - id: assets
+        env:
+          DOTMORN_UPDATE_PUBLIC_KEY: ${{ startsWith(github.ref, 'refs/tags/v') && vars.DOTTASK_UPDATE_PUBLIC_KEY || '' }}
+        run: npm run package:windows
+      - name: Verify hashes and launch EXE, ZIP and NSIS payloads
+        env:
+          PREVIEW_ARTIFACTS: ${{ steps.assets.outputs.path }}
+        run: |
+          & $env:TEST_RUNNER --direct --wait -i Medium pwsh.exe -NoProfile -NonInteractive -File ./tools/windows/check-tauri.ps1 -Artifacts $env:PREVIEW_ARTIFACTS
+          if ($LASTEXITCODE) { throw "Package tests failed ($LASTEXITCODE)" }
+      - name: Probe 100k files with the packaged Windows EXE
+        if: inputs.check_large
+        env:
+          PREVIEW_ARTIFACTS: ${{ steps.assets.outputs.path }}
+        run: |
+          $version = (Get-Content -LiteralPath apps/desktop/package.json -Raw | ConvertFrom-Json).version
+          $binary = Get-Item -LiteralPath (Join-Path $env:PREVIEW_ARTIFACTS "DotMorn-One-$version-win-x64.exe") -ErrorAction Stop
+          & $env:TEST_RUNNER --direct --wait -i Medium node.exe apps/desktop/scripts/native-large.mjs $binary.FullName 100000
+          if ($LASTEXITCODE) { throw "100k failed ($LASTEXITCODE)" }
+      - name: Rehearse portable and ZIP upgrades using an ephemeral test key
+        if: inputs.check_upgrade
+        run: |
+          & $env:TEST_RUNNER --direct --wait -i Medium pwsh.exe -NoProfile -NonInteractive -Command 'npm run test:upgrade'
+          if ($LASTEXITCODE) { throw "Upgrade failed ($LASTEXITCODE)" }
+      - name: Check installer, repair, file associations and uninstall in the disposable runner
+        if: runner.environment == 'github-hosted'
+        env:
+          PREVIEW_ARTIFACTS: ${{ steps.assets.outputs.path }}
+          DOTMORN_JOB_HOST: ${{ runner.environment }}
+        run: |
+          & $env:TEST_RUNNER --direct --wait -i Medium pwsh.exe -NoProfile -NonInteractive -File ./tools/windows/check-setup.ps1 -Artifacts $env:PREVIEW_ARTIFACTS -Lifecycle
+          if ($LASTEXITCODE) { throw "Installation failed ($LASTEXITCODE)" }
+      - name: Verify installed startup registration, both quiet login arguments and post-repair cleanup
+        if: runner.environment == 'github-hosted'
+        env:
+          PREVIEW_ARTIFACTS: ${{ steps.assets.outputs.path }}
+          DOTMORN_JOB_HOST: ${{ runner.environment }}
+        shell: pwsh
+        run: |
+          $version = (Get-Content -LiteralPath apps/desktop/package.json -Raw | ConvertFrom-Json).version
+          $file = Get-Item -LiteralPath (Join-Path $env:PREVIEW_ARTIFACTS "DotMorn-One-$version-win-x64-Setup.exe")
+          & $env:TEST_RUNNER --direct --wait -i Medium node.exe tools/windows/check-login.mjs $file.FullName
+          if ($LASTEXITCODE) { throw "login validation failed ($LASTEXITCODE)" }
+      - name: Check simultaneous search to note navigation in six pairs of clean sessions
+        if: runner.environment == 'github-hosted'
+        env:
+          PREVIEW_ARTIFACTS: ${{ steps.assets.outputs.path }}
+          DOTMORN_JOB_HOST: ${{ runner.environment }}
+        shell: pwsh
+        run: |
+          $version = (Get-Content -LiteralPath apps/desktop/package.json -Raw | ConvertFrom-Json).version
+          $file = Get-Item -LiteralPath (Join-Path $env:PREVIEW_ARTIFACTS "DotMorn-One-$version-win-x64.exe")
+          & $env:TEST_RUNNER --direct --wait -i Medium node.exe tools/windows/check-paired.mjs $file.FullName
+          if ($LASTEXITCODE) { throw "paired validation failed ($LASTEXITCODE)" }
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: Windows-x64
+          if-no-files-found: error
+          retention-days: 7
+          compression-level: 0
+          path: |
+            ${{ steps.assets.outputs.path }}
+
+  linux:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 100
+    env:
+      APPIMAGE_EXTRACT_AND_RUN: "1"
+      NO_STRIP: "1"
+      LIBGL_ALWAYS_SOFTWARE: "1"
+      GDK_BACKEND: x11
+      WEBKIT_DISABLE_DMABUF_RENDERER: "1"
+      DOTMORN_TEST_PRIVATE_XVFB: "1"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - run: npm run bootstrap
+      - run: rustup toolchain install stable --profile minimal --no-self-update
+      - run: rustup override set stable
+      - name: Install desktop build and smoke test packages
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libayatana-appindicator3-dev \
+            libxdo-dev libssl-dev librsvg2-dev libdbus-1-dev libgtk-3-dev patchelf \
+            file wget curl xdg-utils desktop-file-utils webkit2gtk-driver xvfb xauth dbus-x11 \
+            librsvg2-bin gstreamer1.0-plugins-base gstreamer1.0-plugins-good gstreamer1.0-plugins-bad \
+            gstreamer1.0-tools fonts-noto-cjk gnome-keyring apache2-bin apache2-utils dunst shared-mime-info libglib2.0-bin \
+            python3-dbus python3-gi gir1.2-glib-2.0 xdotool systemd sway wtype
+      - run: cargo build --locked -p dotmorn-mcp
+      - run: cargo test --workspace --locked --no-fail-fast
+      - run: node apps/desktop/scripts/mcp-smoke.mjs target/debug/dotmorn-mcp
+      - run: python3 tools/linux/keyring.py
+      - name: Exercise signed Linux downloads and rejection of tampered files on loopback
+        run: |
+          npm --prefix apps/desktop run build:web
+          cargo build --locked -p dotmorn-one --features custom-protocol
+          xvfb-run -a -s '-screen 0 1512x982x24' dbus-run-session -- \
+            python3 -u tools/linux/updates.py target/debug/dotmorn-one debug
+      - name: Package on Ubuntu 22.04 and check the minimum glibc version
+        id: jammy
+        env:
+          DOTMORN_UPDATE_PUBLIC_KEY: ${{ startsWith(github.ref, 'refs/tags/v') && vars.DOTTASK_UPDATE_PUBLIC_KEY || '' }}
+        run: bash tools/linux/build-jammy.sh
+      - name: Run both bundled formats under WebKitGTK
+        run: |
+          dpkg-deb -x "${{ steps.jammy.outputs.bundle }}"/deb/*.deb "$RUNNER_TEMP/dotmorn-deb"
+          for binary in "$RUNNER_TEMP/dotmorn-deb/usr/bin/dotmorn-one" "${{ steps.jammy.outputs.bundle }}"/appimage/*.AppImage; do
+            xvfb-run -a -s '-screen 0 1512x982x24' dbus-run-session -- python3 tools/linux/smoke.py "$binary"
+            xvfb-run -a -s '-screen 0 1512x982x24' dbus-run-session -- python3 tools/linux/workbench.py "$binary"
+          done
+      - name: Verify shortcut activation and revocation in a private Wayland session
+        env:
+          BUNDLE_DIR: ${{ steps.jammy.outputs.bundle }}
+        run: |
+          python3 -u tools/linux/wayland.py "$RUNNER_TEMP/dotmorn-deb/usr/bin/dotmorn-one" "$BUNDLE_DIR"/appimage/*.AppImage
+      - name: Verify Linux package identities and stage checksummed files
+        env:
+          BUNDLE_DIR: ${{ steps.jammy.outputs.bundle }}
+        run: python3 tools/linux/collect.py
+      - name: Check tray, global shortcut and bundle-specific update actions
+        env:
+          BUNDLE_DIR: ${{ steps.jammy.outputs.bundle }}
+        run: |
+          image=("$BUNDLE_DIR"/appimage/*.AppImage)
+          python3 -u tools/linux/desktop.py "${image[0]}"
+          probe() {
+            xvfb-run -a -s '-screen 0 1512x982x24' dbus-run-session -- python3 -u "$@"
+          }
+          probe tools/linux/updates.py "$RUNNER_TEMP/dotmorn-deb/usr/bin/dotmorn-one" deb
+          probe tools/linux/updates.py "${image[0]}" appimage
+          sample=$(mktemp -d)
+          probe tools/linux/continuity.py "${image[0]}" "$sample" create
+          probe tools/linux/continuity.py "$RUNNER_TEMP/dotmorn-deb/usr/bin/dotmorn-one" "$sample" verify
+          xvfb-run -a -s '-screen 0 1512x982x24' python3 -u tools/linux/profile_clients.py \
+            "$RUNNER_TEMP/dotmorn-deb/usr/bin/dotmorn-one" "${image[0]}"
+      - name: Exercise the DEB install, repair, removal and reinstall on a disposable Ubuntu runner
+        if: runner.environment == 'github-hosted'
+        env:
+          BUNDLE_DIR: ${{ steps.jammy.outputs.bundle }}
+        run: |
+          pkg=("$BUNDLE_DIR"/preview/*.deb)
+          test "${#pkg[@]}" -eq 1
+          test "$(dpkg-deb -f "${pkg[0]}" Package)" = dot-morn-one
+          sample=$(mktemp -d)
+          check() {
+            xvfb-run -a -s '-screen 0 1512x982x24' dbus-run-session -- \
+              python3 -u tools/linux/continuity.py /usr/bin/dotmorn-one "$sample" "$1"
+          }
+          sudo apt-get install -y "${pkg[0]}"
+          check create
+          sudo apt-get install -y --reinstall "${pkg[0]}"
+          check verify
+          sudo apt-get remove -y dot-morn-one
+          test ! -e /usr/bin/dotmorn-one
+          sudo apt-get install -y "${pkg[0]}"
+          check verify
+          sudo apt-get remove -y dot-morn-one
+      - name: Probe 100k files while editing, pausing and searching on WebKitGTK
+        if: inputs.check_large
+        run: |
+          xvfb-run -a -s '-screen 0 1512x982x24' dbus-run-session -- \
+            python3 -u tools/linux/large.py "$RUNNER_TEMP/dotmorn-deb/usr/bin/dotmorn-one" 100000
+      - name: Verify the DEB desktop entry, MIME types and login setting in an isolated home
+        run: |
+          xvfb-run -a -s '-screen 0 1512x982x24' dbus-run-session -- \
+            python3 -u tools/linux/xdg.py "$RUNNER_TEMP/dotmorn-deb"
+      - name: Activate the task notification inside a disposable X11 and D-Bus session
+        run: python3 -u tools/linux/notifications.py "${{ steps.jammy.outputs.bundle }}"/appimage/*.AppImage
+      - name: Run WebDAV against disposable Apache
+        run: |
+          xvfb-run -a -s '-screen 0 1512x982x24' dbus-run-session -- \
+            python3 -u tools/linux/providers.py "${{ steps.jammy.outputs.bundle }}"/appimage/*.AppImage webdav
+      - name: Check S3 multipart and conditional writes against disposable MinIO
+        if: inputs.check_minio
+        run: |
+          export GOBIN="$RUNNER_TEMP" CGO_ENABLED=0 GOMAXPROCS=3
+          go install -trimpath -ldflags=-s github.com/minio/minio@v0.0.0-20260212201848-7aac2a2c5b7c
+          export PATH="$GOBIN:$PATH"
+          xvfb-run -a -s '-screen 0 1512x982x24' dbus-run-session -- \
+            python3 -u tools/linux/providers.py "${{ steps.jammy.outputs.bundle }}"/appimage/*.AppImage s3
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: Linux-x64
+          if-no-files-found: error
+          retention-days: 7
+          compression-level: 0
+          path: |
+            ${{ steps.jammy.outputs.bundle }}/preview/*

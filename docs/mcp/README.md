@@ -1,8 +1,10 @@
-# DotMorn One MCP · Windows x64
+# DotMorn One MCP · 桌面端
+
+原生预览版在 Windows、Linux、macOS 共用独立 Rust 标准输入输出服务，随主程序分发，启用后写入本版本配置目录的 `MCP` 子目录。客户端由用户选择配置位置，手机端不启动本地 MCP。下表中的 Windows 文件位置仅适用于 Windows。macOS 的配置与启动仍需原生环境复验。
 
 把本机笔记库连接到 AI 客户端。DotMorn One 默认关闭 MCP，首次启用为只读。客户端可以向模型服务发送检索到的笔记和任务。请先用测试库确认授权范围。
 
-已有客户端使用的 dottask 配置和 DotTask.Mcp.exe 路径继续有效。新配置使用 dotmorn-one 和 DotMornOne.Mcp.exe。若同时发现新旧两个节点，应用会停止写入，避免覆盖自定义配置。
+稳定版内升级时保留 dottask 节点与 DotTask.Mcp.exe 路径。迁移到独立预览配置后需要重新授权并检查客户端使用的程序位置。新配置使用 dotmorn-one 和 DotMornOne.Mcp.exe。若同时发现新旧两个节点，应用会停止写入，避免覆盖自定义配置。
 
 ## 首次使用
 
@@ -36,9 +38,9 @@
 | Claude Desktop | `%APPDATA%/Claude/claude_desktop_config.json` | `mcpServers.dotmorn-one` |
 | Gemini CLI | `~/.gemini/settings.json` | `mcpServers.dotmorn-one` |
 
-检测依据为默认配置文件、目录和常用程序路径。非默认配置、远程环境、WSL、商店版或组织管理安装需自行核对。显式传入 `--user-data-dir` 的隔离实例只操作该目录里的 test-home 与 test-appdata。客户端重载、信任审批和企业策略仍由客户端控制。
+检测依据为默认配置文件、目录和常用程序路径。非默认配置、远程环境、WSL、商店版或组织管理安装需自行核对。原生版显式指定 `DOTMORN_PROFILE` 的隔离实例和 Electron 版显式传入 `--user-data-dir` 的隔离实例只操作该目录里的 test-home 与 test-appdata。客户端重载、信任审批和企业策略仍由客户端控制。
 
-仅合并 dotmorn-one 节点。同名内容不匹配、配置异常或预览过期时停止。每个客户端仅保留上一次变更前的加密快照，使用当前 Windows 用户的 Electron safeStorage。恢复前会检查原文件是否又被修改。若文件在上一次配置前不存在，确认恢复会移除新建且未再改动的文件。移除配置仅处理匹配的节点。请勿在客户端正修改配置时同时操作。
+仅合并 dotmorn-one 节点。同名内容不匹配、配置异常或预览过期时停止。每个客户端仅保留上一次变更前的加密快照，原生版使用 Windows DPAPI、macOS 钥匙串或 Linux Secret Service 保护。Electron 回退版使用 safeStorage。恢复前会检查原文件是否又被修改。若文件在上一次配置前不存在，确认恢复会移除新建且未再改动的文件。移除配置仅处理匹配的节点。请勿在客户端正修改配置时同时操作。
 
 ## 权限与数据
 
@@ -64,5 +66,9 @@
 参数以 tools/list 返回的 JSON Schema 为准。路径相对库根，笔记含 .md。修改笔记需要最新 revision。任务使用 path、revision、offset 定位，每次写入后重新查询。列表使用 start 和 limit，默认 50 条，最多 200 条。日期采用 YYYY-MM-DD，任务汇总按截止日期和当前状态统计。任务删除仅允许无子任务的独立任务。需要重写引用的移动还需正文编辑权限。
 
 ## 开发与验证
+
+原生版从根目录执行 `npm run bootstrap`、`cargo build --locked -p dotmorn-mcp`。协议清单使用 `node apps/desktop/scripts/mcp-contract.mjs` 对照。使用 `node apps/desktop/scripts/mcp-smoke.mjs target/debug/dotmorn-mcp.exe` 在临时库中运行独立服务和两路 SDK 连接。Linux 与 macOS 去掉 `.exe`。Windows 全套验证还会启动应用操作隔离的客户端配置。Rust 实现在 `apps/mcp-server` 与 `crates/dotmorn-core/src/mcp`。
+
+### Electron 回退版
 
 从 apps/desktop 运行 `npm ci`、`npm run build`、`npm test`、`npm run test:mcp` 和 `node scripts/mcp-ui-smoke.mjs`。Windows 使用 Node.js 24 x64 的 SEA 功能构建独立程序，用户无需另装 Node。客户端适配、协议和数据访问代码位于 `apps/desktop/src/mcp`，由 esbuild 生成独立入口。更换构建用 Node 版本时同步更新 `scripts/windows/node-license.txt`。发布前还应在实际使用的客户端版本中验证连接。

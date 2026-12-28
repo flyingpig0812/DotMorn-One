@@ -2,11 +2,13 @@ export const trayDefaults = {
   startup: false, quiet: true, enabled: true, close: true, minimize: false,
   counts: true, status: true, reminders: true, sync: true, confirm: false,
 };
-export type TrayOptions = typeof trayDefaults;
+export type TrayOptions = typeof trayDefaults & {lowMemory?:boolean};
 export function trayOptions(raw: unknown): TrayOptions {
-  const result = {...trayDefaults};
+  const result: TrayOptions = {...trayDefaults};
   if (raw && typeof raw === 'object') {
-    for (const key of Object.keys(result) as (keyof TrayOptions)[]) {
+    const lowMemory = (raw as TrayOptions).lowMemory;
+    if (typeof lowMemory === 'boolean') result.lowMemory = lowMemory;
+    for (const key of Object.keys(trayDefaults) as (keyof typeof trayDefaults)[]) {
       const value = (raw as Partial<TrayOptions>)[key];
       if (typeof value === 'boolean') result[key] = value;
     }

@@ -1,0 +1,57 @@
+[package]
+name = "dotmorn-one"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+default-run = "dotmorn-one"
+
+[lib]
+name = "dotmorn_one_lib"
+crate-type = ["lib", "cdylib", "staticlib"]
+
+[build-dependencies]
+tauri-build = {version="2", features= [] }
+
+[dependencies]
+tauri = {version="2", features= [] }
+dotmorn-core.workspace = true
+dotmorn-sync.workspace = true
+dotmorn-vault.workspace = true
+anyhow.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+chrono.workspace = true
+uuid.workspace = true
+dunce.workspace = true
+tauri-plugin-dialog = "2"
+
+[target.'cfg(not(any(target_os="android",target_os="ios")))'.dependencies]
+tauri = {version="2", features= ["tray-icon"] }
+tauri-plugin-opener = "2"
+tauri-plugin-clipboard-manager = "2"
+tauri-plugin-notification = "2"
+dotmorn-update.workspace = true
+tauri-plugin-global-shortcut = "2"
+tauri-plugin-single-instance = "2"
+tauri-plugin-window-state = "2"
+
+[target.'cfg(any(target_os="linux",target_os="macos"))'.dependencies]
+tauri-plugin-autostart = "2"
+
+[target.'cfg(target_os="linux")'.dependencies]
+dbus = "0.9"
+gtk = "0.19"
+
+[target.'cfg(windows)'.dependencies]
+webview2-com = "0.39"
+windows-core = "0.62"
+windows = {version="0.62", features= ["Win32_UI_WindowsAndMessaging", "Win32_System_Com", "Win32_UI_Notifications", "Data_Xml_Dom", "UI_Notifications"] }
+windows-registry = "0.6"
+tempfile.workspace = true
+
+[target.'cfg(any(target_os="android",target_os="ios"))'.dependencies]
+tauri-plugin-vault-access = {path="../../../crates/tauri-plugin-vault-access"}
+dotmorn-storage.workspace = true
+
+[features]
+custom-protocol = ["tauri/custom-protocol"]

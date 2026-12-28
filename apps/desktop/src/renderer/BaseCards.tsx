@@ -1,3 +1,4 @@
+import {platform as hostPlatform} from '../platform/index.ts';
 import { useEffect, useState } from 'react';
 import { ArrowUpRight, ChevronDown, ChevronRight } from 'lucide-react';
 import type { BaseResult, BaseRow } from '../shared/bases.ts';
@@ -14,7 +15,7 @@ function CardImage({ note, source }: { note: string; source: string }) {
   const [dataUrl, setDataUrl] = useState<string | null>(null);
   useEffect(() => {
     let active = true;
-    void window.desktop.image(note, source).then((value) => {
+    void hostPlatform.attachments.image(note, source).then((value) => {
       if (active) setDataUrl(value);
     }).catch(() => {
       if (active) setDataUrl(null);

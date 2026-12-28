@@ -1,3 +1,4 @@
+import {platform as hostPlatform} from '../platform/index.ts';
 import { lazy, Suspense, useEffect, useRef, useState, type ReactNode } from 'react';
 import {createPortal} from 'react-dom';
 import { Columns2,Rows2,AppWindow, ArrowLeftRight, Combine } from 'lucide-react';
@@ -10,15 +11,15 @@ import type {WorkTab,EditorMode} from '../shared/workbench.ts';
 const Preview=lazy(()=>import('./Preview.tsx').then(m=>({default:m.Preview})));
 import type {AutoSave} from './auto-save.ts';
 import type {DraftKey} from '../shared/drafts.ts';
-import {Editor,lockEditor} from './Editor.tsx';
+import {Editor,lockEditor,format} from './EditorEntry.tsx';
+import {useLineJump} from './navigation.ts';
 import {EditorToolbar} from './EditorToolbar.tsx';
-import {format} from './editor-format.ts';
 import {readLocal,writeLocal} from './local.ts';
 import {wikiResolver} from '../shared/knowledge.ts';
 import {under} from '../shared/file-management.ts';
 const Canvas=lazy(()=>import('./Diagrams.tsx').then(m=>({default:m.CanvasView})));
 const Base=lazy(()=>import('./BaseView.tsx').then(m=>({default:m.BaseView})));
-const api=window.desktop;
+const api=hostPlatform.desktop;
 type Side='right'|'bottom'|'window';
 export type OpenPane=(path:string,side:Side)=>void;
 export function PaneButtons({path,open}:{path:string;open:OpenPane}) {
@@ -78,17 +79,29 @@ export function usePanes(notify:(s:string)=>void,auto:AutoSave) {
   const [layout,render]=useState<Layout>({groups:[],reverse:false,ratio:50,root:'',widths:{}});
   const current=useRef(layout),focused=useRef(''),editors=useRef(new Map<string,EditorView>());
   const [focusId,display]=useState('');
-  function focus(id=''){focused.current=id;display(id)}
+  const jump = useLineJump();
+  function focus(id=''){
+    if (focused.current !== id) jump.cancel();
+    focused.current=id;display(id);
+  }
   function set(change:Partial<Layout>,remember=true) {
     const next={...current.current,...change};
     current.current=next;render(next);
     if(next.root && remember)writeLocal('panes:'+next.root,snapshot(next));
   }
   const owner=(path:string)=>current.current.groups.find(g=>g.pages.some(p=>p.path===path));
-  function locate(path:string){
+  function locate(path:string,line?:number,expectedRevision?:string){
     const g=owner(path); if(!g)return false;
-    set({groups:current.current.groups.map(h=>h===g?{...g,active:path}:h)});
-    g.win?.focus();focus(g.id);return true;
+    const page=g.pages.find(p=>p.path===path)!;
+    jump.cancel();
+    const changed=expectedRevision!==undefined && page.baseline.revision!==expectedRevision;
+    const pages=line && !changed && page.mode==='阅读'
+      ? g.pages.map(p=>p===page?{...p,mode:'即时预览' as const}:p) : g.pages;
+    set({groups:current.current.groups.map(h=>h===g?{...g,pages,active:path}:h)});
+    g.win?.focus();focus(g.id);
+    if(changed)notify('来源笔记已变化，请重新搜索。');
+    else if(line)jump.request(current.current.root,g.id,page.key,path,line);
+    return true;
   }
   function update(p:Page,patch:Partial<Page>,remember=false){
     set({groups:current.current.groups.map(g=>({...g,pages:g.pages.map(item=>item.key===p.key&&item.path===p.path?{...item,...patch}:item)}))},remember)
@@ -220,7 +233,7 @@ export function usePanes(notify:(s:string)=>void,auto:AutoSave) {
     observer.observe(document.documentElement,{attributes:true});
     return ()=>observer.disconnect();
   },[groups.map(g=>g.id).join()]);
-  return {layout,current,snapshot:()=>snapshot(current.current),notify,auto,focus,focusId,focused,active,split,restore,set,page,save,add,locate,owner,refresh,editors,update,mapPaths,
+  return {layout,current,jump,snapshot:()=>snapshot(current.current),notify,auto,focus,focusId,focused,active,split,restore,set,page,save,add,locate,owner,refresh,editors,update,mapPaths,
     moved:(from:string,to:string)=>mapPaths(p=>under(p,from)?to+p.slice(from.length):p),
     removed:(file:string)=>mapPaths(p=>under(p,file)?null:p)};
 }
@@ -297,13 +310,13 @@ export function PaneLayout({panes:p,tabHost,children,notes,main,mainText,join,ru
           openFile={open} openLink={url=>void api.openLink(url)} loadImage={file=>api.image('root.md',file)}/>:
         shared?<div className="preview">对照阅读 · 在主编辑组修改<pre>{mainText??text}</pre></div>:<>
           {mode!=='阅读'&&<EditorToolbar disabled={busy} act={action=>{const v=editor();if(v){const err=format(v,action);if(err)p.notify(err)}}}/>}
-          <div className={'document '+(mode==='分栏'?'split':'')}><Editor tableKey={JSON.stringify([layout.root,path])} key={item.key} initial={text} selection={item.selection} hidden={mode==='阅读'} live={mode==='即时预览'} choices={notes}
+          <div className={'document '+(mode==='分栏'?'split':'')}><Editor jump={!busy && p.focusId===g.id ? p.jump.forEditor(layout.root,g.id,item.key,path) : undefined} tableKey={JSON.stringify([layout.root,path])} key={item.key} initial={text} selection={item.selection} hidden={mode==='阅读'} live={mode==='即时预览'} choices={notes}
             onChange={value=>{
               const latest=p.owner(path)?.pages.find(t=>t.key===item.key);
               if(latest)p.update(latest,{text:value})
             }} onAttachments={attachments} loadImage={href=>api.image(path,href)}
             openLink={(kind,v)=>{if(/^https?:/i.test(v))void api.openLink(v);else if(kind==='wiki')followWiki(v);else link(v)}}
-            onReady={v=>{if(v){p.editors.current.set(g.id,v);lockEditor(v,busy)}else p.editors.current.delete(g.id)}}/>
+            onReady={(v,owner)=>{if(v){p.editors.current.set(g.id,v);lockEditor(v,busy)}else if(p.editors.current.get(g.id)===owner)p.editors.current.delete(g.id)}}/>
             {(mode==='阅读'||mode==='分栏')&&<div className="preview"><Preview desktop={api} root={layout.root} note={path} text={text}
               openNote={link} openWiki={followWiki} resolveWiki={wikiResolver(notes)}/></div>}
           </div>

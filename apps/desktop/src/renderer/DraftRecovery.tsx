@@ -1,3 +1,4 @@
+import {platform as hostPlatform} from '../platform/index.ts';
 import {useState} from 'react';
 import {ArrowLeft, Check, Copy, FileClock, RefreshCw, Trash2, X} from 'lucide-react';
 import {saveReason,type DraftAction,type DraftInfo,type DraftList,type DraftPreview,type DraftRow} from '../shared/drafts.ts';
@@ -39,7 +40,7 @@ export function DraftRecovery({root,data,busy,apply,refresh,close}:{
   }
   async function inspect(info:DraftInfo){
     reset();wait(true);
-    try{compare({info,preview:await window.desktop.readDraft(root,info)})}
+    try{compare({info,preview:await hostPlatform.history.readDraft(root,info)})}
     catch(e){fail(saveReason(e));await refresh()}
     finally{wait(false)}
   }

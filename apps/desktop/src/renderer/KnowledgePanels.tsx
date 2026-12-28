@@ -1,6 +1,8 @@
+import {platform as hostPlatform} from '../platform/index.ts';
 import {useLocal} from './local.ts';
 import {attachmentType} from '../shared/file-management.ts';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { guardSearchEnter, navigationTrace } from './navigation.ts';
 import { ArrowUpRight, Bookmark, ChevronDown, ChevronLeft, Ellipsis, ListFilter, Trash2, Clock3, FileText, Hash, LayoutGrid, Link2, Search, Star, X } from 'lucide-react';
 import type { Backlink, IndexState, NoteChoice, SearchResult, TagCount } from '../shared/contracts.ts';
 
@@ -78,7 +80,7 @@ export function SearchDialog({ initialTag, recent, index, close, open }: {
   recent: string[];
   index: IndexState | null;
   close: () => void;
-  open: (path: string,line?:number) => void;
+  open: (path: string,line?:number,revision?:string) => void;
 }) {
   const [field,scope]=useState('全部'),[dir,folder]=useState(''),[limit,more]=useState(50),[total,count]=useState(0);
   const [query, setQuery] = useState('');
@@ -104,7 +106,7 @@ export function SearchDialog({ initialTag, recent, index, close, open }: {
   function select(f:Filter) {
     setQuery(f.query); setTag(f.tag); folder(f.dir); scope(f.field); order(f.sort); type(f.kind);
     dismiss();
-    if(f.dir&&key)void window.desktop.catalog(key,false).then(c=>say(c.files.some(x=>x.path.startsWith(f.dir+'/'))?'':'保存的目录可能已移动或为空')).catch(()=>{});
+    if(f.dir&&key)void hostPlatform.knowledge.catalog(key,false).then(c=>say(c.files.some(x=>x.path.startsWith(f.dir+'/'))?'':'保存的目录可能已移动或为空')).catch(()=>{});
   }
   useEffect(() => {
     if (!panel) return;
@@ -117,12 +119,33 @@ export function SearchDialog({ initialTag, recent, index, close, open }: {
     return () => document.removeEventListener('pointerdown', outside);
   }, [panel]);
 
+  const request = useRef(0);
+  const composing = useRef(false);
+  const opening = useRef<string | undefined>(undefined);
+  function invalidate() { request.current++; opening.current=undefined; }
+  useLayoutEffect(()=>invalidate,[key,query,tag,dir,field,kind,sort,limit]);
+  function dismissSearch(){ invalidate(); close(); }
   async function jump(r:SearchResult){
-    if(query.trim()&&record&&key)keep([current,...history.filter(f=>JSON.stringify(f)!==JSON.stringify(current))].slice(0,20));
+    if (composing.current || opening.current===r.path) {
+      navigationTrace('duplicate');
+      return;
+    }
+    const id=++request.current;
+    opening.current=r.path;
+    navigationTrace('request');
     let line=r.line;
-    if(line&&query){const n=await window.desktop.read(r.path).catch(()=>null);const num=n?.text.split(/\r?\n/).findIndex(l=>l.toLowerCase().includes(query.trim().toLowerCase()))??-1;
-      if(num<0){say('匹配内容已变化，请重新搜索');return}line=num+1}
-    open(r.path,line);
+    let revision:string|undefined;
+    if(line && query){
+      const n=await hostPlatform.vault.read(r.path).catch(()=>null);
+      if(id!==request.current) { navigationTrace('stale');return; }
+      const needle=query.trim().normalize('NFKC').toLowerCase();
+      const num=n?.text.split(/\r?\n/).findIndex(l=>l.normalize('NFKC').toLowerCase().includes(needle))??-1;
+      if(num<0){opening.current=undefined;say('匹配内容已变化，请重新搜索');return;}
+      line=num+1;
+      revision=n?.revision;
+    }
+    if(query.trim()&&record&&key)keep([current,...history.filter(f=>JSON.stringify(f)!==JSON.stringify(current))].slice(0,20));
+    open(r.path,line,revision);
   }
   const [results, setResults] = useState<SearchResult[]>([]);
   const [selected, setSelected] = useState(0);
@@ -142,9 +165,9 @@ export function SearchDialog({ initialTag, recent, index, close, open }: {
     setError(false);
     const timer = setTimeout(() => {
       async function search(){
-        if(kind==='笔记')return window.desktop.query(query,tag,field,dir,limit,sort);
+        if(kind==='笔记')return hostPlatform.knowledge.query(query,tag,field,dir,limit,sort);
         if(!key)return {items:[],total:0};
-        const files=(await window.desktop.catalog(key,false)).files;
+        const files=(await hostPlatform.knowledge.catalog(key,false)).files;
         const times=new Map(files.map(x=>[x.path,x.modified]));
         const items:SearchResult[]=
           files.filter(f=>(kind==='白板'?/\.canvas$/i.test(f.path):kind==='数据库'?/\.base$/i.test(f.path):!!attachmentType(f.path))&&
@@ -164,7 +187,7 @@ export function SearchDialog({ initialTag, recent, index, close, open }: {
       }).finally(() => { if (active) setLoading(false); });
     }, 120);
 
-    return () => { active = false; clearTimeout(timer); void window.desktop.cancelSearch(); };
+    return () => { active = false; clearTimeout(timer); void hostPlatform.library.cancelSearch(); };
   }, [showRecent, query, tag, field, dir, kind,sort,limit, index?.revision, index?.indexing, index?.root]);
 
   useEffect(() => { selectedItem.current?.scrollIntoView({ block: 'nearest' }); }, [selected, results, showRecent]);
@@ -183,25 +206,35 @@ export function SearchDialog({ initialTag, recent, index, close, open }: {
         event.stopPropagation();
         if (panel) dismiss();
         else if (filters) { setFilters(false); input.current?.focus(); }
-        else close();
+        else dismissSearch();
       }}>
       <div className="search-heading">
         <h2 id="search-title">搜索笔记</h2>
-        <button type="button" className="icon-button" aria-label="关闭搜索" onClick={close}><X size={18}/></button>
+        <button type="button" className="icon-button" aria-label="关闭搜索" onClick={dismissSearch}><X size={18}/></button>
       </div>
       <div className="search-field">
         <div className="query-box">
           <Search size={17}/>
           <input autoFocus ref={input} maxLength={256} aria-label="搜索词" placeholder="搜索标题、路径或正文"
             value={query} onChange={event => setQuery(event.target.value)} onFocus={() => setPanel(null)}
+            onCompositionStart={()=>{composing.current=true;invalidate();}}
+            onCompositionEnd={()=>{composing.current=false;}}
             onKeyDown={event => {
-              if (event.nativeEvent.isComposing || pending || !items.length) return;
+              if (composing.current || event.nativeEvent.isComposing || event.nativeEvent.keyCode===229) {
+                navigationTrace('composition');
+                event.stopPropagation();
+                return;
+              }
+              if (pending || !items.length) return;
               if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
                 event.preventDefault();
                 const offset = event.key === 'ArrowDown' ? 1 : -1;
                 setSelected((position + offset + items.length) % items.length);
               } else if (event.key === 'Enter') {
                 event.preventDefault();
+                event.stopPropagation();
+                if(event.repeat){navigationTrace('duplicate');return;}
+                guardSearchEnter(event.currentTarget.ownerDocument.defaultView ?? window);
                 void jump(items[position]);
               }
             }}/>

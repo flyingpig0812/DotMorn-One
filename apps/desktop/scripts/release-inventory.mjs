@@ -10,7 +10,7 @@ for(const [location,item] of Object.entries(packages)){
   if(!location)continue;
   const name=location.split('node_modules/').at(-1);
   const files=await readdir(location).catch(e=>{if(e.code==='ENOENT')return [];throw e});
-  const source=(files.find(n=>/^licen[cs]e(\.|$)/i.test(n))??null);
+  const source=(files.find(n=>/^licen[cs]e(\.|$)/i.test(n))??files.find(n=>/^licen[cs]e-mit(\.|$)/i.test(n))??null);
   const role=root.dependencies[name]?'直接运行依赖':root.devDependencies[name]?'直接开发依赖':item.dev?'开发链依赖':'传递依赖';
   const license=item.license??'待核对';
   licenses[license]=(licenses[license]??0)+1;

@@ -1,3 +1,4 @@
+import {platform as hostPlatform} from '../platform/index.ts';
 import {Choice} from './UpdateDialog.tsx';
 import {group,labels,bytes,viewer} from '../shared/attachment-formats.ts';
 import {FileIcon,Thumb,sendFiles} from './attachment-ui.tsx';
@@ -28,7 +29,7 @@ export default function Assets({
   async function previewImage(file: string) {
     view({ file });
     tell('');
-    const url = await window.desktop
+    const url = await hostPlatform.desktop
       .image('root.md', file.split('/').map(encodeURIComponent).join('/'))
       .catch(() => null);
     view((current) => (current?.file === file ? { file, data: url || '' } : current));
@@ -40,7 +41,7 @@ export default function Assets({
     let live = true;
     load(undefined);
     error('');
-    window.desktop
+    hostPlatform.desktop
       .catalog(root, true)
       .then((d) => live && load(d))
       .catch((e) => live && error(e.message));
@@ -152,7 +153,7 @@ export default function Assets({
                   )}
                   <button
                     onClick={() =>
-                      void window.desktop.fileTool(root, f.path, 'reveal').catch((e) => tell(e.message))
+                      void hostPlatform.vault.fileTool(root, f.path, 'reveal').catch((e) => tell(e.message))
                     }
                   >
                     打开所在文件夹

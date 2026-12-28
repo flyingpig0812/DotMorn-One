@@ -1,0 +1,18 @@
+[package]
+name = "dotmorn-index"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+anyhow.workspace = true
+dotmorn-vault.workspace = true
+serde_json.workspace = true
+dotmorn-storage.workspace = true
+serde.workspace = true
+regex.workspace = true
+notify = "8"
+unicode-normalization = "0.1"
+
+[dev-dependencies]
+tempfile.workspace = true

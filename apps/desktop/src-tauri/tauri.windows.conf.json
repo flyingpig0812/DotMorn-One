@@ -1,0 +1,11 @@
+{
+  "bundle": {
+    "fileAssociations": [],
+    "windows": {
+      "nsis": {
+        "template": "windows/installer.nsi",
+        "installerHooks": "windows/open-with.nsh"
+      }
+    }
+  }
+}

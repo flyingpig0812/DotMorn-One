@@ -1,0 +1,7 @@
+.dm-migration{border-bottom:1px solid var(--line);padding-bottom:16px;margin:0 0 18px;overflow-wrap:anywhere}
+.dm-migration h3,.dm-migration-actions,.dm-migration-actions .button{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.dm-migration .dm-migration-actions select{width:auto;min-width:140px;max-width:100%}
+.dm-migration-plan{padding:14px;margin-top:12px;border:1px solid var(--line);border-radius:10px;background:var(--paper)}
+.dm-migration-plan p{line-height:1.65;color:var(--muted)}
+.dm-migration .dm-migration-plan label{display:flex;justify-content:flex-start;align-items:center;gap:8px;border:0;padding:4px 0 12px}
+.dm-migration [role=alert]{color:var(--error)}

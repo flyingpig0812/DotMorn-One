@@ -1,0 +1,10 @@
+{
+  "Daily/2026-12-01.md": "# 第一篇笔记 🍁\r\n\r\n- [ ] 在手机上打开 [[索引]]\r\n- [x] 保留历史 ✅ 2026-11-30\r\n\r\n![图](../Assets/%E5%9B%BE.png)\r\n",
+  "索引.md": "---\nproject: 测试\n---\n# 标题\n\n[[Daily/2026-12-01]] #项目/跨平台\n\n```sql\nselect 1;\n```\n",
+  "结构/任务.base": "filters: 'file.ext == \"md\"'\nviews:\n  - type: table\n    name: 项目一览\n",
+  "结构/设计.canvas": "{\"nodes\":[{\"id\":\"a1\",\"type\":\"file\",\"file\":\"索引.md\",\"x\":0,\"y\":0,\"width\":380,\"height\":200}],\"edges\":[]}\r\n",
+  "Assets/图.png": {
+    "base64": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII="
+  },
+  "数据/示例.csv": "﻿序号,状态\n1,进行中\n"
+}

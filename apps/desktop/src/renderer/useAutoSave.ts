@@ -1,3 +1,4 @@
+import {platform as hostPlatform} from '../platform/index.ts';
 import {useLayoutEffect, useReducer, useState} from 'react';
 import type { EditorView } from 'codemirror';
 import type { SaveSettings } from '../shared/drafts.ts';
@@ -14,7 +15,7 @@ type Host = {
 export function useAutoSave(settings:SaveSettings, host:Host): AutoSave {
   const [,repaint] = useReducer((n:number)=>n+1,0);
   const port:SavePort = {
-    api:window.desktop, save:host.save, warn:host.warn, changed:repaint,
+    api:hostPlatform.desktop, save:host.save, warn:host.warn, changed:repaint,
     blocked(doc,commit) {
       const view=host.view(doc);
       return host.blocked(commit) || !!view?.composing || view?.contentDOM.dataset.composing==='true';

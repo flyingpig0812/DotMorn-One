@@ -1,0 +1,33 @@
+[workspace]
+members = ["crates/tauri-plugin-vault-access", "crates/dotmorn-update", "crates/dotmorn-sync", "apps/mcp-server", "apps/desktop/src-tauri", "crates/dotmorn-core", "crates/dotmorn-vault", "crates/dotmorn-storage", "crates/dotmorn-index"]
+resolver = "2"
+
+[workspace.package]
+edition = "2021"
+version = "0.14.0"
+license = "MIT"
+
+[workspace.dependencies]
+anyhow = "1"
+chrono = "0.4"
+dunce = "1"
+regex = "1"
+serde = { version="1", features=["derive"] }
+serde_json = "1"
+sha2 = "0.11"
+tempfile = "3"
+uuid = { version="1", features=["v4"] }
+rusqlite = { version="0.37", features=["bundled","backup"] }
+dotmorn-update = {path="crates/dotmorn-update"}
+dotmorn-core = {path="crates/dotmorn-core"}
+dotmorn-vault = {path="crates/dotmorn-vault"}
+dotmorn-index = {path="crates/dotmorn-index"}
+dotmorn-sync = {path="crates/dotmorn-sync"}
+dotmorn-storage = {path="crates/dotmorn-storage"}
+
+[profile.dev]
+debug = 0
+
+[profile.release]
+strip = true
+opt-level = "s"

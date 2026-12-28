@@ -6,7 +6,7 @@ const etag=(b:Buffer)=>'"'+createHash('sha256').update(b).digest('hex')+'"';
 const xml=(v:string)=>v.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 export async function mockStorage(){
   const files=new Map<string,Buffer>(),requests:string[]=[],dirs=new Set(['','DotMorn-One']);
-  const errors={status:0,drop:false,delay:0,weak:false,ignoreConditions:false,brokenList:false,failAfter:0};
+  const errors={status:0,drop:false,delay:0,weak:false,weakHeads:0,omitPutTag:false,swapWrite:false,unsafeDelete:false,ignoreConditions:false,brokenList:false,failAfter:0};
   const parts=new Map<number,Buffer>();
   let writes=0;
   function put(name:string,content:Buffer|string){
@@ -61,10 +61,12 @@ export async function mockStorage(){
     if(q.has('partNumber')){parts.set(Number(q.get('partNumber')),body);res.setHeader('ETag',etag(body));return end(200)}
     if(method==='DELETE'&&q.has('uploadId')){parts.clear();return end(204)}
     const current=files.get(path);
-    if(!errors.ignoreConditions&&(current&&req.headers['if-none-match']==='*'||req.headers['if-match']&&(!current||req.headers['if-match']!==etag(current))))return end(412);
+    if(!errors.ignoreConditions&&!(method==='DELETE'&&errors.unsafeDelete)&&(current&&req.headers['if-none-match']==='*'||req.headers['if-match']&&(!current||req.headers['if-match']!==etag(current))))return end(412);
     if(method==='HEAD'||method==='GET'){
       if(!current)return end(404);
-      res.setHeader('Content-Length',current.length);res.setHeader('ETag',etag(current));
+      const weak=method==='HEAD'&&errors.weakHeads>0;
+      if(weak)errors.weakHeads--;
+      res.setHeader('Content-Length',current.length);res.setHeader('ETag',(weak?'W/':'')+etag(current));
       return end(200,current);
     }
     if(method==='DELETE'){
@@ -73,7 +75,8 @@ export async function mockStorage(){
     if(method==='PUT'||q.has('uploadId')){
       if(!path.endsWith('.tmp')&&errors.failAfter&&++writes>errors.failAfter)return end(503);
       const data=q.has('uploadId')?Buffer.concat([...parts.values()]):body;
-      files.set(path,data);res.setHeader('ETag',etag(data));
+      files.set(path,errors.swapWrite&&!path.endsWith('.tmp')?Buffer.alloc(data.length,0x61):data);
+      if(!errors.omitPutTag)res.setHeader('ETag',etag(data));
       if(method==='POST')return end(200,'<CompleteMultipartUploadResult><ETag>'+xml(etag(data))+'</ETag></CompleteMultipartUploadResult>');
       return end(s3?200:201);
     }

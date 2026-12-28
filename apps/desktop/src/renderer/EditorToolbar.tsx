@@ -3,7 +3,7 @@ import {useLocal} from './local.ts';
 import {useLayoutEffect,useRef,useState} from 'react';
 import {Highlighter,Underline,RemoveFormatting,ListTree,Superscript,Subscript,Keyboard,Network,Sigma,Info,MessageSquare,FilePlus,BookOpen,TextQuote,Ellipsis} from 'lucide-react';
 import {Popup} from './Popup.tsx';
-import {tableActions} from './markdown-tools.ts';
+import {tableActions} from './table-actions.ts';
 import type { LucideIcon } from 'lucide-react';
 import { Bold, Code2, FileCode2, Heading2, Heading3, Italic, Link, List, ListOrdered,
   Minus, Quote, Redo2, SquareCheck, Strikethrough, Table2, Undo2 } from 'lucide-react';

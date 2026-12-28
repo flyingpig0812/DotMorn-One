@@ -1,3 +1,6 @@
+import {platform as hostPlatform} from '../platform/index.ts';
+import { treeRows, topLevelPicks } from '../shared/tree-window.ts';
+import { useTreeWindow } from './useTreeWindow.ts';
 import { filterTreeAttachments } from '../shared/tree-attachments.ts';
 import { useTreeAttachments } from './TreeAttachments.tsx';
 import {FileIcon} from './attachment-ui.tsx';
@@ -37,25 +40,28 @@ export function FileTree(props: Props) {
   const [over, mark]=useState<string|null>(null);
   const drag=useRef('');
   const oldActive=useRef(active);
-  const folded=useMemo(()=>new Set(folds),[folds]);
+  const [revealTarget, setRevealTarget]=useState<{path:string;focus:boolean}>();
+  const folded=useMemo(()=>new Set(folds),[JSON.stringify(folds)]);
   useEffect(()=>{
     if (sort<2) return;
     let alive=true;
-    window.desktop.fileDates(root).then(v=>{if(alive)setDates(v);}).catch(()=>{});
+    hostPlatform.vault.fileDates(root).then(v=>{if(alive)setDates(v);}).catch(()=>{});
     return ()=>{alive=false;};
   },[entries,root,sort]);
-  function reveal(path?:string) {
+  function reveal(path?:string,focus=false) {
     if (path) {
       const key='tree-fold:'+root;
-      writeLocal(key,readLocal<string[]>(key,[]).filter(f=>!under(path,f)));
+      const previous=readLocal<string[]>(key,[]);
+      const next=previous.filter(f=>!under(path,f));
+      if(previous.length!==next.length)writeLocal(key,next);
     }
-    requestAnimationFrame(()=>document.querySelector('.file-row.selected')?.scrollIntoView({block:'nearest'}));
+    if(path)setRevealTarget({path,focus});
   }
   useLayoutEffect(()=>{
     const locate=(e?:Event)=>{
       const path=(e as CustomEvent|undefined)?.detail;
       if(typeof path==='string'){
-        filter('');reveal(path);requestAnimationFrame(()=>{const row=document.querySelector<HTMLElement>('[data-item="'+CSS.escape(path)+'"]');row?.scrollIntoView({block:'nearest'});row?.focus()});
+        filter('');reveal(path,true);
       }else reveal(active);
     };
     if (oldActive.current!==active && readLocal('locate:'+root,true)) locate();
@@ -93,14 +99,31 @@ export function FileTree(props: Props) {
     return sort?order(filtered):filtered;
   },[sort,dates,filtered]);
   const [q,filter]=useState(''),[multi,pick]=useState<string[]>([]),[dest,preview]=useState<string|null>(null);
-  function search(list:Entry[]):Entry[]{return list.flatMap(f=>{
-    const children=f.children&&search(f.children);
-    return f.name.toLowerCase().includes(q.trim().toLowerCase())?[f]:children?.length?[{...f,children}]:[]
-  })}
+  function search(list:Entry[],term=q.trim().toLowerCase()):Entry[]{
+    const items:Entry[]=[];
+    for(const item of list){
+      if(item.name.toLowerCase().includes(term)){items.push(item);continue;}
+      if(!item.children)continue;
+      const children=search(item.children,term);
+      if(children.length)items.push({...item,children});
+    }
+    return items;
+  }
   const tree=useMemo(()=>q?search(sorted):sorted,[q,sorted]);
-  function flatten(list:Entry[],all=false):Entry[]{return list.flatMap(f=>[f,...f.children&&(q||all||!folded.has(f.path))?flatten(f.children,all):[]])}
-  const flat=useMemo(()=>flatten(tree),[tree,folded,q]),all=useMemo(()=>flatten(entries,true),[entries]);
-  const picked=multi.filter(p=>all.some(f=>f.path===p)&&!multi.some(b=>b!==p&&under(p,b)));
+  const flat=useMemo(()=>treeRows(tree,q?undefined:folded),[tree,folded,q]);
+  // A frame callback can run before React has mounted a distant row. Pin it
+  // until the commit that actually contains it, then scroll and transfer focus.
+  useLayoutEffect(()=>{
+    if(!revealTarget)return;
+    const row=document.querySelector<HTMLElement>('.file-window [data-item="'+CSS.escape(revealTarget.path)+'"]');
+    if(!row)return;
+    if(revealTarget.focus)row.focus({preventScroll:true});
+    row.scrollIntoView({block:'nearest'});
+    setRevealTarget(undefined);
+  },[flat,revealTarget]);
+  const selecting=multi.length!==0;
+  const all=useMemo(()=>selecting?treeRows(entries):[],[entries,selecting]);
+  const picked=useMemo(()=>topLevelPicks(multi,all),[multi,all]);
   const anchor=useRef('');
   useLayoutEffect(() => {
     // Hidden files must not remain selected or reappear in a later batch operation.
@@ -115,13 +138,16 @@ export function FileTree(props: Props) {
   }, [activeTypes]);
   function choose(p:string,ctrl:boolean,shift:boolean){
     preview(null);
-    const i=flat.findIndex(f=>f.path===anchor.current),j=flat.findIndex(f=>f.path===p);
-    if(shift&&i>=0){pick(flat.slice(Math.min(i,j),Math.max(i,j)+1).map(f=>f.path));return true}
+    if(shift){
+      const i=flat.findIndex(f=>f.path===anchor.current),j=flat.findIndex(f=>f.path===p);
+      if(i>=0 && j>=0){pick(flat.slice(Math.min(i,j),Math.max(i,j)+1).map(f=>f.path));return true}
+    }
     anchor.current=p;
     if(ctrl){pick(multi.includes(p)?multi.filter(f=>f!==p):[...multi,p]);return true}
     pick([]);return false;
   }
-  const state={multi,choose,folded:q?new Set<string>():folded,over,drop,drag,toggle:(p:string)=>{if(folded.has(p))void window.desktop.prioritize(p);setFolds(folded.has(p)?folds.filter(i=>i!==p):[...folds,p])}};
+  const selected=useMemo(()=>new Set(multi),[multi]);
+  const state={multi:selected,choose,folded:q?new Set<string>():folded,over,drop,drag,toggle:(p:string)=>{if(folded.has(p))void hostPlatform.library.prioritize(p);setFolds(folded.has(p)?folds.filter(i=>i!==p):[...folds,p])}};
   return <div className={'file-scroll'+(over===''?' file-drop-root':'')} onContextMenu={e=>{
     if (e.defaultPrevented || (e.target as Element).closest('input,select')) return;
     e.preventDefault();setPoint({x:e.clientX,y:e.clientY});
@@ -129,7 +155,7 @@ export function FileTree(props: Props) {
     onDragLeave={e=>{if(!e.currentTarget.contains(e.relatedTarget as Node|null))mark(null);}}>
     <div className="tree-filter"><input className="dt-input" type="search" value={q} placeholder="筛选文件…" aria-label="筛选文件" onChange={e=>{filter(e.target.value);if(!e.target.value)reveal(active)}} onKeyDown={e=>{if(e.key==='Escape'){filter('');pick([]);reveal(active)}}}/></div>
     {!!picked.length&&<div className="tree-batch"><b>已选 {picked.length} 项</b>
-      <button onClick={()=>void window.desktop.copyCode(picked.join('\n'))}>复制路径</button>
+      <button onClick={()=>void hostPlatform.shell.copyCode(picked.join('\n'))}>复制路径</button>
       <button onClick={()=>props.starMany?.(picked.filter(p=>/\.(md|canvas|base)$/i.test(p)))}>收藏文档</button>
       <button onClick={()=>preview('')}>移动预览</button><button onClick={()=>pick([])}>取消</button>
       {dest!==null&&<><select className="dt-input" value={dest} onChange={e=>preview(e.target.value)}><option value="">根目录</option>{all.filter(e=>e.children).map(e=><option key={e.path}>{e.path}</option>)}</select>
@@ -139,35 +165,16 @@ export function FileTree(props: Props) {
     {!creating?.parent && creating?.node}
     {!filtered.length && !creating && <p className="side-empty">{entries.length ? '当前没有可见的笔记，可通过回形针显示附件。' : '这里还没有笔记或白板。'}</p>}
     {point && <TreeOptions root={root} entries={entries} begin={props.begin} point={point} close={()=>setPoint(undefined)}/>}
-    <Rows {...props} entries={tree} depth={0} state={state}/>
+    <Rows {...props} entries={flat} reveal={revealTarget?.path} state={state}/>
     {over!==null && <div className="drop-root-label">移动到笔记库根目录</div>}
   </div>;
 }
 
-type RowsProps=Props & { depth:number; state:{multi:string[];choose:(p:string,ctrl:boolean,shift:boolean)=>boolean;
+type RowsProps=Props & { reveal?:string; state:{multi:Set<string>;choose:(p:string,ctrl:boolean,shift:boolean)=>boolean;
   folded:Set<string>; over:string|null; drop:(e:DragEvent,folder:string,commit?:boolean)=>void;
   drag:{current:string};toggle:(path:string)=>void;
 } };
-function Slice({options,first}:{options:RowsProps;first:boolean}) {
-  const node=useRef<HTMLLIElement>(null);
-  const [visible,set]=useState(first);
-  const [focused,retain]=useState(false);
-  const {entries,active,action}=options;
-  function rows(items:Entry[]):number{
-    return items.reduce((sum,e)=>sum+1+(e.children&&!options.state.folded.has(e.path)?rows(e.children):0),0);
-  }
-  const selected=entries.some(e=>e.path===active || (e.children&&(active?.startsWith(e.path+'/')||options.creating?.parent===e.path||options.creating?.parent.startsWith(e.path+'/'))) || (action&&'entry' in action&&action.entry.path===e.path));
-  useLayoutEffect(()=>{
-    const el=node.current!;
-    const observer=new IntersectionObserver(([entry])=>set(entry.isIntersecting),{
-      root:el.closest('.file-scroll'),rootMargin:'420px 0px'
-    });
-    observer.observe(el);return ()=>observer.disconnect()
-  },[]);
-  return <li ref={node} onFocusCapture={()=>retain(true)} onBlurCapture={e=>{if(!e.currentTarget.contains(e.relatedTarget))retain(false)}} style={{minHeight:'calc('+rows(entries)+' * var(--row-height,34px))'}}>{(visible||selected||focused)&&<Rows {...options}/>}</li>
-}
-
-function Rows({entries,depth,state,...props}:RowsProps) {
+function Rows({entries,reveal,state,...props}:RowsProps) {
   const { active, open, action, choose, move, busy, error } = props;
   const restoreRow = useRef<HTMLLIElement | null>(null);
   useLayoutEffect(() => {
@@ -175,12 +182,19 @@ function Rows({entries,depth,state,...props}:RowsProps) {
     restoreRow.current?.querySelector<HTMLButtonElement>('.file-row')?.focus({ preventScroll: true });
     restoreRow.current = null;
   }, [action]);
-  if(entries.length>300){
-    return <ul className="files">{Array.from({length:Math.ceil(entries.length/60)},(_,i)=>
-      <Slice key={i} first={i===0} options={{...props,entries:entries.slice(i*60,i*60+60),depth,state}}/>)}</ul>
-  }
-  return <ul className="files">
-    {entries.map((entry) => {
+  const {ref,slots,setFocus,navigate}=useTreeWindow(entries,{
+    active, reveal, drag:state.drag.current,
+    creating:props.creating?.parent,
+    action:action&&'entry' in action?action.entry.path:undefined,
+  });
+  return <ul ref={ref} className="files file-window" onKeyDown={navigate}
+    onFocusCapture={event=>setFocus((event.target as HTMLElement).closest<HTMLElement>('li[data-path]')?.dataset.path)}
+    onBlurCapture={event=>{if(!event.currentTarget.contains(event.relatedTarget))setFocus(undefined)}}>
+    {slots.map(slot => {
+      if(typeof slot!=='number')return <li aria-hidden="true" key={'gap:'+slot.start}
+        style={{height:'calc('+slot.skip+' * var(--row-height,34px))'}}/>;
+      const entry=entries[slot];
+      const depth=entry.path.split('/').length-1;
       const attachment = attachmentType(entry.path);
       const Icon = entry.children ? Folder : /\.canvas$/i.test(entry.path) ? LayoutGrid
         : /\.base$/iu.test(entry.path) ? TableProperties : attachment === 'image' ? Image : attachment ? Paperclip : FileText;
@@ -197,7 +211,7 @@ function Rows({entries,depth,state,...props}:RowsProps) {
           x: mouse ? point.clientX : rect.right, y: mouse ? point.clientY : rect.top });
       }
 
-      return <li key={entry.path}>
+      return <li key={entry.path} data-path={entry.path} aria-posinset={slot+1} aria-setsize={entries.length}>
         {editing ? <div className="file-rename">
           <div className="file-rename-row" style={{ paddingLeft }}>
             <Icon size={15} />
@@ -237,7 +251,7 @@ function Rows({entries,depth,state,...props}:RowsProps) {
               else showMenu(event.target as HTMLElement, undefined, true);
             }
           }}>
-          <button type="button" data-item={entry.path} className={'file-row' + (state.multi.includes(entry.path)?' batch-picked':'') + (entry.children ? ' folder-row' : '') + (entry.path === active ? ' selected' : '')}
+          <button type="button" data-item={entry.path} className={'file-row' + (state.multi.has(entry.path)?' batch-picked':'') + (entry.children ? ' folder-row' : '') + (entry.path === active ? ' selected' : '')}
             aria-expanded={entry.children ? expanded : undefined} aria-current={entry.path === active ? 'page' : undefined}
             title={entry.path} style={{ paddingLeft }}
             draggable={!busy} data-drop={state.over===entry.path || undefined}
@@ -253,7 +267,6 @@ function Rows({entries,depth,state,...props}:RowsProps) {
             onClick={(event) => showMenu(event.currentTarget)}><Ellipsis size={15} /></button>
         </div>}
         {expanded && props.creating?.parent===entry.path && props.creating.node}
-        {expanded && <Rows {...props} state={state} entries={entry.children!} depth={depth + 1} />}
       </li>;
     })}
   </ul>;

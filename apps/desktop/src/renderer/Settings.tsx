@@ -1,3 +1,4 @@
+import {platform as hostPlatform} from '../platform/index.ts';
 import {SettingsNavigation, PresetField, SettingsConfirm} from './SettingsNavigation.tsx';
 import {Choice} from './UpdateDialog.tsx';
 import {IndexSettings} from './Background.tsx';
@@ -8,7 +9,8 @@ import type {SyncConfig,SyncKeys} from '../shared/sync.ts';
 const McpSettings=lazy(()=>import('./McpSettings.tsx'));
 import {trayOptions,type TrayOptions} from '../shared/tray.ts';
 const trayFields:[keyof TrayOptions,string,string,string?][]=[
-  ['startup','开机自动启动','登录 Windows 后自动运行 DotMorn One。','启动'],
+  ['lowMemory','低内存模式','减少 WebView2 页面合成占用。若高分屏滚动不够流畅，可关闭。完全退出并重启后生效。','窗口渲染'],
+  ['startup','开机自动启动','登录系统后自动运行 DotMorn One。','启动'],
   ['quiet','开机启动时隐藏到托盘','手动启动仍会显示主窗口。'],
   ['enabled','显示系统托盘图标','右键图标可打开快捷菜单。','系统托盘'],
   ['close','关闭窗口时隐藏到托盘','点击关闭按钮后继续在后台运行。'],
@@ -84,11 +86,13 @@ export function command(e:KeyboardEvent,tasks:boolean){
 import {NetworkPanel} from './NetworkPanel.tsx';
 import {validateNetwork,type NetworkSettings} from '../shared/network.ts';
 
-export function Settings({initialNetwork,initialIndex,dirty,root,theme,done,backups,hidden,saveOptions,commitSaveOptions,manage,draftCount,layouts,sync,git,refreshGit,startPage}:{
+export function Settings({saveTheme,initialNetwork,initialIndex,dirty,root,theme,done,backups,hidden,saveOptions,commitSaveOptions,manage,draftCount,layouts,sync,git,refreshGit,startPage}:{
   initialNetwork?:boolean;initialIndex?:boolean;sync:VaultSync;git:ReactNode;refreshGit:()=>void;startPage?:SyncPage;
+  saveTheme: (value: Theme) => Promise<void>;
   layouts: (cancel: () => void) => ReactNode;
   dirty:boolean;saveOptions:SaveSettings;commitSaveOptions:(value:SaveSettings)=>void;manage:()=>void;draftCount:number;hidden:boolean;backups:()=>Promise<boolean>;root:string;theme:Theme;done:(value?:Theme)=>void}){
   const [reset,askReset]=useState(false);
+  const [submitting, setSubmitting] = useState(false);
   const [assetOpts,opts]=useState(()=>assetSettings(root||""));
   const [assetRule,rule]=useState(readLocal<string>('asset:'+root,'Assets'));
   const [compress,compressSet]=useState(readLocal('compress:'+root,false));
@@ -96,11 +100,11 @@ export function Settings({initialNetwork,initialIndex,dirty,root,theme,done,back
   useEffect(()=>{if(initialNetwork)show('网络与代理')},[initialNetwork]);
   const [network,setNetwork]=useState<NetworkSettings>();
   const [networkChanged,touchNetwork]=useState(false);
-  useEffect(()=>{void window.desktop.getNetwork().then(setNetwork).catch(()=>error('无法读取网络配置。'))},[]);
+  useEffect(()=>{void hostPlatform.sync.getNetwork().then(setNetwork).catch(()=>error('无法读取网络配置。'))},[]);
   const [saving,setSaving]=useState(saveOptions);
   const [tray,updateTray]=useState<TrayOptions>();
   const [changedTray,markTray]=useState(false);
-  useEffect(()=>{void window.desktop.getTray().then(updateTray).catch(()=>error('无法读取启动与退出设置。'))},[]);
+  useEffect(()=>{void hostPlatform.shell.getTray().then(updateTray).catch(()=>error('无法读取启动与退出设置。'))},[]);
   const [restore,setRestore]=useState(()=>restorePreferences(readLocal('workspaceRestore',defaultRestore)));
   const [showLayouts,toggleLayouts]=useState(false);
   const [initial]=useState(options),[v,change]=useState(initial),[palette,color]=useState(theme);
@@ -134,34 +138,44 @@ export function Settings({initialNetwork,initialIndex,dirty,root,theme,done,back
     error('');bind({...keys,[id]:value});
   }
   async function save(){
+    if(submitting) return;
+    setSubmitting(true);
+    try { await commitSettings(); }
+    finally { setSubmitting(false); }
+  }
+  async function commitSettings(){
     if(networkChanged&&network){
       try{validateNetwork(network)}catch(e){error((e as Error).message);show('网络与代理');return}
     }
     if(root&&(assetOpts.single>assetOpts.total||assetOpts.folder.split('/').some(p=>!p||p.startsWith('.')||/[\\:*?"<>|]|[. ]$/.test(p)))){error('请检查附件目录及大小限制');show('附件管理');return}
     if(!v.font.trim()||!v.mono.trim()||v.size<11||v.size>32||v.height<1||v.height>3){error('请检查字体、字号和行高');show('编辑器设置');return}
     if(mcpDraft){
-      try{await window.desktop.mcp({op:'save',policy:mcpDraft});editMcp(undefined)}
+      try{await hostPlatform.integrations.mcp({op:'save',policy:mcpDraft});editMcp(undefined)}
       catch(e){error((e as Error).message);show('MCP 与 AI 工具');return}
     }
     if(!await applySync())return;
     try{
       if(root&&(!writeLocal('attachments:'+root,assetOpts)||!writeLocal('asset:'+root,assetRule)||!writeLocal('compress:'+root,compress))||!writeLocal('defaultCode',language)||!apply(v,true)||!writeLocal('bindings',keys)||!writeLocal('editor',v)||root&&(!writeLocal('sort:'+root,order)||!writeLocal('locate:'+root,locate))) throw Error();
-      if(!writeLocal('appearance',look)||!writeLocal('workspaceRestore',restore))throw Error();
-      await window.desktop.setTheme(actual);
-      await window.desktop.setSaveSettings(saving);
+      if(!writeLocal('workspaceRestore',restore))throw Error();
+      await hostPlatform.history.setSaveSettings(saving);
       if(changedTray&&tray){
-        try{await window.desktop.setTray(tray)}
+        try{await hostPlatform.shell.setTray(tray)}
         catch(e){error(String(e));show('启动与退出');return}
       }
       if(indexDraft){
-        await window.desktop.indexPrefs(indexDraft.id,indexDraft.value);
+        await hostPlatform.library.indexPrefs(indexDraft.id,indexDraft.value);
         writeLocal('job-progress',indexDraft.visible);
       }
-      if(networkChanged&&network)await window.desktop.saveNetwork(network);
+      if(networkChanged&&network)await hostPlatform.sync.saveNetwork(network);
+      // Finish the fallible services first. On a failed theme write keep
+      // the stored system preference consistent with the previous palette.
+      if(!writeLocal('appearance',look))throw Error();
+      try{await saveTheme(actual)}
+      catch(e){writeLocal('appearance',base);throw e}
       commitSaveOptions(saving);done(actual);
     }catch{error('本机偏好保存失败，请检查配置目录。')}
   }
-  return <div className="modal-layer" style={hidden?{display:'none'}:undefined}><section className="modal prefs" role="dialog" aria-label="设置" aria-modal="true"
+  return <div className="modal-layer" style={hidden?{display:'none'}:undefined}><section className="modal prefs" inert={submitting} aria-busy={submitting} role="dialog" aria-label="设置" aria-modal="true"
     onKeyDown={e=>{e.stopPropagation();if(e.key==='Escape')cancel()}}>
     <header><Settings2 size={19}/><strong>设置</strong><button className="icon-button" aria-label="关闭设置" onClick={cancel}><X size={16}/></button></header>
     <div className="pref-body"><SettingsNavigation tab={tab} show={show} backups={root?async()=>{
@@ -176,6 +190,7 @@ export function Settings({initialNetwork,initialIndex,dirty,root,theme,done,back
         <option value="recent">记住上次选择</option>{languageGroups.flatMap(g=>g.options).map(l=><option key={l.value} value={l.value}>{l.label}</option>)}
       </select></label>
       <MarkdownSettings/></>:tab==='启动与退出'?tray?trayFields.map(([key,label,help,title])=>{
+        if(key==='lowMemory'&&typeof tray.lowMemory!=='boolean')return null;
         if(key==='close')return <fieldset className="close-choice" key={key}>
           <legend>点击主窗口右上角 × 时</legend>
           {[false,true].map(hide=>{
@@ -187,7 +202,7 @@ export function Settings({initialNetwork,initialIndex,dirty,root,theme,done,back
             </label>
           })}
         </fieldset>
-        const disabled=(key==='quiet'&&!tray.startup)||(!tray.enabled&&!['enabled','startup','confirm'].includes(key));
+        const disabled=(key==='quiet'&&!tray.startup)||(!tray.enabled&&!['enabled','startup','confirm','lowMemory'].includes(key));
         return <div key={key}>{title&&<h3>{title}</h3>}<label style={{opacity:disabled?.55:1}}>
           <span>{label}<small style={{display:'block',color:'var(--muted)'}}>{help}</small></span>
           <input type="checkbox" aria-label={label} disabled={disabled} checked={tray[key]}
@@ -245,7 +260,7 @@ export function Settings({initialNetwork,initialIndex,dirty,root,theme,done,back
         <button type="button" className="button" disabled={!root} aria-expanded={showLayouts}
           onClick={()=>toggleLayouts(!showLayouts)}>管理已保存的布局</button>
         <button type="button" className="button" onClick={async()=>{
-          try { await window.desktop.resetWindows(); error(''); } catch { error('窗口位置重置失败，请重试。'); }
+          try { await hostPlatform.workspace.resetWindows(); error(''); } catch { error('窗口位置重置失败，请重试。'); }
         }}>重置窗口位置</button>
       </div>
       {showLayouts && root && layouts(cancel)}</>:tab==='快捷键'?<>
@@ -270,7 +285,7 @@ export function Settings({initialNetwork,initialIndex,dirty,root,theme,done,back
       {reset&&<SettingsConfirm cancel={()=>askReset(false)} accept={()=>{
         askReset(false);
         setSaving(defaultSaves);setRestore(defaultRestore);choose(initialLayout);change(defaults);color('dark');loc(true);sort(0);bind(Object.fromEntries(commands.map(([id,,,d])=>[id,d])));error('')}}>恢复本机外观、编辑、保存、快捷键以及当前库排序和定位设置？笔记、历史与收藏均保留。</SettingsConfirm>}
-      <button className="button" onClick={cancel}>取消</button><button className="button primary" onClick={save}>保存设置</button>
+      <button className="button" onClick={cancel}>取消</button><button className="button primary" onClick={save}>{submitting?'正在保存…':'保存设置'}</button>
     </div>
   </section></div>
 }

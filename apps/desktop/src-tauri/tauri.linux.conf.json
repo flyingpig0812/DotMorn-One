@@ -1,0 +1,50 @@
+{
+  "bundle": {
+    "category": "Productivity",
+    "linux": {
+      "deb": {
+        "files": {
+          "/usr/share/mime/packages/app.dotmorn.one.xml": "linux/app.dotmorn.one.xml"
+        },
+        "recommends": ["gstreamer1.0-plugins-bad"],
+        "depends": [
+          "libc6 (>= 2.35)",
+          "shared-mime-info",
+          "libxdo3",
+          "libdbus-1-3",
+          "gstreamer1.0-plugins-base",
+          "gstreamer1.0-plugins-good"
+        ]
+      },
+      "appimage": {
+        "bundleMediaFramework": true
+      }
+    },
+    "fileAssociations": [
+      {
+        "ext": [
+          "md"
+        ],
+        "name": "Markdown",
+        "mimeType": "text/markdown",
+        "role": "Editor"
+      },
+      {
+        "ext": [
+          "base"
+        ],
+        "name": "DotMorn Base",
+        "mimeType": "application/x-dotmorn-base",
+        "role": "Editor"
+      },
+      {
+        "ext": [
+          "canvas"
+        ],
+        "name": "JSON Canvas",
+        "mimeType": "application/x-json-canvas",
+        "role": "Editor"
+      }
+    ]
+  }
+}

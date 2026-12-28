@@ -11,7 +11,7 @@
 
 <p align="center">
   <a href="https://github.com/flyingpig0812/DotMorn-One/releases/latest"><img alt="Release" src="https://img.shields.io/github/v/release/flyingpig0812/DotMorn-One"></a>
-  <a href="#quick-start"><img alt="Windows x64" src="https://img.shields.io/badge/platform-Windows%20x64-2563a5"></a>
+  <a href="#quick-start"><img alt="Windows / Linux x64" src="https://img.shields.io/badge/platform-Windows%20%2F%20Linux%20x64-2563a5"></a>
   <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-12816a"></a>
 </p>
 
@@ -35,18 +35,16 @@ DotMorn One brings notes, tasks and a knowledge graph into one workspace. Connec
 
 ## Quick start
 
-DotMorn One supports **Windows x64**. See the [v0.13.1 release notes](docs/releases/v0.13.1.md) or the [full changelog](CHANGELOG.md) (both in Chinese).
+**v0.14.0 targets Windows x64 and Linux x64.** Check the version on [Releases](https://github.com/flyingpig0812/DotMorn-One/releases) first. If v0.14.0 is not listed yet, [build from source](#local-build). See the [release notes](docs/releases/v0.14.0.md) and [test record](docs/development/0.14.0/ACCEPTANCE.md) in Chinese.
 
-DotMorn One was previously called DotTask. **If you use DotTask v0.12.3 or earlier, download and install DotMorn One manually once.** You can then use in-app updates. Quit the old app from the tray before upgrading, keep the original installation folder and reopen your vault. Existing settings and task inboxes can stay in place.
+This is a fresh Tauri application. Exit any older client, back up the vault and attachments, then open a copy. Verify notes and tasks before enabling sync. Settings, history, sync credentials and MCP permissions are not imported. Avoid editing the same vault with both clients.
 
-[Check GitHub Releases](https://github.com/flyingpig0812/DotMorn-One/releases) · [Changelog](CHANGELOG.md)
+| Platform | How to run |
+| --- | --- |
+| Windows x64 | Requires WebView2. Open the standalone EXE, extract the ZIP and run `DotMorn One.exe`, or run `-Setup.exe` for desktop integration. |
+| Linux x64 | On a compatible Ubuntu 22.04+ desktop, open the DEB in your package manager or make the AppImage executable and launch it. Wayland shortcuts require portal support and permission. |
 
-- **Installer (recommended)** — Download the Windows x64 file ending in `-Setup.exe`. Choose an empty writable directory. Exit the app before upgrading in place or uninstalling.
-- **Standalone build** — Run `DotMorn-One-<version>-win-x64.exe` directly.
-- **Directory build** — Extract the complete folder and run `DotMorn One.exe` alongside its resources.
-- **Source** — See [Local build](#local-build).
-
-Windows builds are unsigned. Check the SHA256SUMS.txt included in the release. Exit the previous version from the tray before upgrading.
+Compare the download to the matching SHA256SUMS.txt using PowerShell Get-FileHash or Linux sha256sum. Ed25519 update signatures and Windows code signing are separate checks.
 
 ### Try a task in the sample vault
 
@@ -246,9 +244,9 @@ Storage is local by default. Choose one method per vault in **设置 → 数据�
 
 ## Software updates
 
-Choose manual or automatic updates in **Settings → About & Updates**. In manual mode, check for updates and choose whether to download. Automatic mode checks for stable releases daily and downloads in the background. You can also check at launch or weekly.
+Check the current package in 设置 → 关于与更新. Release builds with a verification key can check the native update feed. The client verifies the platform manifest signature, size and SHA-256. Installation steps depend on the package type.
 
-Both modes ask before installation once the download has been verified. Choose **Install later** to keep working and install from Settings when ready.
+Default local builds omit the production verification key. Download those updates manually from Releases.
 
 ## FAQ
 
@@ -265,17 +263,17 @@ Both modes ask before installation once the download has been verified. Choose *
 ## Architecture
 
 <p>
-  <a href="apps/desktop/package.json"><img alt="Electron 45" src="https://img.shields.io/badge/Electron-45-334155"></a>
+  <a href="apps/desktop/src-tauri/Cargo.toml"><img alt="Tauri 2" src="https://img.shields.io/badge/Tauri-2-334155"></a>
   <a href="apps/desktop/package.json"><img alt="React 19" src="https://img.shields.io/badge/React-19-087ea4"></a>
   <a href="apps/desktop/package.json"><img alt="TypeScript 5.9" src="https://img.shields.io/badge/TypeScript-5.9-3178c6"></a>
 </p>
 
-The React and CodeMirror 6 interface calls local Node.js file services through an Electron preload bridge. Vite builds the renderer. esbuild bundles the main process and preload script.
+Tauri 2 hosts React and CodeMirror 6 in the system WebView. Rust handles vault files, search, sync, updates and MCP. See [architecture](docs/architecture.md).
 
 ```mermaid
 flowchart TB
-    UI["React · CodeMirror 6"] --> Bridge["Electron preload · IPC"]
-    Bridge --> Main["Electron main process"]
+    UI["React · CodeMirror 6"] --> Bridge["Platform API · Tauri 2"]
+    Bridge --> Main["Rust · dotmorn-core"]
     Main --> Vault["Local vault · Markdown and attachments"]
     Main --> Index["Full-text search · SQLite or memory"]
     AI["AI client"] -->|stdio| MCP["Standalone MCP service"]
@@ -287,13 +285,15 @@ The search index speeds up queries. Markdown files hold the original notes. An A
 | Directory | Contents |
 | --- | --- |
 | [apps/desktop](apps/desktop) | Desktop source, assets, lockfile, tests and Windows packaging scripts |
+| [crates](crates) | Rust vault, search, statistics, sync and update services |
+| [apps/mcp-server](apps/mcp-server) | Standalone Rust MCP binary |
 | [packages/core](packages/core) | Shared recurrence rules and line comparison algorithms |
 | [tools/windows](tools/windows) | Source archives and integrity checks |
 | [docs](docs) | User guides and architecture in Chinese |
 
 ## Local build
 
-**To run from source**, install Node.js 24, npm and Git. The first launch or package build needs access to the matching Electron runtime.
+**To run from source**, install Node.js 24, npm, Git, stable Rust and the Tauri prerequisites for the host OS. Windows builds need Visual Studio C++ tools, WebView2 and PowerShell 7 for packaging. For Linux dependencies see the [desktop workflow](.github/workflows/native.yml).
 
 ```sh
 git clone https://github.com/flyingpig0812/DotMorn-One.git
@@ -302,7 +302,7 @@ npm run bootstrap
 npm run dev
 ```
 
-Run `npm run portable` at the repository root to build a standalone executable. The first build writes to `apps/desktop/release/DotMorn-One-<version>-portable/DotMorn One.exe`. Later builds preserve existing output and print the new path.
+On Windows, `npm run package` creates an installer, ZIP and standalone EXE under `output/windows-*/assets/`.
 
 After `npm run bootstrap`, run these commands from the repository root.
 
@@ -310,10 +310,12 @@ After `npm run bootstrap`, run these commands from the repository root.
 | --- | --- |
 | `npm run typecheck` | Check TypeScript types |
 | `npm test` | Run automated tests, including temporary Git repositories |
-| `npm run build` | Type-check and build the desktop app |
-| `npm run test:desktop` | After building, run a Playwright smoke test against a temporary vault |
-| `npm run benchmark:performance` | Run performance benchmarks after building |
-| `npm run package` / `npm run portable` | Build a Windows app directory or a standalone executable |
+| `npm run build` / `npm run test:native` | Build Tauri / test the Rust workspace |
+| `npm run test:desktop` | Smoke-test WebView2 with a temporary vault after a Windows build |
+| `npm run test:windows` | Run 24 WebView2 suites and two MCP checks on an interactive test desktop |
+| `bash tools/linux/build-jammy.sh` | Build DEB and AppImage on a Linux x64 host using an Ubuntu 22.04 Docker container and check glibc compatibility. In a 22.04 build environment, use `npm run package:linux`. See the [build notes](.github/workflows/native.yml). |
+| `python3 tools/linux/collect.py` | Set `BUNDLE_DIR` to the absolute path of this build’s `release/bundle` directory. Verify the architecture, package format and version, then stage files and checksums in `preview`. |
+| `npm run package` | Package for the desktop host |
 | `npm run release:inventory` | Inspect installed dependencies and license metadata |
 
 ## Contributing
@@ -332,6 +334,6 @@ Documentation improvements, examples and pull requests are welcome. If DotMorn O
 
 ## Credits and license
 
-Thanks to [Electron](https://www.electronjs.org/), [React](https://react.dev/), [CodeMirror](https://codemirror.net/), [remark](https://remark.js.org/), [Lucide](https://lucide.dev/), [Playwright](https://playwright.dev/) and the wider open source community.
+Thanks to [Tauri](https://tauri.app/), [Rust](https://www.rust-lang.org/), [React](https://react.dev/), [CodeMirror](https://codemirror.net/), [remark](https://remark.js.org/), [Lucide](https://lucide.dev/), [Playwright](https://playwright.dev/) and the wider open source community.
 
 DotMorn One is available under the [MIT license](LICENSE). Include the copyright and permission notices in copies or substantial portions of the software. See [third-party notices](THIRD_PARTY_NOTICES.md) for dependency licenses and sources.

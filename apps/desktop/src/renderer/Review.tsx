@@ -1,3 +1,4 @@
+import {platform as hostPlatform} from '../platform/index.ts';
 import { useEffect, useMemo, useState } from 'react';
 import type { GraphData } from '../shared/workbench.ts';
 import type { Catalog, ReplaceRequest, ReplaceResult } from '../shared/library.ts';
@@ -28,7 +29,7 @@ export default function Review({
   const [enabled, enable] = useLocal('allow-batch:' + root, false);
   useEffect(() => {
     let alive = true;
-    Promise.all([window.desktop.graph(), window.desktop.catalog(root, true)])
+    Promise.all([hostPlatform.knowledge.graph(), hostPlatform.knowledge.catalog(root, true)])
       .then(([g, c]) => {
         if (alive) {
           show(g);
@@ -67,7 +68,7 @@ export default function Review({
   }, [graph, catalog, mode, hide]);
   const [diff, compare] = useState<string>();
   async function details(a: string, b: string) {
-    const [x, y] = await Promise.all([window.desktop.read(a), window.desktop.read(b)]);
+    const [x, y] = await Promise.all([hostPlatform.vault.read(a), hostPlatform.vault.read(b)]);
     if (!x || !y) throw Error('文件已变化');
     const left = x.text.split(/\r?\n/),
       right = y.text.split(/\r?\n/),
@@ -265,7 +266,7 @@ export default function Review({
                 ))}
               <button
                 onClick={() =>
-                  void window.desktop.copyCode('[[' + n.path.slice(0, -3) + ']]').then(
+                  void hostPlatform.shell.copyCode('[[' + n.path.slice(0, -3) + ']]').then(
                     () => say('已复制双链，可粘贴到目标笔记。'),
                     () => say('无法写入剪贴板'),
                   )

@@ -11,7 +11,7 @@
 
 <p align="center">
   <a href="https://github.com/flyingpig0812/DotMorn-One/releases/latest"><img alt="Release" src="https://img.shields.io/github/v/release/flyingpig0812/DotMorn-One"></a>
-  <a href="#快速开始"><img alt="Windows x64" src="https://img.shields.io/badge/platform-Windows%20x64-2563a5"></a>
+  <a href="#快速开始"><img alt="Windows / Linux x64" src="https://img.shields.io/badge/platform-Windows%20%2F%20Linux%20x64-2563a5"></a>
   <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-12816a"></a>
 </p>
 
@@ -35,18 +35,16 @@ DotMorn One 把笔记、任务清单和知识图谱放在同一个工作空间�
 
 ## 快速开始
 
-支持 **Windows x64**。查看 [v0.13.1 更新说明](docs/releases/v0.13.1.md) 或 [完整更新记录](CHANGELOG.md)。
+**v0.14.0 面向 Windows x64 和 Linux x64。** 请先在 [Releases](https://github.com/flyingpig0812/DotMorn-One/releases) 核对版本号。未列出 v0.14.0 时可按[本地构建](#本地构建)运行源码。详见[版本说明](docs/releases/v0.14.0.md)和[验收记录](docs/development/0.14.0/ACCEPTANCE.md)。
 
-DotMorn One 原名 DotTask。**使用 DotTask v0.12.3 或更早版本的用户，请从下方发布页手动下载安装一次 DotMorn One。** 此后可在应用内更新。升级前请从托盘退出旧版，安装版沿用原安装目录，打开原笔记库即可继续使用。已有配置和任务收件箱无需手动改名。
+这是独立的 Tauri 桌面应用。先退出旧程序，备份笔记库和附件，再打开副本核对笔记和任务。不会自动导入旧版配置、历史、同步授权或 MCP 授权。确认库内容后再配置同步，避免两个客户端同时编辑。
 
-[查看 GitHub Releases](https://github.com/flyingpig0812/DotMorn-One/releases) · [更新记录](CHANGELOG.md)
+| 平台 | 如何运行 |
+| --- | --- |
+| Windows x64 | 需要 WebView2。双击单文件 EXE 直接运行，或解压 ZIP 后启动 `DotMorn One.exe`。需要系统集成时选择 `-Setup.exe`。 |
+| Linux x64 | 在兼容 Ubuntu 22.04+ 的桌面上用系统软件安装器打开 DEB，或给 AppImage 添加执行权限后运行。Wayland 全局快捷键取决于桌面门户和授权。 |
 
-- **安装版（推荐）** 在 Releases 下载以 `-Setup.exe` 结尾的程序。选择可写的新目录或空目录，可选开始菜单及桌面快捷方式。重装沿用原目录。卸载前请完全退出并备份笔记。
-- **单文件版** 在 [Releases](https://github.com/flyingpig0812/DotMorn-One/releases) 下载 `DotMorn-One-<版本>-win-x64.exe`，直接运行。
-- **目录版** 完整解压后，保留同目录的资源和依赖，运行 `DotMorn One.exe`。
-- **源码版**　参见[本地构建](#本地构建)。
-
-当前 Windows 构建未签名。可用 `Get-FileHash 文件名 -Algorithm SHA256` 与同一版本的 `SHA256SUMS.txt` 核对。升级前请从托盘完全退出旧版。
+下载后用 PowerShell 的 `Get-FileHash` 或 Linux 的 `sha256sum` 对照同一版本的 `SHA256SUMS.txt`。更新清单的 Ed25519 签名与 Windows 程序的代码签名是两项独立检查。
 
 ### 用示例库试一次笔记待办
 
@@ -246,9 +244,9 @@ DotMorn One 原名 DotTask。**使用 DotTask v0.12.3 或更早版本的用户�
 
 ## 软件更新
 
-在「设置 → 关于与更新」选择手动或自动更新。手动模式下，点击「检查更新」并选择是否下载。自动模式默认每天检查正式版，在后台下载，也可以改为每次启动或每周检查。
+在「设置 → 关于与更新」查看当前包类型。配置了验证公钥的发行包可检查原生更新。应用校验对应平台的清单签名、文件大小与 SHA-256，安装步骤依包类型而定。
 
-两种模式都会在下载和校验完成后询问是否安装。选择「稍后安装」可以继续工作，之后从设置中安装。
+本地默认构建不嵌入正式更新公钥，使用官方发布页手动下载。
 
 ## 常见问题
 
@@ -265,17 +263,17 @@ DotMorn One 原名 DotTask。**使用 DotTask v0.12.3 或更早版本的用户�
 ## 技术架构
 
 <p>
-  <a href="apps/desktop/package.json"><img alt="Electron 45" src="https://img.shields.io/badge/Electron-45-334155"></a>
+  <a href="apps/desktop/src-tauri/Cargo.toml"><img alt="Tauri 2" src="https://img.shields.io/badge/Tauri-2-334155"></a>
   <a href="apps/desktop/package.json"><img alt="React 19" src="https://img.shields.io/badge/React-19-087ea4"></a>
   <a href="apps/desktop/package.json"><img alt="TypeScript 5.9" src="https://img.shields.io/badge/TypeScript-5.9-3178c6"></a>
 </p>
 
-桌面端用 React 和 CodeMirror 6 实现编辑界面，通过 Electron 预加载脚本调用 Node.js 文件服务。Vite 构建渲染进程，esbuild 构建主进程和预加载脚本。
+Tauri 2 用系统 WebView 承载 React 与 CodeMirror 6。Rust 管理笔记文件、索引、同步、更新和 MCP。详见[工程结构](docs/architecture.md)。
 
 ```mermaid
 flowchart TB
-    UI["React · CodeMirror 6"] --> Bridge["Electron preload · IPC"]
-    Bridge --> Main["Electron 主进程"]
+    UI["React · CodeMirror 6"] --> Bridge["Platform API · Tauri 2"]
+    Bridge --> Main["Rust · dotmorn-core"]
     Main --> Vault["本地笔记库 · Markdown 与附件"]
     Main --> Index["全文检索 · SQLite 或内存"]
     AI["AI 客户端"] -->|stdio| MCP["独立 MCP 服务"]
@@ -287,13 +285,15 @@ flowchart TB
 | 目录 | 内容 |
 | --- | --- |
 | [apps/desktop](apps/desktop) | 桌面源码、静态资源、依赖锁文件、测试与 Windows 打包脚本 |
+| [crates](crates) | Rust 文件、搜索、统计、同步、更新与业务服务 |
+| [apps/mcp-server](apps/mcp-server) | 独立 Rust MCP 程序 |
 | [packages/core](packages/core) | 跨平台复用的重复任务规则和文本差异算法 |
 | [tools/windows](tools/windows) | 源码归档及完整性校验 |
 | [docs](docs) | 使用手册与技术架构 |
 
 ## 本地构建
 
-**从源码启动**　准备 Node.js 24、npm 和 Git。首次启动或打包需要获取对应版本的 Electron 运行时。
+**从源码启动**　准备 Node.js 24、npm、Git、稳定版 Rust 及对应系统的 Tauri 构建环境。Windows 需要 Visual Studio C++ 工具链、WebView2 及用于打包的 PowerShell 7。Linux 依赖见 [Linux 构建步骤](.github/workflows/native.yml)。
 
 ```sh
 git clone https://github.com/flyingpig0812/DotMorn-One.git
@@ -302,7 +302,7 @@ npm run bootstrap
 npm run dev
 ```
 
-要自己生成单文件程序，在仓库根目录运行 `npm run portable`。首次构建的输出为 `apps/desktop/release/DotMorn-One-<版本>-portable/DotMorn One.exe`。重复构建会保留旧程序，以终端打印的新路径为准。
+Windows 下 `npm run package` 会在独立的 `output/windows-*/assets/` 中生成安装包、ZIP 和可直接运行的 EXE。
 
 在仓库根目录完成 `npm run bootstrap` 后运行以下命令。
 
@@ -310,10 +310,12 @@ npm run dev
 | --- | --- |
 | `npm run typecheck` | 检查 TypeScript 类型 |
 | `npm test` | 运行自动化测试，含临时 Git 仓库用例 |
-| `npm run build` | 类型检查并构建桌面端 |
-| `npm run test:desktop` | 构建后，用临时库运行 Playwright 桌面冒烟测试 |
-| `npm run benchmark:performance` | 构建后运行性能基准测试 |
-| `npm run package` / `npm run portable` | 生成 Windows 程序目录或便携单文件 |
+| `npm run build` / `npm run test:native` | 构建 Tauri 程序 / 验证 Rust 工作区 |
+| `npm run test:desktop` | Windows 构建后，以临时库验证 WebView2 |
+| `npm run test:windows` | 串行验证 24 组 WebView2 场景及两组 MCP 测试，需要可交互的测试桌面 |
+| `bash tools/linux/build-jammy.sh` | Linux x64 主机使用 Docker 在 Ubuntu 22.04 中构建 DEB 和 AppImage，检查 glibc 兼容性。已在 22.04 构建环境内可用 `npm run package:linux`，见[构建说明](.github/workflows/native.yml) |
+| `python3 tools/linux/collect.py` | 将 `BUNDLE_DIR` 设为本次 `release/bundle` 的绝对路径，检查架构、包格式与版本，生成 `preview` 目录和校验文件 |
+| `npm run package` | 按当前桌面系统打包 |
 | `npm run release:inventory` | 检查已安装依赖及许可清单 |
 
 ## 参与贡献
@@ -332,6 +334,6 @@ npm run dev
 
 ## 致谢与许可
 
-感谢 [Electron](https://www.electronjs.org/)、[React](https://react.dev/)、[CodeMirror](https://codemirror.net/)、[remark](https://remark.js.org/)、[Lucide](https://lucide.dev/) 和 [Playwright](https://playwright.dev/) 等开源项目。
+感谢 [Tauri](https://tauri.app/)、[Rust](https://www.rust-lang.org/)、[Tauri](https://tauri.app/)、[React](https://react.dev/)、[CodeMirror](https://codemirror.net/)、[remark](https://remark.js.org/)、[Lucide](https://lucide.dev/) 和 [Playwright](https://playwright.dev/) 等开源项目。
 
 DotMorn One 采用 [MIT 许可证](LICENSE)。分发软件副本或实质性部分时，请保留原版权声明和许可声明。其他组件的许可与来源见[第三方声明](THIRD_PARTY_NOTICES.md)。

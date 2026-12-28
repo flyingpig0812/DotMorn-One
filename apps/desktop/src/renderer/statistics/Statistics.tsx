@@ -1,3 +1,4 @@
+import {platform as hostPlatform} from '../../platform/index.ts';
 import {useEffect,useMemo,useRef,useState} from 'react';
 import {Sparkles,ChartNoAxesCombined,CircleCheck,Plus,X,ChartColumn,ChartLine,ChevronLeft,ChevronRight,ArrowUpRight} from 'lucide-react';
 import type {TaskItem} from '../../shared/contracts.ts';
@@ -82,7 +83,7 @@ export default function Statistics({root,today,tasks,busy,indexing,create,open,b
     if(!tasks||invalid)return;
     let stale=false;
     error(false);
-    const timer=setTimeout(()=>void window.desktop.statistics(root,{...filter,start,end,today,day,skip})
+    const timer=setTimeout(()=>void hostPlatform.statistics.statistics(root,{...filter,start,end,today,day,skip})
       .then(d=>{if(!stale)show(d)}).catch(()=>{if(!stale)error(true)}),65);
     return ()=>{stale=true;clearTimeout(timer)};
   },[root,filter,start,end,today,day,skip,tasks,retry,invalid]);

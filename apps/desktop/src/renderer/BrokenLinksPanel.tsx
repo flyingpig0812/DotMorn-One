@@ -1,3 +1,4 @@
+import {platform as hostPlatform} from '../platform/index.ts';
 import { useEffect, useState } from 'react';
 import { ArrowUpRight, Check, Link2Off, RefreshCw, Wrench } from 'lucide-react';
 import type { BrokenLinkFix, BrokenLinkItem, BrokenLinkScan } from '../shared/contracts.ts';
@@ -25,7 +26,7 @@ export function BrokenLinksPanel({ root, busy, openNote, onFixed }: {
     setLoading(true);
     setNotice('');
     try {
-      const result = await window.desktop.scanBrokenLinks(root);
+      const result = await hostPlatform.knowledge.scanBrokenLinks(root);
       setScan(result);
       const nextChoices: Record<string, string> = {};
       const nextSelected = new Set<string>();
@@ -62,7 +63,7 @@ export function BrokenLinksPanel({ root, busy, openNote, onFixed }: {
     setFixing(true);
     setNotice('');
     try {
-      const result = await window.desktop.fixBrokenLinks(root, scan.fingerprint, fixes);
+      const result = await hostPlatform.knowledge.fixBrokenLinks(root, scan.fingerprint, fixes);
       if (!result.ok && result.fixed === 0) {
         setNotice('文件在预览后被外部修改，已重新扫描，请再次确认。');
       } else {

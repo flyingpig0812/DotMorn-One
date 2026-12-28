@@ -1,9 +1,10 @@
+import {hasFileRequest,onFileRequest,takeFileRequest} from '../platform/associated.ts';
+import {platform as hostPlatform} from '../platform/index.ts';
 import {UpdateBar,UpdateDialog} from './UpdateDialog.tsx';
 import {Background} from './Background.tsx';
 import {jump,type Stop,type Route} from '../shared/locations.ts';
 import {closedLimit, defaultRestore, mergePaneTabs, restorePreferences, validClosed, type Closed, type TabHistory} from '../shared/workspace-view.ts';
 import {SidebarGrip} from './SidebarGrip.tsx';
-import {Recent,Templates,Outgoing} from './LibraryExtras.tsx';
 import {SyncStatus,useVaultSync,type SyncPage} from './use-vault-sync.tsx';
 import {Settings,initDisplay,currentLayout,command,bindings} from './Settings.tsx';
 import {usePanes,PaneLayout,pageStatus,savedPanes,type SavedPanes,type OpenPane} from './Panes.tsx';
@@ -16,15 +17,14 @@ import {loadFeature as lazy} from './lazy-load.ts';
 import {compressChoice} from './image-tools.ts';
 import { Suspense, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
 import type { EditorView } from 'codemirror';
-import { Text } from '@codemirror/state';
 import { ArrowUpRight, Bell, BookOpen, Code2, Columns2, Copy, FilePlus2, FileText, FolderOpen, LibraryBig, GitBranch,
   FolderPlus, History, ListTree, PencilLine, Save, Search, Star, TableProperties, Trash2, X } from 'lucide-react';
 import type { Backlink, DesktopApi, Entry, IndexState, Note, NoteChoice, NotePropertyChange, TaskDeadlineFilter, TaskDraft, TaskInboxDestination, TaskItem, TaskReminderSettings, TaskReminderState, Workspace } from '../shared/contracts.ts';
-import { captureEditor, Editor, goToLine, lockEditor } from './Editor.tsx';
+import { captureEditor, Editor, goToLine, lockEditor, format } from './EditorEntry.tsx';
 import {NoteHeader} from './NoteHeader.tsx';
 import { EditorToolbar } from './EditorToolbar.tsx';
-import { format } from './editor-format.ts';
 import { applyTheme } from './theme.ts';
+import { createThemeWriter } from './theme-save.ts';
 import type { Theme, ThemeChoice } from '../shared/theme.ts';
 import { initialLayout } from '../shared/preferences.ts';
 import { NewEntry, TreeOptions, visibleFiles, type CreateKind } from './TreeTools.tsx';
@@ -34,7 +34,7 @@ import { FileTree } from './Files.tsx';
 import { FileContextMenu } from './FileContextMenu.tsx';
 import { FileActions, type FileAction } from './FileActions.tsx';
 import { attachmentType, under, type MovePreview, type MoveRequest, type TrashItem } from '../shared/file-management.ts';
-import { outline, type Range } from './markdown.ts';
+import { navigationTrace } from './navigation.ts';
 import { BacklinkList, LinkChoices, QuickAccessPanel, SearchDialog, TagList } from './KnowledgePanels.tsx';
 import { expandTemplate, isTemplate, noteChoices, wikiResolver } from '../shared/knowledge.ts';
 import type { EditorMode, GitAction, GitConflict, GitHistory, GitHistoryVersion, GitState, GraphData, WorkTab } from '../shared/workbench.ts';
@@ -44,6 +44,10 @@ import { WorkspaceNavigation } from './WorkspaceNavigation.tsx';
 const BackupPanel=lazy(()=>import('./BackupPanel.tsx').then(m=>({default:m.BackupPanel})));
 const Share=lazy(()=>import('./Share.tsx'));
 const Sessions=lazy(()=>import('./Sessions.tsx').then(m=>({default:m.Sessions})));
+const Recent = lazy(() => import('./LibraryExtras.tsx').then(m => ({default: m.Recent})));
+const Templates = lazy(() => import('./LibraryExtras.tsx').then(m => ({default: m.Templates})));
+const Outgoing = lazy(() => import('./LibraryExtras.tsx').then(m => ({default: m.Outgoing})));
+const NoteOutline = lazy(() => import('./NoteOutline.tsx'));
 const Preview = lazy(() => import('./Preview.tsx').then((module) => ({ default: module.Preview })));
 const Review=lazy(()=>import("./Review.tsx"));
 const Assets=lazy(()=>import('./Assets.tsx'));
@@ -78,7 +82,7 @@ type Draft = {
   manualOnly?: boolean;
 };
 
-const desktop = window.desktop;
+const desktop = hostPlatform.desktop;
 
 function workspacePaths(entries: Entry[]) {
   const files = new Set<string>();
@@ -115,6 +119,7 @@ export function App({ initialTheme }: { initialTheme: Theme }) {
   const [settings,configure]=useState(false);
   useEffect(()=>initDisplay(),[]);
   const [theme, setTheme] = useState(initialTheme);
+  const [themeWriter] = useState(() => createThemeWriter(value => hostPlatform.shell.setTheme(value)));
   const [appearance] = useLocal('appearance', initialLayout);
   const followSystem = appearance.system === true;
   const [workspace, setWorkspace] = useState<Workspace | null>(null);
@@ -168,7 +173,7 @@ export function App({ initialTheme }: { initialTheme: Theme }) {
       if(!last){const id='tab:'+crypto.randomUUID();last=/\.base$/i.test(path)?{kind:'base',path,id}:{kind:'document',path,id};list.push(last)}
     }
     if(!last || !('path' in last))return false;
-    const n=last.kind==='document'?await desktop.read(last.path):null;
+    const n=last.kind==='document'?await hostPlatform.vault.read(last.path):null;
     if(last.kind==='document' && !n)throw Error('文件已移动或删除，已保留原窗格。');
     applyTabs(list,last.id);panes.focus();
     if(n)acceptNote(last.path,n);else updateDraft(null);
@@ -219,11 +224,11 @@ export function App({ initialTheme }: { initialTheme: Theme }) {
   const [searchTag, setSearchTag] = useState<string | null>(null);
   const [index, setIndex] = useState<IndexState | null>(null);
   const [taskReminder, setTaskReminder] = useState<TaskReminderState | null>(null);
+  const [pendingReminder, requestReminder] = useState<{root:string; filter:TaskDeadlineFilter|null}>();
   const [quickAddRequested, setQuickAddRequested] = useState(0);
   const [backlinks, setBacklinks] = useState<Backlink[]>([]);
   const [linkOptions, setLinkOptions] = useState<NoteChoice[]>([]);
   const [closePrompt, setClosePrompt] = useState(false);
-  const [returnToOutline, setReturnToOutline] = useState<Range | null>(null);
   const deferredDraft = useDeferredValue(draft);
   const displayText = deferredDraft?.path === draft?.path ? deferredDraft?.text ?? '' : draft?.text ?? '';
   const visible = useMemo(() => visibleFiles(workspace?.entries ?? []), [workspace?.entries]);
@@ -241,7 +246,6 @@ export function App({ initialTheme }: { initialTheme: Theme }) {
     return ()=>clearTimeout(timer);
   },[statsText,key]);
   const reportText=statsText.length<131072?statsText:snapshot?.key===key?snapshot.text:'';
-  const outlineItems = useMemo(() => focusedNote && !isCanvas(focusedNote.path) ? outline(reportText) : [], [reportText,focusedNote?.path]);
 
   function editingDocuments(): Editing[] {
     const root=workspaceRef.current?.root;
@@ -261,7 +265,7 @@ export function App({ initialTheme }: { initialTheme: Theme }) {
 
   const editingPaths=JSON.stringify(editingDocuments().filter(d=>d.dirty||d.conflict||d.recovered).map(d=>d.path));
   useEffect(()=>{
-    if(workspace?.root)void desktop.reportEditing(workspace.root,JSON.parse(editingPaths)).catch(()=>setMessage('无法更新编辑保护，请检查配置目录。'));
+    if(workspace?.root)void hostPlatform.integrations.reportEditing(workspace.root,JSON.parse(editingPaths)).catch(()=>setMessage('无法更新编辑保护，请检查配置目录。'));
   },[workspace?.root,editingPaths]);
 
   async function backgroundSave(doc:Editing):Promise<boolean>{
@@ -279,6 +283,9 @@ export function App({ initialTheme }: { initialTheme: Theme }) {
 
   function updateDraft(next: Draft | null) {
     const switched=draftRef.current?.editorKey!==next?.editorKey;
+    if(switched) panes.jump.cancel();
+    if(next && (switched || draftRef.current?.text!==next.text))
+      navigationTrace('draft',{dirty:next.text!==next.baseline.text});
     draftRef.current = next;
     // 异步切页时，旧编辑器必须在恢复键盘输入之前卸载。
     if(switched || next?.text===next?.baseline.text){setSaveState('idle');setSaveError('')}
@@ -286,6 +293,7 @@ export function App({ initialTheme }: { initialTheme: Theme }) {
   }
 
   function updateWorkspace(next: Workspace | null) {
+    if(workspaceRef.current?.root!==next?.root) panes.jump.cancel();
     workspaceRef.current = next;
     setWorkspace(next);
   }
@@ -300,7 +308,7 @@ export function App({ initialTheme }: { initialTheme: Theme }) {
     setShortcuts(normalized);
     const root = workspaceRef.current?.root;
     if (persist && root) {
-      void desktop.saveSession(root, { ...tabsRef.current, ...layoutRef.current, ...normalized })
+      void hostPlatform.workspace.saveSession(root, { ...tabsRef.current, ...layoutRef.current, ...normalized })
         .catch((error) => setMessage('快捷入口保存失败：' + describe(error)));
     }
   }
@@ -366,18 +374,23 @@ export function App({ initialTheme }: { initialTheme: Theme }) {
 
   function updateEntries(entries: Entry[]) {
     const current = workspaceRef.current;
-    if (current && JSON.stringify(current.entries) !== JSON.stringify(entries)) updateWorkspace({ ...current, entries });
-    const available = new Set<string>();
+    // Batches can append children to a shared folder. The new root list is
+    // the snapshot boundary, even when the descendants compare as equal.
+    if (current && current.entries !== entries) updateWorkspace({ ...current, entries });
+    const shortcuts = shortcutsRef.current;
+    if (!shortcuts.favorites.length && !shortcuts.recent.length) return;
+    const pending = new Set([...shortcuts.favorites, ...shortcuts.recent]);
     const collect = (items: Entry[]) => {
       for (const item of items) {
+        if (!pending.size) break;
         if (item.children) collect(item.children);
-        else if (/\.(md|canvas)$/iu.test(item.path)) available.add(item.path);
+        else if (pending.has(item.path)) pending.delete(item.path);
       }
     };
     collect(entries);
-    const shortcuts = shortcutsRef.current;
-    const favorites = shortcuts.favorites.filter((item) => available.has(item));
-    const recent = shortcuts.recent.filter((item) => available.has(item));
+    if (!pending.size) return;
+    const favorites = shortcuts.favorites.filter((item) => !pending.has(item));
+    const recent = shortcuts.recent.filter((item) => !pending.has(item));
     if (favorites.length !== shortcuts.favorites.length || recent.length !== shortcuts.recent.length) {
       updateShortcuts({ favorites, recent });
     }
@@ -391,7 +404,7 @@ export function App({ initialTheme }: { initialTheme: Theme }) {
     async function poll(){
       let delay=200;
       try{
-        const snap=await desktop.background(jobId!,version);
+        const snap=await hostPlatform.library.background(jobId!,version);
         const current=workspaceRef.current;
         if(!alive||!snap||!current||current.jobId!==jobId)return;
         if(snap.entries){
@@ -407,12 +420,12 @@ export function App({ initialTheme }: { initialTheme: Theme }) {
     void poll();
     return ()=>{alive=false;clearTimeout(timer)};
   },[jobId]);
-  useEffect(()=>desktop.onIndexChanged(root=>{
+  useEffect(()=>hostPlatform.library.onIndexChanged(root=>{
     if(workspaceRef.current?.root===root)void refreshIndex(root).catch(()=>{});
   }),[]);
   async function refreshIndex(root: string) {
     const seq=++refreshSequence.current;
-    const next = await desktop.indexState();
+    const next = await hostPlatform.library.indexState();
     if (seq!==refreshSequence.current || next.root !== root || workspaceRef.current?.root !== root) return;
     setIndex((old) => old?.root === root && old.revision === next.revision &&
       old.indexing === next.indexing && old.skipped === next.skipped && old.inboxTaskCount===next.inboxTaskCount && old.activeTaskCount === next.activeTaskCount ? old : next);
@@ -466,7 +479,7 @@ export function App({ initialTheme }: { initialTheme: Theme }) {
     setSaveError('');
     setSaveState('saving');
     try {
-      const result = await desktop.save(current.path, current.text, current.baseline.revision,root,automatic);
+      const result = await hostPlatform.vault.save(current.path, current.text, current.baseline.revision,root,automatic);
       const latest = draftRef.current;
       if (workspaceRef.current?.root!==root || !latest || latest.editorKey!==current.editorKey || latest.path!==current.path) return false;
       if (result.ok) {
@@ -523,10 +536,9 @@ export function App({ initialTheme }: { initialTheme: Theme }) {
     function track(){
       if(!navigating&&previous&&(previous.path!==path||(line&&line!==previous.line)))writeLocal(routesKey(),{prior:[...route().prior,previous].slice(-100),next:[]});
     }
-    if(draftRef.current?.path!==path && panes.locate(path)){
-      const group=panes.owner(path)!;if(line)setTimeout(()=>{const v=panes.editors.current.get(group.id);if(v)goToLine(v,line)},50);
-      return;
-    }
+    panes.jump.cancel();
+    if(draftRef.current?.path!==path && panes.locate(path,line,expectedRevision)) return;
+    const sourceRoot = workspaceRef.current?.root;
     panes.focus();
     function goToSource(revision: string) {
       track();
@@ -536,7 +548,9 @@ export function App({ initialTheme }: { initialTheme: Theme }) {
       }
       if (line === undefined) return;
       setMode('即时预览');
-      setReturnToOutline({ line, text: '', level: 1, id: '' });
+      const target=draftRef.current;
+      if(sourceRoot && sourceRoot===workspaceRef.current?.root && target?.path===path)
+        panes.jump.request(sourceRoot,'',String(target.editorKey),path,line);
     }
     if (draftRef.current?.path === path) {
       goToSource(draftRef.current.baseline.revision);
@@ -557,7 +571,8 @@ export function App({ initialTheme }: { initialTheme: Theme }) {
         updateDraft(null);
         return;
       }
-      const note = await desktop.read(path);
+      const note = await hostPlatform.vault.read(path);
+      if(sourceRoot!==workspaceRef.current?.root) return;
       if (!note) throw new Error('该笔记已移动或删除。');
       setDocument(path, note, !newTab);
       goToSource(note.revision);
@@ -609,7 +624,7 @@ export function App({ initialTheme }: { initialTheme: Theme }) {
       const {path,tool}=(event as CustomEvent).detail;
       if(!workspace||!available.has(path))return;
       if(tool==='locate'){showSide('files');setTimeout(()=>window.dispatchEvent(new CustomEvent('reveal-note',{detail:path})),50)}
-      else if(['relative','reveal'].includes(tool))void run(async()=>{await desktop.fileTool(workspace.root,path,tool)});
+      else if(['relative','reveal'].includes(tool))void run(async()=>{await hostPlatform.vault.fileTool(workspace.root,path,tool)});
     };
     const key=(e:KeyboardEvent)=>{
       if(e.defaultPrevented||e.isComposing||!e.altKey||e.ctrlKey||e.shiftKey||e.metaKey||!['ArrowLeft','ArrowRight'].includes(e.key)||document.querySelector('[aria-modal=true]')||(e.target as Element)?.closest?.('input,select,textarea'))return;
@@ -710,7 +725,7 @@ export function App({ initialTheme }: { initialTheme: Theme }) {
         remaining[Math.min(position, remaining.length - 1)];
       if (!target) target = newHome();
       if (target.kind === 'document') {
-        const note = await desktop.read(target.path);
+        const note = await hostPlatform.vault.read(target.path);
         if (note) acceptNote(target.path, note);
         else {
           remaining.splice(remaining.indexOf(target), 1);
@@ -755,7 +770,7 @@ export function App({ initialTheme }: { initialTheme: Theme }) {
     await run(async () => {
       const root = workspaceRef.current?.root;
       if (!root) return;
-      const state = await desktop.setTaskReminder(root, settings);
+      const state = await hostPlatform.reminders.setTaskReminder(root, settings);
       if (workspaceRef.current?.root !== root) return;
       setTaskReminder(state);
       saved = true;
@@ -767,7 +782,7 @@ export function App({ initialTheme }: { initialTheme: Theme }) {
     void run(async () => {
       const root = workspaceRef.current?.root;
       if (!root || taskReminder?.root !== root || !taskReminder.summary) return;
-      const state = await desktop.dismissTaskReminder(root, taskReminder.summary.date);
+      const state = await hostPlatform.reminders.dismissTaskReminder(root, taskReminder.summary.date);
       if (workspaceRef.current?.root === root) setTaskReminder(state);
     });
   }
@@ -792,7 +807,7 @@ export function App({ initialTheme }: { initialTheme: Theme }) {
     let applied: boolean | null = null;
     await run(async () => {
       if (workspaceRef.current?.root !== root || tabsRef.current.active !== tabId) return;
-      applied = await desktop.setNoteProperty({ ...change, root });
+      applied = await hostPlatform.knowledge.setNoteProperty({ ...change, root });
       await refreshIndex(root);
     });
     return applied;
@@ -804,7 +819,7 @@ export function App({ initialTheme }: { initialTheme: Theme }) {
       const root = workspaceRef.current?.root;
       if (!root || tabsRef.current.active !== 'tasks') return;
       const { path, revision, offset } = task;
-      const applied = await desktop.setTask({ root, path, revision, offset, completed });
+      const applied = await hostPlatform.tasks.setTask({ root, path, revision, offset, completed });
       saved=applied;
       if (!applied) setMessage('来源笔记已变化，任务列表已刷新，请重新确认。');
       await refreshIndex(root);
@@ -825,20 +840,20 @@ export function App({ initialTheme }: { initialTheme: Theme }) {
   }
 
   function createInboxTask(task: TaskDraft) {
-    return taskMutation((root) => desktop.createInboxTask(root, task));
+    return taskMutation((root) => hostPlatform.tasks.createInboxTask(root, task));
   }
 
   function editInboxTask(task: TaskItem, draft: TaskDraft) {
-    return taskMutation((root) => desktop.editTask({ root, path: task.path, revision: task.revision,
+    return taskMutation((root) => hostPlatform.tasks.editTask({ root, path: task.path, revision: task.revision,
       offset: task.offset, ...draft }));
   }
 
   function deleteInboxTask(task: TaskItem) {
-    return taskMutation((root) => desktop.deleteInboxTask({ root, path: task.path, revision: task.revision, offset: task.offset }));
+    return taskMutation((root) => hostPlatform.tasks.deleteInboxTask({ root, path: task.path, revision: task.revision, offset: task.offset }));
   }
 
   function moveInboxTask(task: TaskItem, destination: TaskInboxDestination) {
-    return taskMutation((root) => desktop.moveInboxTask({ root, path: task.path, revision: task.revision,
+    return taskMutation((root) => hostPlatform.tasks.moveInboxTask({ root, path: task.path, revision: task.revision,
       offset: task.offset, ...destination }));
   }
 
@@ -847,9 +862,9 @@ export function App({ initialTheme }: { initialTheme: Theme }) {
     await run(async () => {
       const root = workspaceRef.current?.root;
       if (!root || tabsRef.current.active !== 'tasks') return;
-      result = await desktop.clearInboxCompleted(root, revision,file);
+      result = await hostPlatform.tasks.clearInboxCompleted(root, revision,file);
       if (!result.ok) setMessage('任务收件箱已发生变化，请刷新列表后重试。');
-      updateEntries(await desktop.list());
+      updateEntries(await hostPlatform.vault.list());
       await refreshIndex(root);
     });
     return result;
@@ -871,9 +886,9 @@ export function App({ initialTheme }: { initialTheme: Theme }) {
     if (choices.some((item) => item.path.toLowerCase() === today.toLowerCase()) || !templates.length) {
       void run(async () => {
         if (!(await save())) return;
-        const item = await desktop.today();
+        const item = await hostPlatform.vault.today();
         if (draftRef.current?.path !== item.path) setDocument(item.path, item.note);
-        updateEntries(await desktop.list());
+        updateEntries(await hostPlatform.vault.list());
       });
       return;
     }
@@ -883,7 +898,7 @@ export function App({ initialTheme }: { initialTheme: Theme }) {
   function commitTheme(next: Theme) {
     applyTheme(next);
     setTheme(next);
-    void desktop.setTheme(next).catch(() => setMessage('主题已切换，本机偏好保存失败。'));
+    void themeWriter.save(next).catch(() => setMessage('本次主题切换未保存，重启后将恢复原主题。请检查配置目录后重试。'));
   }
 
   useEffect(() => {
@@ -915,7 +930,7 @@ export function App({ initialTheme }: { initialTheme: Theme }) {
   function refreshGit() {
     void run(async () => {
       setGitNotice('');
-      try { setGitState(await desktop.gitState()); }
+      try { setGitState(await hostPlatform.sync.gitState()); }
       catch (error) { setGitNotice(describe(error)); }
     });
   }
@@ -925,16 +940,16 @@ export function App({ initialTheme }: { initialTheme: Theme }) {
       if (!(await save())) return;
       setGitNotice('正在执行 Git 操作…');
       try {
-        const state=await desktop.gitAct(action,value);setGitState(state);
+        const state=await hostPlatform.sync.gitAct(action,value);setGitState(state);
         const notice=state.syncMessage||'操作完成。';
         if(action==='sync')writeLocal('last-sync:'+workspaceRef.current?.root,new Date().toLocaleString()+' · '+notice);
         setGitNotice(notice);
       } catch (error) {
         setGitNotice(describe(error));
         if(action==='sync')writeLocal('last-sync:'+workspaceRef.current?.root,new Date().toLocaleString()+' · '+describe(error));
-        setGitState(await desktop.gitState().catch(() => null));
+        setGitState(await hostPlatform.sync.gitState().catch(() => null));
       }
-      updateEntries(await desktop.list());
+      updateEntries(await hostPlatform.vault.list());
     });
   }
 
@@ -949,7 +964,7 @@ export function App({ initialTheme }: { initialTheme: Theme }) {
       const root = workspaceRef.current?.root;
       if (!root) throw new Error('请先打开笔记库。');
       if(!await panes.save())return;
-      setGitConflict(await desktop.gitConflict(root, path));
+      setGitConflict(await hostPlatform.sync.gitConflict(root, path));
     });
   }
 
@@ -959,7 +974,7 @@ export function App({ initialTheme }: { initialTheme: Theme }) {
     if (!conflict || !root) return;
     void run(async () => {
       setGitNotice('正在保存合并结果并暂存冲突组…');
-      const result = await desktop.gitResolveConflict(root, {
+      const result = await hostPlatform.sync.gitResolveConflict(root, {
         path: conflict.path,bothPath,confirmDelete:text===null,
         fingerprint: conflict.fingerprint,
         targetPath,
@@ -989,7 +1004,7 @@ export function App({ initialTheme }: { initialTheme: Theme }) {
       setGitConflict(null);
       setGitState(result.state);
       setGitNotice('合并结果已保存，并已暂存冲突组。');
-      updateEntries(await desktop.list());
+      updateEntries(await hostPlatform.vault.list());
       void refreshIndex(root).catch(() => {});
     });
   }
@@ -998,7 +1013,7 @@ export function App({ initialTheme }: { initialTheme: Theme }) {
     const root = workspaceRef.current?.root;
     if (!root) return true;
     try {
-      await desktop.saveSession(root, { ...tabsRef.current, ...layoutRef.current, ...shortcutsRef.current });
+      await hostPlatform.workspace.saveSession(root, { ...tabsRef.current, ...layoutRef.current, ...shortcutsRef.current });
       return true;
     } catch (error) {
       console.warn('无法记录笔记库布局', describe(error));
@@ -1032,7 +1047,7 @@ export function App({ initialTheme }: { initialTheme: Theme }) {
     let note: Note | null = null;
     while (selected?.kind === 'document') {
       const path = selected.path;
-      note = await desktop.read(path).catch(() => null);
+      note = await hostPlatform.vault.read(path).catch(() => null);
       if (note) break;
       // 文件可能在枚举后、读取前被移动，依次尝试剩余标签。
       restored.splice(restored.indexOf(selected), 1);
@@ -1059,7 +1074,7 @@ export function App({ initialTheme }: { initialTheme: Theme }) {
 
   async function refreshDrafts(root:string) {
     try {
-      const result=await desktop.listDrafts(root);
+      const result=await hostPlatform.history.listDrafts(root);
       if(workspaceRef.current?.root!==root)return;
       const active=auto.liveIds();
       setRecovery({...result,items:result.items.filter(item=>!active.has(item.documentId))});
@@ -1086,7 +1101,7 @@ export function App({ initialTheme }: { initialTheme: Theme }) {
             ((current?.path===item.path && (current.text!==current.baseline.text || current.conflict!==undefined)) ||
             (peer && (peer.text!==peer.baseline.text || peer.conflict))))throw Error('该文件已有编辑内容，请先处理当前修改。');
           if(action==='load'){
-            const {disk,draft:stored}=await desktop.readDraft(root,item);
+            const {disk,draft:stored}=await hostPlatform.history.readDraft(root,item);
             if(!disk || stored.trash || stored.receipt || disk.revision!==comparedRevision)throw Error('磁盘版本已变化，请重新比较或另存副本。');
             if(disk.text===stored.content)throw Error('草稿与磁盘一致，可直接放弃这条草稿。');
             const selection={anchor:stored.anchor,head:stored.cursor};
@@ -1107,11 +1122,11 @@ export function App({ initialTheme }: { initialTheme: Theme }) {
             showRecovery(false);configure(false);
             return {target:item.path,status:'done'};
           }
-          const outcome=await desktop.resolveDraft(root,item,action);
+          const outcome=await hostPlatform.history.resolveDraft(root,item,action);
           if(action==='restore' && current?.path===outcome.target && outcome.status!=='review') {
             // 文件写入已经成功。刷新失败单独提示，不把它变成可再次写入的失败。
             try {
-              const disk=await desktop.read(outcome.target);
+              const disk=await hostPlatform.vault.read(outcome.target);
               if(disk && workspaceRef.current?.root===root && draftRef.current?.editorKey===current.editorKey)
                 acceptNote(outcome.target,disk);
             }catch{setMessage('已写入，无法刷新当前编辑器，请重新打开文件。')}
@@ -1136,7 +1151,8 @@ export function App({ initialTheme }: { initialTheme: Theme }) {
     await auto.settled();
     if(!discard&&!await sync.beforeExit.current())return;
     await rememberWorkspace();
-    desktop.allowClose();
+    await themeWriter.flush();
+    hostPlatform.shell.allowClose();
   }
 
   const [cloneURL, setCloneURL]=useState<string>();
@@ -1150,17 +1166,38 @@ export function App({ initialTheme }: { initialTheme: Theme }) {
     void run(async()=>{
       if(!await save())return;
       if(!await rememberWorkspace())throw Error('工作区保存失败，已保留当前笔记库。');
-      await desktop.closeLibrary(current.jobId!,remove);
+      await hostPlatform.workspace.closeLibrary(current.jobId!,remove);
       workspaceRef.current=null;
+      await themeWriter.flush();
       window.dispatchEvent(new Event('library-closed'));
     });
   }
-  function chooseVault(target?:string,remote?:string,create?:{name:string;sample:boolean},setup=false) {
+  const [filePending,wakeFile]=useState(false);
+  const [pendingPath,setPendingPath]=useState<{root:string;path:string}|null>(null);
+  useEffect(()=>onFileRequest(()=>wakeFile(true)),[]);
+  useEffect(()=>{
+    if(busy||busyRef.current)return;
+    if(pendingPath){
+      setPendingPath(null);
+      if(workspace?.root===pendingPath.root)void open(pendingPath.path,undefined,undefined,true);
+      return;
+    }
+    if(filePending){
+      wakeFile(false);
+      chooseVault(undefined,undefined,undefined,false,true);
+    }
+  },[filePending,pendingPath,busy,workspace?.root]);
+
+
+  function chooseVault(target?:string,remote?:string,create?:{name:string;sample:boolean},setup=false,associated=false) {
     void run(async () => {
       if (!(await save())) return;
       const layoutSaved = await rememberWorkspace();
       setMessage('正在打开笔记库…');
-      const next = remote?await desktop.cloneVault(remote):target?await desktop.openRecent(target):await desktop.choose(create);
+      const file=associated?await takeFileRequest():null;
+      if(file)setPendingPath({root:file.root,path:file.path});
+      if(associated&&await hasFileRequest())wakeFile(true);
+      const next=associated?file?.workspace:remote?await hostPlatform.sync.cloneVault(remote):target?await hostPlatform.workspace.openRecent(target):await hostPlatform.workspace.choose(create);
       setMessage('');
       if (next) {setCloneURL(undefined);nameLibrary(undefined);setFileAction(null);setCreateAs(null);}
       if (!layoutSaved) setMessage('上一个笔记库的工作区布局未保存。');
@@ -1193,7 +1230,7 @@ export function App({ initialTheme }: { initialTheme: Theme }) {
     void run(async () => {
       const root = workspaceRef.current?.root;
       if (!root || !file || isCanvas(file)) return;
-      const history = await desktop.gitHistory(root, file);
+      const history = await hostPlatform.sync.gitHistory(root, file);
       setHistoryVersion(null);
       setGitHistory({ file, history });
     });
@@ -1204,7 +1241,7 @@ export function App({ initialTheme }: { initialTheme: Theme }) {
       const root = workspaceRef.current?.root;
       if (!root || !gitHistory) return;
       setHistoryVersion(null);
-      setHistoryVersion(await desktop.gitHistoryVersion(root, gitHistory.file, commit));
+      setHistoryVersion(await hostPlatform.sync.gitHistoryVersion(root, gitHistory.file, commit));
     });
   }
 
@@ -1216,7 +1253,7 @@ export function App({ initialTheme }: { initialTheme: Theme }) {
       if ((aux?aux.conflict:draftRef.current?.conflict!==undefined) || current.text !== current.baseline.text) {
         throw new Error('请先处理当前笔记的未保存内容或外部修改。');
       }
-      const disk = await desktop.read(current.path);
+      const disk = await hostPlatform.vault.read(current.path);
       if (!disk || disk.revision !== historyVersion.current.revision) {
         throw new Error('磁盘上的笔记自比较后已变化，请重新比较。');
       }
@@ -1260,20 +1297,20 @@ export function App({ initialTheme }: { initialTheme: Theme }) {
       if (createAs === 'base') {
         const root = workspaceRef.current?.root;
         if (!root) return;
-        const { path } = await desktop.createBase(root, name, createFolder);
+        const { path } = await hostPlatform.bases.createBase(root, name, createFolder);
         showTab({ id: 'tab:' + crypto.randomUUID(), kind: 'base', path }, true);
         updateDraft(null);
       } else {
-        const created = createAs === 'daily' ? await desktop.today(template || undefined)
+        const created = createAs === 'daily' ? await hostPlatform.vault.today(template || undefined)
           : createAs === 'canvas' || (createAs === 'copy' && original && isCanvas(original.path))
-            ? await desktop.createCanvas(name, text, createFolder)
-            : await desktop.create(name, text, createAs === 'new' ? template : undefined, createFolder);
+            ? await hostPlatform.vault.createCanvas(name, text, createFolder)
+            : await hostPlatform.vault.create(name, text, createAs === 'new' ? template : undefined, createFolder);
         if(createAs==='copy' && original)auto.forget(String(original.editorKey));
         setDocument(created.path, created.note);
         setMode('即时预览');
       }
       setCreateAs(null);
-      updateEntries(await desktop.list());
+      updateEntries(await hostPlatform.vault.list());
       if (workspaceRef.current) void refreshIndex(workspaceRef.current.root).catch(() => {});
     });
   }
@@ -1287,7 +1324,7 @@ export function App({ initialTheme }: { initialTheme: Theme }) {
 
   function refreshFiles(root: string) {
     void refreshIndex(root).catch(() => {});
-    return desktop.list().then(updateEntries);
+    return hostPlatform.vault.list().then(updateEntries);
   }
 
   async function saveBeforeFileChange() {
@@ -1302,13 +1339,13 @@ export function App({ initialTheme }: { initialTheme: Theme }) {
     void run(async () => {
       const root = workspaceRef.current?.root;
       if (!root || !(await saveBeforeFileChange())) return;
-      const preview = 'token' in input ? input : await desktop.previewMove(root, input);
+      const preview = 'token' in input ? input : await hostPlatform.vault.previewMove(root, input);
       // 没有引用变动或警告时直接完成，落盘前主进程仍会复核预览和文件指纹。
       if (!('token' in input) && (preview.changes.length || preview.warnings.length)) {
         setFileAction({ kind: 'preview', preview });
         return;
       }
-      const { from, to, affected } = await desktop.move(root, preview.token);
+      const { from, to, affected } = await hostPlatform.vault.move(root, preview.token);
       await refreshDrafts(root);
       panes.moved(from,to);
       const current = tabsRef.current;
@@ -1334,11 +1371,11 @@ export function App({ initialTheme }: { initialTheme: Theme }) {
       const draft = draftRef.current;
       if (draft && (under(draft.path, from) || affected.includes(draft.path))) {
         const nextPath = map(draft.path);
-        const note = await desktop.read(nextPath);
+        const note = await hostPlatform.vault.read(nextPath);
         if (note) acceptNote(nextPath, note);
         else updateDraft(null);
       }
-      if (activeTab.kind === 'graph') setGraph(await desktop.graph());
+      if (activeTab.kind === 'graph') setGraph(await hostPlatform.knowledge.graph());
       await refreshFiles(root);
     });
   }
@@ -1347,7 +1384,7 @@ export function App({ initialTheme }: { initialTheme: Theme }) {
     void run(async () => {
       const root = workspaceRef.current?.root;
       if (!root || !(await saveBeforeFileChange())) return;
-      await desktop.trash(root, file);
+      await hostPlatform.vault.trash(root, file);
       await refreshDrafts(root);
       panes.removed(file);
       const savedShortcuts = shortcutsRef.current;
@@ -1371,7 +1408,7 @@ export function App({ initialTheme }: { initialTheme: Theme }) {
   function showTrash() {
     void run(async () => {
       const root = workspaceRef.current?.root;
-      if (root) setFileAction({ kind: 'trash', root, items: await desktop.listTrash(root) });
+      if (root) setFileAction({ kind: 'trash', root, items: await hostPlatform.vault.listTrash(root) });
     });
   }
 
@@ -1382,11 +1419,11 @@ export function App({ initialTheme }: { initialTheme: Theme }) {
       if (workspaceRef.current?.root !== root) throw new Error('笔记库已切换，请重新打开回收站。');
       let remaining = items;
       try {
-        await desktop.purgeTrash(root, item);
+        await hostPlatform.vault.purgeTrash(root, item);
         remaining = items.filter(entry => entry.id !== item.id);
       } finally {
         // 刷新时保留同一个列表组件。记录被其他窗口恢复或移除后也不再保留旧确认。
-        const latest = await desktop.listTrash(root).catch(() => remaining);
+        const latest = await hostPlatform.vault.listTrash(root).catch(() => remaining);
         if (workspaceRef.current?.root === root) setFileAction({ kind: 'trash', root, items: latest });
       }
     });
@@ -1396,9 +1433,9 @@ export function App({ initialTheme }: { initialTheme: Theme }) {
     void run(async () => {
       const root = workspaceRef.current?.root;
       if (!root) return;
-      await desktop.restoreTrash(root, id, alternate);
+      await hostPlatform.vault.restoreTrash(root, id, alternate);
       await refreshDrafts(root);
-      setFileAction({ kind: 'trash', root, items: await desktop.listTrash(root) });
+      setFileAction({ kind: 'trash', root, items: await hostPlatform.vault.listTrash(root) });
       await refreshFiles(root);
     });
   }
@@ -1407,7 +1444,7 @@ export function App({ initialTheme }: { initialTheme: Theme }) {
     void run(async () => {
       const root = workspaceRef.current?.root;
       if (!root) return;
-      await desktop.createFolder(root, parent, name);
+      await hostPlatform.vault.createFolder(root, parent, name);
       setCreateAs(null);
       setFileAction(null);
       await refreshFiles(root);
@@ -1435,7 +1472,7 @@ export function App({ initialTheme }: { initialTheme: Theme }) {
       if(editor.state.doc!==base||!editor.dom.isConnected)throw Error('附件已导入，原文已变化，请从附件管理核对');
       const links = attachments.map(({ path, label, image }) =>
         (image ? '!' : '') + '[' + label.replace(/[[\]\\]/g, '\\$&') + '](' + path + ')');
-      const insert = Text.of(links);
+      const insert = editor.state.toText(links.join(editor.state.lineBreak));
       editor.dispatch({ changes: { from, to, insert }, selection: { anchor: from + insert.length },
         scrollIntoView: true, userEvent: 'input.paste' });
       editor.focus();
@@ -1444,15 +1481,20 @@ export function App({ initialTheme }: { initialTheme: Theme }) {
   }
 
   useEffect(() => {
-    desktop.getSaveSettings().then(setSaveOptions).catch(error=>{
+    performance.mark('dotmorn:shell');
+    // Restoration in Rust has already started. Fetch both results in parallel,
+    // but install the save policy before opening the restored editor.
+    const savePolicy = hostPlatform.history.getSaveSettings().then(setSaveOptions).catch(error=>{
       setSaveOptions({...defaultSaves,automatic:false});
       setMessage(describe(error));
-    }).then(()=>desktop.restore()).then((next) => {
+    });
+    Promise.all([savePolicy,hostPlatform.workspace.restore()]).then(([,next]) => {
       if(next) return restoreWorkspace(next,'startup');
     }).catch((error) => setMessage(describe(error))).finally(() => {
       busyRef.current = false;
       lockEditor(view.current, false);
       setBusy(false);
+      performance.mark('dotmorn:restored');
       const pending=queuedClose.current;queuedClose.current=null;pending?.();
     });
 
@@ -1467,10 +1509,10 @@ export function App({ initialTheme }: { initialTheme: Theme }) {
         const current = draftRef.current;
         const startedAt = operation.current;
         const sweep=force&&!library.jobId;
-        if(force&&library.jobId)void desktop.background(library.jobId,Number.MAX_SAFE_INTEGER,'唤醒').catch(()=>{});
+        if(force&&library.jobId)void hostPlatform.library.background(library.jobId,Number.MAX_SAFE_INTEGER,'唤醒').catch(()=>{});
         const [entries, note] = await Promise.all([
-          sweep?desktop.list():Promise.resolve(null),
-          current ? desktop.read(current.path) : Promise.resolve(null),
+          sweep?hostPlatform.vault.list():Promise.resolve(null),
+          current ? hostPlatform.vault.read(current.path) : Promise.resolve(null),
         ]);
         if (cancelled || busyRef.current || operation.current !== startedAt || workspaceRef.current?.root !== library.root) return;
         if(entries)updateEntries(entries);
@@ -1499,7 +1541,7 @@ export function App({ initialTheme }: { initialTheme: Theme }) {
       }
     };
     const timer = setInterval(()=>void refreshDisk(),1700);
-    const resume=desktop.onSystemResume(()=>{void auto.settled().then(()=>{if(!cancelled)void refreshDisk(true)})});
+    const resume=hostPlatform.shell.onSystemResume(()=>{void auto.settled().then(()=>{if(!cancelled)void refreshDisk(true)})});
     const requestClose=()=>{
       if(cancelled)return;
       if(busyRef.current){queuedClose.current=requestClose;return}
@@ -1510,7 +1552,7 @@ export function App({ initialTheme }: { initialTheme: Theme }) {
       if(!current || current.text===current.baseline.text)void run(allowCloseWithLayout);
       else setClosePrompt(true);
     };
-    const unlisten=desktop.onCloseRequested(requestClose);
+    const unlisten=hostPlatform.shell.onCloseRequested(requestClose);
     return () => {cancelled=true;clearInterval(timer);unlisten();resume()};
   }, []);
 
@@ -1559,26 +1601,41 @@ export function App({ initialTheme }: { initialTheme: Theme }) {
   const currentTaskReminder = taskReminder?.root === workspace?.root ? taskReminder : null;
   const reminderSummary = currentTaskReminder?.summary;
 
+  // A notification can arrive while startup is restoring tabs or while a
+  // manual save holds the editor lock. Do not lose it to run()'s busy guard.
+  useEffect(()=>{
+    if(!pendingReminder)return;
+    if(pendingReminder.root!==workspaceRef.current?.root){
+      requestReminder(undefined);
+      return;
+    }
+    if(busy || busyRef.current || settings || closePrompt)return;
+    requestReminder(undefined);
+    openTasks(pendingReminder.filter);
+  },[pendingReminder,workspace?.root,busy,settings,closePrompt]);
+
   useEffect(() => {
     const root = workspace?.root;
     if (!root) return;
     let current = true;
     let receivedUpdate = false;
-    const unlisten = desktop.onTaskReminder((state) => {
+    const unlisten = hostPlatform.reminders.onTaskReminder((state) => {
       if (current && state.root === root) {
         receivedUpdate = true;
         setTaskReminder(state);
       }
     });
-    const unlistenOpen = desktop.onOpenTaskReminder((sourceRoot, filter) => {
-      if (current && sourceRoot === root && workspaceRef.current?.root === root) openTasks(filter);
+    const unlistenOpen = hostPlatform.reminders.onOpenTaskReminder((sourceRoot, filter) => {
+      if (current && sourceRoot === root && workspaceRef.current?.root === root) {
+        requestReminder({root,filter});
+      }
     });
-    const unlistenQuickAdd = desktop.onQuickAddTask(() => {
+    const unlistenQuickAdd = hostPlatform.reminders.onQuickAddTask(() => {
       if (current && workspaceRef.current?.root === root) {
         openTasks(null, true);
       }
     });
-    desktop.getTaskReminder(root).then((state) => {
+    hostPlatform.reminders.getTaskReminder(root).then((state) => {
       if (current && !receivedUpdate) setTaskReminder(state);
     }).catch((error) => {
       if (current && workspaceRef.current?.root === root) setMessage(describe(error));
@@ -1589,7 +1646,7 @@ export function App({ initialTheme }: { initialTheme: Theme }) {
   useEffect(() => {
     if (activeTab.kind !== 'graph' || !workspace) return;
     let relevant = true;
-    desktop.graph().then((data) => { if (relevant) setGraph(data); }).catch(() => {
+    hostPlatform.knowledge.graph().then((data) => { if (relevant) setGraph(data); }).catch(() => {
       if (relevant) setMessage('无法读取关系图谱。');
     });
     return () => { relevant = false; };
@@ -1602,26 +1659,17 @@ export function App({ initialTheme }: { initialTheme: Theme }) {
       return;
     }
     let active = true;
-    desktop.backlinks(notePath).then((links) => {
+    hostPlatform.knowledge.backlinks(notePath).then((links) => {
       if (active) setBacklinks(links);
     }).catch(() => { if (active) setBacklinks([]); });
     return () => { active = false; };
   }, [focusedNote?.path, workspace?.root, index?.revision]);
 
-  useEffect(() => {
-    if (!returnToOutline) return;
-    if (mode === '阅读') {
-      document.getElementById(returnToOutline.id)?.scrollIntoView({ block: 'start' });
-    } else if (view.current) {
-      goToLine(view.current, returnToOutline.line);
-    }
-    setReturnToOutline(null);
-  }, [mode, returnToOutline]);
 
   function followWiki(target: string) {
     const [name,fragment]=target.split('#');
     if(workspace&&attachmentType(name)){
-      void desktop.catalog(workspace.root,false).then(c=>{
+      void hostPlatform.knowledge.catalog(workspace.root,false).then(c=>{
         if(workspace.root!==workspaceRef.current?.root)return;
         const hits=c.files.filter(x=>x.path===name||x.path.endsWith('/'+name));
         const f=hits.find(x=>x.path===name)??(hits.length===1?hits[0]:null);
@@ -1631,12 +1679,15 @@ export function App({ initialTheme }: { initialTheme: Theme }) {
     const matches = name?resolveWiki(name.replace(/\.md$/i,'')):draft?[{path:draft.path,title:draft.path}]:[];
     if(fragment&&matches.length===1){
       const path=matches[0].path;
-      const jump=(text:string)=>{
+      const sourceRoot = workspaceRef.current?.root;
+      const jump=async(text:string)=>{
+        const {outline} = await import('./markdown.ts');
+        if (sourceRoot !== workspaceRef.current?.root) return;
         const line=fragment.startsWith('^')?text.split(/\r?\n/).findIndex(l=>l.trimEnd().endsWith(fragment))+1:outline(text).find(h=>h.text===fragment||h.id===fragment)?.line;
         if(line)void open(path,line);else setMessage('未找到目标章节或内容块');
       };
-      if(draft?.path===path)jump(draft.text);
-      else void desktop.read(path).then(n=>n&&jump(n.text)).catch(e=>setMessage(describe(e)));
+      if(draft?.path===path)void jump(draft.text).catch(e=>setMessage(describe(e)));
+      else void hostPlatform.vault.read(path).then(n=>n&&jump(n.text)).catch(e=>setMessage(describe(e)));
       return;
     }
     if (matches.length === 0) setMessage('找不到链接目标：' + target);
@@ -1716,8 +1767,8 @@ export function App({ initialTheme }: { initialTheme: Theme }) {
   const {widths} = panes.layout;
   // 只在手动调整后指定宽度。窗口缩小时，保留编辑区域与原生标题栏按钮的空间。
   const sideSize = (value?:number) => value ? 'min('+value+'px,max(184px,28vw))' : undefined;
-  useEffect(()=>desktop.onTrayAction(cmd=>{
-    if(cmd==='update'){void desktop.updateCommand('show');return}
+  useEffect(()=>hostPlatform.shell.onTrayAction(cmd=>{
+    if(cmd==='update'){void hostPlatform.updates.updateCommand('show');return}
     if(busyRef.current||document.querySelector('.modal-layer:not([style*="display: none"])'))return;
     if(cmd==='settings'){configure(true);return}
     if(!workspace)return;
@@ -1738,7 +1789,7 @@ export function App({ initialTheme }: { initialTheme: Theme }) {
     const caption=!active?(c.provider==='local'?'仅保存在本机':'由外部程序同步'):
       s.busy?'正在同步…':c.paused?'同步已暂停':s.hasConflict?'存在文件冲突':s.error?'同步失败':
       s.retryAt?'等待重试':s.blocked?'同步待处理':s.last?'上次同步 '+new Date(s.last).toLocaleString():'尚未同步';
-    void desktop.trayStatus({root:workspace?.root||'',caption,canSync:active&&!c.paused&&!s.busy,
+    void hostPlatform.shell.trayStatus({root:workspace?.root||'',caption,canSync:active&&!c.paused&&!s.busy,
       conflict:!!s.hasConflict,font:css.getPropertyValue('--note-font'),accent:css.getPropertyValue('--accent'),
       scale:Math.max(.88,Math.min(1.25,(parseFloat(css.getPropertyValue('--note-font-size'))||15)/15))});
   },[workspace?.root,sync.state,theme,settings,index]);
@@ -1761,8 +1812,9 @@ export function App({ initialTheme }: { initialTheme: Theme }) {
         failure='请先处理同步任务或工作区保存问题';
         if(!await sync.beforeExit.current()||!await rememberWorkspace())return;
         if(editingDocuments().some(d=>d.dirty||d.conflict))return;
+        await themeWriter.flush();
         failure='无法安装，请检查后台任务和待恢复草稿';
-        try{await desktop.updateCommand('install');failure=''}catch(e){failure=describe(e)}
+        try{await hostPlatform.updates.updateCommand('install');failure=''}catch(e){failure=describe(e)}
       });
       if(failure)throw Error(failure);
     }}/>
@@ -1843,20 +1895,20 @@ export function App({ initialTheme }: { initialTheme: Theme }) {
             onClick={() => openTasks('今天到期')}>今天到期（{reminderSummary.dueToday}）</button>}
           {reminderSummary.overdue > 0 && <button type="button" className="button" disabled={busy}
             onClick={() => openTasks('已逾期')}>已逾期（{reminderSummary.overdue}）</button>}
-          <button className="button" disabled={busy} onClick={()=>void run(async()=>{if(workspace)setTaskReminder(await desktop.snooze(workspace.root,reminderSummary.date))})}>延后 15 分钟</button>
+          <button className="button" disabled={busy} onClick={()=>void run(async()=>{if(workspace)setTaskReminder(await hostPlatform.reminders.snooze(workspace.root,reminderSummary.date))})}>延后 15 分钟</button>
           <button type="button" className="icon-button task-reminder-dismiss" aria-label="关闭到期提醒"
             disabled={busy} onClick={dismissTaskReminder}><X size={16} /></button>
         </aside>}
         {activeTab.kind==='attachment'&&workspace?<Suspense fallback={<p>正在读取附件…</p>}><AttachmentViewer key={workspace.root+activeTab.path} root={workspace.root} path={activeTab.path}/></Suspense>:activeTab.kind==='pdf'&&workspace?<Suspense fallback={<p>正在打开 PDF…</p>}><PdfView key={activeTab.path} root={workspace.root} path={activeTab.path}/></Suspense>
         :activeTab.kind==='share'&&workspace?<Suspense fallback={null}><Share key={workspace.root} files={[...available]} source={shareSource} submit={async r=>{
-         const result=await desktop.transfer(workspace.root,r);
+         const result=await hostPlatform.history.transfer(workspace.root,r);
          if(r.format==='import'&&result.ok?.length&&workspaceRef.current?.root===workspace.root)await refreshFiles(workspace.root);
          return result;
         }}/></Suspense>
         :activeTab.kind==='review'&&workspace?<Suspense fallback={null}><Review key={workspace.root} root={workspace.root} open={openResource} links={openBrokenLinks} busy={busy}
            invoke={(request,done,fail)=>void run(async()=>{
              try{const blocked=panes.current.current.groups.flatMap(g=>g.pages.map(p=>p.path));
-              const result=await desktop.batchReplace(workspace.root,request,blocked);
+              const result=await hostPlatform.knowledge.batchReplace(workspace.root,request,blocked);
               done(result);if(request.kind==='apply'||request.kind==='undo')await refreshFiles(workspace.root)
              }catch(e){fail(describe(e))}
            })}/></Suspense>
@@ -1882,7 +1934,7 @@ export function App({ initialTheme }: { initialTheme: Theme }) {
           <Suspense fallback={<p className="base-notice">正在加载任务中心…</p>}>
             <TaskCenter key={workspace.root} root={workspace.root} index={index} busy={busy}
               open={task=>{
-                if(task.inbox)void run(async()=>{const data=await desktop.read(task.path);
+                if(task.inbox)void run(async()=>{const data=await hostPlatform.vault.read(task.path);
                   if(!data||data.revision!==task.revision)throw Error('任务来源已变化，请刷新。');
                   sourceView({task,text:data.text});
                 });else void open(task.path,task.line,task.revision)
@@ -1907,7 +1959,7 @@ export function App({ initialTheme }: { initialTheme: Theme }) {
               <button className="button" disabled={busy} onClick={()=>showCreate('copy')}><Copy size={14}/>另存副本</button>
               <button className="button" disabled={busy} onClick={()=>void run(async()=>{
                 if(!window.confirm('放弃当前未保存内容和对应的本地草稿，重新读取磁盘版本？'))return;
-                const latest=await desktop.read(draft.path);
+                const latest=await hostPlatform.vault.read(draft.path);
                 if(!latest)throw Error('找不到原文件，编辑内容已保留，请另存副本。');
                 auto.forget(String(draft.editorKey));
                 acceptNote(draft.path,latest);
@@ -1937,7 +1989,8 @@ export function App({ initialTheme }: { initialTheme: Theme }) {
             openFile={(path, subpath) => {
               if (notes.some((note) => note.path === path)) {
                 if (subpath?.startsWith('#') && /\.md$/iu.test(path)) {
-                  void desktop.read(path).then((note) => {
+                  const sourceRoot = workspaceRef.current?.root;
+                  void hostPlatform.vault.read(path).then(async (note) => {
                     if (!note) throw new Error('该笔记已移动或删除。');
                     const target = decodeURIComponent(subpath.slice(1));
                     let line: number | undefined;
@@ -1947,11 +2000,12 @@ export function App({ initialTheme }: { initialTheme: Theme }) {
                         /(?:^|\s)\^([^\s]+)\s*$/u.exec(value)?.[1] === blockId);
                       if (blockLine >= 0) line = blockLine + 1;
                     } else {
+                      const {outline} = await import('./markdown.ts');
                       const heading = outline(note.text).find((item) => item.id.toLocaleLowerCase() === target.toLocaleLowerCase() ||
                         item.text.toLocaleLowerCase() === target.toLocaleLowerCase());
                       line = heading?.line;
                     }
-                    return open(path, line, note.revision);
+                    if (sourceRoot === workspaceRef.current?.root) return open(path, line, note.revision);
                   }).catch((error) => setMessage(describe(error)));
                 } else void open(path);
               } else if (attachmentType(path)) {
@@ -1959,19 +2013,28 @@ export function App({ initialTheme }: { initialTheme: Theme }) {
               }
             }}
             openLink={(url) => {
-              if (/^https?:\/\//iu.test(url)) void desktop.openLink(url).catch((error) => setMessage(describe(error)));
+              if (/^https?:\/\//iu.test(url)) void hostPlatform.shell.openLink(url).catch((error) => setMessage(describe(error)));
             }}
-            loadImage={(path) => desktop.image('root.md', path.split('/').map(encodeURIComponent).join('/'))} /></Suspense>
+            loadImage={(path) => hostPlatform.attachments.image('root.md', path.split('/').map(encodeURIComponent).join('/'))} /></Suspense>
             : <div className={'document ' + (mode === '分栏' ? 'split' : '')}>
-            <Editor tableKey={JSON.stringify([workspace?.root,draft.path])} key={draft.editorKey} initial={draft.text} resume={draft.resume} selection={draft.selection} hidden={mode === '阅读'} live={mode === '即时预览'} choices={notes}
-              onAttachments={addAttachments} loadImage={(href) => desktop.image(draft.path, href)}
+            <Editor jump={!busy && workspace && !panes.focusId ? panes.jump.forEditor(workspace.root,'',String(draft.editorKey),draft.path) : undefined}
+              tableKey={JSON.stringify([workspace?.root,draft.path])} key={draft.editorKey} initial={draft.text} resume={draft.resume} selection={draft.selection} hidden={mode === '阅读'} live={mode === '即时预览'} choices={notes}
+              onAttachments={addAttachments} loadImage={(href) => hostPlatform.attachments.image(draft.path, href)}
               openLink={(kind, target) => {
                 if (kind === 'wiki') followWiki(target);
-                else if (/^https?:\/\//i.test(target)) void desktop.openLink(target).catch((error) => setMessage(describe(error)));
+                else if (/^https?:\/\//i.test(target)) void hostPlatform.shell.openLink(target).catch((error) => setMessage(describe(error)));
                 else followLink(target);
               }}
-              onReady={(instance) => { view.current = instance; if (busyRef.current) lockEditor(instance, true); }} onChange={(text) => {
-                if (draftRef.current?.editorKey===draft.editorKey) updateDraft({ ...draftRef.current, text });
+              onReady={(instance,owner) => {
+                if(!instance){if(view.current===owner)view.current=null;return;}
+                if(draftRef.current?.editorKey!==draft.editorKey) return;
+                view.current=instance;
+                if(busyRef.current)lockEditor(instance,true);
+              }} onChange={(text) => {
+                const current=draftRef.current;
+                if (current?.editorKey===draft.editorKey && current.path===draft.path &&
+                    workspaceRef.current?.root===workspace?.root && current.text!==text)
+                  updateDraft({ ...current, text });
               }} />
             {(mode === '分栏' || mode === '阅读') && <div className="preview"><Suspense fallback={<p className="side-empty">正在加载预览…</p>}><Preview desktop={desktop} root={workspace?.root} note={draft.path} text={displayText} openNote={followLink} openWiki={followWiki} resolveWiki={resolveWiki} /></Suspense></div>}
           </div>}
@@ -2031,13 +2094,15 @@ export function App({ initialTheme }: { initialTheme: Theme }) {
           <button type="button" aria-pressed={rightView === 'backlinks'} onClick={() => setRightView('backlinks')}>反向链接</button>
           <button type="button" aria-pressed={rightView==='out'} onClick={()=>setRightView('out')}>出链</button>
         </div>
-        {rightView==='out' && focusedNote?<Outgoing jump={jumpReference} entries={visible} path={focusedNote.path} text={focusedNote.text} notes={notes} open={open} choose={setLinkOptions} repair={openBrokenLinks}/>:rightView === 'outline' ? <>
-        {outlineItems.length ? <ul className="outline-list">
-          {outlineItems.map((item) => <li key={item.line}>
-            <button type="button" title={item.text} style={{ paddingLeft: 12 + Math.min(item.level - 1, 4) * 10 }}
-              onClick={() => {const editor=panes.editors.current.get(panes.focusId);if(editor)goToLine(editor,item.line);else setReturnToOutline(item)}}>{item.text}</button>
-          </li>)}
-        </ul> : <p className="side-empty">{draft ? '笔记中的标题会显示在这里。' : '打开笔记后可查看标题。'}</p>}
+        {rightView==='out' && focusedNote?<Suspense fallback={null}><Outgoing jump={jumpReference} entries={visible} path={focusedNote.path} text={focusedNote.text} notes={notes} open={open} choose={setLinkOptions} repair={openBrokenLinks}/></Suspense>:rightView === 'outline' ? <>
+        {focusedNote && !isCanvas(focusedNote.path) ? inspector && <Suspense fallback={null}>
+          <NoteOutline text={reportText} jump={item => {
+            const editor=panes.editors.current.get(panes.focusId);
+            if(editor)goToLine(editor,item.line);
+            else if(mode==='阅读')document.getElementById(item.id)?.scrollIntoView({block:'start'});
+            else if(workspace && draft)panes.jump.request(workspace.root,'',String(draft.editorKey),draft.path,item.line);
+          }}/>
+        </Suspense> : <p className="side-empty">打开笔记后可查看标题。</p>}
         </> : focusedNote && !isCanvas(focusedNote.path) ? <BacklinkList links={backlinks} open={(link) => { void open(link.path, link.line); }} />
           : <p className="side-empty">打开笔记后可查看反向链接。</p>}
         </div>
@@ -2059,9 +2124,11 @@ export function App({ initialTheme }: { initialTheme: Theme }) {
       {!taskMode && focusedNote && <span>{focusedNote.path}<span className="status-separator">·</span>{wordCount!==null&&(statsText===reportText?wordCount+' 字词 · ':'统计中 · ')}{focusedNote.text.length} 字符</span>}
       {workspace&&<SyncStatus sync={sync}/>}
     </footer>
-    {searchTag !== null && <SearchDialog initialTag={searchTag} recent={shortcuts.recent} index={index} close={() => setSearchTag(null)} open={(path,line) => {
+    {searchTag !== null && <SearchDialog key={workspace?.root} initialTag={searchTag} recent={shortcuts.recent} index={index} close={() => setSearchTag(null)} open={(path,line,revision) => {
+      if(workspaceRef.current?.root!==workspace?.root) return;
       setSearchTag(null);
-      openResource(path,line);
+      focusCard(undefined);
+      void open(path,line,revision);
     }} />}
     {linkOptions.length > 0 && <LinkChoices options={linkOptions} close={() => setLinkOptions([])} open={(path) => {
       setLinkOptions([]);
@@ -2097,7 +2164,7 @@ export function App({ initialTheme }: { initialTheme: Theme }) {
       fileTool={(path,tool)=>void run(async()=>{
         const root=workspace!.root;
         if(tool==='duplicate' && !(await saveBeforeFileChange())) return;
-        const copy=await desktop.fileTool(root,path,tool);
+        const copy=await hostPlatform.vault.fileTool(root,path,tool);
         setFileAction(null);
         if(copy) {await refreshFiles(root);setFileAction({kind:'rename',entry:{name:copy.split('/').at(-1)!,path:copy}});}
       })} toggleFavorite={toggleFavorite} move={moveFile} trash={trashFile} />
@@ -2128,20 +2195,22 @@ export function App({ initialTheme }: { initialTheme: Theme }) {
         </div>
       </form>
     </div>}
+    <Suspense fallback={null}>
     {recentAt&&<Recent {...recentAt} current={workspace} close={closeLibrary}
       settings={()=>{setIndexPage(true);configure(true)}}
       create={name=>chooseVault(undefined,undefined,{name,sample:false})} choose={chooseVault} dismiss={()=>recentMenu(undefined)}/>}
     {workspace && tpl && <Templates root={workspace.root} list={templates} title={focusedNote&&/\.md$/i.test(focusedNote.path)?titleFor(focusedNote.path):undefined}
       close={()=>libraryTemplates(false)} open={path=>{libraryTemplates(false);void open(path)}}
       create={()=>{libraryTemplates(false);void run(async()=>{
-        if(!workspace.entries.some(e=>e.children&&e.path.toLowerCase()==='templates'))await desktop.createFolder(workspace.root,'','Templates');
-        updateEntries(await desktop.list());
+        if(!workspace.entries.some(e=>e.children&&e.path.toLowerCase()==='templates'))await hostPlatform.vault.createFolder(workspace.root,'','Templates');
+        updateEntries(await hostPlatform.vault.list());
         setTimeout(()=>showCreate('new','Templates'),0);
       })}} insert={text=>{
         const editor=panes.active?panes.editors.current.get(panes.focusId):view.current;
         libraryTemplates(false);
         if(editor&&!editor.state.readOnly){editor.dispatch(editor.state.replaceSelection(text));editor.focus()}
       }}/>}
+    </Suspense>
     {origin&&<div className="modal-layer"><section className="modal prefs" role="dialog" aria-label="任务来源" aria-modal="true"
       onKeyDown={e=>{if(e.key==='Escape')sourceView(null)}}>
       <header><strong>任务来源 · 只读</strong><button className="icon-button" autoFocus onClick={()=>sourceView(null)}><X size={16}/></button></header>
@@ -2154,11 +2223,11 @@ export function App({ initialTheme }: { initialTheme: Theme }) {
       close={()=>{historyVisible(false);versionFor('')}}
       refresh={async()=>{await refreshFiles(workspace.root);await panes.refresh();
         const old=draftRef.current;
-        if(old){const n=await desktop.read(old.path);if(n&&old.text===old.baseline.text&&old.baseline.revision!==n.revision)acceptNote(old.path,n)} }}
+        if(old){const n=await hostPlatform.vault.read(old.path);if(n&&old.text===old.baseline.text&&old.baseline.revision!==n.revision)acceptNote(old.path,n)} }}
       draft={async(path,text)=>{
         if(panes.owner(path))throw Error('请先把该文件移回主编辑组。');
         if(!await saveBeforeFileChange())throw Error('请先处理当前草稿。');
-        const disk=await desktop.read(path);
+        const disk=await hostPlatform.vault.read(path);
         if(!disk||!notes.some(n=>n.path===path))throw Error('请恢复为副本后编辑。');
         setDocument(path,disk);updateDraft({...draftRef.current!,text,manualOnly:true,resume:undefined,editorKey:++editorKey.current});
         setMode('即时预览');
@@ -2166,17 +2235,17 @@ export function App({ initialTheme }: { initialTheme: Theme }) {
     {review && workspace && <Suspense fallback={null}><DraftRecovery root={workspace.root} data={recovery}
       busy={busy} apply={applyRecovery} refresh={()=>refreshDrafts(workspace.root)}
       close={()=>{showRecovery(false);deferRecovery(true)}}/></Suspense>}
-    {settings && <Settings initialNetwork={networkPage} initialIndex={indexPage} sync={sync} startPage={syncPage} refreshGit={refreshGit}
+    {settings && <Settings saveTheme={themeWriter.save} initialNetwork={networkPage} initialIndex={indexPage} sync={sync} startPage={syncPage} refreshGit={refreshGit}
       git={<Suspense fallback={<p>正在加载 Git 面板…</p>}><GitPanel root={workspace?.root??''} clone={url=>chooseVault(undefined,url)}
           busy={busy||sync.state.busy} state={gitState} notice={gitNotice}
-          refresh={refreshGit} act={gitAction} showDiff={path=>void run(async()=>{setGitDiff({path,text:await desktop.gitDiff(path)})})}
+          refresh={refreshGit} act={gitAction} showDiff={path=>void run(async()=>{setGitDiff({path,text:await hostPlatform.sync.gitDiff(path)})})}
           openConflict={openGitConflict}/></Suspense>}
       dirty={busy||auto.pending||editingDocuments().some(d=>d.dirty||d.conflict)} hidden={historyOpen||review||!!gitConflict||!!gitHistory||!!gitDiff} saveOptions={saveOptions} commitSaveOptions={setSaveOptions}
       layouts={cancel => workspace && <Suspense fallback={null}><Sessions key={workspace.root} root={workspace.root}
         session={{...tabsRef.current,...layoutRef.current,...shortcutsRef.current}} panes={panes.snapshot()}
         load={item=>{cancel();void run(async()=>{
           if(!await saveBeforeFileChange())return;
-          const next=await desktop.layout(workspace.root,{...item.session,...shortcutsRef.current});
+          const next=await hostPlatform.workspace.layout(workspace.root,{...item.session,...shortcutsRef.current});
           const wanted=[...item.session.tabs.flatMap(t=>'path' in t?[t.path]:[]),...item.panes.groups.flatMap(g=>g.paths)];
           await restoreWorkspace(next,item.panes);
           const missing=wanted.filter(p=>!panes.owner(p)&&!tabsRef.current.tabs.some(t=>'path' in t&&t.path===p));

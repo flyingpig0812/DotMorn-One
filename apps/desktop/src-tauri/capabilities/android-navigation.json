@@ -1,0 +1,14 @@
+{
+  "identifier": "android-navigation",
+  "description": "Handle the system Back action while editing in the Android main window.",
+  "windows": [
+    "main"
+  ],
+  "platforms": [
+    "android"
+  ],
+  "permissions": [
+    "core:app:allow-register-listener",
+    "core:app:allow-remove-listener"
+  ]
+}

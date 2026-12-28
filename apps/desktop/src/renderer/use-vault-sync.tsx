@@ -1,3 +1,4 @@
+import {platform as hostPlatform} from '../platform/index.ts';
 import {useEffect,useRef,useState} from 'react';
 import {Cloud,CloudAlert,CloudOff,FolderSync,RefreshCw} from 'lucide-react';
 import {activeMode,defaults,providers,type SyncReply,type SyncRequest} from '../shared/sync.ts';
@@ -21,7 +22,7 @@ export function useVaultSync(root:string,dirty:()=>string[],blocked:()=>boolean,
     const tracked=!['history','status','guard','stop'].includes(req.kind);
     if(tracked&&pending.current)return {...ref.current,error:true,message:'同步正在处理。'};
     if(tracked)accept({...ref.current,busy:true,progress:'正在处理…'});
-    const job=window.desktop.sync(root,{...req,dirty:current.current.dirty()}).catch(()=>({...ref.current,busy:false,error:true,message:'同步未完成，请检查当前笔记库。'}));
+    const job=hostPlatform.sync.sync(root,{...req,dirty:current.current.dirty()}).catch(()=>({...ref.current,busy:false,error:true,message:'同步未完成，请检查当前笔记库。'}));
     if(tracked)pending.current=job;
     const inflight=pending.current;
     const r=await job;
@@ -39,10 +40,10 @@ export function useVaultSync(root:string,dirty:()=>string[],blocked:()=>boolean,
     if(!root)return;
     let live=true,saveAt=0,started=false,next=0,interval=0,loaded=false,initialAt=Date.now()+2400;
     void request({kind:'status'}).then(()=>{loaded=true});
-    const unlisten=window.desktop.onVaultSaved(v=>{if(v===root)saveAt=Date.now()+10000});
+    const unlisten=hostPlatform.sync.onVaultSaved(v=>{if(v===root)saveAt=Date.now()+10000});
     let allowed=false,received=false;
-    const background=window.desktop.onTrayBackground(value=>{received=true;allowed=value});
-    void window.desktop.trayAuto().then(value=>{if(!received)allowed=value});
+    const background=hostPlatform.shell.onTrayBackground(value=>{received=true;allowed=value});
+    void hostPlatform.shell.trayAuto().then(value=>{if(!received)allowed=value});
     const tick=window.setInterval(()=>{
       if(!live||!loaded||!allowed)return;
       const s=ref.current,c=s.config,now=Date.now();

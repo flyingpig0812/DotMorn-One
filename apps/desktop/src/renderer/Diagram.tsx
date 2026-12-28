@@ -1,3 +1,4 @@
+import {platform as hostPlatform} from '../platform/index.ts';
 import {useEffect,useState,useRef} from 'react';
 import mermaid from 'mermaid';
 let serial=0;
@@ -27,7 +28,7 @@ export default function Diagram({source}:{source:string}){
  }
  return <div className="dt-diagram" ref={host}>
  <button onClick={()=>toggle(!raw)}>{raw?'图形':'源码'}</button>
- <button onClick={()=>void window.desktop.copyCode(source)}>复制源码</button>
+ <button onClick={()=>void hostPlatform.shell.copyCode(source)}>复制源码</button>
  {svg&&<><a href={svg} download="diagram.svg">SVG</a> <button disabled={raw} onClick={png}>PNG</button></>}
  {error&&<p role="alert">{error}</p>}
  {raw||error?<pre>{source}</pre>:svg?<img alt="Mermaid 图表" src={svg} onDoubleClick={e=>e.currentTarget.classList.toggle('large')}/>:<small>正在绘图…</small>}

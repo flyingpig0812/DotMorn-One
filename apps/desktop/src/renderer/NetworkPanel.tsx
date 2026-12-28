@@ -1,3 +1,4 @@
+import {platform as hostPlatform} from '../platform/index.ts';
 import {useState} from 'react';
 import {validateNetwork,type NetworkSettings,type RouteTest} from '../shared/network.ts';
 
@@ -19,7 +20,7 @@ export function NetworkPanel({value,change}:{value:NetworkSettings;change:(value
     fail('');setResults([]);
     try{validateNetwork(value)}catch(e){fail((e as Error).message);return}
     setBusy(true);
-    try{setResults(await window.desktop.testNetwork(value))}
+    try{setResults(await hostPlatform.sync.testNetwork(value))}
     catch{fail('无法完成测试，请稍后重试。')}
     finally{setBusy(false)}
   }
