@@ -1,3 +1,4 @@
+import {platform as hostPlatform} from '../platform/index.ts';
 import {Decoration} from '@codemirror/view';
 import {highlightCode,subscribeHighlightLoaded} from './code-languages.ts';
 import {useEffect,useRef,useState,useMemo,type ReactNode} from 'react';
@@ -135,7 +136,7 @@ function Contents({d,p}:{d:PreviewData;p:string}){
 }
 export default function AttachmentViewer({root,path}:{root:string;path:string}){
  const [p,choose]=useState(path),[d,load]=useState<PreviewData>(),[err,fail]=useState(''),[src,image]=useState(''),[zoom,scale]=useState(0),[angle,rotate]=useState(0),[files,list]=useState<string[]>([]),[refs,show]=useState<string[]>([]);
- const host=useRef<HTMLElement>(null),k=viewer(p),api=window.desktop;
+ const host=useRef<HTMLElement>(null),k=viewer(p),api=hostPlatform.desktop;
  const safe=(job:Promise<unknown>)=>void job.catch(e=>fail(e.message));
  useEffect(()=>{let alive=true;load(undefined);image('');scale(0);rotate(0);fail('');show([]);
  safe((async()=>{
@@ -159,7 +160,7 @@ export default function AttachmentViewer({root,path}:{root:string;path:string}){
  <button onClick={()=>safe(api.catalog(root,true).then(c=>show(c.files.find(f=>f.path===p)?.refs.map(r=>r.file+' · '+r.line)||[])))}>查看引用</button>
  </div>
  {refs.map((r,i)=><p key={i}>{r}</p>)}{err&&<p role="alert">{err}</p>}
- {d&&<span key={p} style={{display:'contents'}}>{k==='external'?<p>此格式不支持内置预览。可定位文件或使用系统程序打开。</p>:d.url?<Player url={d.url} video={k==='video'}/>:k==='image'?<>
+ {d&&<span key={p} style={{display:'contents'}}>{k==='external'?<p>此格式不支持内置预览。可定位文件或使用系统程序打开。</p>:d.url?<Player url={d.url} size={d.size} video={k==='video'}/>:k==='image'?<>
  <div className="dt-row">{[-1,1].map(n=><button key={n} disabled={files.length<2} onClick={()=>choose(files[(active+n+files.length)%files.length])}>{n<0?'上一张':'下一张'}</button>)}
  <button onClick={()=>scale(0)}>适应窗口</button><button onClick={()=>scale(1)}>原始大小</button>
  <button onClick={()=>scale(Math.max(.1,(zoom||1)-.2))}>缩小</button><button onClick={()=>scale(Math.min(8,(zoom||1)+.2))}>放大</button>

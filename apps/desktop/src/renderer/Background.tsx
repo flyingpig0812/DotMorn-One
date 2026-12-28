@@ -1,3 +1,4 @@
+import {platform as hostPlatform} from '../platform/index.ts';
 import {UpdateProgress} from './UpdateDialog.tsx';
 import {preferences,type Preferences} from '../shared/scan-rules.ts';
 import {useEffect,useState,useRef} from 'react';
@@ -13,7 +14,7 @@ function useJob(id:string){
   const [error,fail]=useState('');
   const act=async(action?:Action)=>{
     try{
-      const result=await window.desktop.background(id||job?.id||'',Number.MAX_SAFE_INTEGER,action);
+      const result=await hostPlatform.library.background(id||job?.id||'',Number.MAX_SAFE_INTEGER,action);
       if(result){set(result.job);path(result.cache);fail('')}
     }catch{fail('无法获取后台任务，请稍后重试')}
   };
@@ -47,7 +48,7 @@ function Details({job:j,act}:{job:Progress;act:(a:Action)=>void}){
     {j.current&&<small title={j.current}>{j.current}</small>}
     {!!j.failures&&<details><summary>未处理 {j.failures} 项（最多显示 100 项）</summary>
       {j.errors.map((e,i)=><p key={i}>{e}</p>)}
-      <button className="button" onClick={()=>void window.desktop.copyCode(j.errors.join('\n'))}>复制详情</button></details>}
+      <button className="button" onClick={()=>void hostPlatform.shell.copyCode(j.errors.join('\n'))}>复制详情</button></details>}
     <div className="job-actions">{(active?[j.state==='已暂停'?'继续':'暂停','取消']:j.state==='已完成'?['检查','重建']:['重试','重建']).map(a=>
       <button key={a} className="button" onClick={()=>act(a as Action)}>{a}{a==='检查'||a==='重建'?'索引':''}</button>)}</div>
   </div>;
@@ -90,10 +91,10 @@ export function IndexSettings({draft,change}:{draft?:IndexDraft;change:(next:Ind
   const [visible]=useLocal('job-progress',true);
   const [confirm,ask]=useState(false),[notice,say]=useState(''),[rule,edit]=useState('');
   const [orphans,list]=useState<{id:string;bytes:number}[]>([]);
-  useEffect(()=>{void window.desktop.orphanCaches().then(list).catch(()=>say('无法读取历史缓存清单'))},[job?.id]);
+  useEffect(()=>{void hostPlatform.library.orphanCaches().then(list).catch(()=>say('无法读取历史缓存清单'))},[job?.id]);
   const [loaded,load]=useState<Preferences>();
   const id=job?.id;
-  useEffect(()=>{if(id)void window.desktop.indexPrefs(id).then(load).catch(()=>say('读取索引设置失败'))},[id]);
+  useEffect(()=>{if(id)void hostPlatform.library.indexPrefs(id).then(load).catch(()=>say('读取索引设置失败'))},[id]);
   if(!job)return <p>{error||'请先打开笔记库'}</p>;
   if(!loaded)return <p>{notice||'读取中…'}</p>;
   const model=draft?.id===job.id?draft:{id:job.id,value:loaded,visible};
@@ -129,13 +130,13 @@ export function IndexSettings({draft,change}:{draft?:IndexDraft;change:(next:Ind
       <p>索引位置（包含正文副本）</p><code>{cache}</code>
       <p>复用 {job.reused} 篇 · 已排除 {job.excluded} 个目录</p>
       <div className="rule-line">
-        <button className="button" onClick={()=>void window.desktop.libraryFolder(job.id,true).catch(()=>say('索引目录不可用'))}>打开索引目录</button>
-        <button className="button" onClick={()=>void window.desktop.copyCode([job.storage,job.state,job.phase,job.done,job.total,job.failures].join(' · '))}>复制诊断信息</button>
+        <button className="button" onClick={()=>void hostPlatform.workspace.libraryFolder(job.id,true).catch(()=>say('索引目录不可用'))}>打开索引目录</button>
+        <button className="button" onClick={()=>void hostPlatform.shell.copyCode([job.storage,job.state,job.phase,job.done,job.total,job.failures].join(' · '))}>复制诊断信息</button>
       </div>
     </details>
     {confirm?<div className="index-card">仅清理「{name}」的本地索引，原始笔记、附件和备份均保留。本次切换为内存检索。
       <div className="job-actions"><button className="button" onClick={()=>ask(false)}>取消清理</button>
-      <button className="button" onClick={async()=>{ask(false);try{await window.desktop.clearIndex(job.id);say('已清理索引缓存')}catch{say('无法安全清理，请检查目录和文件占用')}}}>确认清理</button></div></div>:
+      <button className="button" onClick={async()=>{ask(false);try{await hostPlatform.library.clearIndex(job.id);say('已清理索引缓存')}catch{say('无法安全清理，请检查目录和文件占用')}}}>确认清理</button></div></div>:
       <button className="button" onClick={()=>ask(true)}>清理索引缓存</button>}
     <p role="status">{notice||error}</p>
   </section>;

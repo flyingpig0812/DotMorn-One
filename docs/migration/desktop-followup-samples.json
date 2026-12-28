@@ -1,0 +1,657 @@
+{
+  "date": "2026-12-28",
+  "version": "0.13.1",
+  "platform": "Windows x64",
+  "sha256": {
+    "probeHidden": "78ea9b98798ff210bd78a307d92512fabbad32ce188a81b2bf33f341dafb5e1a",
+    "probeVisible": "f988de25544f78a8d6341b8251f2a080e2928a212a36fc4fe65cc85a5b919489",
+    "electron": "c586fb99e9e4c195c1d984397a91f3037347a99531fab773f2712d89e7d666da",
+    "tauri": "3439cb821499428002dadd055165b1528d19d8dd2ffa948ed0165db3198db777",
+    "staticReader": "90964de37fc13898b781b0492e1e99779cb7be685c45f37dec2b398799025544",
+    "dynamicReader": "6767a2188ef77cd4d7749c97fe4e0da652ec7ba6c14794e47f738f8ee7783800",
+    "previous": "b00ec73c01102e3c1140d82f28da4ce53ae893aa3de5d97bad80a4a78ff19ca9"
+  },
+  "startup": {
+    "notes": 1001,
+    "paintBeforeAttachment": true,
+    "balancedElectron": {
+      "fresh": {
+        "fcpFromSpawnMs": {
+          "electron": [584,589,562,593,580,612,578,595,581,583,569,597],
+          "tauri": [502,502,483,498,475,491,536,498,514,510,513,486]
+        },
+        "navigationMs": {
+          "electron": [304,313,290,329,304,320,302,307,301,311,301,309],
+          "tauri": [354,358,343,358,339,351,388,350,374,358,369,338]
+        },
+        "documentMs": {
+          "electron": [13,10,15,12,13,18,11,17,12,11,16,12],
+          "tauri": [32,32,33,34,31,32,38,33,30,34,37,36]
+        },
+        "afterResponseMs": {
+          "electron": [267,266,257,252,263,274,265,271,268,261,252,276],
+          "tauri": [116,112,107,106,105,108,110,115,110,119,108,112]
+        },
+        "tauri": {
+          "beforeWebViewMs": [11,13,12,14,12,12,16,14,12,15,11,12],
+          "createWindowAndWebViewMs": [348,350,338,351,335,342,377,339,367,352,362,329],
+          "entryFromSpawnMs": [419,420,407,424,398,413,458,414,433,422,438,404],
+          "shellFromSpawnMs": [471,472,458,473,450,466,509,468,489,477,490,456],
+          "restoredMarkFromSpawnMs": [550,555,537,551,535,545,591,550,570,558,575,534],
+          "spawnToNativeOffsetBoundsMs": [
+            [11,15],
+            [12,16],
+            [12,15],
+            [12,15],
+            [11,14],
+            [11,14],
+            [13,16],
+            [13,16],
+            [11,14],
+            [10,13],
+            [14,17],
+            [13,18]
+          ]
+        }
+      },
+      "reuse": {
+        "fcpFromSpawnMs": {
+          "electron": [459,478,459,488,448,466,467,476,468,485,437,478],
+          "tauri": [480,528,469,526,458,546,454,534,486,576,468,526]
+        },
+        "navigationMs": {
+          "electron": [271,290,275,296,276,294,283,300,280,293,277,298],
+          "tauri": [336,404,341,402,326,418,326,410,358,444,340,398]
+        },
+        "documentMs": {
+          "electron": [10,17,16,14,14,13,10,9,12,15,15,13],
+          "tauri": [36,32,30,34,35,30,30,30,35,32,31,36]
+        },
+        "afterResponseMs": {
+          "electron": [178,171,168,178,158,159,174,167,176,178,145,167],
+          "tauri": [109,92,98,90,97,98,98,94,94,100,97,92]
+        },
+        "tauri": {
+          "beforeWebViewMs": [11,12,11,11,11,11,12,12,13,12,13,13],
+          "createWindowAndWebViewMs": [331,401,333,399,320,411,319,402,348,436,330,393],
+          "entryFromSpawnMs": [400,463,399,459,388,477,383,467,416,507,398,460],
+          "shellFromSpawnMs": [450,507,447,504,434,521,431,510,463,554,442,504],
+          "restoredMarkFromSpawnMs": [526,579,520,579,516,596,501,585,534,633,520,582],
+          "spawnToNativeOffsetBoundsMs": [
+            [13,16],
+            [10,13],
+            [10,14],
+            [12,14],
+            [12,15],
+            [11,14],
+            [11,15],
+            [12,15],
+            [14,18],
+            [12,16],
+            [13,16],
+            [11,14]
+          ]
+        }
+      }
+    },
+    "balancedPrior": {
+      "fresh": {
+        "fcpFromSpawnMs": {
+          "previous": [526,573,540,550,556,553,547,557,526,533,524,507],
+          "tauri": [488,502,489,507,518,537,502,516,495,528,510,491]
+        }
+      },
+      "reuse": {
+        "fcpFromSpawnMs": {
+          "previous": [608,491,557,465,587,485,541,486,556,480,571,500],
+          "tauri": [478,552,467,511,488,522,480,532,469,505,476,519]
+        }
+      }
+    },
+    "pairedFcp": {
+      "fresh": {
+        "fcpFromSpawnMs": {
+          "electron": [578,639,752,664,665,640,624,650,598],
+          "tauri": [533,525,652,585,830,547,536,577,506]
+        },
+        "navigationMs": {
+          "electron": [302,343,436,364,361,348,332,358,314],
+          "tauri": [373,373,504,405,586,399,388,405,354]
+        },
+        "documentMs": {
+          "electron": [16,10,23,23,16,15,11,21,14],
+          "tauri": [37,33,32,61,51,38,39,52,32]
+        },
+        "afterResponseMs": {
+          "electron": [260,286,293,277,288,277,281,271,270],
+          "tauri": [123,120,116,119,193,111,109,121,120]
+        },
+        "tauri": {
+          "beforeWebViewMs": [13,15,24,13,23,16,18,17,12],
+          "createWindowAndWebViewMs": [367,361,476,407,571,389,373,401,348],
+          "entryFromSpawnMs": [444,441,575,503,686,467,454,489,425],
+          "shellFromSpawnMs": [499,498,627,558,782,522,509,549,480],
+          "restoredMarkFromSpawnMs": [613,593,760,660,979,619,605,659,579],
+          "spawnToNativeOffsetBoundsMs": [
+            [13,17],
+            [12,16],
+            [13,18],
+            [12,17],
+            [14,18],
+            [12,16],
+            [14,19],
+            [14,17],
+            [12,17]
+          ]
+        }
+      },
+      "reuse": {
+        "fcpFromSpawnMs": {
+          "electron": [476,490,471,512,469,486,462,470,461],
+          "tauri": [506,570,471,550,696,567,468,556,466]
+        },
+        "navigationMs": {
+          "electron": [276,302,283,312,285,306,278,290,273],
+          "tauri": [358,434,339,414,508,435,328,428,334]
+        },
+        "documentMs": {
+          "electron": [16,16,12,18,20,17,14,15,13],
+          "tauri": [36,36,35,38,54,33,35,32,32]
+        },
+        "afterResponseMs": {
+          "electron": [184,172,177,182,164,163,170,165,176],
+          "tauri": [112,101,97,98,134,99,105,96,100]
+        },
+        "tauri": {
+          "beforeWebViewMs": [14,16,11,12,25,13,11,13,11],
+          "createWindowAndWebViewMs": [354,421,335,408,493,425,323,417,326],
+          "entryFromSpawnMs": [427,495,400,479,598,496,396,486,396],
+          "shellFromSpawnMs": [479,543,447,527,666,544,443,533,441],
+          "restoredMarkFromSpawnMs": [566,634,525,608,808,627,527,612,523],
+          "spawnToNativeOffsetBoundsMs": [
+            [11,14],
+            [12,16],
+            [11,15],
+            [11,15],
+            [19,23],
+            [12,16],
+            [10,14],
+            [14,17],
+            [12,16]
+          ]
+        }
+      }
+    },
+    "pairedPriorTauri": {
+      "fresh": {
+        "fcpFromSpawnMs": {
+          "previous": [556,571,589,542,548,904,553,625,568],
+          "tauri": [566,533,564,525,542,562,544,650,540]
+        }
+      },
+      "reuse": {
+        "fcpFromSpawnMs": {
+          "previous": [625,501,640,496,583,479,563,477,587],
+          "tauri": [542,614,495,580,491,547,484,518,485]
+        }
+      }
+    },
+    "controllerProbe": {
+      "fresh": {
+        "fcpFromSpawnMs": {
+          "previous": [741,794,811,755,802],
+          "tauri": [730,731,769,701,690]
+        }
+      },
+      "reuse": {
+        "fcpFromSpawnMs": {
+          "previous": [754,740,766,720,776],
+          "tauri": [691,552,673,565,654]
+        }
+      }
+    },
+    "workspaceMs": {
+      "fresh": {
+        "ready": {
+          "electron": [470,437,421],
+          "tauri": [519,524,517]
+        },
+        "tree": {
+          "electron": [836,807,777],
+          "tauri": [634,621,614]
+        },
+        "indexed": {
+          "electron": [1700,1316,1286],
+          "tauri": [812,804,785]
+        },
+        "query": {
+          "electron": [3.4,3.4,3.5],
+          "tauri": [4.7,5.4,5.7]
+        },
+        "maxQuery": {
+          "electron": [19,17.5,18],
+          "tauri": [8.1,9.8,8.1]
+        }
+      },
+      "reuse": {
+        "ready": {
+          "electron": [423,493,500],
+          "tauri": [522,577,572]
+        },
+        "tree": {
+          "electron": [793,889,896],
+          "tauri": [616,688,684]
+        },
+        "indexed": {
+          "electron": [876,978,991],
+          "tauri": [639,731,712]
+        },
+        "query": {
+          "electron": [3.9,4.3,4],
+          "tauri": [5.5,7.5,6.1]
+        },
+        "maxQuery": {
+          "electron": [18.3,20.7,19.3],
+          "tauri": [10.3,11.8,9.3]
+        }
+      }
+    },
+    "noDebugger": {
+      "fresh": {
+        "privateMiB8": {
+          "electron": [510.45,475.79,481.72],
+          "tauri": [191.97,190.56,196.12]
+        },
+        "privateMiB30": {
+          "electron": [446.77,352.98,429.63],
+          "tauri": [194.6,192.42,197.77]
+        },
+        "privateMiB60": {
+          "electron": [315.32,319.65,322.08],
+          "tauri": [187.99,186.43,190.91]
+        }
+      },
+      "reuse": {
+        "privateMiB8": {
+          "electron": [406.08,350.14,384.35],
+          "tauri": [182.34,181.99,182.47]
+        },
+        "privateMiB30": {
+          "electron": [354.41,338,311.93],
+          "tauri": [184.11,183.48,183.45]
+        },
+        "privateMiB60": {
+          "electron": [312.58,305.87,306.18],
+          "tauri": [179.3,177.66,177.25]
+        }
+      }
+    },
+    "aborted": [
+      {
+        "group": "balancedPrior",
+        "configuration": "reuse",
+        "completedMeasurementPairs": 0,
+        "stage": "first measured pair after warmup",
+        "reason": "Paint could not be verified before debugger attachment",
+        "action": "Kept the assertion, included timings in failure messages and reran all 12 pairs"
+      }
+    ],
+    "legend": {
+      "units": "milliseconds unless marked MiB",
+      "order": "Measurement pairs in execution order. The reference starts first on odd pairs and the candidate starts first on even pairs. Warmup excluded.",
+      "pairedFcp": "9 pairs against Electron",
+      "pairedPriorTauri": "9 pairs against previous Tauri",
+      "balancedElectron": "12 pairs against Electron",
+      "balancedPrior": "12 pairs against previous Tauri",
+      "controllerProbe": "Separate early 5-pair test of initially hidden and visible controllers, not the final binaries",
+      "workspaceMs": "3 independent pairs with early debugger connection",
+      "noDebugger": "3 independent pairs without debugger connection"
+    }
+  },
+  "broadSearch": {
+    "files": 100000,
+    "hits": 99999,
+    "firstPage": 40,
+    "firstLine": 1,
+    "orderChecked": true,
+    "navigationChecked": true,
+    "thresholdMs": 200,
+    "intermediateStatic": [
+      {
+        "round": 1,
+        "backend": "fts",
+        "lookupUs": 19905,
+        "rankUs": 15665,
+        "snippetUs": 82273,
+        "workers": 3,
+        "elapsedMs": 131,
+        "firstPassMs": 149655,
+        "settledMs": 172165,
+        "saveDuringIndexMs": 71,
+        "pauseMs": 92,
+        "resumeMs": 78
+      },
+      {
+        "round": 2,
+        "backend": "fts",
+        "lookupUs": 15622,
+        "rankUs": 15196,
+        "snippetUs": 4753,
+        "workers": 3,
+        "elapsedMs": 43,
+        "firstPassMs": 160166,
+        "settledMs": 178625,
+        "saveDuringIndexMs": 66,
+        "pauseMs": 56,
+        "resumeMs": 47
+      },
+      {
+        "round": 3,
+        "backend": "fts",
+        "lookupUs": 21409,
+        "rankUs": 14606,
+        "snippetUs": 5955,
+        "workers": 3,
+        "elapsedMs": 49,
+        "firstPassMs": 123148,
+        "settledMs": 142233,
+        "saveDuringIndexMs": 49,
+        "pauseMs": 67,
+        "resumeMs": 63
+      },
+      {
+        "round": 4,
+        "backend": "fts",
+        "lookupUs": 20775,
+        "rankUs": 15325,
+        "snippetUs": 80999,
+        "workers": 3,
+        "elapsedMs": 125,
+        "firstPassMs": 136924,
+        "settledMs": 157908,
+        "saveDuringIndexMs": 56,
+        "pauseMs": 83,
+        "resumeMs": 64
+      },
+      {
+        "round": 5,
+        "backend": "fts",
+        "lookupUs": 19642,
+        "rankUs": 15609,
+        "snippetUs": 5940,
+        "workers": 3,
+        "elapsedMs": 50,
+        "firstPassMs": 128871,
+        "settledMs": 148584,
+        "saveDuringIndexMs": 49,
+        "pauseMs": 87,
+        "resumeMs": 47
+      },
+      {
+        "round": 6,
+        "backend": "fts",
+        "lookupUs": 30791,
+        "rankUs": 18882,
+        "snippetUs": 100692,
+        "workers": 3,
+        "elapsedMs": 161,
+        "firstPassMs": 173408,
+        "settledMs": 203063,
+        "saveDuringIndexMs": 64,
+        "pauseMs": 49,
+        "resumeMs": 78
+      },
+      {
+        "round": 7,
+        "backend": "fts",
+        "lookupUs": 28990,
+        "rankUs": 16152,
+        "snippetUs": 7177,
+        "workers": 3,
+        "elapsedMs": 63,
+        "firstPassMs": 161392,
+        "settledMs": 190723,
+        "saveDuringIndexMs": 50,
+        "pauseMs": 73,
+        "resumeMs": 61
+      },
+      {
+        "round": 8,
+        "backend": "fts",
+        "lookupUs": 22532,
+        "rankUs": 13859,
+        "snippetUs": 7114,
+        "workers": 3,
+        "elapsedMs": 54,
+        "firstPassMs": 143965,
+        "settledMs": 176752,
+        "saveDuringIndexMs": 50,
+        "pauseMs": 91,
+        "resumeMs": 60
+      },
+      {
+        "round": 9,
+        "backend": "fts",
+        "lookupUs": 31624,
+        "rankUs": 16101,
+        "snippetUs": 139340,
+        "workers": 3,
+        "elapsedMs": 201,
+        "firstPassMs": 172425,
+        "settledMs": 224064,
+        "saveDuringIndexMs": 52,
+        "pauseMs": 72,
+        "resumeMs": 68
+      },
+      {
+        "round": 10,
+        "backend": "fts",
+        "lookupUs": 20434,
+        "rankUs": 16837,
+        "snippetUs": 4989,
+        "workers": 3,
+        "elapsedMs": 48,
+        "firstPassMs": 131040,
+        "settledMs": 150081,
+        "saveDuringIndexMs": 59,
+        "pauseMs": 71,
+        "resumeMs": 43
+      }
+    ],
+    "dynamic": [
+      {
+        "round": 1,
+        "backend": "fts",
+        "lookupUs": 13048,
+        "rankUs": 9563,
+        "snippetUs": 4065,
+        "workers": 8,
+        "elapsedMs": 34,
+        "firstPassMs": 137682,
+        "settledMs": 152087,
+        "saveDuringIndexMs": 54,
+        "pauseMs": 72,
+        "resumeMs": 75
+      },
+      {
+        "round": 2,
+        "backend": "fts",
+        "lookupUs": 26607,
+        "rankUs": 18219,
+        "snippetUs": 4706,
+        "workers": 8,
+        "elapsedMs": 58,
+        "firstPassMs": 164662,
+        "settledMs": 193824,
+        "saveDuringIndexMs": 73,
+        "pauseMs": 85,
+        "resumeMs": 63
+      },
+      {
+        "round": 3,
+        "backend": "fts",
+        "lookupUs": 31586,
+        "rankUs": 18923,
+        "snippetUs": 6363,
+        "workers": 8,
+        "elapsedMs": 65,
+        "firstPassMs": 154075,
+        "settledMs": 181235,
+        "saveDuringIndexMs": 63,
+        "pauseMs": 91,
+        "resumeMs": 64
+      },
+      {
+        "round": 4,
+        "backend": "fts",
+        "lookupUs": 24530,
+        "rankUs": 16198,
+        "snippetUs": 7077,
+        "workers": 8,
+        "elapsedMs": 59,
+        "firstPassMs": 153317,
+        "settledMs": 184197,
+        "saveDuringIndexMs": 86,
+        "pauseMs": 98,
+        "resumeMs": 65
+      },
+      {
+        "round": 5,
+        "backend": "fts",
+        "lookupUs": 29771,
+        "rankUs": 15249,
+        "snippetUs": 43922,
+        "workers": 8,
+        "elapsedMs": 100,
+        "firstPassMs": 163239,
+        "settledMs": 203298,
+        "saveDuringIndexMs": 51,
+        "pauseMs": 93,
+        "resumeMs": 64
+      },
+      {
+        "round": 6,
+        "backend": "fts",
+        "lookupUs": 45406,
+        "rankUs": 19167,
+        "snippetUs": 44650,
+        "workers": 8,
+        "elapsedMs": 122,
+        "firstPassMs": 209404,
+        "settledMs": 269379,
+        "saveDuringIndexMs": 84,
+        "pauseMs": 62,
+        "resumeMs": 74
+      },
+      {
+        "round": 7,
+        "backend": "fts",
+        "lookupUs": 33370,
+        "rankUs": 18979,
+        "snippetUs": 38133,
+        "workers": 8,
+        "elapsedMs": 99,
+        "firstPassMs": 191418,
+        "settledMs": 226062,
+        "saveDuringIndexMs": 86,
+        "pauseMs": 81,
+        "resumeMs": 76
+      },
+      {
+        "round": 8,
+        "backend": "fts",
+        "lookupUs": 27301,
+        "rankUs": 16461,
+        "snippetUs": 5692,
+        "workers": 8,
+        "elapsedMs": 60,
+        "firstPassMs": 182610,
+        "settledMs": 213458,
+        "saveDuringIndexMs": 145,
+        "pauseMs": 75,
+        "resumeMs": 78
+      },
+      {
+        "round": 9,
+        "backend": "fts",
+        "lookupUs": 25795,
+        "rankUs": 11442,
+        "snippetUs": 30580,
+        "workers": 8,
+        "elapsedMs": 86,
+        "firstPassMs": 158384,
+        "settledMs": 189274,
+        "saveDuringIndexMs": 89,
+        "pauseMs": 63,
+        "resumeMs": 78
+      },
+      {
+        "round": 10,
+        "backend": "fts",
+        "lookupUs": 21913,
+        "rankUs": 11541,
+        "snippetUs": 5263,
+        "workers": 8,
+        "elapsedMs": 48,
+        "firstPassMs": 166252,
+        "settledMs": 196513,
+        "saveDuringIndexMs": 53,
+        "pauseMs": 94,
+        "resumeMs": 58
+      }
+    ],
+    "packaged": [
+      {
+        "round": 1,
+        "backend": "fts",
+        "lookupUs": 21031,
+        "rankUs": 16751,
+        "snippetUs": 31825,
+        "workers": 8,
+        "elapsedMs": 78,
+        "firstPassMs": 144659,
+        "settledMs": 179859,
+        "saveDuringIndexMs": 63,
+        "pauseMs": 64,
+        "resumeMs": 64
+      },
+      {
+        "round": 2,
+        "backend": "fts",
+        "lookupUs": 20085,
+        "rankUs": 16067,
+        "snippetUs": 5320,
+        "workers": 8,
+        "elapsedMs": 48,
+        "firstPassMs": 124133,
+        "settledMs": 142905,
+        "saveDuringIndexMs": 53,
+        "pauseMs": 74,
+        "resumeMs": 62
+      },
+      {
+        "round": 3,
+        "backend": "fts",
+        "lookupUs": 14326,
+        "rankUs": 10500,
+        "snippetUs": 34311,
+        "workers": 8,
+        "elapsedMs": 67,
+        "firstPassMs": 160296,
+        "settledMs": 194073,
+        "saveDuringIndexMs": 52,
+        "pauseMs": 45,
+        "resumeMs": 63
+      }
+    ],
+    "legend": {
+      "fixture": "Fresh temporary vault for each run. First 技术样本 body query after indexing. No text input debounce or view paint.",
+      "intermediateStatic": "Intermediate build with 3 readers",
+      "dynamic": "Release build with adaptive readers",
+      "packaged": "Final packaged executable with adaptive readers",
+      "times": "Milliseconds except lookupUs, rankUs and snippetUs in microseconds. Elapsed includes IPC."
+    },
+    "query": "技术样本",
+    "bytesPerSample": 2048
+  }
+}

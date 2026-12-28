@@ -1,3 +1,4 @@
+import {platform as hostPlatform} from '../platform/index.ts';
 import {useEffect,useState} from 'react';
 import {attachmentType} from '../shared/file-management.ts';
 import type {Entry,NoteChoice} from '../shared/contracts.ts';
@@ -19,15 +20,15 @@ export function Recent({choose,dismiss,x,y,current,close,settings,create}:{
   const [name,edit]=useState('我的笔记'),[error,warn]=useState('');
   const id=current?.jobId;
   useEffect(()=>{
-    void window.desktop.recentVaults().then(show);
-    void window.desktop.unavailableLibraries().then(unavailable);
+    void hostPlatform.workspace.recentVaults().then(show);
+    void hostPlatform.workspace.unavailableLibraries().then(unavailable);
     if(!id)return;
-    void window.desktop.background(id,Number.MAX_SAFE_INTEGER).then(s=>set(s?.job));
+    void hostPlatform.library.background(id,Number.MAX_SAFE_INTEGER).then(s=>set(s?.job));
     const sync=(e:Event)=>{const j=(e as CustomEvent<Progress>).detail;if(j.id===id)set(j)};
     window.addEventListener('library-progress',sync);
     return ()=>window.removeEventListener('library-progress',sync);
   },[id]);
-  const act=(a:Action)=>id&&void window.desktop.background(id,Number.MAX_SAFE_INTEGER,a);
+  const act=(a:Action)=>id&&void hostPlatform.library.background(id,Number.MAX_SAFE_INTEGER,a);
   const active=job?.state==='进行中'||job?.state==='已暂停';
   const back=<button role="menuitem" onClick={e=>{e.stopPropagation();change('list')}}><ArrowLeft size={15}/>返回</button>;
   return <Popup title="最近笔记库" x={x} y={y-430} dismiss={dismiss}>
@@ -35,8 +36,8 @@ export function Recent({choose,dismiss,x,y,current,close,settings,create}:{
       <input className="field" aria-label="新笔记库名称" value={name} onChange={e=>edit(e.target.value)}/>
       <button disabled={!name.trim()} onClick={e=>e.stopPropagation()}>选择位置并创建</button></form></>:
     mode==='more'&&current&&id?<>{back}
-      <button role="menuitem" onClick={e=>{e.stopPropagation();void window.desktop.libraryFolder(id).then(dismiss).catch(()=>warn('目录不可用'))}}><FolderOpen size={15}/>在资源管理器中打开</button>
-      <button role="menuitem" onClick={()=>void window.desktop.copyCode(current.root)}><Copy size={15}/>复制目录路径</button><hr/>
+      <button role="menuitem" onClick={e=>{e.stopPropagation();void hostPlatform.workspace.libraryFolder(id).then(dismiss).catch(()=>warn('目录不可用'))}}><FolderOpen size={15}/>在资源管理器中打开</button>
+      <button role="menuitem" onClick={()=>void hostPlatform.shell.copyCode(current.root)}><Copy size={15}/>复制目录路径</button><hr/>
       <button role="menuitem" disabled={active} onClick={()=>act('检查')}><RefreshCw size={15}/>重新扫描目录</button>
       {active&&<><button role="menuitem" onClick={()=>act(job.state==='已暂停'?'继续':'暂停')}>
         {job.state==='已暂停'?<Play size={15}/>:<Pause size={15}/>}{job.state==='已暂停'?'继续':'暂停'}后台任务</button>
@@ -55,7 +56,7 @@ export function Recent({choose,dismiss,x,y,current,close,settings,create}:{
       <hr/><small className="library-caption">最近笔记库</small>
       {list.filter(r=>r!==current?.root).map(root=><div key={root} className="recent-row"><button role="menuitem" disabled={missing.includes(root)} title={root} onClick={()=>choose(root)}>
         {root.split(/[\\/]/).pop()||root}{missing.includes(root)?' · 不可用':''}<small>{root}</small></button>
-        <button aria-label="从列表移除" title="从列表移除" onClick={e=>{e.stopPropagation();void window.desktop.recentVaults(root).then(show).catch(()=>warn('移除失败'))}}><X size={14}/></button>
+        <button aria-label="从列表移除" title="从列表移除" onClick={e=>{e.stopPropagation();void hostPlatform.workspace.recentVaults(root).then(show).catch(()=>warn('移除失败'))}}><X size={14}/></button>
       </div>)}
       {!list.some(r=>r!==current?.root)&&<small className="library-caption">暂无其他笔记库</small>}
       {current&&<><hr/><button role="menuitem" onClick={()=>close(false)}><LogOut size={15}/>关闭当前笔记库</button></>}
@@ -125,7 +126,7 @@ export function Templates({root,list,title,close,open,create,insert}:{
   const [normal,setNormal]=useLocal('template:new:'+root,''),[daily,setDaily]=useLocal('template:daily:'+root,'');
   useEffect(()=>{
     let active=true;preview('');
-    if(picked)void window.desktop.read(picked).then(n=>{if(active)preview(n?.text??'')}).catch(()=>{});
+    if(picked)void hostPlatform.vault.read(picked).then(n=>{if(active)preview(n?.text??'')}).catch(()=>{});
     return ()=>{active=false}
   },[picked]);
   const select=(label:string,value:string,change:(s:string)=>void)=><label>{label}

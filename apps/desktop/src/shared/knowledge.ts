@@ -9,9 +9,15 @@ export function isTemplate(path: string) {
 }
 
 export function noteChoices(entries: Entry[]): NoteChoice[] {
-  return entries.flatMap((item) => item.children
-    ? noteChoices(item.children)
-    : /\.md$/i.test(item.path) ? [{ path: item.path, title: item.name }] : []);
+  const choices: NoteChoice[] = [];
+  function visit(items: Entry[]) {
+    for (const item of items) {
+      if (item.children) visit(item.children);
+      else if (/\.md$/i.test(item.path)) choices.push({ path: item.path, title: item.name });
+    }
+  }
+  visit(entries);
+  return choices;
 }
 
 const key = (name: string) => name.normalize('NFC').toLowerCase().replace(/\.md$/i, '');
@@ -21,18 +27,28 @@ export function searchText(value: string) {
 }
 
 export function wikiResolver(notes: NoteChoice[]) {
-  const byName = new Map<string, NoteChoice[]>();
-  const byPath = new Map<string, NoteChoice[]>();
-  for (const note of notes) {
-    for (const [map, normalized] of [[byName, key(note.title)], [byPath, key(note.path)]] as const) {
-      const list = map.get(normalized);
-      if (list) list.push(note);
-      else map.set(normalized, [note]);
-    }
+  // Most files in a scan do not have a visible link. Only construct a
+  // lookup table when a link actually requests one, once per note snapshot.
+  function lookup(field: 'title'|'path') {
+    let index: Map<string, NoteChoice[]> | undefined;
+    return (name: string) => {
+      if (!index) {
+        index = new Map();
+        for (const note of notes) {
+          const normalized = key(note[field]);
+          const existing = index.get(normalized);
+          if (existing) existing.push(note);
+          else index.set(normalized, [note]);
+        }
+      }
+      return index.get(key(name)) ?? [];
+    };
   }
+  const byName = lookup('title');
+  const byPath = lookup('path');
   return (target: string) => {
     const name = target.trim();
-    return (name.includes('/') ? byPath : byName).get(key(name.replace(/^\.\//, ''))) ?? [];
+    return (name.includes('/') ? byPath : byName)(name.replace(/^\.\//, ''));
   };
 }
 

@@ -1,3 +1,4 @@
+import {platform as hostPlatform} from '../platform/index.ts';
 import {isolateHistory} from '@codemirror/commands';
 import {syntaxTree} from '@codemirror/language';
 import type {Text} from '@codemirror/state';
@@ -5,12 +6,12 @@ import type {EditorView} from '@codemirror/view';
 
 export const widthTag = /^<!-- mynode-width=(\d{1,5})(?: align=(left|center|right))? -->/;
 export async function copyText(button:HTMLButtonElement, value:string) {
-  try {await window.desktop.copyCode(value); button.textContent='已复制';}
+  try {await hostPlatform.shell.copyCode(value); button.textContent='已复制';}
   catch {button.textContent='复制失败';}
   setTimeout(()=>{button.textContent='复制代码'},1400);
 }
-export const tableActions=['向上插入行','向下插入行','删除当前行','向左插入列','向右插入列','删除当前列','列左对齐','列居中','列右对齐'] as const;
-export type TableAction=typeof tableActions[number] | 'next' | 'prev';
+import type {TableAction} from './table-actions.ts';
+export {tableActions,type TableAction} from './table-actions.ts';
 
 // 只把代码片段之外未转义的竖线作为分隔符。无法无损重排时交还源码编辑。
 export function cells(line:string) {

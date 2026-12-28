@@ -1,3 +1,4 @@
+import {platform as hostPlatform} from '../platform/index.ts';
 import { useEffect, useMemo, useState } from 'react';
 import { ArrowUpRight, TableProperties } from 'lucide-react';
 import type { IndexState, NoteProperty } from '../shared/contracts.ts';
@@ -21,7 +22,7 @@ export function PropertiesView({ root, index, busy, open, save }: {
   const { edit, locked, notice, setNotice } = editor;
   useEffect(() => {
     let current = true;
-    window.desktop.getPropertyViews(root).then((state) => {
+    hostPlatform.knowledge.getPropertyViews(root).then((state) => {
       if (!current) return;
       setSavedViews(state);
       setViewSettings(state.views.find(({ id }) => id === state.activeId)?.settings ?? defaultPropertyView);
@@ -34,7 +35,7 @@ export function PropertiesView({ root, index, busy, open, save }: {
   useEffect(() => {
     if (index?.root !== root || index.indexing) return;
     let active = true;
-    window.desktop.noteProperties(root).then((items) => { if (active) setRecords(items); })
+    hostPlatform.knowledge.noteProperties(root).then((items) => { if (active) setRecords(items); })
       .catch(() => { if (active) setRecords([]); });
     return () => { active = false; };
   }, [root, index?.root, index?.indexing, index?.revision]);
@@ -48,7 +49,7 @@ export function PropertiesView({ root, index, busy, open, save }: {
     setChangingView(true);
     setNotice('');
     try {
-      const state = await window.desktop.changePropertyViews(root, action);
+      const state = await hostPlatform.knowledge.changePropertyViews(root, action);
       setSavedViews(state);
       if (action.kind !== 'rename') {
         setViewSettings(state.views.find(({ id }) => id === state.activeId)?.settings ?? defaultPropertyView);

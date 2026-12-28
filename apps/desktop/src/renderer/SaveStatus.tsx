@@ -1,3 +1,4 @@
+import {platform as hostPlatform} from '../platform/index.ts';
 import {useEffect,useRef,useState} from 'react';
 import {Check,ChevronUp,X} from 'lucide-react';
 import type {AutoSave} from './auto-save.ts';
@@ -15,14 +16,14 @@ export function SaveStatus({auto,editor,normal,error,retry}:{
   const trigger=useRef<HTMLButtonElement>(null);
   const panel=useRef<HTMLElement>(null);
   const [opened,show]=useState('');
-  const [info,load]=useState<Awaited<ReturnType<typeof window.desktop.saveInfo>>>();
+  const [info,load]=useState<Awaited<ReturnType<typeof hostPlatform.history.saveInfo>>>();
   const [notice,warn]=useState('');
   const expanded=!!editor&&opened===editor;
   useEffect(()=>{
     if(!expanded || !detail){show('');return;}
     let live=true;
     load(undefined);warn('');
-    void window.desktop.saveInfo(detail.root,detail.path)
+    void hostPlatform.history.saveInfo(detail.root,detail.path)
       .then(value=>{if(live)load(value)})
       .catch(e=>{if(live)warn(saveReason(e))});
     const doc=trigger.current!.ownerDocument;
@@ -67,7 +68,7 @@ export function ConflictCompare({file,text,root}:{file:string;text:string;root:s
     <button className="button" onClick={async()=>{
       warn('');compare(undefined);ref.current?.showModal();
       try{
-        const api=window.desktop;
+        const api=hostPlatform.desktop;
         const note=await api.read(file);
         if((await api.indexState()).root!==root)throw Error('已切换笔记库，请重新比较。');
         if(!note)throw Error('磁盘文件已移除，请将当前内容另存为副本。');

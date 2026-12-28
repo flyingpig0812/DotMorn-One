@@ -5,15 +5,18 @@ import { tmpdir } from 'node:os';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js';
 import { grants, presets } from '../src/shared/mcp.ts';
-const profile = await fs.mkdtemp(path.join(tmpdir(), 'dotmorn-one-mcp-test-')),
-  root = path.join(profile, '笔记 库'),
+const temp = await fs.mkdtemp(path.join(tmpdir(), 'dotmorn-one-mcp-test-')),
+  profile=path.join(temp,'profile'),
+  root = path.join(temp, '笔记 库'),
   dir = path.join(profile, 'MCP'),
   exe = path.join(dir, 'DotMornOne.Mcp.exe');
 const sessions = [];
 try {
+  await fs.mkdir(profile);
   await fs.mkdir(root);
   await fs.mkdir(dir);
   await fs.copyFile(process.argv[2] || 'dist/desktop/DotMornOne.Mcp.exe', exe);
+  await fs.chmod(exe,0o700);
   const settings = {
     root: await fs.realpath(root),
     enabled: true,
@@ -114,5 +117,5 @@ try {
   console.log('PASS 30 tools, 2 clients, history, conflict, revocation and audit');
 } finally {
   await Promise.allSettled(sessions.map((c) => c.close()));
-  await fs.rm(profile, { recursive: true, force: true, maxRetries: 5 });
+  await fs.rm(temp, { recursive: true, force: true, maxRetries: 5 });
 }

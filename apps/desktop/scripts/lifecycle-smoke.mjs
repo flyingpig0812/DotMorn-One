@@ -1,3 +1,4 @@
+import {eventually} from './eventually.mjs';
 import assert from 'node:assert/strict';
 import {Client} from '@modelcontextprotocol/sdk/client/index.js';
 import {StdioClientTransport} from '@modelcontextprotocol/sdk/client/stdio.js';
@@ -113,7 +114,7 @@ try{
     await action('重建');await action('暂停');
     await rename(path.join(a,'temporary'),path.join(dir,'moved'));
     await action('继续');
-    await page.waitForFunction(async()=>['已完成','部分完成'].includes((await window.desktop.background('',0))?.job.state));
+    await eventually(page,async()=>['已完成','部分完成'].includes((await window.desktop.background('',0))?.job.state));
     await action('检查');await wait();
     assert.equal(await query('移走子目录'),0);
     await pref({build:true,custom:['ABC/**/dist']});await wait();
@@ -169,7 +170,7 @@ try{
     await page.evaluate(id=>window.desktop.background(id,0,'暂停'),chosen.jobId);
     await rename(a,a+'-gone');
     await page.evaluate(id=>window.desktop.background(id,0,'继续'),chosen.jobId);
-    await page.waitForFunction(async()=> (await window.desktop.background('',0))?.job.state==='失败',null,{timeout:12000});
+    await eventually(page,async()=> (await window.desktop.background('',0))?.job.state==='失败',null,{timeout:12000});
     await page.evaluate(id=>window.desktop.closeLibrary(id,true),chosen.jobId);
     assert.equal(await get(),null);
     console.log('PASS empty, inactive removal, root unavailable');

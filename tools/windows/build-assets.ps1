@@ -14,7 +14,8 @@ $release = 'apps/desktop/release'
 # 仅收集本次生成的目录，排除本机已有版本和 NSIS 中间文件。
 $before = @(Get-ChildItem $release -Directory -ErrorAction SilentlyContinue).FullName
 $target = if ($Format -in 'zip','installer') { 'package' } else { 'portable' }
-npm run $target
+# The existing release channel always ships the Electron fallback, even when the default changes.
+npm run ("${target}:electron")
 if ($LASTEXITCODE) { throw 'Packaging failed' }
 $created = Get-ChildItem $release -Directory | Where-Object { $_.FullName -notin $before }
 if ($Format -in 'portable','all') {

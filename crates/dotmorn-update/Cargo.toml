@@ -1,0 +1,27 @@
+[package]
+name = "dotmorn-update"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+anyhow.workspace = true
+base64 = "0.22"
+chrono.workspace = true
+dunce.workspace = true
+dotmorn-vault.workspace = true
+dotmorn-sync.workspace = true
+regex.workspace = true
+reqwest = {version="0.12",default-features=false,features=["blocking","rustls-tls"]}
+ring = "0.17"
+semver = "1"
+serde.workspace = true
+serde_json.workspace = true
+sha2.workspace = true
+tempfile.workspace = true
+url = "2"
+uuid.workspace = true
+zip = {version="2.4",default-features=false,features=["deflate"]}
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = {version="0.61",features=["Win32_Foundation","Win32_System_Threading","Win32_Storage_FileSystem"]}

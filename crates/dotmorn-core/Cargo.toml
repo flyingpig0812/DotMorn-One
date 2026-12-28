@@ -1,0 +1,33 @@
+[package]
+name = "dotmorn-core"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+jsonc-parser = "0.29"
+toml_edit = "0.25"
+anyhow.workspace = true
+base64 = "0.22"
+percent-encoding = "2"
+dotmorn-index.workspace = true
+dotmorn-storage.workspace = true
+dotmorn-sync.workspace = true
+unicode-normalization = "0.1"
+serde_yaml_ng = "0.10"
+rusqlite.workspace = true
+chrono.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+uuid.workspace = true
+dunce.workspace = true
+regex.workspace = true
+tempfile.workspace = true
+sha2.workspace = true
+dotmorn-vault.workspace = true
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = {version="0.61",features=["Win32_System_Threading","Win32_Foundation"]}
+
+[target.'cfg(unix)'.dependencies]
+libc = "0.2"

@@ -37,8 +37,10 @@ function wikiTokens(source: string, value: string): WikiToken[] {
 }
 
 function sourceOf(node: Text, source: string) {
-  if (!node.position) return node.value;
-  return source.slice(node.position.start.offset, node.position.end.offset);
+  if (node.position?.start.offset===undefined || node.position.end.offset===undefined) return node.value;
+  // remark offsets exclude a leading BOM. Keep the original UTF-16 coordinate system.
+  const shift=source.charCodeAt(0)===0xfeff?1:0;
+  return source.slice(node.position.start.offset+shift, node.position.end.offset+shift);
 }
 
 type ParsedTask = Pick<TaskItem, 'text' | 'line' | 'offset' | 'completed' | 'dueDate' | 'priority' | 'project' | 'recurrence' | 'editable'|'parent'|'depth'|'completedDate'|'externalId'>;

@@ -31,8 +31,66 @@ function attribution(): Plugin {
     },
   };
 }
+// Tauri always needs the desktop shell and platform adapter together. Fetch
+// their static imports with the entry. Keep editors, PDF and other on-demand
+// pages lazy, and retain the separate Electron tray and mobile entry points.
+function preloadWorkbench(): Plugin {
+  let native = false;
+  return {
+    name: 'dotmorn-native-preload',
+    apply: 'build',
+    configResolved(config) {
+      native = config.mode !== 'mobile' && config.build.outDir.endsWith('dist-tauri');
+    },
+    transformIndexHtml(html, {bundle}) {
+      if (!native || !bundle) return;
+      const visited = new Set<string>();
+      const styles = new Set<string>();
+      function visit(file: string) {
+        const chunk = bundle?.[file];
+        if (!chunk || chunk.type !== 'chunk' || visited.has(file) || chunk.isEntry) return;
+        visited.add(file);
+        chunk.imports.forEach(visit);
+        // Vite normally starts fetching the stylesheet for a dynamic import
+        // when its caller executes. The desktop workbench is always required.
+        chunk.viteMetadata?.importedCss.forEach(css => styles.add(css));
+      }
+      for (const chunk of Object.values(bundle)) {
+        if (chunk.type === 'chunk' &&
+            chunk.moduleIds.some(id => /\/src\/(renderer\/App\.tsx|platform\/index\.ts)$/.test(id))) {
+          visit(chunk.fileName);
+        }
+      }
+      const missing = (file: string) => !html.includes('/' + file + '"');
+      return [
+        ...[...visited].filter(missing).map(file => ({
+          tag: 'link',
+          attrs: {rel: 'modulepreload', crossorigin: '', href: '/' + file},
+          injectTo: 'head' as const,
+        })),
+        ...[...styles].filter(missing).map(file => ({
+          tag: 'link',
+          attrs: {rel: 'stylesheet', crossorigin: '', href: '/' + file},
+          injectTo: 'head' as const,
+        })),
+      ];
+    },
+  };
+}
+
+function phoneEntry():Plugin {
+  return {
+    name:'dotmorn-mobile-entry',
+    apply:(_config,env)=>env.mode==='mobile',
+    transformIndexHtml:{
+      order:'pre',
+      handler:html=>html.replace('/src/renderer/main.tsx','/src/mobile/main.tsx'),
+    },
+  };
+}
+
 export default defineConfig({
-  plugins: [attribution()],
+  plugins: [phoneEntry(),preloadWorkbench(),attribution()],
   build: {
     assetsInlineLimit: file=>/\.(woff2?|ttf)$/i.test(file)?false:undefined,
     rollupOptions: {

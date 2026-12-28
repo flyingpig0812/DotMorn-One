@@ -1,0 +1,15 @@
+[package]
+name = "tauri-plugin-vault-access"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+links = "tauri-plugin-vault-access"
+publish = false
+
+[build-dependencies]
+tauri-plugin = { version = "2", features = ["build"] }
+
+[target.'cfg(any(target_os="ios",target_os="android"))'.dependencies]
+tauri = "2"
+anyhow.workspace = true
+serde_json.workspace = true

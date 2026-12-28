@@ -1,3 +1,4 @@
+import {platform as hostPlatform} from '../platform/index.ts';
 import { useEffect, useRef, useState } from 'react';
 import { ArrowDown, ArrowUp, Plus, Trash2, X } from 'lucide-react';
 import type {
@@ -111,7 +112,7 @@ export function BaseViewEditor({ root, path, view, close, finish }: {
     const node = dialog.current!;
     node.showModal();
     let mounted = true;
-    void window.desktop.readBaseEditor(root, path, view).then((state) => {
+    void hostPlatform.bases.readBaseEditor(root, path, view).then((state) => {
       if (mounted) {
         setLoaded(state);
         setDraft(draftFor(state.fields));
@@ -185,7 +186,7 @@ export function BaseViewEditor({ root, path, view, close, finish }: {
       if (rename.length) change.aliases = rename;
 
       const request = { root, path, view, revision: loaded.revision, change };
-      const response = save ? await window.desktop.saveBaseEdit(request) : await window.desktop.previewBaseEdit(request);
+      const response = save ? await hostPlatform.bases.saveBaseEdit(request) : await hostPlatform.bases.previewBaseEdit(request);
       if (!response.ok) {
         setConflict(true);
         setError('磁盘上的数据库配置已变化。当前草稿仍在，可复制需要保留的内容，再重新读取。');

@@ -1,3 +1,5 @@
+import {platform as hostPlatform} from '../platform/index.ts';
+import {bufferedMedia,loadMedia} from '../platform/media.ts';
 import {useEffect,useState} from 'react';
 import {defaults,limits,errors,bytes,MiB,viewer,group,labels,restricted,extension,type Options} from '../shared/attachment-formats.ts';
 import {readLocal} from './local.ts';
@@ -27,7 +29,7 @@ export function AssetPrefs({o,set}:{o:Options;set:(o:Options)=>void}){
 export async function sendFiles(root:string,note:string,files:File[]){
  const o=settings(root),items=files.map(({name,size})=>({name,size})),bad=errors(items,o);
  if(bad.length)throw Error(bad.join('\n'));
- const api=window.desktop,id=await api.beginAssets(root,note,items,note?readLocal('asset:'+root,'Assets'):'Assets',o);
+ const api=hostPlatform.desktop,id=await api.beginAssets(root,note,items,note?readLocal('asset:'+root,'Assets'):'Assets',o);
  const ui=document.createElement('dialog'),label=document.createElement('p'),bar=document.createElement('progress'),cancel=document.createElement('button');
  ui.className='att-progress';bar.max=items.reduce((n,x)=>n+x.size,0)||1;bar.value=0;
  let aborted=false;
@@ -50,12 +52,38 @@ export async function sendFiles(root:string,note:string,files:File[]){
 export function external(root:string,p:string){
  if(restricted(p))return Promise.reject(Error('此文件只允许预览或定位'));
  if(settings(root).confirm&&!window.confirm('使用系统默认程序打开 '+p+'？'))return Promise.resolve();
- return window.desktop.openAttachment('root.md',encoded(p));
+ return hostPlatform.attachments.openAttachment('root.md',encoded(p));
 }
-export function Player({url,video}:{url:string;video:boolean}){
+export function Player({url,video,size}:{url:string;video:boolean;size:number}){
  const Tag=video?'video':'audio';
  const [rate,speed]=useState(1);
- return <span className="att-player"><Tag preload="metadata" controls src={url} onError={e=>{e.currentTarget.nextElementSibling?.removeAttribute('hidden')}}/><small hidden>当前编码无法播放，请尝试外部打开。</small>{[-10,10,0].map(n=><button type="button" key={n} onClick={e=>{const el=e.currentTarget.parentElement!.querySelector('audio,video') as HTMLMediaElement;if(n)el.currentTime=Math.max(0,el.currentTime+n);else{el.playbackRate=rate>=2?.5:rate+.25;speed(el.playbackRate)}}}>{n?n+' 秒':rate+'×'}</button>)}</span>
+ const buffered=bufferedMedia(url);
+ const [requested,request]=useState('');
+ const [source,setSource]=useState<{url:string;src:string}>();
+ const [error,fail]=useState('');
+ const large=buffered&&size>96*MiB;
+ const deferred=buffered&&size>2*MiB&&requested!==url;
+ useEffect(()=>{
+   if(!buffered||large||deferred)return;
+   const controller=new AbortController();
+   let blobURL='';
+   fail('');
+   void loadMedia(url,controller.signal).then(blob=>{
+     if(controller.signal.aborted)return;
+     blobURL=URL.createObjectURL(blob);
+     setSource({url,src:blobURL});
+   }).catch(()=>{if(!controller.signal.aborted)fail(url)});
+   return ()=>{
+     controller.abort();
+     if(blobURL)URL.revokeObjectURL(blobURL);
+   };
+ },[url,buffered,large,deferred]);
+ if(large)return <small>此媒体超过 96 MiB，请使用外部播放器打开。</small>;
+ if(deferred)return <button type="button" onClick={()=>request(url)}>加载{video?'视频':'音频'} · {bytes(size)}</button>;
+ if(buffered&&error===url)return <small>媒体读取失败，请重新打开附件。</small>;
+ const src=buffered?(source?.url===url?source.src:undefined):url;
+ if(!src)return <small>正在加载媒体…</small>;
+ return <span className="att-player"><Tag key={src} preload="metadata" controls src={src} onError={e=>{e.currentTarget.nextElementSibling?.removeAttribute('hidden')}}/><small hidden>当前编码无法播放，请尝试外部打开。</small>{[-10,10,0].map(n=><button type="button" key={n} onClick={e=>{const el=e.currentTarget.parentElement!.querySelector('audio,video') as HTMLMediaElement;if(n)el.currentTime=Math.max(0,el.currentTime+n);else{el.playbackRate=rate>=2?.5:rate+.25;speed(el.playbackRate)}}}>{n?n+' 秒':rate+'×'}</button>)}</span>
 }
 export function Embedded({root,note,href,open,wiki=false}:{root:string;note:string;href:string;open:(href:string)=>void;wiki?:boolean}){
  const o=settings(root),[data,set]=useState<{url?:string;size:number}>();
@@ -68,24 +96,24 @@ export function Embedded({root,note,href,open,wiki=false}:{root:string;note:stri
  void (async()=>{
  let target=path;
  if(wiki){
- const all=(await window.desktop.catalog(root,false)).files.filter(f=>f.path===path||f.path.endsWith('/'+path));
+ const all=(await hostPlatform.knowledge.catalog(root,false)).files.filter(f=>f.path===path||f.path.endsWith('/'+path));
  const match=all.find(f=>f.path===path)??(all.length===1?all[0]:undefined);
  if(!match)return;target=match.path;
  }
  if(alive)resolve(target);
- const info=await window.desktop.assetView(root,target,!play);
+ const info=await hostPlatform.attachments.assetView(root,target,!play);
  if(alive)set(info);
  })().catch(()=>{});return()=>{alive=false}
  },[root,path,play,wiki]);
  const name=path.split('/').pop();
  return <span className="att-embed">
- {data?.url&&<Player url={data.url} video={k==='video'}/>}
+ {data?.url&&<Player url={data.url} size={data.size} video={k==='video'}/>}
  {wiki&&actual&&k==='image'&&o.images&&<Thumb path={actual}/>}
  <button type="button" className={o.cards?'att-card':'att-link'} onClick={()=>{if(!wiki)open(href);else if(actual)open('../'.repeat(note.split('/').length-1)+encoded(actual))}}>
  {o.cards&&<FileIcon path={path}/>}<span>{name}{o.cards&&<small>{o.type&&extension(path).toUpperCase()} {o.size&&data&&bytes(data.size)}{wiki&&!actual?' · 请核对路径或重名文件':''}</small>}</span></button></span>
 }
 export function Thumb({path}:{path:string}){
  const [url,set]=useState<string|null>();
- useEffect(()=>{let alive=true;void window.desktop.image('root.md',encoded(path)).then(x=>{if(alive)set(x)}).catch(()=>{});return()=>{alive=false}},[path]);
+ useEffect(()=>{let alive=true;void hostPlatform.attachments.image('root.md',encoded(path)).then(x=>{if(alive)set(x)}).catch(()=>{});return()=>{alive=false}},[path]);
  return url?<img className="att-thumb" src={url} alt={path}/>:null;
 }

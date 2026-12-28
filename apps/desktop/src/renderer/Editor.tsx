@@ -4,6 +4,7 @@ import {liveBlocks} from './live-blocks.tsx';
 import {useMarkdown} from './MarkdownSettings.tsx';
 import {activeStyles,listIndent} from './format-state.ts';
 import {format,type FormatAction} from './editor-format.ts';
+export {format};
 import {WritingTools,writingPlugin,codeIndent} from './WritingTools.tsx';
 import { useLayoutEffect, useRef,useState } from 'react';
 import { basicSetup, EditorView } from 'codemirror';
@@ -11,7 +12,8 @@ import { historyField } from '@codemirror/commands';
 import {editTable} from './markdown-tools.ts';
 import {useLocal} from './local.ts';
 import {keymap} from '@codemirror/view';
-import { Prec, Compartment, EditorState } from '@codemirror/state';
+import { Prec, Compartment, EditorState, Transaction } from '@codemirror/state';
+import { navigationTrace, type LineJump } from './navigation.ts';
 import { markdown, markdownLanguage } from '@codemirror/lang-markdown';
 import { HighlightStyle, syntaxHighlighting } from '@codemirror/language';
 import { tags } from '@lezer/highlight';
@@ -44,7 +46,8 @@ export function captureEditor(view: EditorView) {
   return { selection: view.state.selection, history: view.state.field(historyField), scroll: view.scrollDOM.scrollTop };
 }
 
-export function Editor({ tableKey, initial, resume, selection, hidden, live, choices, onChange, onReady, openLink, onAttachments, loadImage }: {
+export function Editor({ tableKey, initial, resume, selection, hidden, live, choices, onChange, onReady, openLink, onAttachments, loadImage, jump }: {
+  jump?: LineJump;
   tableKey:string;
   initial: string;
   resume?: ReturnType<typeof captureEditor>;
@@ -53,7 +56,7 @@ export function Editor({ tableKey, initial, resume, selection, hidden, live, cho
   live: boolean;
   choices: NoteChoice[];
   onChange: (text: string) => void;
-  onReady: (view: EditorView | null) => void;
+  onReady: (view: EditorView | null, owner: EditorView) => void;
   openLink: (kind: string, target: string) => void;
   onAttachments: (files: File[], editor: EditorView, dropPosition?: number) => void;
   loadImage: (href: string) => Promise<string | null>;
@@ -134,7 +137,14 @@ export function Editor({ tableKey, initial, resume, selection, hidden, live, cho
                 parent.querySelectorAll('[data-style]').forEach(b=>b.setAttribute('aria-pressed',String(active.includes(b.getAttribute('data-style')!))));
               }
             }
-            if (update.docChanged) options.current.onChange(update.state.sliceDoc());
+            if (update.docChanged) {
+              navigationTrace('edit', {
+                input: update.transactions.some(t=>t.isUserEvent('input')),
+                deletion: update.transactions.some(t=>t.isUserEvent('delete')),
+                composing: update.view.composing, focused: update.view.hasFocus,
+              });
+              if (editor.current === update.view) options.current.onChange(update.state.sliceDoc());
+            }
           }),
         ],
       }),
@@ -142,10 +152,10 @@ export function Editor({ tableKey, initial, resume, selection, hidden, live, cho
     if (resume) view.scrollDOM.scrollTop = resume.scroll;
     else if (selection) view.dispatch({scrollIntoView:true});
     editor.current = view;setTools(view);
-    options.current.onReady(view);
+    options.current.onReady(view,view);
     return () => {
       editor.current = null;
-      options.current.onReady(null);
+      options.current.onReady(null,view);
       view.destroy();
     };
   }, []);
@@ -157,14 +167,43 @@ export function Editor({ tableKey, initial, resume, selection, hidden, live, cho
   }, [live,tableKey,JSON.stringify(md)]);
 
   useLayoutEffect(()=>{editor.current?.dispatch({effects:wrapping.current.reconfigure(wrap ? EditorView.lineWrapping : [])})},[wrap]);
+  useLayoutEffect(() => {
+    const view = editor.current;
+    if (!jump || hidden || !view) return;
+    const documentAtRequest = view.state.doc;
+    const navigate = () => {
+      if (!jump.take() || editor.current !== view || !view.dom.isConnected ||
+          view.state.doc !== documentAtRequest) return;
+      goToLine(view, jump.line);
+    };
+    // Never move the IME's composing selection. A real edit during composition
+    // takes precedence over the older request.
+    if (!view.composing && !view.contentDOM.dataset.composing) {
+      navigate();
+      return;
+    }
+    let frame: number | undefined;
+    const done = () => { frame = requestAnimationFrame(navigate); };
+    view.contentDOM.addEventListener('compositionend', done, {once:true});
+    return () => {
+      view.contentDOM.removeEventListener('compositionend', done);
+      if (frame !== undefined) cancelAnimationFrame(frame);
+    };
+  }, [jump, hidden]);
+
   return <div data-numbers={numbers} className={'editor-host' + (live ? ' live' : '')} hidden={hidden} ref={host}>{tools&&!hidden&&<WritingTools v={tools}/>}</div>;
 }
 
 export function goToLine(view: EditorView, lineNumber: number) {
-  const line = view.state.doc.line(Math.max(1, Math.min(lineNumber, view.state.doc.lines)));
+  if (!Number.isFinite(lineNumber) || !view.dom.isConnected || view.composing || view.contentDOM.dataset.composing) return;
+  const before = view.state.doc;
+  const line = before.line(Math.max(1, Math.min(Math.trunc(lineNumber), before.lines)));
   view.dispatch({
     selection: { anchor: line.from },
     effects: EditorView.scrollIntoView(line.from, { y: 'center' }),
+    annotations: Transaction.addToHistory.of(false),
+    userEvent: 'select.search',
   });
   view.focus();
+  navigationTrace('select', {changed: view.state.doc !== before, focused: view.hasFocus});
 }

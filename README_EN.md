@@ -35,6 +35,8 @@ DotMorn One brings notes, tasks and a knowledge graph into one workspace. Connec
 
 ## Quick start
 
+> **Native preview for Windows and Linux x64** · The release instructions below cover the stable Windows app. The Tauri preview uses a separate profile. Start with a copy of your vault and avoid concurrent edits from both apps. See the [desktop checks and limits](docs/migration/desktop-acceptance.md) and the [rollback guide](docs/migration/README.md#切换与回退).
+
 DotMorn One supports **Windows x64**. See the [v0.13.1 release notes](docs/releases/v0.13.1.md) or the [full changelog](CHANGELOG.md) (both in Chinese).
 
 DotMorn One was previously called DotTask. **If you use DotTask v0.12.3 or earlier, download and install DotMorn One manually once.** You can then use in-app updates. Quit the old app from the tray before upgrading, keep the original installation folder and reopen your vault. Existing settings and task inboxes can stay in place.
@@ -265,17 +267,17 @@ Both modes ask before installation once the download has been verified. Choose *
 ## Architecture
 
 <p>
-  <a href="apps/desktop/package.json"><img alt="Electron 45" src="https://img.shields.io/badge/Electron-45-334155"></a>
+  <a href="apps/desktop/src-tauri/Cargo.toml"><img alt="Tauri 2" src="https://img.shields.io/badge/Tauri-2-334155"></a>
   <a href="apps/desktop/package.json"><img alt="React 19" src="https://img.shields.io/badge/React-19-087ea4"></a>
   <a href="apps/desktop/package.json"><img alt="TypeScript 5.9" src="https://img.shields.io/badge/TypeScript-5.9-3178c6"></a>
 </p>
 
-The React and CodeMirror 6 interface calls local Node.js file services through an Electron preload bridge. Vite builds the renderer. esbuild bundles the main process and preload script.
+Development on this branch defaults to Tauri 2, Rust, React and CodeMirror 6. Electron remains available as a fallback. The existing stable release uses its own update channel. See [migration checks and rollback](docs/migration/README.md).
 
 ```mermaid
 flowchart TB
-    UI["React · CodeMirror 6"] --> Bridge["Electron preload · IPC"]
-    Bridge --> Main["Electron main process"]
+    UI["React · CodeMirror 6"] --> Bridge["Platform API · Tauri 2"]
+    Bridge --> Main["Rust · dotmorn-core"]
     Main --> Vault["Local vault · Markdown and attachments"]
     Main --> Index["Full-text search · SQLite or memory"]
     AI["AI client"] -->|stdio| MCP["Standalone MCP service"]
@@ -287,13 +289,15 @@ The search index speeds up queries. Markdown files hold the original notes. An A
 | Directory | Contents |
 | --- | --- |
 | [apps/desktop](apps/desktop) | Desktop source, assets, lockfile, tests and Windows packaging scripts |
+| [crates](crates) | Rust vault, search, statistics, sync and update services |
+| [apps/mcp-server](apps/mcp-server) | Standalone Rust MCP binary |
 | [packages/core](packages/core) | Shared recurrence rules and line comparison algorithms |
 | [tools/windows](tools/windows) | Source archives and integrity checks |
 | [docs](docs) | User guides and architecture in Chinese |
 
 ## Local build
 
-**To run from source**, install Node.js 24, npm and Git. The first launch or package build needs access to the matching Electron runtime.
+**To run from source**, install Node.js 24, npm, Git, stable Rust and the Tauri prerequisites for the host OS. Windows builds need Visual Studio C++ tools, WebView2 and PowerShell 7 for packaging. These commands apply to branches containing the native project.
 
 ```sh
 git clone https://github.com/flyingpig0812/DotMorn-One.git
@@ -302,7 +306,7 @@ npm run bootstrap
 npm run dev
 ```
 
-Run `npm run portable` at the repository root to build a standalone executable. The first build writes to `apps/desktop/release/DotMorn-One-<version>-portable/DotMorn One.exe`. Later builds preserve existing output and print the new path.
+On Windows, `npm run package` creates an installer, ZIP and standalone EXE under `output/windows-*/assets/`. Use `npm run dev:electron` for the fallback. Profiles are separate. Verify changes with a vault copy first.
 
 After `npm run bootstrap`, run these commands from the repository root.
 
@@ -310,10 +314,16 @@ After `npm run bootstrap`, run these commands from the repository root.
 | --- | --- |
 | `npm run typecheck` | Check TypeScript types |
 | `npm test` | Run automated tests, including temporary Git repositories |
-| `npm run build` | Type-check and build the desktop app |
-| `npm run test:desktop` | After building, run a Playwright smoke test against a temporary vault |
-| `npm run benchmark:performance` | Run performance benchmarks after building |
-| `npm run package` / `npm run portable` | Build a Windows app directory or a standalone executable |
+| `npm run build` / `npm run test:native` | Build Tauri / test the Rust workspace |
+| `npm run test:desktop` | Smoke-test WebView2 with a temporary vault after a Windows build |
+| `npm run test:windows` | Run 24 WebView2 suites and two MCP checks on an interactive test desktop |
+| `bash tools/linux/build-jammy.sh` | Build DEB and AppImage on a Linux x64 host using an Ubuntu 22.04 Docker container and check glibc compatibility. In a 22.04 build environment, use `npm run package:linux`. See the [build notes](docs/migration/README.md). |
+| `python3 tools/linux/collect.py` | Set `BUNDLE_DIR` to the absolute path of this build’s `release/bundle` directory. Verify the architecture, package format and version, then stage files and checksums in `preview`. |
+| `npm run package:macos` | Paused · Build the APP and DMG on macOS |
+| `npm run init:android` / `npm run package:android` | Paused · Initialize Android and build two debug APKs |
+| `npm run init:ios` / `npm run package:ios` | Paused · Initialize and build the iOS simulator app on a Mac with Xcode |
+| `npm run build:electron` / `npm run test:electron` | Build and test the Electron fallback |
+| `npm run package` | Package for the desktop host |
 | `npm run release:inventory` | Inspect installed dependencies and license metadata |
 
 ## Contributing

@@ -1,3 +1,4 @@
+import {platform as hostPlatform} from '../platform/index.ts';
 import {useEffect,useState} from 'react';
 import {HistoryDiff} from './HistoryDiff.tsx';
 import {Archive,X} from 'lucide-react';
@@ -17,7 +18,7 @@ export function BackupPanel({root,close,draft,refresh,filterPath='',git}:{
     if(busy)return;
     wait(true);say('');
     try{
-      const r=await window.desktop.backups(root,input);
+      const r=await hostPlatform.history.backups(root,input);
       if(input.kind==='preview-retention'){previewRetention(r.info);return}
       if(input.kind==='retention')say('已保存保留设置，未删除任何历史。');
       previewRetention(undefined);

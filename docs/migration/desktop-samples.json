@@ -1,0 +1,419 @@
+{
+  "date": "2026-12-28",
+  "arch": "x64",
+  "preview": "0.13.1",
+  "reference": "Electron 2f051cc",
+  "windows": {
+    "final-paint-fresh": {
+      "rows": [
+        {"engine":"tauri","round":0,"navigationMs":416,"documentMs":347,"afterResponseMs":153,"fcpFromSpawnMs":916,"paintBeforeAttachment":true},
+        {"engine":"electron","round":0,"navigationMs":1291,"documentMs":98,"afterResponseMs":483,"fcpFromSpawnMs":1871,"paintBeforeAttachment":true},
+        {"engine":"electron","round":1,"navigationMs":348,"documentMs":94,"afterResponseMs":302,"fcpFromSpawnMs":744,"paintBeforeAttachment":true},
+        {"engine":"tauri","round":1,"navigationMs":473,"documentMs":264,"afterResponseMs":124,"fcpFromSpawnMs":861,"paintBeforeAttachment":true},
+        {"engine":"tauri","round":2,"navigationMs":378,"documentMs":234,"afterResponseMs":102,"fcpFromSpawnMs":714,"paintBeforeAttachment":true},
+        {"engine":"electron","round":2,"navigationMs":358,"documentMs":80,"afterResponseMs":296,"fcpFromSpawnMs":734,"paintBeforeAttachment":true},
+        {"engine":"electron","round":3,"navigationMs":344,"documentMs":84,"afterResponseMs":284,"fcpFromSpawnMs":712,"paintBeforeAttachment":true},
+        {"engine":"tauri","round":3,"navigationMs":380,"documentMs":83,"afterResponseMs":109,"fcpFromSpawnMs":572,"paintBeforeAttachment":true}
+      ],
+      "median": {"navigationMs":{"old":348,"current":380,"gain":-9.2},"documentMs":{"old":84,"current":234,"gain":-178.6},"afterResponseMs":{"old":296,"current":109,"gain":63.2},"fcpFromSpawnMs":{"old":734,"current":714,"gain":2.7}}
+    },
+    "final-paint-reuse": {
+      "rows": [
+        {"engine":"tauri","round":0,"navigationMs":405,"documentMs":366,"afterResponseMs":138,"fcpFromSpawnMs":909,"paintBeforeAttachment":true},
+        {"engine":"electron","round":0,"navigationMs":364,"documentMs":84,"afterResponseMs":304,"fcpFromSpawnMs":752,"paintBeforeAttachment":true},
+        {"engine":"electron","round":1,"navigationMs":298,"documentMs":19,"afterResponseMs":185,"fcpFromSpawnMs":502,"paintBeforeAttachment":true},
+        {"engine":"tauri","round":1,"navigationMs":321,"documentMs":71,"afterResponseMs":110,"fcpFromSpawnMs":501,"paintBeforeAttachment":true},
+        {"engine":"tauri","round":2,"navigationMs":541,"documentMs":133,"afterResponseMs":112,"fcpFromSpawnMs":785,"paintBeforeAttachment":true},
+        {"engine":"electron","round":2,"navigationMs":365,"documentMs":110,"afterResponseMs":242,"fcpFromSpawnMs":717,"paintBeforeAttachment":true},
+        {"engine":"electron","round":3,"navigationMs":313,"documentMs":80,"afterResponseMs":168,"fcpFromSpawnMs":561,"paintBeforeAttachment":true},
+        {"engine":"tauri","round":3,"navigationMs":353,"documentMs":254,"afterResponseMs":122,"fcpFromSpawnMs":729,"paintBeforeAttachment":true}
+      ],
+      "median": {"navigationMs":{"old":313,"current":353,"gain":-12.8},"documentMs":{"old":80,"current":133,"gain":-66.3},"afterResponseMs":{"old":185,"current":112,"gain":39.5},"fcpFromSpawnMs":{"old":561,"current":729,"gain":-29.9}}
+    },
+    "final-ready-fresh": {
+      "rows": [
+        {"engine":"electron","round":1,"ready":559,"tree":933,"indexed":1743,"query":3.7,"maxQuery":17.6,"processes":4,"privateMiB":506.62,"workingSetMiB":679.27,"cpuSingle":1.092,"cpuTotal":0.055,"cpuStable":true,"cores":20},
+        {"engine":"tauri","round":1,"ready":717,"tree":919,"indexed":931,"query":5.1,"maxQuery":11.3,"processes":7,"privateMiB":202.82,"workingSetMiB":503.8,"cpuSingle":3.295,"cpuTotal":0.165,"cpuStable":true,"cores":20},
+        {"engine":"tauri","round":2,"ready":766,"tree":872,"indexed":896,"query":5.7,"maxQuery":13.1,"processes":7,"privateMiB":203,"workingSetMiB":500.25,"cpuSingle":1.093,"cpuTotal":0.055,"cpuStable":true,"cores":20},
+        {"engine":"electron","round":2,"ready":572,"tree":949,"indexed":1553,"query":3.9,"maxQuery":18,"processes":4,"privateMiB":488.45,"workingSetMiB":667.63,"cpuSingle":1.801,"cpuTotal":0.09,"cpuStable":true,"cores":20},
+        {"engine":"electron","round":3,"ready":436,"tree":819,"indexed":1498,"query":7.7,"maxQuery":22,"processes":4,"privateMiB":484.7,"workingSetMiB":663.88,"cpuSingle":1.463,"cpuTotal":0.073,"cpuStable":true,"cores":20},
+        {"engine":"tauri","round":3,"ready":576,"tree":683,"indexed":704,"query":5.9,"maxQuery":12.6,"processes":7,"privateMiB":198.79,"workingSetMiB":488.71,"cpuSingle":0,"cpuTotal":0,"cpuStable":true,"cores":20}
+      ],
+      "median": {
+        "ready": {"old":559,"current":717,"gain":-28.3},
+        "tree": {"old":933,"current":872,"gain":6.5},
+        "indexed": {"old":1553,"current":896,"gain":42.3},
+        "query": {"old":3.9,"current":5.7,"gain":-46.2},
+        "maxQuery": {"old":18,"current":12.6,"gain":30},
+        "privateMiB": {"old":488.45,"current":202.82,"gain":58.5},
+        "workingSetMiB": {"old":667.63,"current":500.25,"gain":25.1},
+        "cpuSingle": {"old":1.463,"current":1.093,"gain":25.3},
+        "cpuTotal": {"old":0.073,"current":0.055,"gain":24.7}
+      }
+    },
+    "final-ready-reuse": {
+      "rows": [
+        {"engine":"tauri","round":0,"ready":606,"tree":821,"indexed":1165,"query":9.3,"maxQuery":17.1,"processes":7,"privateMiB":203.84,"workingSetMiB":495.62,"cpuSingle":1.089,"cpuTotal":0.054,"cpuStable":true,"cores":20},
+        {"engine":"electron","round":0,"ready":526,"tree":887,"indexed":1474,"query":3.3,"maxQuery":17.5,"processes":4,"privateMiB":475.56,"workingSetMiB":650.4,"cpuSingle":0.366,"cpuTotal":0.018,"cpuStable":true,"cores":20},
+        {"engine":"electron","round":1,"ready":414,"tree":748,"indexed":793,"query":3.6,"maxQuery":18.1,"processes":4,"privateMiB":401.6,"workingSetMiB":570.11,"cpuSingle":1.815,"cpuTotal":0.091,"cpuStable":true,"cores":20},
+        {"engine":"tauri","round":1,"ready":499,"tree":603,"indexed":619,"query":6.3,"maxQuery":11.6,"processes":7,"privateMiB":186.25,"workingSetMiB":484.68,"cpuSingle":0,"cpuTotal":0,"cpuStable":true,"cores":20},
+        {"engine":"tauri","round":2,"ready":728,"tree":830,"indexed":855,"query":6.1,"maxQuery":12.5,"processes":7,"privateMiB":187.31,"workingSetMiB":475.99,"cpuSingle":3.66,"cpuTotal":0.183,"cpuStable":true,"cores":20},
+        {"engine":"electron","round":2,"ready":434,"tree":789,"indexed":833,"query":3.6,"maxQuery":17.9,"processes":4,"privateMiB":402.03,"workingSetMiB":572.49,"cpuSingle":0.729,"cpuTotal":0.036,"cpuStable":true,"cores":20},
+        {"engine":"electron","round":3,"ready":427,"tree":775,"indexed":820,"query":4.1,"maxQuery":18.2,"processes":4,"privateMiB":400.85,"workingSetMiB":569.13,"cpuSingle":1.457,"cpuTotal":0.073,"cpuStable":true,"cores":20},
+        {"engine":"tauri","round":3,"ready":575,"tree":686,"indexed":711,"query":5.5,"maxQuery":13.1,"processes":7,"privateMiB":186.15,"workingSetMiB":472.13,"cpuSingle":1.088,"cpuTotal":0.054,"cpuStable":true,"cores":20}
+      ],
+      "median": {
+        "ready": {"old":427,"current":575,"gain":-34.7},
+        "tree": {"old":775,"current":686,"gain":11.5},
+        "indexed": {"old":820,"current":711,"gain":13.3},
+        "query": {"old":3.6,"current":6.1,"gain":-69.4},
+        "maxQuery": {"old":18.1,"current":12.5,"gain":30.9},
+        "privateMiB": {"old":401.6,"current":186.25,"gain":53.6},
+        "workingSetMiB": {"old":570.11,"current":475.99,"gain":16.5},
+        "cpuSingle": {"old":1.457,"current":1.088,"gain":25.3},
+        "cpuTotal": {"old":0.073,"current":0.054,"gain":26}
+      }
+    },
+    "final-idle-fresh": {
+      "rows": [
+        {
+          "engine": "electron",
+          "round": 1,
+          "memory": [{"sec":8,"actualMs":8323,"processes":4,"privateMiB":482.3,"workingSetMiB":650.2},{"sec":30,"actualMs":30304,"processes":4,"privateMiB":411.54,"workingSetMiB":585.74},{"sec":60,"actualMs":60305,"processes":4,"privateMiB":302.82,"workingSetMiB":480.07}],
+          "indexBytes": 10592256,
+          "privateMiB8": 482.3,
+          "privateMiB30": 411.54,
+          "privateMiB60": 302.82
+        },
+        {
+          "engine": "tauri",
+          "round": 1,
+          "memory": [{"sec":8,"actualMs":8353,"processes":7,"privateMiB":193.42,"workingSetMiB":480.32},{"sec":30,"actualMs":30283,"processes":7,"privateMiB":192.28,"workingSetMiB":485.2},{"sec":60,"actualMs":60302,"processes":7,"privateMiB":185.29,"workingSetMiB":386.52}],
+          "indexBytes": 7028736,
+          "privateMiB8": 193.42,
+          "privateMiB30": 192.28,
+          "privateMiB60": 185.29
+        },
+        {
+          "engine": "tauri",
+          "round": 2,
+          "memory": [{"sec":8,"actualMs":8340,"processes":7,"privateMiB":192.37,"workingSetMiB":476.5},{"sec":30,"actualMs":30269,"processes":7,"privateMiB":191.13,"workingSetMiB":480.55},{"sec":60,"actualMs":60286,"processes":7,"privateMiB":184.86,"workingSetMiB":405.93}],
+          "indexBytes": 7028736,
+          "privateMiB8": 192.37,
+          "privateMiB30": 191.13,
+          "privateMiB60": 184.86
+        },
+        {
+          "engine": "electron",
+          "round": 2,
+          "memory": [{"sec":8,"actualMs":8320,"processes":4,"privateMiB":482.93,"workingSetMiB":647.29},{"sec":30,"actualMs":30269,"processes":4,"privateMiB":431.37,"workingSetMiB":598.84},{"sec":60,"actualMs":60270,"processes":4,"privateMiB":324.04,"workingSetMiB":494.96}],
+          "indexBytes": 10596352,
+          "privateMiB8": 482.93,
+          "privateMiB30": 431.37,
+          "privateMiB60": 324.04
+        },
+        {
+          "engine": "electron",
+          "round": 3,
+          "memory": [{"sec":8,"actualMs":8312,"processes":4,"privateMiB":478.71,"workingSetMiB":650.37},{"sec":30,"actualMs":30347,"processes":4,"privateMiB":428.08,"workingSetMiB":604.18},{"sec":60,"actualMs":60339,"processes":4,"privateMiB":320.1,"workingSetMiB":499.32}],
+          "indexBytes": 10596352,
+          "privateMiB8": 478.71,
+          "privateMiB30": 428.08,
+          "privateMiB60": 320.1
+        },
+        {
+          "engine": "tauri",
+          "round": 3,
+          "memory": [{"sec":8,"actualMs":8382,"processes":7,"privateMiB":191.44,"workingSetMiB":477.86},{"sec":30,"actualMs":30266,"processes":7,"privateMiB":189.67,"workingSetMiB":476.73},{"sec":60,"actualMs":60312,"processes":7,"privateMiB":186.14,"workingSetMiB":409.09}],
+          "indexBytes": 7028736,
+          "privateMiB8": 191.44,
+          "privateMiB30": 189.67,
+          "privateMiB60": 186.14
+        }
+      ],
+      "median": {"privateMiB8":{"old":482.3,"current":192.37,"gain":60.1},"privateMiB30":{"old":428.08,"current":191.13,"gain":55.4},"privateMiB60":{"old":320.1,"current":185.29,"gain":42.1}}
+    },
+    "final-idle-reuse": {
+      "rows": [
+        {"engine":"tauri","round":0,"memory":[{"sec":3,"actualMs":3346,"processes":7,"privateMiB":204,"workingSetMiB":509}],"indexBytes":7028736,"privateMiB3":204},
+        {"engine":"electron","round":0,"memory":[{"sec":3,"actualMs":3373,"processes":4,"privateMiB":496.31,"workingSetMiB":655.18}],"indexBytes":10592256,"privateMiB3":496.31},
+        {
+          "engine": "electron",
+          "round": 1,
+          "memory": [{"sec":8,"actualMs":8361,"processes":4,"privateMiB":408.71,"workingSetMiB":572.77},{"sec":30,"actualMs":30348,"processes":4,"privateMiB":356.34,"workingSetMiB":525.62},{"sec":60,"actualMs":60304,"processes":4,"privateMiB":313.98,"workingSetMiB":487.89}],
+          "indexBytes": 10592256,
+          "privateMiB8": 408.71,
+          "privateMiB30": 356.34,
+          "privateMiB60": 313.98
+        },
+        {
+          "engine": "tauri",
+          "round": 1,
+          "memory": [{"sec":8,"actualMs":8405,"processes":7,"privateMiB":182.75,"workingSetMiB":473.78},{"sec":30,"actualMs":30348,"processes":7,"privateMiB":181.32,"workingSetMiB":477.73},{"sec":60,"actualMs":60383,"processes":7,"privateMiB":174.91,"workingSetMiB":401.47}],
+          "indexBytes": 7028736,
+          "privateMiB8": 182.75,
+          "privateMiB30": 181.32,
+          "privateMiB60": 174.91
+        },
+        {
+          "engine": "tauri",
+          "round": 2,
+          "memory": [{"sec":8,"actualMs":8344,"processes":7,"privateMiB":181.96,"workingSetMiB":466.95},{"sec":30,"actualMs":30316,"processes":7,"privateMiB":178.82,"workingSetMiB":469.93},{"sec":60,"actualMs":60294,"processes":7,"privateMiB":175.09,"workingSetMiB":402.07}],
+          "indexBytes": 7028736,
+          "privateMiB8": 181.96,
+          "privateMiB30": 178.82,
+          "privateMiB60": 175.09
+        },
+        {
+          "engine": "electron",
+          "round": 2,
+          "memory": [{"sec":8,"actualMs":8397,"processes":4,"privateMiB":412.73,"workingSetMiB":579.11},{"sec":30,"actualMs":30330,"processes":4,"privateMiB":359.88,"workingSetMiB":527.11},{"sec":60,"actualMs":60287,"processes":4,"privateMiB":312.96,"workingSetMiB":483.66}],
+          "indexBytes": 10592256,
+          "privateMiB8": 412.73,
+          "privateMiB30": 359.88,
+          "privateMiB60": 312.96
+        },
+        {
+          "engine": "electron",
+          "round": 3,
+          "memory": [{"sec":8,"actualMs":8350,"processes":4,"privateMiB":418.47,"workingSetMiB":578.14},{"sec":30,"actualMs":30289,"processes":4,"privateMiB":366.61,"workingSetMiB":526.53},{"sec":60,"actualMs":60297,"processes":4,"privateMiB":304.27,"workingSetMiB":471.84}],
+          "indexBytes": 10592256,
+          "privateMiB8": 418.47,
+          "privateMiB30": 366.61,
+          "privateMiB60": 304.27
+        },
+        {
+          "engine": "tauri",
+          "round": 3,
+          "memory": [{"sec":8,"actualMs":8355,"processes":7,"privateMiB":184.27,"workingSetMiB":467.12},{"sec":30,"actualMs":30333,"processes":7,"privateMiB":181.64,"workingSetMiB":470.46},{"sec":60,"actualMs":60317,"processes":7,"privateMiB":175.2,"workingSetMiB":391.62}],
+          "indexBytes": 7028736,
+          "privateMiB8": 184.27,
+          "privateMiB30": 181.64,
+          "privateMiB60": 175.2
+        }
+      ],
+      "median": {"privateMiB8":{"old":412.73,"current":182.75,"gain":55.7},"privateMiB30":{"old":359.88,"current":181.32,"gain":49.6},"privateMiB60":{"old":312.96,"current":175.09,"gain":44.1}}
+    },
+    "large-ui-final": {
+      "rows": [
+        {
+          "count": 100000,
+          "bytesPerSample": 2048,
+          "visibleMs": 1176,
+          "statusMs": 1476,
+          "fileVisibleMs": 1786,
+          "pauseMs": 81,
+          "resumeMs": 49,
+          "openEditorMs": 269,
+          "typeAndSaveMs": 60,
+          "savedAtMs": 3085,
+          "duringSave": ["建立索引",1024,"建立索引",1152],
+          "doneMs": 183680,
+          "settledMs": 221170,
+          "queries": [["技术样本",417,99999],["唯一编号000314",44,1],["后台保存成功",36,1]],
+          "navigation": true,
+          "finalRow": {"position":100199,"total":100200,"scrollTop":3406211},
+          "responsiveness": {"events":2025,"mounted":68,"intervalMs":50,"visibleSamples":4415,"hiddenSamples":0,"p95":63,"p99":64,"max":173,"longestJsMs":116,"over250ms":0,"over1000ms":0}
+        }
+      ]
+    },
+    "large-ui-repeat": {
+      "rows": [
+        {
+          "count": 100000,
+          "bytesPerSample": 2048,
+          "visibleMs": 1148,
+          "statusMs": 1424,
+          "fileVisibleMs": 1682,
+          "pauseMs": 65,
+          "resumeMs": 46,
+          "openEditorMs": 285,
+          "typeAndSaveMs": 114,
+          "savedAtMs": 2999,
+          "duringSave": ["建立索引",1024,"建立索引",1152],
+          "doneMs": 174206,
+          "settledMs": 199551,
+          "queries": [["技术样本",81,99999],["唯一编号000314",27,1],["后台保存成功",26,1]],
+          "repeatQueries": [{"limit":1,"ms":68},{"limit":40,"ms":76},{"limit":40,"ms":75},{"limit":1,"ms":67},{"limit":1,"ms":70},{"limit":40,"ms":77}],
+          "navigation": true,
+          "finalRow": {"position":100199,"total":100200,"scrollTop":3406211},
+          "responsiveness": {"events":1881,"mounted":68,"intervalMs":50,"visibleSamples":3981,"hiddenSamples":0,"p95":63,"p99":64,"max":156,"longestJsMs":103,"over250ms":0,"over1000ms":0}
+        }
+      ]
+    },
+    "large-ui-delivery": {
+      "rows": [
+        {
+          "count": 100000,
+          "bytesPerSample": 2048,
+          "visibleMs": 1547,
+          "statusMs": 1829,
+          "fileVisibleMs": 2115,
+          "pauseMs": 65,
+          "resumeMs": 61,
+          "openEditorMs": 371,
+          "typeAndSaveMs": 332,
+          "savedAtMs": 3771,
+          "duringSave": ["建立索引",768,"建立索引",896],
+          "doneMs": 182983,
+          "settledMs": 210746,
+          "queries": [["技术样本",97,99999],["唯一编号000314",33,1],["后台保存成功",28,1]],
+          "repeatQueries": [{"limit":1,"ms":95},{"limit":40,"ms":106},{"limit":40,"ms":90},{"limit":1,"ms":78},{"limit":1,"ms":82},{"limit":40,"ms":88}],
+          "navigation": true,
+          "finalRow": {"position":100199,"total":100200,"scrollTop":3406211},
+          "responsiveness": {"events":1992,"mounted":68,"intervalMs":50,"visibleSamples":4200,"hiddenSamples":0,"p95":63,"p99":64,"max":162,"longestJsMs":92,"over250ms":0,"over1000ms":0}
+        },
+        {
+          "count": 100000,
+          "bytesPerSample": 2048,
+          "visibleMs": 1075,
+          "statusMs": 1440,
+          "fileVisibleMs": 1657,
+          "pauseMs": 69,
+          "resumeMs": 54,
+          "openEditorMs": 326,
+          "typeAndSaveMs": 81,
+          "savedAtMs": 2970,
+          "duringSave": ["建立索引",896,"建立索引",896],
+          "doneMs": 175982,
+          "settledMs": 210613,
+          "queries": [["技术样本",93,99999],["唯一编号000314",31,1],["后台保存成功",40,1]],
+          "repeatQueries": [{"limit":1,"ms":79},{"limit":40,"ms":100},{"limit":40,"ms":117},{"limit":1,"ms":101},{"limit":1,"ms":87},{"limit":40,"ms":98}],
+          "navigation": true,
+          "finalRow": {"position":100199,"total":100200,"scrollTop":3405661},
+          "responsiveness": {"events":2030,"mounted":84,"intervalMs":50,"visibleSamples":4211,"hiddenSamples":0,"p95":63,"p99":64,"max":156,"longestJsMs":103,"over250ms":0,"over1000ms":0}
+        },
+        {
+          "count": 100000,
+          "bytesPerSample": 2048,
+          "visibleMs": 1056,
+          "statusMs": 1451,
+          "fileVisibleMs": 1822,
+          "pauseMs": 94,
+          "resumeMs": 51,
+          "openEditorMs": 308,
+          "typeAndSaveMs": 105,
+          "savedAtMs": 3171,
+          "duringSave": ["建立索引",768,"建立索引",896],
+          "doneMs": 182058,
+          "settledMs": 211163,
+          "queries": [["技术样本",113,99999],["唯一编号000314",37,1],["后台保存成功",30,1]],
+          "repeatQueries": [{"limit":1,"ms":78},{"limit":40,"ms":103},{"limit":40,"ms":94},{"limit":1,"ms":98},{"limit":1,"ms":83},{"limit":40,"ms":106}],
+          "navigation": true,
+          "finalRow": {"position":100199,"total":100200,"scrollTop":3406211},
+          "responsiveness": {"events":1987,"mounted":68,"intervalMs":50,"visibleSamples":4221,"hiddenSamples":0,"p95":63,"p99":64,"max":154,"longestJsMs":140,"over250ms":0,"over1000ms":0}
+        }
+      ]
+    },
+    "winlarge-solo": {
+      "rows": [
+        {"cacheBytes":64376832,"files":10000,"openMs":44,"queryMs":[["唯一编号000023",4],["例行检查",10],["开发",9],["🚀",6],["中",2],["唯一编号000999",2]],"reused":10000,"saveWhileScanningMs":42,"scanMs":6144,"sizeBytes":2048,"switchMs":6,"warmMs":1721},
+        {"cacheBytes":349212672,"files":50000,"openMs":16,"queryMs":[["唯一编号000023",11],["例行检查",38],["开发",33],["🚀",33],["中",19],["唯一编号000999",11]],"reused":50000,"saveWhileScanningMs":39,"scanMs":33397,"sizeBytes":2048,"switchMs":8,"warmMs":8111},
+        {"cacheBytes":662953984,"files":100000,"openMs":11,"queryMs":[["唯一编号000023",20],["例行检查",67],["开发",63],["🚀",63],["中",34],["唯一编号000999",19]],"reused":100000,"saveWhileScanningMs":17,"scanMs":66673,"sizeBytes":2048,"switchMs":6,"warmMs":17305}
+      ]
+    }
+  },
+  "linux": {
+    "timings": {
+      "deb-fresh": {
+        "engine": "WebKitGTK",
+        "cache": "new",
+        "queryMs": [3,6,1,5,1,2,4],
+        "medianQueryMs": 3,
+        "readyMs": 422,
+        "searchCompleteMs": 565,
+        "samples": [{"processes":3,"privateMiB":196.87,"pssMiB":275.65,"elapsed":8.02},{"processes":3,"privateMiB":189.61,"pssMiB":268.47,"elapsed":30.03,"cpuOneCorePct":0.954},{"processes":3,"privateMiB":189.88,"pssMiB":268.74,"elapsed":60.04,"cpuOneCorePct":1}]
+      },
+      "deb-reuse": {
+        "engine": "WebKitGTK",
+        "cache": "reuse",
+        "queryMs": [2,5,2,4,2,2,4],
+        "medianQueryMs": 2,
+        "readyMs": 434,
+        "searchCompleteMs": 466,
+        "samples": [{"processes":3,"privateMiB":180.09,"pssMiB":258.81,"elapsed":8.02},{"processes":3,"privateMiB":176.98,"pssMiB":255.78,"elapsed":30.03,"cpuOneCorePct":0.863},{"processes":3,"privateMiB":177.22,"pssMiB":256.02,"elapsed":60.04,"cpuOneCorePct":1.333}]
+      },
+      "image-fresh": {
+        "engine": "WebKitGTK",
+        "cache": "new",
+        "queryMs": [5,14,5,9,3,6,10],
+        "medianQueryMs": 6,
+        "readyMs": 2113,
+        "searchCompleteMs": 2429,
+        "samples": [{"processes":4,"privateMiB":218.34,"pssMiB":300.73,"elapsed":8.02},{"processes":4,"privateMiB":215.37,"pssMiB":297.83,"elapsed":30.03,"cpuOneCorePct":1.226},{"processes":4,"privateMiB":215.69,"pssMiB":298.16,"elapsed":60.04,"cpuOneCorePct":1.366}]
+      },
+      "image-reuse": {
+        "engine": "WebKitGTK",
+        "cache": "reuse",
+        "queryMs": [7,14,5,15,4,5,10],
+        "medianQueryMs": 7,
+        "readyMs": 1104,
+        "searchCompleteMs": 1382,
+        "samples": [{"processes":4,"privateMiB":182.69,"pssMiB":265.34,"elapsed":8.02},{"processes":4,"privateMiB":180.08,"pssMiB":262.83,"elapsed":30.03,"cpuOneCorePct":1.363},{"processes":4,"privateMiB":180.32,"pssMiB":263.07,"elapsed":60.04,"cpuOneCorePct":1.366}]
+      }
+    },
+    "libraryUI": {
+      "count": 100000,
+      "bytesPerSample": 2048,
+      "visibleMs": 814,
+      "fileVisibleMs": 1081,
+      "editAndAutosaveMs": 3032,
+      "doneMs": 19584,
+      "settledMs": 23516,
+      "queries": [["技术样本",52,99999],["唯一编号000314",26,1],["后台保存成功",23,1]],
+      "responsiveness": {"over250ms":0,"maxGap":107,"timer":8,"full":{"done":100000,"storage":"SQLite FTS5","state":"已完成","failures":0},"samples":442,"mounted":68,"events":221}
+    },
+    "libraryRust": [
+      {"cacheBytes":64376832,"files":10000,"openMs":0,"queryMs":[["唯一编号000023",2],["例行检查",5],["开发",3],["🚀",3],["中",1],["唯一编号000999",1]],"reused":10000,"saveWhileScanningMs":4,"scanMs":1763,"sizeBytes":2048,"switchMs":0,"warmMs":322},
+      {"cacheBytes":349212672,"files":50000,"openMs":0,"queryMs":[["唯一编号000023",9],["例行检查",27],["开发",21],["🚀",22],["中",13],["唯一编号000999",7]],"reused":50000,"saveWhileScanningMs":0,"scanMs":8900,"sizeBytes":2048,"switchMs":0,"warmMs":1613},
+      {"cacheBytes":662953984,"files":100000,"openMs":0,"queryMs":[["唯一编号000023",18],["例行检查",68],["开发",84],["🚀",63],["中",38],["唯一编号000999",20]],"reused":100000,"saveWhileScanningMs":0,"scanMs":19327,"sizeBytes":2048,"switchMs":1,"warmMs":3568}
+    ]
+  },
+  "earlierBuild": {
+    "current-idle-fresh": {"privateMiB8":{"old":483.23,"current":193.55,"gain":59.9},"privateMiB30":{"old":431.89,"current":191.31,"gain":55.7},"privateMiB60":{"old":303.74,"current":184.96,"gain":39.1}},
+    "current-idle-reuse": {"privateMiB8":{"old":410.84,"current":184.21,"gain":55.2},"privateMiB30":{"old":355.73,"current":182.55,"gain":48.7},"privateMiB60":{"old":309.51,"current":176.14,"gain":43.1}},
+    "current-paint-fresh": {"navigationMs":{"old":295,"current":393,"gain":-33.2},"documentMs":{"old":13,"current":78,"gain":-500},"afterResponseMs":{"old":269,"current":104,"gain":61.3},"fcpFromSpawnMs":{"old":579,"current":581,"gain":-0.3}},
+    "current-paint-reuse": {"navigationMs":{"old":288,"current":329,"gain":-14.2},"documentMs":{"old":12,"current":81,"gain":-575},"afterResponseMs":{"old":162,"current":102,"gain":37},"fcpFromSpawnMs":{"old":476,"current":529,"gain":-11.1}},
+    "current-ready-fresh": {
+      "ready": {"old":469,"current":637,"gain":-35.8},
+      "tree": {"old":847,"current":838,"gain":1.1},
+      "indexed": {"old":1451,"current":853,"gain":41.2},
+      "query": {"old":3.7,"current":7.5,"gain":-102.7},
+      "maxQuery": {"old":18.1,"current":13.9,"gain":23.2},
+      "privateMiB": {"old":482.23,"current":202.18,"gain":58.1},
+      "workingSetMiB": {"old":654.35,"current":490.06,"gain":25.1},
+      "cpuSingle": {"old":0.364,"current":5.801,"gain":-1493.7},
+      "cpuTotal": {"old":0.018,"current":0.29,"gain":-1511.1}
+    },
+    "current-ready-reuse": {
+      "ready": {"old":489,"current":646,"gain":-32.1},
+      "tree": {"old":827,"current":752,"gain":9.1},
+      "indexed": {"old":870,"current":772,"gain":11.3},
+      "query": {"old":4.3,"current":6.1,"gain":-41.9},
+      "maxQuery": {"old":18.8,"current":13.4,"gain":28.7},
+      "privateMiB": {"old":403.11,"current":190.83,"gain":52.7},
+      "workingSetMiB": {"old":569.75,"current":485.3,"gain":14.8},
+      "cpuSingle": {"old":1.451,"current":2.905,"gain":-100.2},
+      "cpuTotal": {"old":0.073,"current":0.145,"gain":-98.6}
+    },
+    "candidate100k": {
+      "count": 100000,
+      "bytesPerSample": 2048,
+      "visibleMs": 1241,
+      "statusMs": 1484,
+      "fileVisibleMs": 1739,
+      "pauseMs": 56,
+      "resumeMs": 62,
+      "openEditorMs": 215,
+      "typeAndSaveMs": 84,
+      "savedAtMs": 2881,
+      "duringSave": ["建立索引",768,"建立索引",896],
+      "doneMs": 151896,
+      "settledMs": 178146,
+      "queries": [["技术样本",110,99999],["唯一编号000314",30,1],["后台保存成功",26,1]],
+      "navigation": true,
+      "finalRow": {"position":100199,"total":100200,"scrollTop":3406211},
+      "responsiveness": {"events":1704,"mounted":68,"intervalMs":50,"visibleSamples":3547,"hiddenSamples":0,"p95":63,"p99":64,"max":117,"longestJsMs":69,"over250ms":0,"over1000ms":0}
+    }
+  }
+}

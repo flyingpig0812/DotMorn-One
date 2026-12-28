@@ -1,3 +1,4 @@
+import {platform as hostPlatform} from '../platform/index.ts';
 import { useState } from 'react';
 import type { NotePropertyChange, NotePropertyValue } from '../shared/contracts.ts';
 
@@ -55,7 +56,7 @@ export function usePropertyCellEditor(root: string, busy: boolean, save: SaveNot
     setPending(true);
     setNotice('');
     try {
-      const { revision, value } = await window.desktop.readNoteProperty(root, path, field);
+      const { revision, value } = await hostPlatform.knowledge.readNoteProperty(root, path, field);
       setEdit({ path, field, column, revision, kind: kindOf(value), input: Array.isArray(value) ? value.join('\n') : String(value ?? ''),
         canChooseKind: value === null, conflict: false });
     } catch (error) {
@@ -104,7 +105,7 @@ export function usePropertyCellEditor(root: string, busy: boolean, save: SaveNot
     if (!edit || !edit.conflict || locked) return;
     setPending(true);
     try {
-      const latest = await window.desktop.readNoteProperty(root, edit.path, edit.field);
+      const latest = await hostPlatform.knowledge.readNoteProperty(root, edit.path, edit.field);
       if (latest.value !== null && kindOf(latest.value) !== edit.kind) {
         setNotice('最新属性类型已变更。输入仍保留，可复制后取消编辑，再打开该单元格。');
         return;

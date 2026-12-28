@@ -1,0 +1,31 @@
+[package]
+name = "dotmorn-storage"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+base64="0.22"
+anyhow.workspace = true
+dotmorn-vault.workspace = true
+serde_json.workspace = true
+rusqlite.workspace = true
+chrono.workspace = true
+dunce.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = {version="0.61",features=["Win32_Foundation","Win32_Security_Cryptography"]}
+
+[target.'cfg(any(target_os="macos",target_os="ios",target_os="linux"))'.dependencies]
+chacha20poly1305 = "0.10"
+zeroize = "1"
+
+[target.'cfg(any(target_os="macos",target_os="ios"))'.dependencies]
+keyring = {version="3",features=["apple-native"]}
+
+[target.'cfg(target_os="linux")'.dependencies]
+keyring = {version="3",features=["sync-secret-service","crypto-rust","vendored"]}
+

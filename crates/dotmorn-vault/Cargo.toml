@@ -1,0 +1,25 @@
+[package]
+name = "dotmorn-vault"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+anyhow.workspace = true
+percent-encoding = "2"
+base64 = "0.22"
+zip = {version="2.4",default-features=false,features=["deflate"]}
+unicode-normalization = "0.1"
+pulldown-cmark = {version="0.13",default-features=false}
+serde_yaml_ng = "0.10"
+chrono.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+uuid.workspace = true
+dunce.workspace = true
+regex.workspace = true
+tempfile.workspace = true
+sha2.workspace = true
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = {version="0.61",features=["Win32_Storage_FileSystem","Win32_Foundation"]}

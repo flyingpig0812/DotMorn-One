@@ -1,3 +1,4 @@
+import {platform as hostPlatform} from '../platform/index.ts';
 import { useEffect, useRef, useState } from 'react';
 import { readLocal, writeLocal } from './local.ts';
 import { getDocument, type PDFDocumentProxy } from 'pdfjs-dist';
@@ -12,7 +13,7 @@ export default function PdfView({ root, path }: { root: string; path: string }) 
   useEffect(() => {
     let live = true,
       dispose = () => {};
-    void window.desktop
+    void hostPlatform.desktop
       .pdfData(root, path)
       .then(async (data) => {
         if (!live) return;
@@ -79,7 +80,7 @@ export default function PdfView({ root, path }: { root: string; path: string }) 
         {Math.round(zoom * 100)}%<button onClick={() => scale(Math.min(3, zoom + 0.2))}>放大</button>
         <button
           onClick={() =>
-            window.desktop
+            hostPlatform.desktop
               .openAttachment('root.md', path.split('/').map(encodeURIComponent).join('/'))
               .catch((e) => fail(String(e)))
           }

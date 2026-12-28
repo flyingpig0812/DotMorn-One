@@ -1,3 +1,4 @@
+import {eventually} from './eventually.mjs';
 import { chooseTheme } from './choose-theme.mjs';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
@@ -97,7 +98,7 @@ try {
   await checkWindowControls(page, 'rgb(62, 62, 62)');
   await chooseTheme(page, '浅色');
   await theme(page, 'light');
-  await page.waitForFunction(async () => await window.desktop.getTheme() === 'light');
+  await eventually(page,async () => await window.desktop.getTheme() === 'light');
   assert.equal(await nativePaper(app), '#ffffff');
   if (process.platform === 'win32') {
     assert.equal(await page.evaluate(() => navigator.windowControlsOverlay.visible), false);

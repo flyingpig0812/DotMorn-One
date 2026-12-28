@@ -1,0 +1,22 @@
+{
+  "build": {
+    "beforeBuildCommand": "npm run build:mobile",
+    "frontendDist": "../dist-mobile"
+  },
+  "app": {
+    "windows": [
+      {
+        "label": "main",
+        "title": "DotMorn One Preview",
+        "create": false,
+        "visible": true
+      }
+    ]
+  },
+  "bundle": {
+    "fileAssociations": [],
+    "iOS": {
+      "minimumSystemVersion": "15.0"
+    }
+  }
+}

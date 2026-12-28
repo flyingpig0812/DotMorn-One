@@ -1,3 +1,4 @@
+import {platform as hostPlatform} from '../platform/index.ts';
 import {StateField,type EditorState} from '@codemirror/state';
 import {Decoration,EditorView,WidgetType} from '@codemirror/view';
 import {createRoot,type Root} from 'react-dom/client';
@@ -26,7 +27,7 @@ export function liveBlocks(key:string,o:Options,choices:()=>NoteChoice[],open:(k
      el.ondblclick=e=>{if(!(e.target as Element).closest('button,a,img'))jump(view.state.doc.lineAt(this.start).number)};
      const renderer=createRoot(el);this.roots.set(el,renderer);
      renderer.render(this.items?<Toc items={this.items} jump={jump}/>:<Suspense fallback={this.body}>
-       <Preview root={root} desktop={window.desktop} note={note} text={this.body} resolveWiki={wikiResolver(choices())}
+       <Preview root={root} desktop={hostPlatform.desktop} note={note} text={this.body} resolveWiki={wikiResolver(choices())}
        openNote={v=>open('markdown',v)} openWiki={v=>open('wiki',v)}/>
      </Suspense>);
      return el;

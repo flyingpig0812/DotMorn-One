@@ -1,0 +1,517 @@
+{
+  "date": "2026-12-28",
+  "version": "0.13.1",
+  "target": "Windows x64",
+  "reference": "Electron 2f051cc",
+  "note": "单独统计各组，首屏剔除预热轮。核心大库组与构建并行，未合并到桌面测试。",
+  "preloadBytes": {
+    "before": 843985,
+    "after": 646969
+  },
+  "beforePipeline": {
+    "startup": {
+      "fresh": {
+        "pairs": 8,
+        "webViewMedian": 715,
+        "navigationMs": {
+          "old": 476,
+          "current": 664,
+          "gain": -39.5
+        },
+        "documentMs": {
+          "old": 30,
+          "current": 101.5,
+          "gain": -238.3
+        },
+        "afterResponseMs": {
+          "old": 389,
+          "current": 198.5,
+          "gain": 49
+        },
+        "fcpFromSpawnMs": {
+          "old": 904,
+          "current": 1037,
+          "gain": -14.7
+        },
+        "electron": [
+          887,
+          865,
+          909,
+          876,
+          919,
+          954,
+          1037,
+          899
+        ],
+        "tauri": [
+          867,
+          990,
+          895,
+          1041,
+          1053,
+          1059,
+          1063,
+          1033
+        ]
+      },
+      "reuse": {
+        "pairs": 8,
+        "webViewMedian": 576.5,
+        "navigationMs": {
+          "old": 473,
+          "current": 592.5,
+          "gain": -25.3
+        },
+        "documentMs": {
+          "old": 36,
+          "current": 79.5,
+          "gain": -120.8
+        },
+        "afterResponseMs": {
+          "old": 274,
+          "current": 179,
+          "gain": 34.7
+        },
+        "fcpFromSpawnMs": {
+          "old": 795,
+          "current": 820,
+          "gain": -3.1
+        },
+        "electron": [
+          672,
+          700,
+          676,
+          855,
+          944,
+          1189,
+          784,
+          806
+        ],
+        "tauri": [
+          745,
+          829,
+          811,
+          808,
+          756,
+          1370,
+          1419,
+          1274
+        ]
+      }
+    },
+    "desktop": {
+      "count": 100000,
+      "bytesPerSample": 2048,
+      "visibleMs": 1047,
+      "statusMs": 1411,
+      "fileVisibleMs": 1713,
+      "pauseMs": 92,
+      "resumeMs": 86,
+      "openEditorMs": 370,
+      "typeAndSaveMs": 105,
+      "savedAtMs": 3184,
+      "duringSave": [
+        "建立索引",
+        384,
+        "建立索引",
+        384
+      ],
+      "doneMs": 185967,
+      "settledMs": 211063,
+      "queries": [
+        [
+          "技术样本",
+          51,
+          99999
+        ],
+        [
+          "唯一编号000314",
+          19,
+          1
+        ],
+        [
+          "后台保存成功",
+          16,
+          1
+        ]
+      ],
+      "queryTiming": [
+        {
+          "backend": "fts",
+          "lookupUs": 22676,
+          "rankUs": 12000,
+          "snippetUs": 6393,
+          "workers": 8,
+          "elapsedMs": 51
+        },
+        {
+          "backend": "fts",
+          "lookupUs": 4315,
+          "rankUs": 7021,
+          "snippetUs": 653,
+          "workers": 1,
+          "elapsedMs": 19
+        },
+        {
+          "backend": "fts",
+          "lookupUs": 2349,
+          "rankUs": 5795,
+          "snippetUs": 528,
+          "workers": 1,
+          "elapsedMs": 16
+        }
+      ],
+      "repeatQueries": [
+        {
+          "limit": 1,
+          "ms": 37
+        },
+        {
+          "limit": 40,
+          "ms": 44
+        },
+        {
+          "limit": 40,
+          "ms": 58
+        },
+        {
+          "limit": 1,
+          "ms": 38
+        },
+        {
+          "limit": 1,
+          "ms": 40
+        },
+        {
+          "limit": 40,
+          "ms": 44
+        }
+      ],
+      "navigation": true,
+      "finalRow": {
+        "position": 100199,
+        "total": 100200,
+        "scrollTop": 3406211
+      },
+      "responsiveness": {
+        "events": 1952,
+        "mounted": 54,
+        "intervalMs": 50,
+        "visibleSamples": 4207,
+        "hiddenSamples": 0,
+        "p95": 63,
+        "p99": 64,
+        "max": 173,
+        "longestJsMs": 122,
+        "over250ms": 0,
+        "over1000ms": 0
+      }
+    }
+  },
+  "preview": {
+    "exeSha256": "022240c9300f5ff636d1969aa42d83785d7a7fa8c928b5a7575018577b0c8bfb",
+    "startup": {
+      "fresh": {
+        "pairs": 6,
+        "webViewMedian": 363.5,
+        "navigationMs": {
+          "old": 324,
+          "current": 370.5,
+          "gain": -14.4
+        },
+        "documentMs": {
+          "old": 23,
+          "current": 38,
+          "gain": -65.2
+        },
+        "afterResponseMs": {
+          "old": 270,
+          "current": 126,
+          "gain": 53.3
+        },
+        "fcpFromSpawnMs": {
+          "old": 615.5,
+          "current": 534,
+          "gain": 13.2
+        },
+        "electron": [
+          599,
+          637,
+          593,
+          624,
+          649,
+          607
+        ],
+        "tauri": [
+          537,
+          536,
+          559,
+          532,
+          531,
+          501
+        ]
+      },
+      "reuse": {
+        "pairs": 6,
+        "webViewMedian": 372,
+        "navigationMs": {
+          "old": 288.5,
+          "current": 378.5,
+          "gain": -31.2
+        },
+        "documentMs": {
+          "old": 17.5,
+          "current": 36.5,
+          "gain": -108.6
+        },
+        "afterResponseMs": {
+          "old": 164.5,
+          "current": 91.5,
+          "gain": 44.4
+        },
+        "fcpFromSpawnMs": {
+          "old": 464.5,
+          "current": 506.5,
+          "gain": -9
+        },
+        "electron": [
+          459,
+          514,
+          454,
+          463,
+          466,
+          490
+        ],
+        "tauri": [
+          486,
+          527,
+          478,
+          533,
+          471,
+          548
+        ]
+      }
+    },
+    "desktop": {
+      "count": 100000,
+      "bytesPerSample": 2048,
+      "visibleMs": 904,
+      "statusMs": 1136,
+      "fileVisibleMs": 1385,
+      "pauseMs": 70,
+      "resumeMs": 63,
+      "openEditorMs": 254,
+      "typeAndSaveMs": 62,
+      "savedAtMs": 2568,
+      "duringSave": [
+        "建立索引",
+        384,
+        "建立索引",
+        384
+      ],
+      "doneMs": 99982,
+      "settledMs": 128757,
+      "queries": [
+        [
+          "技术样本",
+          59,
+          99999
+        ],
+        [
+          "唯一编号000314",
+          22,
+          1
+        ],
+        [
+          "后台保存成功",
+          16,
+          1
+        ]
+      ],
+      "queryTiming": [
+        {
+          "backend": "fts",
+          "lookupUs": 29025,
+          "rankUs": 15822,
+          "snippetUs": 6317,
+          "workers": 8,
+          "elapsedMs": 59
+        },
+        {
+          "backend": "fts",
+          "lookupUs": 5533,
+          "rankUs": 9106,
+          "snippetUs": 1887,
+          "workers": 1,
+          "elapsedMs": 22
+        },
+        {
+          "backend": "fts",
+          "lookupUs": 3429,
+          "rankUs": 6469,
+          "snippetUs": 544,
+          "workers": 1,
+          "elapsedMs": 16
+        }
+      ],
+      "repeatQueries": [
+        {
+          "limit": 1,
+          "ms": 38
+        },
+        {
+          "limit": 40,
+          "ms": 51
+        },
+        {
+          "limit": 40,
+          "ms": 54
+        },
+        {
+          "limit": 1,
+          "ms": 42
+        },
+        {
+          "limit": 1,
+          "ms": 40
+        },
+        {
+          "limit": 40,
+          "ms": 43
+        }
+      ],
+      "navigation": true,
+      "finalRow": {
+        "position": 100199,
+        "total": 100200,
+        "scrollTop": 3406211
+      },
+      "responsiveness": {
+        "events": 1230,
+        "mounted": 68,
+        "intervalMs": 50,
+        "visibleSamples": 2567,
+        "hiddenSamples": 0,
+        "p95": 63,
+        "p99": 64,
+        "max": 114,
+        "longestJsMs": 81,
+        "over250ms": 0,
+        "over1000ms": 0
+      }
+    },
+    "core": [
+      {
+        "cacheBytes": 64376832,
+        "files": 10000,
+        "openMs": 26,
+        "queryMs": [
+          [
+            "唯一编号000023",
+            6
+          ],
+          [
+            "例行检查",
+            9
+          ],
+          [
+            "开发",
+            9
+          ],
+          [
+            "🚀",
+            10
+          ],
+          [
+            "中",
+            6
+          ],
+          [
+            "唯一编号000999",
+            5
+          ]
+        ],
+        "reused": 10000,
+        "saveWhileScanningMs": 48,
+        "scanMs": 8347,
+        "sizeBytes": 2048,
+        "switchMs": 8,
+        "warmMs": 3482
+      },
+      {
+        "cacheBytes": 349212672,
+        "files": 50000,
+        "openMs": 18,
+        "queryMs": [
+          [
+            "唯一编号000023",
+            20
+          ],
+          [
+            "例行检查",
+            82
+          ],
+          [
+            "开发",
+            39
+          ],
+          [
+            "🚀",
+            36
+          ],
+          [
+            "中",
+            29
+          ],
+          [
+            "唯一编号000999",
+            28
+          ]
+        ],
+        "reused": 50000,
+        "saveWhileScanningMs": 20,
+        "scanMs": 46687,
+        "sizeBytes": 2048,
+        "switchMs": 17,
+        "warmMs": 41563
+      },
+      {
+        "cacheBytes": 662953984,
+        "files": 100000,
+        "openMs": 18,
+        "queryMs": [
+          [
+            "唯一编号000023",
+            56
+          ],
+          [
+            "例行检查",
+            123
+          ],
+          [
+            "开发",
+            65
+          ],
+          [
+            "🚀",
+            61
+          ],
+          [
+            "中",
+            49
+          ],
+          [
+            "唯一编号000999",
+            27
+          ]
+        ],
+        "reused": 100000,
+        "saveWhileScanningMs": 25,
+        "scanMs": 302888,
+        "sizeBytes": 2048,
+        "switchMs": 31,
+        "warmMs": 72765
+      }
+    ]
+  }
+}

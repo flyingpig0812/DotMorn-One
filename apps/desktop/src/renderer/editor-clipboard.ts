@@ -1,3 +1,4 @@
+import {platform as hostPlatform} from '../platform/index.ts';
 import {EditorSelection,Text} from '@codemirror/state';
 import {EditorView} from '@codemirror/view';
 import {isolateHistory} from '@codemirror/commands';
@@ -13,7 +14,7 @@ export async function clipboardCommand(view:EditorView,action:'cut'|'copy'|'past
   view.focus();
   if(action==='plain')forcePlain.set(view,Date.now()+1500);
   else forcePlain.delete(view);
-  try{await window.desktop.editorClipboard(action==='plain'?'paste':action)}
+  try{await hostPlatform.shell.editorClipboard(action==='plain'?'paste':action)}
   catch{forcePlain.delete(view);view.dom.ownerDocument.defaultView?.alert('系统剪贴板暂不可用，请重试')}
 }
 

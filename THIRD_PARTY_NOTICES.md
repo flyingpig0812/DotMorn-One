@@ -2,7 +2,11 @@
 
 DotMorn One 自有代码的许可见 [LICENSE](LICENSE)。各组件保留各自的版权和许可。项目图标源文件位于 [dotmorn-one.svg](apps/desktop/public/dotmorn-one.svg)，界面图标使用 lucide-react。
 
-## Windows x64 构建记录
+## Tauri 预览版
+
+`apps/desktop/scripts/native-notices.mjs` 依据目标平台解析 Cargo 锁定的运行时依赖，汇总对应许可并去重。桌面端包含宿主和独立 MCP 服务，移动端按架构分别准备。构建入口 `apps/desktop/scripts/tauri.mjs` 负责传递清单，应用的关于页面或移动端设置可查阅声明。正式分发前还应核对平台打包器额外携带的运行库、媒体框架和第三方二进制。
+
+## Electron 的 Windows x64 构建记录
 
 [依赖声明](docs/licenses/THIRD-PARTY-NOTICES.txt)按 Windows x64 安装结果生成，可能包含未打入程序的依赖。运行 `npm run release:inventory` 可核对依赖、许可和平台可选项。
 

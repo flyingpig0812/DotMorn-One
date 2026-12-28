@@ -1,3 +1,6 @@
+import {boot} from '../platform/boot.ts';
+import {TaskPages} from './TaskPages.tsx';
+import {platform as hostPlatform} from '../platform/index.ts';
 import {lazy,Suspense} from 'react';
 import {ChartNoAxesCombined} from 'lucide-react';
 const Statistics=lazy(()=>import('./statistics/Statistics.tsx'));
@@ -84,7 +87,7 @@ export function TaskCenter({ root, index, busy, open, change:commitCompletion, c
   const [registered,setRegistered]=useState<string[]>([]);
   useEffect(()=>{
     let active=true;
-    const load=()=>window.desktop.mcp({op:'projects'}).then(r=>{if(active)setRegistered(r.projects??[])}).catch(()=>{});
+    const load=()=>hostPlatform.integrations.mcp({op:'projects'}).then(r=>{if(active)setRegistered(r.projects??[])}).catch(()=>{});
     void load();const timer=setInterval(load,3000);
     return ()=>{active=false;clearInterval(timer)};
   },[root]);
@@ -112,10 +115,31 @@ export function TaskCenter({ root, index, busy, open, change:commitCompletion, c
   const [notificationMessage, setNotificationMessage] = useState('');
   const [quickAddState, setQuickAddState] = useState<TaskQuickAddState | null>(null);
   const [quickAddDraft, setQuickAddDraft] = useState<TaskQuickAddSettings | null>(null);
+  const [savingShortcut, setSavingShortcut] = useState(false);
+  const watchingPortal = !!quickAddDraft && quickAddState?.backend === 'wayland' && !savingShortcut;
+  useEffect(() => {
+    if (!watchingPortal) return;
+    // Desktop settings can change or revoke the binding while this form is
+    // open. Refresh only the observed system status and keep the user's draft.
+    let stopped = false;
+    let timer: ReturnType<typeof setTimeout>;
+    const refresh = async () => {
+      try {
+        const state = await hostPlatform.reminders.getTaskQuickAdd();
+        if (!stopped) setQuickAddState(state);
+      } catch {
+        if (!stopped) setQuickAddState(s => s && {...s,active:false,pending:false,error:'无法确认系统快捷键状态。'});
+      }
+      if (!stopped) timer = setTimeout(refresh, 1000);
+    };
+    timer = setTimeout(refresh, 350);
+    return () => { stopped = true; clearTimeout(timer); };
+  }, [watchingPortal]);
   const [ioOpen, setIoOpen] = useState(false);
   const [importText, setImportText] = useState('');
   const [importPreview, setImportPreview] = useState<TaskImportEntry[] | null>(null);
   const textInput = useRef<HTMLInputElement>(null);
+  const [awaitingFocus, setAwaitingFocus] = useState(false);
   const draggedTask = useRef<TaskItem | null>(null);
   const reminderSettingsOpen = reminderDraft !== null;
 
@@ -134,7 +158,7 @@ export function TaskCenter({ root, index, busy, open, change:commitCompletion, c
     let current = true;
     setNotificationStatus(null);
     setNotificationMessage('');
-    window.desktop.getWindowsTaskNotificationStatus(root).then((status) => {
+    hostPlatform.reminders.getWindowsTaskNotificationStatus(root).then((status) => {
       if (current) setNotificationStatus(status);
     }).catch(() => {
       if (current) setNotificationMessage('无法读取 Windows 通知状态。');
@@ -146,7 +170,7 @@ export function TaskCenter({ root, index, busy, open, change:commitCompletion, c
     if (!index) return;
     let active = true;
     const id=++loadId.current;
-    window.desktop.tasks(root).then((tasks) => {
+    hostPlatform.tasks.tasks(root).then((tasks) => {
       if (!active || id!==loadId.current) return;
       setRecords(tasks);
       setFailed(false);
@@ -155,8 +179,22 @@ export function TaskCenter({ root, index, busy, open, change:commitCompletion, c
   }, [root, index?.indexing, index?.revision, retry]);
 
   useEffect(() => {
-    if (!form) return;
-    const frame = requestAnimationFrame(() => textInput.current?.focus());
+    if (!form) { setAwaitingFocus(false); return; }
+    const input = textInput.current;
+    // A Wayland compositor can keep another application in the foreground.
+    // Prepare the input without waiting for background animation frames.
+    if (boot?.os === 'linux' && !document.hasFocus()) {
+      setAwaitingFocus(true);
+      input?.focus();
+      const resume = () => {
+        setAwaitingFocus(false);
+        if (document.activeElement === document.body) input?.focus();
+      };
+      window.addEventListener('focus', resume, {once:true});
+      return () => window.removeEventListener('focus', resume);
+    }
+    setAwaitingFocus(false);
+    const frame = requestAnimationFrame(() => input?.focus());
     return () => cancelAnimationFrame(frame);
   }, [form]);
 
@@ -178,7 +216,16 @@ export function TaskCenter({ root, index, busy, open, change:commitCompletion, c
   const context=useMemo(()=>taskContext(records??[]),[records]);
   const inboxTasks = useMemo(() => records?.filter((record) => record.inbox) ?? [], [records]);
   const multipleInboxes = new Set(inboxTasks.map(t=>t.path)).size>1;
-  const inboxCompleted = inboxTasks.filter(record=>record.completed&&!inboxTasks.some(t=>t.path===record.path&&t.parent===record.offset&&!t.completed));
+  const inboxCompleted=useMemo(()=>inboxTasks.filter(t=>t.completed&&!context.childrenOf(t).some(c=>!c.completed)),[inboxTasks,context]);
+  const siblingPositions=useMemo(()=>{
+    const groups=new Map<string,TaskItem[]>(),positions=new Map<TaskItem,{index:number;length:number}>();
+    for(const t of inboxTasks){
+      const key=JSON.stringify([t.path,t.parent]);const list=groups.get(key)??[];
+      list.push(t);groups.set(key,list);
+    }
+    for(const rows of groups.values())rows.forEach((t,index)=>positions.set(t,{index,length:rows.length}));
+    return positions;
+  },[inboxTasks]);
   const inboxRevision = inboxTasks[0]?.revision;
   useEffect(() => {
     if (draggedTask.current && draggedTask.current.revision !== inboxRevision) {
@@ -227,7 +274,7 @@ export function TaskCenter({ root, index, busy, open, change:commitCompletion, c
   async function reloadRecords() {
     const id=++loadId.current;
     try {
-      const rows=await window.desktop.tasks(root);
+      const rows=await hostPlatform.tasks.tasks(root);
       if(id!==loadId.current)return;
       setRecords(rows);
       setFailed(false);
@@ -362,7 +409,7 @@ export function TaskCenter({ root, index, busy, open, change:commitCompletion, c
   async function toggleQuickAddPanel() {
     if (quickAddDraft) { setQuickAddDraft(null); return; }
     try {
-      const state = await window.desktop.getTaskQuickAdd();
+      const state = await hostPlatform.reminders.getTaskQuickAdd();
       setQuickAddState(state);
       setQuickAddDraft(state.settings);
     } catch {
@@ -371,14 +418,18 @@ export function TaskCenter({ root, index, busy, open, change:commitCompletion, c
   }
 
   async function saveQuickAdd() {
-    if (!quickAddDraft || busy) return;
+    if (!quickAddDraft || busy || savingShortcut) return;
+    setSavingShortcut(true);
     try {
-      const state = await window.desktop.setTaskQuickAdd(quickAddDraft);
+      const state = await hostPlatform.reminders.setTaskQuickAdd(quickAddDraft);
       setQuickAddState(state);
       setQuickAddDraft(state.settings);
-      setNotice(state.error ?? (state.settings.enabled ? `全局快速录入已启用（${state.settings.accelerator}）。` : '全局快速录入已关闭。'));
+      setNotice(state.backend === 'wayland' ? '' :
+        state.error ?? (state.active ? `全局快速录入已启用（${state.settings.accelerator}）。` : '全局快速录入已关闭。'));
     } catch (error) {
       setNotice(error instanceof Error ? error.message : '无法保存全局快捷键。');
+    } finally {
+      setSavingShortcut(false);
     }
   }
 
@@ -432,7 +483,7 @@ export function TaskCenter({ root, index, busy, open, change:commitCompletion, c
     if (!importPreview?.length || saving || busy) return;
     setSaving(true);
     try {
-      const result = await window.desktop.importInboxTasks(root, importPreview);
+      const result = await hostPlatform.tasks.importInboxTasks(root, importPreview);
       if (!result.ok) {
         setNotice('收件箱在导入期间发生变化，请重试。');
       } else {
@@ -455,11 +506,11 @@ export function TaskCenter({ root, index, busy, open, change:commitCompletion, c
     setNotificationMessage('');
     try {
       if (action === 'configure') {
-        const status = await window.desktop.configureWindowsTaskNotification(root);
+        const status = await hostPlatform.reminders.configureWindowsTaskNotification(root);
         setNotificationStatus(status);
         setNotificationMessage(status === 'ready' ? '开始菜单快捷方式已就绪。' : 'Windows 通知快捷方式尚未就绪。');
       } else {
-        await window.desktop.testWindowsTaskNotification(root);
+        await hostPlatform.reminders.testWindowsTaskNotification(root);
         setNotificationMessage('测试通知已交给 Windows，请查看通知横幅或通知中心。');
       }
     } catch (error) {
@@ -516,16 +567,19 @@ export function TaskCenter({ root, index, busy, open, change:commitCompletion, c
     {quickAddDraft && <form className="task-reminder-settings" aria-label="全局快录快捷键"
       onSubmit={(event) => { event.preventDefault(); void saveQuickAdd(); }}>
       <label className="task-reminder-field">
-        <input type="checkbox" checked={quickAddDraft.enabled} disabled={busy}
+        <input type="checkbox" checked={quickAddDraft.enabled} disabled={busy || savingShortcut}
           onChange={(event) => setQuickAddDraft({ ...quickAddDraft, enabled: event.target.checked })} />
-        启用全局快速录入快捷键
+        {quickAddState?.backend === 'wayland' ? '向系统申请全局快速录入快捷键' : '启用全局快速录入快捷键'}
       </label>
       <label className="task-reminder-field">
         快捷键
-        <input type="text" value={quickAddDraft.accelerator} maxLength={64} placeholder="CommandOrControl+Alt+Shift+T"
+        <input type="text" disabled={busy || savingShortcut} value={quickAddDraft.accelerator} maxLength={64} placeholder="CommandOrControl+Alt+Shift+T"
           onChange={(event) => setQuickAddDraft({ ...quickAddDraft, accelerator: event.target.value })} />
       </label>
-      <button className="button" type="submit" disabled={busy}>保存快捷键</button>
+      <button className="button" type="submit" disabled={busy || savingShortcut}>保存快捷键</button>
+      {quickAddState && <p role="status">{quickAddState.pending ? '等待桌面授权，快捷键尚未启用。' :
+        quickAddState.active ? `已启用 · ${quickAddState.trigger || quickAddState.settings.accelerator}` :
+        '全局快捷键未启用。'}</p>}
       {quickAddState?.error && <p role="alert">{quickAddState.error}</p>}
       <p>默认关闭；注册成功后，在任意窗口按快捷键可唤起 DotMorn One 并打开新建任务。</p>
     </form>}
@@ -649,12 +703,11 @@ export function TaskCenter({ root, index, busy, open, change:commitCompletion, c
         </> : <p>没有符合当前筛选条件的任务。</p>}
       </div>
       : <div className="task-scroll" ref={scroll} onScroll={(event) => { position.current.scroll = event.currentTarget.scrollTop; }}>
-        <ul className="task-list">
-          {results.slice(0, limit).map((task) => {
+        <TaskPages list items={results.slice(0,limit)}>
+          {(task) => {
             const children=childrenOf(task);
             const parent=parentOf(task);
-            const siblings=inboxTasks.filter(t=>t.parent===task.parent);
-            const inboxIndex = siblings.findIndex((item) => item.offset === task.offset && item.revision === task.revision);
+            const {index:inboxIndex,length:siblingCount}=siblingPositions.get(task)??{index:-1,length:0};
             const dropClass = canReorder && dropTarget?.offset === task.offset ? ' task-drop-' + dropTarget.direction : '';
             const canEditNoteTask = !task.inbox && task.editable !== false;
             const id=identity(task);
@@ -700,7 +753,7 @@ export function TaskCenter({ root, index, busy, open, change:commitCompletion, c
                     disabled={busy || saving || inboxIndex <= 0}
                     onClick={() => void moveTask(task, { direction: 'up' })}><ArrowUp size={15} /></button>
                   <button className="icon-button" type="button" title="下移任务" aria-label={'下移 ' + task.text}
-                    disabled={busy || saving || inboxIndex < 0 || inboxIndex >= siblings.length - 1}
+                    disabled={busy || saving || inboxIndex < 0 || inboxIndex >= siblingCount - 1}
                     onClick={() => void moveTask(task, { direction: 'down' })}><ArrowDown size={15} /></button>
                 </>}
                 <button className="icon-button" type="button" title="编辑任务" aria-label={'编辑 ' + task.text}
@@ -712,8 +765,8 @@ export function TaskCenter({ root, index, busy, open, change:commitCompletion, c
                   disabled={busy || saving} onClick={() => startEdit(task)}><Pencil size={14} /></button>
               </div>}
             </li>;
-          })}
-        </ul>
+          }}
+        </TaskPages>
         {results.length > limit &&
           <button className="button task-more" onClick={() => { position.current.limit = limit + pageSize; setLimit(limit + pageSize); }}>
             加载更多（已显示 {limit} 项，共 {results.length} 项）
@@ -731,6 +784,7 @@ export function TaskCenter({ root, index, busy, open, change:commitCompletion, c
           <button className="icon-button" type="button" aria-label="关闭" disabled={saving || busy} onClick={closeForm}><X size={16} /></button>
         </header>
         <label className="task-form-field">
+          {awaitingFocus && <span role="status" data-quick-add-focus="">窗口尚未获得焦点，点击输入框继续录入。</span>}
           <span>任务内容 <b aria-hidden="true">*</b></span>
           <input ref={textInput} type="text" maxLength={500} value={draft.text} readOnly={saving || busy}
             placeholder="输入任务内容，按 Enter 保存"

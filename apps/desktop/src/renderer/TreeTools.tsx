@@ -35,12 +35,14 @@ export function NewEntry({kind, parent, name, change, templates, template, selec
 }
 
 export function visibleFiles(items:Entry[]):Entry[] {
-  return items.flatMap((item):Entry[] => {
-    if (item.managed) return [];
-    if (!item.children) return [item];
-    const children = visibleFiles(item.children);
-    return !children.length && item.children.length ? [] : [{...item, children}];
-  });
+  const result: Entry[] = [];
+  for(const item of items){
+    if(item.managed)continue;
+    if(!item.children){result.push(item);continue;}
+    const children=visibleFiles(item.children);
+    if(children.length || !item.children.length)result.push({...item,children});
+  }
+  return result;
 }
 export const treeSorts = ['名称升序','名称降序','创建时间较新','创建时间较早','修改时间较新','修改时间较早'];
 export function treeFolders(items:Entry[]):string[] {

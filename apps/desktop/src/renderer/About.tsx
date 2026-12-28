@@ -1,3 +1,6 @@
+import {boot} from '../platform/boot.ts';
+import {rustNotices} from '../platform/profiles.ts';
+import {platform as hostPlatform} from '../platform/index.ts';
 import {UpdateProgress} from './UpdateDialog.tsx';
 import { useEffect, useState } from 'react';
 import { diagnostics, type Info } from '../shared/release.ts';
@@ -9,7 +12,7 @@ export default function About({ dirty,network }: { dirty: boolean;network:()=>vo
     [message, tell] = useState(''),
     [pending, lock] = useState(false);
   useEffect(() => {
-    void window.desktop
+    void hostPlatform.desktop
       .about()
       .then(show)
       .catch(() => tell('无法读取版本信息，请重新打开设置'));
@@ -27,21 +30,21 @@ export default function About({ dirty,network }: { dirty: boolean;network:()=>vo
   return (
     <article className="dt-about">
       <h3>
-        DotMorn One {info?.version} · Windows {info?.arch}
+        DotMorn One {info?.version} · {({win32:'Windows',windows:'Windows',darwin:'macOS',macos:'macOS',linux:'Linux',android:'Android',ios:'iOS'} as Record<string,string>)[info?.platform||'']||info?.platform} {info?.arch==='x86_64'?'x64':info?.arch}
       </h3>
       <p>
-        本地 Markdown 笔记与任务管理。支持安装版与便携版。右键标签页可恢复最近关闭的文件，布局管理移至「设置 → 工作区布局」。
+        本地 Markdown 笔记与任务管理。右键标签页可恢复最近关闭的文件，布局管理移至「设置 → 工作区布局」。
       </p>
-      <UpdateProgress network={network}/>
+      {!boot||boot.os==='windows'||boot.os==='linux'?<UpdateProgress network={network}/>:<p>请通过安装本应用的分发渠道获取当前平台的更新。</p>}
       {info && (
         <>
           <p>
-            Electron {info.electron} · Chromium {info.chrome} · Node {info.node}
+            {info.electron==='Tauri 2'?<>Tauri 2 · WebView {info.chrome}</>:<>Electron {info.electron} · Chromium {info.chrome} · Node {info.node}</>}
           </p>
           <details onToggle={event => {
             if (event.currentTarget.open && !notices) {
               import('../../../../docs/licenses/THIRD-PARTY-NOTICES.txt?raw')
-                .then(module => setNotices(module.default))
+                .then(async module => setNotices(module.default+await rustNotices()))
                 .catch(() => tell('无法读取第三方许可，请查看程序目录中的 THIRD-PARTY-NOTICES.txt'));
             }
           }}>
@@ -66,8 +69,7 @@ export default function About({ dirty,network }: { dirty: boolean;network:()=>vo
           <details>
             <summary>发布说明、许可与反馈</summary>
             <p>
-              Windows 版未签名，DotMorn One 自有代码采用 MIT 许可。随包附有 RELEASE.txt、THIRD-PARTY-NOTICES.txt 及
-              Electron 和 Chromium 声明。
+              DotMorn One 自有代码采用 MIT 许可。第三方依赖遵循各自的许可，可展开上方的「第三方组件许可」查看。
             </p>
             <p>
               反馈时请描述操作步骤、预期和实际结果。可导出仅含版本及运行环境的诊断文件。可在 GitHub Issues 提交反馈。
@@ -92,7 +94,7 @@ export default function About({ dirty,network }: { dirty: boolean;network:()=>vo
         onClick={async () => {
           lock(true);
           try {
-            const ok = await window.desktop.verifyFile(digest);
+            const ok = await hostPlatform.updates.verifyFile(digest);
             tell(ok === null ? '已取消' : ok ? '文件摘要一致。' : '校验失败，请勿安装。原程序未改动。');
           } catch {
             tell('文件读取失败，请重试。');

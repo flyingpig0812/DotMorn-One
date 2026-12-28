@@ -1,0 +1,751 @@
+{
+  "version": "0.13.1",
+  "base": "2f051cc",
+  "os": "Windows x64",
+  "logicalCores": 20,
+  "notes": 1001,
+  "mode": "release",
+  "timingUnit": "ms",
+  "memoryUnit": "MiB",
+  "old": "electron",
+  "current": "tauri",
+  "excludeWarmupRound": 0,
+  "fresh": [
+    {
+      "engine": "electron",
+      "round": 1,
+      "ready": 1808,
+      "tree": 2195,
+      "indexed": 3671,
+      "query": 3.3,
+      "maxQuery": 17.6,
+      "processes": 4,
+      "privateMiB": 497.71,
+      "workingSetMiB": 667.3,
+      "cpuSingle": 0,
+      "cpuTotal": 0,
+      "cpuStable": true,
+      "cores": 20
+    },
+    {
+      "engine": "tauri",
+      "round": 1,
+      "ready": 897,
+      "tree": 1103,
+      "indexed": 1117,
+      "query": 5.8,
+      "maxQuery": 13,
+      "processes": 7,
+      "privateMiB": 358.3,
+      "workingSetMiB": 576.78,
+      "cpuSingle": 0,
+      "cpuTotal": 0,
+      "cpuStable": true,
+      "cores": 20
+    },
+    {
+      "engine": "tauri",
+      "round": 2,
+      "ready": 764,
+      "tree": 985,
+      "indexed": 1000,
+      "query": 6.5,
+      "maxQuery": 15,
+      "processes": 7,
+      "privateMiB": 351.81,
+      "workingSetMiB": 573.74,
+      "cpuSingle": 0.731,
+      "cpuTotal": 0.037,
+      "cpuStable": true,
+      "cores": 20
+    },
+    {
+      "engine": "electron",
+      "round": 2,
+      "ready": 544,
+      "tree": 912,
+      "indexed": 1526,
+      "query": 3.6,
+      "maxQuery": 18.4,
+      "processes": 4,
+      "privateMiB": 496.45,
+      "workingSetMiB": 664.5,
+      "cpuSingle": 0,
+      "cpuTotal": 0,
+      "cpuStable": true,
+      "cores": 20
+    },
+    {
+      "engine": "electron",
+      "round": 3,
+      "ready": 507,
+      "tree": 869,
+      "indexed": 1385,
+      "query": 3.9,
+      "maxQuery": 18.4,
+      "processes": 4,
+      "privateMiB": 481.05,
+      "workingSetMiB": 655.71,
+      "cpuSingle": 0.367,
+      "cpuTotal": 0.018,
+      "cpuStable": true,
+      "cores": 20
+    },
+    {
+      "engine": "tauri",
+      "round": 3,
+      "ready": 714,
+      "tree": 916,
+      "indexed": 930,
+      "query": 6.2,
+      "maxQuery": 11.9,
+      "processes": 7,
+      "privateMiB": 355.95,
+      "workingSetMiB": 575.82,
+      "cpuSingle": 1.098,
+      "cpuTotal": 0.055,
+      "cpuStable": true,
+      "cores": 20
+    },
+    {
+      "engine": "tauri",
+      "round": 4,
+      "ready": 728,
+      "tree": 945,
+      "indexed": 957,
+      "query": 6.8,
+      "maxQuery": 14.4,
+      "processes": 7,
+      "privateMiB": 386.09,
+      "workingSetMiB": 606.65,
+      "cpuSingle": 1.453,
+      "cpuTotal": 0.073,
+      "cpuStable": true,
+      "cores": 20
+    },
+    {
+      "engine": "electron",
+      "round": 4,
+      "ready": 570,
+      "tree": 937,
+      "indexed": 1570,
+      "query": 3.6,
+      "maxQuery": 17.6,
+      "processes": 4,
+      "privateMiB": 491.57,
+      "workingSetMiB": 666.57,
+      "cpuSingle": 1.107,
+      "cpuTotal": 0.055,
+      "cpuStable": true,
+      "cores": 20
+    },
+    {
+      "engine": "electron",
+      "round": 5,
+      "ready": 499,
+      "tree": 865,
+      "indexed": 1389,
+      "query": 4.1,
+      "maxQuery": 17.9,
+      "processes": 4,
+      "privateMiB": 478.74,
+      "workingSetMiB": 651.19,
+      "cpuSingle": 0,
+      "cpuTotal": 0,
+      "cpuStable": true,
+      "cores": 20
+    },
+    {
+      "engine": "tauri",
+      "round": 5,
+      "ready": 751,
+      "tree": 966,
+      "indexed": 977,
+      "query": 5.9,
+      "maxQuery": 11.5,
+      "processes": 7,
+      "privateMiB": 366.37,
+      "workingSetMiB": 583.62,
+      "cpuSingle": 1.472,
+      "cpuTotal": 0.074,
+      "cpuStable": true,
+      "cores": 20
+    }
+  ],
+  "warm": [
+    {
+      "engine": "tauri",
+      "round": 0,
+      "ready": 741,
+      "tree": 954,
+      "indexed": 1024,
+      "query": 10.8,
+      "maxQuery": 22.3,
+      "processes": 7,
+      "privateMiB": 378.97,
+      "workingSetMiB": 598.85,
+      "cpuSingle": 0.735,
+      "cpuTotal": 0.037,
+      "cpuStable": true,
+      "cores": 20
+    },
+    {
+      "engine": "electron",
+      "round": 0,
+      "ready": 528,
+      "tree": 886,
+      "indexed": 1393,
+      "query": 3.3,
+      "maxQuery": 17.9,
+      "processes": 4,
+      "privateMiB": 478.7,
+      "workingSetMiB": 654.69,
+      "cpuSingle": 0.729,
+      "cpuTotal": 0.036,
+      "cpuStable": true,
+      "cores": 20
+    },
+    {
+      "engine": "electron",
+      "round": 1,
+      "ready": 496,
+      "tree": 867,
+      "indexed": 945,
+      "query": 4.7,
+      "maxQuery": 18.5,
+      "processes": 4,
+      "privateMiB": 420.47,
+      "workingSetMiB": 587.89,
+      "cpuSingle": 0.727,
+      "cpuTotal": 0.036,
+      "cpuStable": true,
+      "cores": 20
+    },
+    {
+      "engine": "tauri",
+      "round": 1,
+      "ready": 716,
+      "tree": 833,
+      "indexed": 855,
+      "query": 7.9,
+      "maxQuery": 12,
+      "processes": 7,
+      "privateMiB": 360.36,
+      "workingSetMiB": 574.44,
+      "cpuSingle": 0.363,
+      "cpuTotal": 0.018,
+      "cpuStable": true,
+      "cores": 20
+    },
+    {
+      "engine": "tauri",
+      "round": 2,
+      "ready": 739,
+      "tree": 842,
+      "indexed": 859,
+      "query": 5.2,
+      "maxQuery": 12.7,
+      "processes": 7,
+      "privateMiB": 360.85,
+      "workingSetMiB": 584.53,
+      "cpuSingle": 0.367,
+      "cpuTotal": 0.018,
+      "cpuStable": true,
+      "cores": 20
+    },
+    {
+      "engine": "electron",
+      "round": 2,
+      "ready": 497,
+      "tree": 843,
+      "indexed": 886,
+      "query": 3.8,
+      "maxQuery": 18.5,
+      "processes": 4,
+      "privateMiB": 417.55,
+      "workingSetMiB": 585.17,
+      "cpuSingle": 0.365,
+      "cpuTotal": 0.018,
+      "cpuStable": true,
+      "cores": 20
+    },
+    {
+      "engine": "electron",
+      "round": 3,
+      "ready": 482,
+      "tree": 818,
+      "indexed": 861,
+      "query": 3.4,
+      "maxQuery": 18.1,
+      "processes": 4,
+      "privateMiB": 406.75,
+      "workingSetMiB": 568.2,
+      "cpuSingle": 0.365,
+      "cpuTotal": 0.018,
+      "cpuStable": true,
+      "cores": 20
+    },
+    {
+      "engine": "tauri",
+      "round": 3,
+      "ready": 655,
+      "tree": 767,
+      "indexed": 790,
+      "query": 6,
+      "maxQuery": 14.2,
+      "processes": 7,
+      "privateMiB": 361.11,
+      "workingSetMiB": 575.75,
+      "cpuSingle": 0.737,
+      "cpuTotal": 0.037,
+      "cpuStable": true,
+      "cores": 20
+    },
+    {
+      "engine": "tauri",
+      "round": 4,
+      "ready": 679,
+      "tree": 788,
+      "indexed": 803,
+      "query": 5,
+      "maxQuery": 10.6,
+      "processes": 7,
+      "privateMiB": 361.7,
+      "workingSetMiB": 584.71,
+      "cpuSingle": 1.097,
+      "cpuTotal": 0.055,
+      "cpuStable": true,
+      "cores": 20
+    },
+    {
+      "engine": "electron",
+      "round": 4,
+      "ready": 499,
+      "tree": 843,
+      "indexed": 885,
+      "query": 3.3,
+      "maxQuery": 17.4,
+      "processes": 4,
+      "privateMiB": 408.21,
+      "workingSetMiB": 569,
+      "cpuSingle": 0,
+      "cpuTotal": 0,
+      "cpuStable": true,
+      "cores": 20
+    },
+    {
+      "engine": "electron",
+      "round": 5,
+      "ready": 519,
+      "tree": 855,
+      "indexed": 898,
+      "query": 3.4,
+      "maxQuery": 17.9,
+      "processes": 4,
+      "privateMiB": 397.39,
+      "workingSetMiB": 560.25,
+      "cpuSingle": 0,
+      "cpuTotal": 0,
+      "cpuStable": true,
+      "cores": 20
+    },
+    {
+      "engine": "tauri",
+      "round": 5,
+      "ready": 689,
+      "tree": 800,
+      "indexed": 823,
+      "query": 6.1,
+      "maxQuery": 13,
+      "processes": 7,
+      "privateMiB": 359.87,
+      "workingSetMiB": 575.59,
+      "cpuSingle": 1.834,
+      "cpuTotal": 0.092,
+      "cpuStable": true,
+      "cores": 20
+    }
+  ],
+  "medians": {
+    "fresh": {
+      "ready": {
+        "old": 544,
+        "current": 751,
+        "gain": -38.1
+      },
+      "tree": {
+        "old": 912,
+        "current": 966,
+        "gain": -5.9
+      },
+      "indexed": {
+        "old": 1526,
+        "current": 977,
+        "gain": 36
+      },
+      "query": {
+        "old": 3.6,
+        "current": 6.2,
+        "gain": -72.2
+      },
+      "maxQuery": {
+        "old": 17.9,
+        "current": 13,
+        "gain": 27.4
+      },
+      "privateMiB": {
+        "old": 491.57,
+        "current": 358.3,
+        "gain": 27.1
+      },
+      "workingSetMiB": {
+        "old": 664.5,
+        "current": 576.78,
+        "gain": 13.2
+      },
+      "cpuSingle": {
+        "old": 0,
+        "current": 1.098,
+        "gain": null
+      },
+      "cpuTotal": {
+        "old": 0,
+        "current": 0.055,
+        "gain": null
+      }
+    },
+    "warm": {
+      "ready": {
+        "old": 497,
+        "current": 689,
+        "gain": -38.6
+      },
+      "tree": {
+        "old": 843,
+        "current": 800,
+        "gain": 5.1
+      },
+      "indexed": {
+        "old": 886,
+        "current": 823,
+        "gain": 7.1
+      },
+      "query": {
+        "old": 3.4,
+        "current": 6,
+        "gain": -76.5
+      },
+      "maxQuery": {
+        "old": 18.1,
+        "current": 12.7,
+        "gain": 29.8
+      },
+      "privateMiB": {
+        "old": 408.21,
+        "current": 360.85,
+        "gain": 11.6
+      },
+      "workingSetMiB": {
+        "old": 569,
+        "current": 575.75,
+        "gain": -1.2
+      },
+      "cpuSingle": {
+        "old": 0.365,
+        "current": 0.737,
+        "gain": -101.9
+      },
+      "cpuTotal": {
+        "old": 0.018,
+        "current": 0.037,
+        "gain": -105.6
+      }
+    }
+  },
+  "rustService": [
+    {
+      "cacheBytes": 64376832,
+      "files": 10000,
+      "openMs": 13,
+      "queryMs": [
+        [
+          "唯一编号000023",
+          3
+        ],
+        [
+          "例行检查",
+          7
+        ],
+        [
+          "开发",
+          5
+        ],
+        [
+          "🚀",
+          5
+        ],
+        [
+          "中",
+          2
+        ],
+        [
+          "唯一编号000999",
+          2
+        ]
+      ],
+      "reused": 10000,
+      "saveWhileScanningMs": 53,
+      "scanMs": 5075,
+      "sizeBytes": 2048,
+      "switchMs": 6,
+      "warmMs": 1240
+    },
+    {
+      "cacheBytes": 349212672,
+      "files": 50000,
+      "openMs": 7,
+      "queryMs": [
+        [
+          "唯一编号000023",
+          10
+        ],
+        [
+          "例行检查",
+          29
+        ],
+        [
+          "开发",
+          23
+        ],
+        [
+          "🚀",
+          24
+        ],
+        [
+          "中",
+          13
+        ],
+        [
+          "唯一编号000999",
+          8
+        ]
+      ],
+      "reused": 50000,
+      "saveWhileScanningMs": 50,
+      "scanMs": 25891,
+      "sizeBytes": 2048,
+      "switchMs": 6,
+      "warmMs": 6304
+    },
+    {
+      "cacheBytes": 662953984,
+      "files": 100000,
+      "openMs": 28,
+      "queryMs": [
+        [
+          "唯一编号000023",
+          18
+        ],
+        [
+          "例行检查",
+          60
+        ],
+        [
+          "开发",
+          54
+        ],
+        [
+          "🚀",
+          55
+        ],
+        [
+          "中",
+          31
+        ],
+        [
+          "唯一编号000999",
+          17
+        ]
+      ],
+      "reused": 100000,
+      "saveWhileScanningMs": 22,
+      "scanMs": 52780,
+      "sizeBytes": 2048,
+      "switchMs": 5,
+      "warmMs": 12902
+    }
+  ],
+  "windowsUi": [
+    {
+      "count": 10000,
+      "bytesPerSample": 2048,
+      "visibleMs": 1541,
+      "statusMs": 1719,
+      "fileVisibleMs": 1733,
+      "pauseMs": 77,
+      "resumeMs": 61,
+      "openEditorMs": 204,
+      "typeAndSaveMs": 75,
+      "savedAtMs": 3059,
+      "duringSave": [
+        "建立索引",
+        1152,
+        "建立索引",
+        1280
+      ],
+      "doneMs": 12885,
+      "settledMs": 14128,
+      "queries": [
+        [
+          "技术样本",
+          19,
+          9999
+        ],
+        [
+          "唯一编号000314",
+          10,
+          1
+        ],
+        [
+          "后台保存成功",
+          8,
+          1
+        ]
+      ],
+      "navigation": true,
+      "finalRow": {
+        "position": 10019,
+        "total": 10020,
+        "scrollTop": 340091
+      },
+      "responsiveness": {
+        "events": 120,
+        "mounted": 69,
+        "intervalMs": 50,
+        "visibleSamples": 260,
+        "hiddenSamples": 0,
+        "p95": 63,
+        "p99": 69,
+        "max": 74,
+        "longestJsMs": 0,
+        "over250ms": 0,
+        "over1000ms": 0
+      }
+    },
+    {
+      "count": 100000,
+      "bytesPerSample": 2048,
+      "visibleMs": 845,
+      "statusMs": 1065,
+      "fileVisibleMs": 1319,
+      "pauseMs": 80,
+      "resumeMs": 60,
+      "openEditorMs": 207,
+      "typeAndSaveMs": 81,
+      "savedAtMs": 2464,
+      "duringSave": [
+        "建立索引",
+        1152,
+        "建立索引",
+        1280
+      ],
+      "doneMs": 115806,
+      "settledMs": 129894,
+      "queries": [
+        [
+          "技术样本",
+          54,
+          99999
+        ],
+        [
+          "唯一编号000314",
+          22,
+          1
+        ],
+        [
+          "后台保存成功",
+          20,
+          1
+        ]
+      ],
+      "navigation": true,
+      "finalRow": {
+        "position": 100199,
+        "total": 100200,
+        "scrollTop": 3406211
+      },
+      "responsiveness": {
+        "events": 1267,
+        "mounted": 68,
+        "intervalMs": 50,
+        "visibleSamples": 2588,
+        "hiddenSamples": 0,
+        "p95": 63,
+        "p99": 63,
+        "max": 139,
+        "longestJsMs": 95,
+        "over250ms": 0,
+        "over1000ms": 0
+      }
+    }
+  ],
+  "artifactsBytes": {
+    "setup": 8627382,
+    "exe": 27333120,
+    "zip": 12627983
+  },
+  "baselineArtifactsBytes": {
+    "setup": 198189592,
+    "exe": 249994240
+  },
+  "beforeVirtualization": {
+    "count": 100000,
+    "bytesPerSample": 2048,
+    "visibleMs": 851,
+    "statusMs": 1113,
+    "fileVisibleMs": 3095,
+    "pauseMs": 100,
+    "resumeMs": 98,
+    "openEditorMs": 389,
+    "typeAndSaveMs": 102,
+    "savedAtMs": 4804,
+    "duringSave": [
+      "建立索引",
+      3200,
+      "建立索引",
+      3328
+    ],
+    "doneMs": 117536,
+    "settledMs": 131336,
+    "queries": [
+      [
+        "技术样本",
+        57,
+        99999
+      ],
+      [
+        "唯一编号000314",
+        37,
+        1
+      ],
+      [
+        "后台保存成功",
+        19,
+        1
+      ]
+    ],
+    "navigation": true,
+    "responsiveness": {
+      "events": 1264,
+      "intervalMs": 50,
+      "visibleSamples": 2575,
+      "hiddenSamples": 0,
+      "p95": 63,
+      "p99": 75,
+      "max": 1788,
+      "longestJsMs": 690,
+      "over250ms": 1,
+      "over1000ms": 1
+    }
+  }
+}

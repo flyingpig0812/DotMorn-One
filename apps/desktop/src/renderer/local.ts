@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from 'react';
 
-const prefix = 'mynode.ui.v2.';
+let prefix = 'mynode.ui.v2.';
+export function selectProfile(id:string){prefix='mynode.ui.v2.'+id}
 export function readLocal<T>(key: string, fallback: T): T {
   try {
     const v = JSON.parse(localStorage.getItem(prefix + key) ?? 'null');

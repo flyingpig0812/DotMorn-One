@@ -1,3 +1,4 @@
+import {platform as hostPlatform} from '../platform/index.ts';
 import { useEffect, useState } from 'react';
 import { Plug, ShieldCheck, History, Monitor, RefreshCw, ChevronDown } from 'lucide-react';
 import {
@@ -12,7 +13,7 @@ import {
 } from '../shared/mcp.ts';
 import './mcp.css';
 
-const request = window.desktop.mcp;
+const request = hostPlatform.integrations.mcp;
 const lines = (s: string) =>
   s
     .split(/\r?\n/)

@@ -1,3 +1,4 @@
+import {platform as hostPlatform} from '../platform/index.ts';
 import { useEffect, useState } from 'react';
 import { ArrowDown, ArrowUp, Copy, PencilLine, Plus, RefreshCw, Settings2, TableProperties, Trash2 } from 'lucide-react';
 import type { BaseResult, BaseViewAction } from '../shared/bases.ts';
@@ -47,7 +48,7 @@ export function BaseView({ root, path, index, busy, open, save, onBatchSaved }: 
   useEffect(() => {
     if (!ready || cellActive) return;
     let active = true;
-    void window.desktop.readBaseView(root, path, view).then(
+    void hostPlatform.bases.readBaseView(root, path, view).then(
       (result) => {
         if (active) {
           setSettled({ key, result });
@@ -81,8 +82,8 @@ export function BaseView({ root, path, index, busy, open, save, onBatchSaved }: 
     setManaging(true);
     setActionNotice('');
     try {
-      const state = await window.desktop.readBaseEditor(root, path, action.view);
-      const response = await window.desktop.manageBaseView({ root, path, revision: state.revision, action });
+      const state = await hostPlatform.bases.readBaseEditor(root, path, action.view);
+      const response = await hostPlatform.bases.manageBaseView({ root, path, revision: state.revision, action });
       if (!response.ok) {
         setActionNotice('数据库配置在外部发生了变化，已重新读取。');
       } else {
@@ -143,7 +144,7 @@ export function BaseView({ root, path, index, busy, open, save, onBatchSaved }: 
       const skipped: string[] = [];
       for (const row of writable) {
         try {
-          const cell = await window.desktop.readNoteProperty(root, row.path, batchField);
+          const cell = await hostPlatform.knowledge.readNoteProperty(root, row.path, batchField);
           items.push({ path: row.path, revision: cell.revision });
         } catch {
           skipped.push(row.path);
@@ -153,7 +154,7 @@ export function BaseView({ root, path, index, busy, open, save, onBatchSaved }: 
         setBatchError('未能读取到可写入的目标笔记。');
         return;
       }
-      const outcome = await window.desktop.batchSetNoteProperty({ root, field: batchField, value, items });
+      const outcome = await hostPlatform.knowledge.batchSetNoteProperty({ root, field: batchField, value, items });
       const parts = [`已更新 ${outcome.updated.length} 篇`];
       if (outcome.conflicts.length) parts.push(`版本冲突跳过 ${outcome.conflicts.length} 篇`);
       const failCount = outcome.failed.length + skipped.length;

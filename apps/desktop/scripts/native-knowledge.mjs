@@ -1,0 +1,45 @@
+import {native} from './native-harness.mjs';
+import {writeFile,readFile} from 'node:fs/promises';
+import path from 'node:path';
+import assert from 'node:assert/strict';
+import {setTimeout as pause} from 'node:timers/promises';
+const today=new Date().toLocaleDateString('sv-SE');
+const original=['---','project: MyNode','status: active # 保留注释','tags:','  - sql','  - database','metadata:','  nested: true','---','# 数据库笔记','[[无属性]] #知识库','- [ ] 今天截止 📅 '+today+' ⏫ #项目/MyNode',''].join('\r\n');
+await native(async({p:page,invoke,root})=>{
+  for(let i=0;i<100&&(await invoke('library:jobs','',Number.MAX_SAFE_INTEGER))?.job?.state!=='已完成';i++)await pause(100);
+  const graph=await invoke('knowledge:graph');
+  assert.deepEqual(graph.links,[{from:'数据库.md',to:'无属性.md'}]);
+  assert.equal((await invoke('knowledge:backlinks','无属性.md'))[0].line,11);
+  const rail=page.getByRole('toolbar',{name:'工作台工具'});
+  await rail.getByRole('button',{name:/^任务清单/}).click();
+  const tasks=page.getByRole('region',{name:'任务清单'});
+  await page.getByRole('navigation',{name:'任务分类'}).getByRole('button',{name:'今天到期'}).click();
+  await tasks.getByRole('checkbox',{name:/今天截止/}).waitFor();
+  await tasks.getByRole('checkbox',{name:/今天截止/}).click();
+  for(let i=0;i<50&&!(await invoke('vault:read','数据库.md')).text.includes('[x]');i++)await pause(100);
+  const body=(await invoke('vault:read','数据库.md')).text;
+  assert.ok(body.includes('[x]'));
+  await rail.getByRole('button',{name:'笔记',exact:true}).click();
+  await rail.getByRole('button',{name:'笔记属性',exact:true}).click();
+  const table=page.getByRole('region',{name:'笔记属性'});
+  await table.getByRole('cell',{name:'sql, database',exact:true}).waitFor();
+  await table.getByRole('cell',{name:'active',exact:true}).dblclick();
+  const editor=table.getByRole('form',{name:'编辑属性 status'});
+  await editor.getByLabel('属性值').fill('待复核 # SQL');
+  await editor.getByRole('button',{name:'保存属性'}).click();
+  await table.getByRole('cell',{name:'待复核 # SQL',exact:true}).waitFor();
+  assert.equal(await readFile(path.join(root,'数据库.md'),'utf8'),body.replace('active','"待复核 # SQL"'));
+  const created=await invoke('base:create',root,'资料视图','');
+  // As in the Electron build the file tree initially shows Markdown only.
+  await page.getByRole('button',{name:'显示附件',exact:true}).click();
+  await page.locator('[data-item="资料视图.base"]').click();
+  await page.locator('tbody').getByText('数据库',{exact:true}).first().waitFor();
+  assert.equal(created.path,'资料视图.base');
+  const canvas=await invoke('vault:create-canvas','画板','{"nodes":[],"edges":[]}');
+  assert.ok((await invoke('vault:save',canvas.path,'{"nodes":[{"id":"1","type":"text","text":"测试"}],"edges":[]}',canvas.note.revision,root)).ok);
+},async({profile,root})=>{
+  await writeFile(path.join(profile,'workspace.json'),JSON.stringify({root}));
+  await writeFile(path.join(root,'数据库.md'),original);
+  await writeFile(path.join(root,'无属性.md'),'# 原文\n');
+});
+console.log('PASS native task checkbox, graph, backlinks, property table YAML patch, base view, canvas');

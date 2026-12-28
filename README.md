@@ -35,6 +35,8 @@ DotMorn One 把笔记、任务清单和知识图谱放在同一个工作空间�
 
 ## 快速开始
 
+> **Windows 与 Linux x64 原生预览**　下面的 Releases 安装步骤适用于已发布的 Windows 稳定版。Tauri 预览版使用独立配置，首次体验建议打开笔记库副本。避免两个版本同时编辑同一笔记库。参阅[六阶段验收与已知限制](docs/migration/desktop-acceptance.md)和[切回原配置](docs/migration/README.md#切换与回退)。
+
 支持 **Windows x64**。查看 [v0.13.1 更新说明](docs/releases/v0.13.1.md) 或 [完整更新记录](CHANGELOG.md)。
 
 DotMorn One 原名 DotTask。**使用 DotTask v0.12.3 或更早版本的用户，请从下方发布页手动下载安装一次 DotMorn One。** 此后可在应用内更新。升级前请从托盘退出旧版，安装版沿用原安装目录，打开原笔记库即可继续使用。已有配置和任务收件箱无需手动改名。
@@ -265,17 +267,17 @@ DotMorn One 原名 DotTask。**使用 DotTask v0.12.3 或更早版本的用户�
 ## 技术架构
 
 <p>
-  <a href="apps/desktop/package.json"><img alt="Electron 45" src="https://img.shields.io/badge/Electron-45-334155"></a>
+  <a href="apps/desktop/src-tauri/Cargo.toml"><img alt="Tauri 2" src="https://img.shields.io/badge/Tauri-2-334155"></a>
   <a href="apps/desktop/package.json"><img alt="React 19" src="https://img.shields.io/badge/React-19-087ea4"></a>
   <a href="apps/desktop/package.json"><img alt="TypeScript 5.9" src="https://img.shields.io/badge/TypeScript-5.9-3178c6"></a>
 </p>
 
-桌面端用 React 和 CodeMirror 6 实现编辑界面，通过 Electron 预加载脚本调用 Node.js 文件服务。Vite 构建渲染进程，esbuild 构建主进程和预加载脚本。
+本分支的开发入口采用 Tauri 2、Rust、React 和 CodeMirror 6。原有 Electron 实现可单独启动，已发布的稳定版沿用原更新渠道。详见[迁移验证与回退](docs/migration/README.md)。
 
 ```mermaid
 flowchart TB
-    UI["React · CodeMirror 6"] --> Bridge["Electron preload · IPC"]
-    Bridge --> Main["Electron 主进程"]
+    UI["React · CodeMirror 6"] --> Bridge["Platform API · Tauri 2"]
+    Bridge --> Main["Rust · dotmorn-core"]
     Main --> Vault["本地笔记库 · Markdown 与附件"]
     Main --> Index["全文检索 · SQLite 或内存"]
     AI["AI 客户端"] -->|stdio| MCP["独立 MCP 服务"]
@@ -287,13 +289,15 @@ flowchart TB
 | 目录 | 内容 |
 | --- | --- |
 | [apps/desktop](apps/desktop) | 桌面源码、静态资源、依赖锁文件、测试与 Windows 打包脚本 |
+| [crates](crates) | Rust 文件、搜索、统计、同步、更新与业务服务 |
+| [apps/mcp-server](apps/mcp-server) | 独立 Rust MCP 程序 |
 | [packages/core](packages/core) | 跨平台复用的重复任务规则和文本差异算法 |
 | [tools/windows](tools/windows) | 源码归档及完整性校验 |
 | [docs](docs) | 使用手册与技术架构 |
 
 ## 本地构建
 
-**从源码启动**　准备 Node.js 24、npm 和 Git。首次启动或打包需要获取对应版本的 Electron 运行时。
+**从源码启动**　准备 Node.js 24、npm、Git、稳定版 Rust 及对应系统的 Tauri 构建环境。Windows 需要 Visual Studio C++ 工具链、WebView2 及用于打包的 PowerShell 7。以下命令针对包含原生工程的分支。
 
 ```sh
 git clone https://github.com/flyingpig0812/DotMorn-One.git
@@ -302,7 +306,7 @@ npm run bootstrap
 npm run dev
 ```
 
-要自己生成单文件程序，在仓库根目录运行 `npm run portable`。首次构建的输出为 `apps/desktop/release/DotMorn-One-<版本>-portable/DotMorn One.exe`。重复构建会保留旧程序，以终端打印的新路径为准。
+Windows 下 `npm run package` 会在独立的 `output/windows-*/assets/` 中生成安装包、ZIP 和可直接运行的 EXE。运行 `npm run dev:electron` 可切回 Electron。两版使用各自的配置，建议先用笔记库副本验证。
 
 在仓库根目录完成 `npm run bootstrap` 后运行以下命令。
 
@@ -310,10 +314,16 @@ npm run dev
 | --- | --- |
 | `npm run typecheck` | 检查 TypeScript 类型 |
 | `npm test` | 运行自动化测试，含临时 Git 仓库用例 |
-| `npm run build` | 类型检查并构建桌面端 |
-| `npm run test:desktop` | 构建后，用临时库运行 Playwright 桌面冒烟测试 |
-| `npm run benchmark:performance` | 构建后运行性能基准测试 |
-| `npm run package` / `npm run portable` | 生成 Windows 程序目录或便携单文件 |
+| `npm run build` / `npm run test:native` | 构建 Tauri 程序 / 验证 Rust 工作区 |
+| `npm run test:desktop` | Windows 构建后，以临时库验证 WebView2 |
+| `npm run test:windows` | 串行验证 24 组 WebView2 场景及两组 MCP 测试，需要可交互的测试桌面 |
+| `bash tools/linux/build-jammy.sh` | Linux x64 主机使用 Docker 在 Ubuntu 22.04 中构建 DEB 和 AppImage，检查 glibc 兼容性。已在 22.04 构建环境内可用 `npm run package:linux`，见[构建说明](docs/migration/README.md) |
+| `python3 tools/linux/collect.py` | 将 `BUNDLE_DIR` 设为本次 `release/bundle` 的绝对路径，检查架构、包格式与版本，生成 `preview` 目录和校验文件 |
+| `npm run package:macos` | 已暂停 · 在 macOS 上构建 APP 和 DMG |
+| `npm run init:android` / `npm run package:android` | 已暂停 · 初始化 Android 工程，构建两种架构的调试 APK |
+| `npm run init:ios` / `npm run package:ios` | 已暂停 · 在装有 Xcode 的 Mac 上初始化并构建 iOS 模拟器程序 |
+| `npm run build:electron` / `npm run test:electron` | 构建并单独验证 Electron 回退版本 |
+| `npm run package` | 按当前桌面系统打包 |
 | `npm run release:inventory` | 检查已安装依赖及许可清单 |
 
 ## 参与贡献
@@ -332,6 +342,6 @@ npm run dev
 
 ## 致谢与许可
 
-感谢 [Electron](https://www.electronjs.org/)、[React](https://react.dev/)、[CodeMirror](https://codemirror.net/)、[remark](https://remark.js.org/)、[Lucide](https://lucide.dev/) 和 [Playwright](https://playwright.dev/) 等开源项目。
+感谢 [Tauri](https://tauri.app/)、[Rust](https://www.rust-lang.org/)、[Electron](https://www.electronjs.org/)、[React](https://react.dev/)、[CodeMirror](https://codemirror.net/)、[remark](https://remark.js.org/)、[Lucide](https://lucide.dev/) 和 [Playwright](https://playwright.dev/) 等开源项目。
 
 DotMorn One 采用 [MIT 许可证](LICENSE)。分发软件副本或实质性部分时，请保留原版权声明和许可声明。其他组件的许可与来源见[第三方声明](THIRD_PARTY_NOTICES.md)。

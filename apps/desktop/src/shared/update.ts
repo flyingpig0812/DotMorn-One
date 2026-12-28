@@ -1,4 +1,4 @@
-export type Kind='setup'|'portable'|'zip'|'dev'|'unknown';
+export type Kind='setup'|'portable'|'zip'|'deb'|'appimage'|'dev'|'unknown';
 export type Mode='manual'|'automatic';
 export const initial={mode:'automatic' as Mode,frequency:'daily' as 'launch'|'daily'|'weekly',channel:'stable' as 'stable'|'preview',backup:true,restart:true};
 export type Preferences=typeof initial;
@@ -6,8 +6,8 @@ export type Stage='idle'|'checking'|'latest'|'available'|'downloading'|'paused'|
 export type Asset={name:string;size:number;sha256:string};
 export type Release={version:string;date:string;notes:string;asset:Asset};
 export type RecordRow={from:string;to:string;mode:Mode;checked:number;downloaded:number;time:number;error:string};
-export type Status={kind:Kind;current:string;prefs:Preferences;stage:Stage;message:string;checked:number;downloaded:number;bytes:number;speed:number;ignored:string;remind:number;release?:Release;history:RecordRow[];prompt:number};
-export type Command='status'|'configure'|'check'|'download'|'pause'|'cancel'|'ignore'|'later'|'show'|'install'|'ack';
+export type Status={kind:Kind;canUpdate?:boolean;current:string;prefs:Preferences;stage:Stage;message:string;checked:number;downloaded:number;bytes:number;speed:number;ignored:string;remind:number;release?:Release;history:RecordRow[];prompt:number};
+export type Command='status'|'configure'|'check'|'download'|'pause'|'cancel'|'ignore'|'later'|'show'|'install'|'reveal'|'ack';
 export const repo='https://github.com/flyingpig0812/DotMorn-One';
 export const versionPattern=/^(0|[1-9]\d{0,4})\.(0|[1-9]\d{0,4})\.(0|[1-9]\d{0,4})(?:-(alpha|beta|rc)\.(0|[1-9]\d{0,4}))?$/;
 export function compare(a:string,b:string){

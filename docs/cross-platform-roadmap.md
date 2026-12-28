@@ -1,6 +1,9 @@
 # DotMorn One 五平台开发计划（0.10.0–1.0.0）
 
-**状态**　首选 Electron 桌面端与 Capacitor 移动端，共享 React 和 TypeScript 业务逻辑。Tauri 2 + Rust 为对照方案，最终决策待真机验证。  
+> **历史选型记录**　本页保留 0.10.0 阶段的备选路线。本分支已采用 Tauri 2、Rust 和 React 进行五平台验证。当前工程布局、平台边界及未通过项目分别见[工程结构](architecture.md)和[验收记录](migration/acceptance.md)。
+
+**当时的方案**　首选 Electron 桌面端与 Capacitor 移动端，共享 React 和 TypeScript 业务逻辑。Tauri 2 + Rust 为对照方案，最终决策待真机验证。
+
 **首个 GitHub 发布目标**　DotTask 0.10.0，Windows x64。  
 **目标**　覆盖 Windows、macOS、Linux、Android 和 iOS。优先保证个人日常使用、离线编辑、笔记可迁移和开源项目的长期维护。
 

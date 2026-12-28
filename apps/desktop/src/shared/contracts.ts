@@ -85,7 +85,10 @@ export type TaskInboxMove = TaskInboxMutation & TaskInboxDestination;
 export type TaskDeadlineFilter = '今天到期' | '已逾期';
 export type TaskReminderSettings = { enabled: boolean; time: string; systemNotification?: boolean };
 export type TaskQuickAddSettings = { enabled: boolean; accelerator: string };
-export type TaskQuickAddState = { settings: TaskQuickAddSettings; active: boolean; error: string | null };
+export type TaskQuickAddState = {
+  settings: TaskQuickAddSettings; active: boolean; error: string | null;
+  backend?: 'wayland'; pending?: boolean; trigger?: string | null;
+};
 export type TaskImportEntry = TaskDraft & { completed?: boolean; completedDate?:string };
 export type TaskImportResult = { ok: boolean; added: number; skipped: number };
 export type WindowsTaskNotificationStatus = 'unsupported' | 'needsShortcut' | 'ready';
