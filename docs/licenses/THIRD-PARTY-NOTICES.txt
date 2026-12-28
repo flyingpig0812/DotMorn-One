@@ -1,5 +1,5 @@
-DotMorn One 0.13.1
-Windows x64 dependency inventory including optional packages. See also LICENSE, LICENSES.chromium.html and resources/app/dist/desktop/Node-LICENSE.txt.
+DotMorn One 0.14.0
+Desktop front-end dependency inventory including optional packages. See also LICENSE and the native component notices.
 
 -----
 

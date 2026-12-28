@@ -10,8 +10,8 @@ if ($script -notmatch 'open-with\.nsh' -or $script -match '(?im)^\s*!insertmacro
   throw 'The preview must not replace the default for any extension.'
 }
 if ($script -notmatch '!define INSTALLMODE "currentUser"' -or
-    $script -notmatch '!define BUNDLEID "app.dotmorn.one.preview"' -or
-    $script -notmatch '!define PRODUCTNAME "DotMorn One Preview"') {
+    $script -notmatch '!define BUNDLEID "app.dotmorn.one"' -or
+    $script -notmatch '!define PRODUCTNAME "DotMorn One"') {
   throw 'Unexpected NSIS app ID or install scope'
 }
 if ($script -match '(?im)^\s*DeleteRegValue\s+\S+\s+"[^"]*\\CurrentVersion\\Run"' -or
@@ -29,7 +29,7 @@ foreach ($ext in $types) {
     throw "Missing open-with lifecycle for .$ext"
   }
 }
-$activator='{DF1F1ED8-1763-4730-9F08-43582F107A76}'
+$activator='{B7318791-B69C-4B57-80F7-3883E38CB5A6}'
 foreach ($required in @($activator,'!insertmacro DotMornRegisterNotifications','!insertmacro DotMornWithdrawNotifications',
     'ReadRegStr $R0 HKCU "${DOTMORN_NOTIFY_SERVER}" ""','"CustomActivator" "${DOTMORN_NOTIFY_ID}"',
     '$R0 == ''$\"$INSTDIR\${MAINBINARYNAME}.exe$\" --dotmorn-notification-server''',
@@ -42,12 +42,12 @@ if ($env:GITHUB_ACTIONS -ne 'true' -or $env:DOTMORN_JOB_HOST -ne 'github-hosted'
     $env:RUNNER_OS -ne 'Windows' -or !$env:RUNNER_TEMP -or !$IsWindows) {
   throw 'The installer lifecycle is restricted to a disposable GitHub-hosted Windows runner.'
 }
-$dest = Join-Path (Resolve-Path -LiteralPath $env:LOCALAPPDATA).Path 'DotMorn One Preview'
+$dest = Join-Path (Resolve-Path -LiteralPath $env:LOCALAPPDATA).Path 'DotMorn One'
 $exe=Join-Path $dest 'dotmorn-one.exe'
 $remove=Join-Path $dest 'uninstall.exe'
 $version=(Get-Content -LiteralPath 'apps/desktop/package.json' -Raw | ConvertFrom-Json).version
-$setup=(Get-Item -LiteralPath (Join-Path $Artifacts "DotMorn-One-Tauri-$version-win-x64-Setup.exe")).FullName
-$uninstallKey='HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\DotMorn One Preview'
+$setup=(Get-Item -LiteralPath (Join-Path $Artifacts "DotMorn-One-$version-win-x64-Setup.exe")).FullName
+$uninstallKey='HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\DotMorn One'
 if ((Test-Path -LiteralPath $dest) -or (Test-Path -LiteralPath $uninstallKey)) {
   throw 'Expected a clean preview runner'
 }
@@ -59,7 +59,7 @@ function Read-DotMornDefault([string]$Extension) {
 $defaults=@{}
 foreach ($ext in $types) { $defaults[$ext]=Read-DotMornDefault $ext }
 function Test-DotMornRegistration([bool]$Installed) {
-  $appKey='HKCU:\Software\Classes\AppUserModelId\app.dotmorn.one.preview'
+  $appKey='HKCU:\Software\Classes\AppUserModelId\app.dotmorn.one'
   $server="HKCU:\Software\Classes\CLSID\$activator\LocalServer32"
   $registered=(Get-ItemProperty -LiteralPath $appKey -Name CustomActivator -ErrorAction SilentlyContinue).CustomActivator
   if ((Test-Path -LiteralPath $server) -ne $Installed -or ($registered -eq $activator) -ne $Installed) {
@@ -70,7 +70,7 @@ function Test-DotMornRegistration([bool]$Installed) {
   }
   foreach ($ext in $types) {
     if ((Read-DotMornDefault $ext) -cne $defaults[$ext]) {throw "Default for .$ext changed"}
-    $id="DotMorn.One.Preview.$ext"
+    $id="DotMorn.One.Native.$ext"
     $key=[Microsoft.Win32.Registry]::CurrentUser.OpenSubKey("Software\Classes\.$ext\OpenWithProgids")
     $present=$false
     if ($null -ne $key) {

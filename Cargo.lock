@@ -1169,7 +1169,7 @@ dependencies = [
 
 [[package]]
 name = "dotmorn-core"
-version = "0.13.1"
+version = "0.14.0"
 dependencies = [
  "anyhow",
  "base64 0.22.1",
@@ -1197,7 +1197,7 @@ dependencies = [
 
 [[package]]
 name = "dotmorn-index"
-version = "0.13.1"
+version = "0.14.0"
 dependencies = [
  "anyhow",
  "dotmorn-storage",
@@ -1212,7 +1212,7 @@ dependencies = [
 
 [[package]]
 name = "dotmorn-mcp"
-version = "0.13.1"
+version = "0.14.0"
 dependencies = [
  "anyhow",
  "dotmorn-core",
@@ -1222,7 +1222,7 @@ dependencies = [
 
 [[package]]
 name = "dotmorn-one"
-version = "0.13.1"
+version = "0.14.0"
 dependencies = [
  "anyhow",
  "chrono",
@@ -1257,7 +1257,7 @@ dependencies = [
 
 [[package]]
 name = "dotmorn-storage"
-version = "0.13.1"
+version = "0.14.0"
 dependencies = [
  "anyhow",
  "base64 0.22.1",
@@ -1275,7 +1275,7 @@ dependencies = [
 
 [[package]]
 name = "dotmorn-sync"
-version = "0.13.1"
+version = "0.14.0"
 dependencies = [
  "anyhow",
  "aws-credential-types",
@@ -1300,7 +1300,7 @@ dependencies = [
 
 [[package]]
 name = "dotmorn-update"
-version = "0.13.1"
+version = "0.14.0"
 dependencies = [
  "anyhow",
  "base64 0.22.1",
@@ -1324,7 +1324,7 @@ dependencies = [
 
 [[package]]
 name = "dotmorn-vault"
-version = "0.13.1"
+version = "0.14.0"
 dependencies = [
  "anyhow",
  "base64 0.22.1",
@@ -5012,7 +5012,7 @@ dependencies = [
 
 [[package]]
 name = "tauri-plugin-vault-access"
-version = "0.13.1"
+version = "0.14.0"
 dependencies = [
  "anyhow",
  "serde_json",

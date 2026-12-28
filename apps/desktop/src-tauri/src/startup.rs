@@ -147,7 +147,7 @@ pub fn script(app: &App) -> (String, &'static str) {
         Some("lavender") => "lavender",
         _ => "dark",
     };
-    let data = json!({"theme":theme,"profile":app.state::<Profiles>().id(),"os":app.try_state::<mobile::Phone>().map(|p|p.os).unwrap_or(std::env::consts::OS)});
+    let data = json!({"theme":theme,"profile":"","os":app.try_state::<mobile::Phone>().map(|p|p.os).unwrap_or(std::env::consts::OS)});
     let script = format!("if (window.top===window) Object.defineProperty(window,'__DOTMORN_BOOT__',{{value:Object.freeze({data})}});");
     (script, theme)
 }

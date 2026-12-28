@@ -1,4 +1,3 @@
-import {ProfileMigration} from './ProfileMigration.tsx';
 import {platform as hostPlatform} from '../platform/index.ts';
 import {SettingsNavigation, PresetField, SettingsConfirm} from './SettingsNavigation.tsx';
 import {Choice} from './UpdateDialog.tsx';
@@ -218,7 +217,6 @@ export function Settings({saveTheme,initialNetwork,initialIndex,dirty,root,theme
        {optionalRail.map(n=><label key={n}>{n}<input type="checkbox" checked={!look.rail.includes(n)} onChange={e=>choose({...look,rail:e.target.checked?look.rail.filter(a=>a!==n):[...look.rail,n]})}/></label>)}
        <button className="button" onClick={()=>choose({...look,tools:controls,omit:[],rail:[]})}>恢复工具条与侧栏</button>
       </>:tab==='索引与性能'?<IndexSettings draft={indexDraft} change={changeIndex}/>:tab==='偏好迁移'?<>
-      <ProfileMigration/>
       <h3>导入或导出本机偏好</h3><p>仅共享主题、宽度、密度、工具条、侧栏和快捷键。忽略未知字段，其他设备信息留在本机。</p>
       <button className="button" onClick={()=>{
        try{const link=document.createElement('a');link.href=URL.createObjectURL(new Blob([JSON.stringify(portable(),null,2)],{type:'application/json'}));link.download='DotMorn-One-preferences.json';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),3000)}catch(e){error((e as Error).message)}

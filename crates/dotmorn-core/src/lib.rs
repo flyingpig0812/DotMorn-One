@@ -4,7 +4,6 @@ mod indexing;
 mod knowledge;
 pub mod mcp;
 pub mod mobile;
-pub mod profiles;
 pub mod reminders;
 mod tasks;
 pub mod workspace;

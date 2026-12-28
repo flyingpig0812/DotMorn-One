@@ -74,7 +74,7 @@ pub fn filename(v: &str, kind: &str) -> Result<String> {
         "appimage" => "linux-x64.AppImage",
         _ => bail!("该安装类型暂不支持自动更新"),
     };
-    Ok(format!("DotMorn-One-Tauri-{v}-{suffix}"))
+    Ok(format!("DotMorn-One-{v}-{suffix}"))
 }
 pub fn select(rows: &V, channel: &str, kind: &str) -> Result<Version> {
     let required = manifest(kind);

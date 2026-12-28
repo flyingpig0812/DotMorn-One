@@ -63,7 +63,7 @@ def run(browser, folder, peer_port=None, provider=None, scenario=None, xdg_home=
     if xdg_home:
         assert folder.name.startswith("dotmorn-xdg-") and Path.home() == folder
         assert os.environ["XDG_DATA_HOME"] == str(folder / ".local/share")
-        profile = folder / ".local/share/app.dotmorn.one.preview"
+        profile = folder / ".local/share/app.dotmorn.one"
     root = folder / "中文资料 🚀"
     if reopen:
         # Reopen the exact files left by the previous binary. Never seed missing data.

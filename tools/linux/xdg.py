@@ -59,7 +59,7 @@ def main(prefix):
     binary = (prefix / "usr/bin/dotmorn-one").resolve(strict=True)
     share = prefix / "usr/share"
     entry, = (share / "applications").glob("*.desktop")
-    xml = share / "mime/packages/app.dotmorn.one.preview.xml"
+    xml = share / "mime/packages/app.dotmorn.one.xml"
     assert xml.is_file() and binary.is_relative_to(prefix)
     with TemporaryDirectory(prefix="dotmorn-xdg-") as td:
         home = Path(td)

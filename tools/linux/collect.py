@@ -41,7 +41,7 @@ def collect(bundle, destination):
         stage = Path(temp)
         lines = []
         for file in (deb, image):
-            copy = stage / f"DotMorn-One-Tauri-{version}-linux-x64{file.suffix}"
+            copy = stage / f"DotMorn-One-{version}-linux-x64{file.suffix}"
             shutil.copy(file, copy)
             expected = digest(file)
             if digest(copy) != expected:

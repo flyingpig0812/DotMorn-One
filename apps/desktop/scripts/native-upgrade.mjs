@@ -32,7 +32,7 @@ const build=path.join(project,'.verify/upgrade-target');
 const tmp=await realpath(await mkdtemp(path.join(tmpdir(),'dm-upgrade-')));
 const workspace=path.join(tmp,'workspace');
 const old=path.join(tmp,'v-old.exe'), fresh=path.join(tmp,'v-new.exe');
-const product='DotMorn-One-Tauri-'+version+'-win-x64';
+const product='DotMorn-One-'+version+'-win-x64';
 const zip=path.join(tmp,product+'.zip');
 const marker='DotMorn One Tauri '+version+'\n';
 const checkName='迁移前的本地配置 ✅';

@@ -42,12 +42,17 @@ def click(until, execute, name):
 def check_packages(root, invoke, until, execute, expected):
     state = invoke("updates", "command", "status")
     assert state["kind"] == expected, state["kind"]
-    assert not state["canUpdate"]
+    linked = os.environ.get("GITHUB_REF_TYPE") == "tag"
+    assert state["canUpdate"] == linked
     click(until, execute, "设置")
     click(until, execute, "关于与更新")
     until(lambda: execute("return !!document.querySelector('.dt-updates')"))
     text = execute("return document.querySelector('.dt-updates').innerText")
     assert ("DEB" if expected == "deb" else "AppImage") in text
+    if linked:
+        assert "检查更新" in text
+        click(until, execute, "取消")
+        return
     assert "自动检查和下载已关闭" in text and "查看官方发布页" in text
     assert "立即安装" not in text and "检查更新" not in text
     click(until, execute, "取消")
@@ -63,7 +68,7 @@ def check_feed(root, invoke, until, execute, release, shown):
     assert command("check")["stage"] == "ready"
     until(lambda: execute("return !!document.querySelector('.du-dialog[open]')"))
     text = execute("return document.querySelector('.du-dialog').innerText")
-    filename = "DotMorn-One-Tauri-" + VERSION + "-linux-x64.AppImage"
+    filename = "DotMorn-One-" + VERSION + "-linux-x64.AppImage"
     assert filename in text and "校验并打开所在文件夹" in text and "立即安装" not in text
     path = root.parent / "profile/updates-tauri" / VERSION / filename
     assert path.read_bytes() == (release / filename).read_bytes()
@@ -129,7 +134,7 @@ def main(binary, expected):
         release = feed / ("v" + VERSION)
         release.mkdir(parents=True)
         for ext in ("deb", "AppImage"):
-            (release / f"DotMorn-One-Tauri-{VERSION}-linux-x64.{ext}").write_bytes((ext * 8192).encode())
+            (release / f"DotMorn-One-{VERSION}-linux-x64.{ext}").write_bytes((ext * 8192).encode())
         pub = subprocess.check_output(["node", "--input-type=module", "-e", SIGN, str(release), VERSION], text=True)
         (feed / "releases").write_text(json.dumps([{
             "tag_name": "v" + VERSION, "draft": False, "prerelease": False,

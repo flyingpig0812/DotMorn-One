@@ -1,7 +1,8 @@
-name: Native preview validation
-
-# Manual, read-only build. Never creates a tag, draft or release.
+name: Desktop packages and integration tests
 on:
+  workflow_call:
+  pull_request:
+    branches: [main]
   workflow_dispatch:
     inputs:
       check_large:
@@ -41,8 +42,6 @@ jobs:
       - run: npm test
       - run: node scripts/check-licenses.mjs
         working-directory: apps/desktop
-      - run: npm run build:electron
-      - run: npm run test:electron
       - run: cargo build --locked -p dotmorn-mcp
       - run: cargo test --workspace --locked --no-fail-fast
       - name: Check WebView2 on the disposable Windows runner
@@ -110,7 +109,15 @@ jobs:
           Expand-Archive -LiteralPath $zip.FullName -DestinationPath "$env:RUNNER_TEMP/source-check"
           Set-Location "$env:RUNNER_TEMP/source-check/$($zip.BaseName)"
           cargo metadata --format-version=1 --locked --no-deps | Out-Null
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: Source
+          if-no-files-found: error
+          retention-days: 7
+          path: ${{ runner.temp }}/source-preview/*-source.zip
       - id: assets
+        env:
+          DOTMORN_UPDATE_PUBLIC_KEY: ${{ startsWith(github.ref, 'refs/tags/v') && vars.DOTTASK_UPDATE_PUBLIC_KEY || '' }}
         run: npm run package:windows
       - name: Verify hashes and launch EXE, ZIP and NSIS payloads
         env:
@@ -124,7 +131,7 @@ jobs:
           PREVIEW_ARTIFACTS: ${{ steps.assets.outputs.path }}
         run: |
           $version = (Get-Content -LiteralPath apps/desktop/package.json -Raw | ConvertFrom-Json).version
-          $binary = Get-Item -LiteralPath (Join-Path $env:PREVIEW_ARTIFACTS "DotMorn-One-Tauri-$version-win-x64.exe") -ErrorAction Stop
+          $binary = Get-Item -LiteralPath (Join-Path $env:PREVIEW_ARTIFACTS "DotMorn-One-$version-win-x64.exe") -ErrorAction Stop
           & $env:TEST_RUNNER --direct --wait -i Medium node.exe apps/desktop/scripts/native-large.mjs $binary.FullName 100000
           if ($LASTEXITCODE) { throw "100k failed ($LASTEXITCODE)" }
       - name: Rehearse portable and ZIP upgrades using an ephemeral test key
@@ -148,7 +155,7 @@ jobs:
         shell: pwsh
         run: |
           $version = (Get-Content -LiteralPath apps/desktop/package.json -Raw | ConvertFrom-Json).version
-          $file = Get-Item -LiteralPath (Join-Path $env:PREVIEW_ARTIFACTS "DotMorn-One-Tauri-$version-win-x64-Setup.exe")
+          $file = Get-Item -LiteralPath (Join-Path $env:PREVIEW_ARTIFACTS "DotMorn-One-$version-win-x64-Setup.exe")
           & $env:TEST_RUNNER --direct --wait -i Medium node.exe tools/windows/check-login.mjs $file.FullName
           if ($LASTEXITCODE) { throw "login validation failed ($LASTEXITCODE)" }
       - name: Check simultaneous search to note navigation in six pairs of clean sessions
@@ -159,12 +166,12 @@ jobs:
         shell: pwsh
         run: |
           $version = (Get-Content -LiteralPath apps/desktop/package.json -Raw | ConvertFrom-Json).version
-          $file = Get-Item -LiteralPath (Join-Path $env:PREVIEW_ARTIFACTS "DotMorn-One-Tauri-$version-win-x64.exe")
+          $file = Get-Item -LiteralPath (Join-Path $env:PREVIEW_ARTIFACTS "DotMorn-One-$version-win-x64.exe")
           & $env:TEST_RUNNER --direct --wait -i Medium node.exe tools/windows/check-paired.mjs $file.FullName
           if ($LASTEXITCODE) { throw "paired validation failed ($LASTEXITCODE)" }
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: Windows-x64-Preview
+          name: Windows-x64
           if-no-files-found: error
           retention-days: 7
           compression-level: 0
@@ -212,6 +219,8 @@ jobs:
             python3 -u tools/linux/updates.py target/debug/dotmorn-one debug
       - name: Package on Ubuntu 22.04 and check the minimum glibc version
         id: jammy
+        env:
+          DOTMORN_UPDATE_PUBLIC_KEY: ${{ startsWith(github.ref, 'refs/tags/v') && vars.DOTTASK_UPDATE_PUBLIC_KEY || '' }}
         run: bash tools/linux/build-jammy.sh
       - name: Run both bundled formats under WebKitGTK
         run: |
@@ -252,7 +261,7 @@ jobs:
         run: |
           pkg=("$BUNDLE_DIR"/preview/*.deb)
           test "${#pkg[@]}" -eq 1
-          test "$(dpkg-deb -f "${pkg[0]}" Package)" = dot-morn-one-preview
+          test "$(dpkg-deb -f "${pkg[0]}" Package)" = dot-morn-one
           sample=$(mktemp -d)
           check() {
             xvfb-run -a -s '-screen 0 1512x982x24' dbus-run-session -- \
@@ -262,11 +271,11 @@ jobs:
           check create
           sudo apt-get install -y --reinstall "${pkg[0]}"
           check verify
-          sudo apt-get remove -y dot-morn-one-preview
+          sudo apt-get remove -y dot-morn-one
           test ! -e /usr/bin/dotmorn-one
           sudo apt-get install -y "${pkg[0]}"
           check verify
-          sudo apt-get remove -y dot-morn-one-preview
+          sudo apt-get remove -y dot-morn-one
       - name: Probe 100k files while editing, pausing and searching on WebKitGTK
         if: inputs.check_large
         run: |
@@ -292,140 +301,9 @@ jobs:
             python3 -u tools/linux/providers.py "${{ steps.jammy.outputs.bundle }}"/appimage/*.AppImage s3
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: Linux-x64-Preview
+          name: Linux-x64
           if-no-files-found: error
           retention-days: 7
           compression-level: 0
           path: |
             ${{ steps.jammy.outputs.bundle }}/preview/*
-
-  macos:
-    if: ${{ false }} # Paused while the desktop preview targets Windows and Linux x64.
-    strategy:
-      fail-fast: false
-      matrix:
-        runner: [macos-15, macos-15-intel]
-    runs-on: ${{ matrix.runner }}
-    timeout-minutes: 110
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version: 24
-      - run: npm run bootstrap
-      - run: rustup toolchain install stable --profile minimal --no-self-update
-      - run: rustup override set stable
-      - run: cargo build --locked -p dotmorn-mcp
-      - run: cargo test --workspace --locked --no-fail-fast
-      - run: node apps/desktop/scripts/mcp-smoke.mjs target/debug/dotmorn-mcp
-      - run: npm run package:macos
-      - run: python3 tools/macos/smoke.py target/release/bundle
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: macOS-${{ runner.arch }}-Preview
-          if-no-files-found: error
-          retention-days: 7
-          compression-level: 0
-          path: |
-            target/release/bundle/dmg/*.dmg
-
-  android:
-    if: ${{ false }} # Paused while the desktop preview targets Windows and Linux x64.
-    runs-on: ubuntu-24.04
-    timeout-minutes: 120
-    env:
-      ANDROID_SERIAL: emulator-5576
-      NDK_VERSION: "28.2.13676358"
-      GRADLE_OPTS: "-Dorg.gradle.workers.max=2 -Dorg.gradle.jvmargs=-Xmx2g -Dorg.gradle.daemon=false"
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version: 24
-      - run: npm run bootstrap
-      - run: rustup toolchain install stable --profile minimal --no-self-update
-      - run: rustup override set stable
-      - name: Install Android targets and a disposable AOSP system image
-        run: |
-          echo "JAVA_HOME=$JAVA_HOME_17_X64" >> "$GITHUB_ENV"
-          echo "$JAVA_HOME_17_X64/bin" >> "$GITHUB_PATH"
-          echo "NDK_HOME=$ANDROID_HOME/ndk/$NDK_VERSION" >> "$GITHUB_ENV"
-          echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/$NDK_VERSION" >> "$GITHUB_ENV"
-          echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
-          echo "$ANDROID_HOME/emulator" >> "$GITHUB_PATH"
-          rustup target add aarch64-linux-android x86_64-linux-android
-          sdkmanager "platforms;android-37" "build-tools;37.0.0" "ndk;$NDK_VERSION" \
-            "platform-tools" "emulator" "system-images;android-36;default;x86_64"
-      - run: npm run init:android
-      - run: npm run package:android
-      - run: python3 tools/android/check.py
-      - name: Verify the debug APK on Android 16
-        run: |
-          if [[ ! -r /dev/kvm || ! -w /dev/kvm ]]; then
-            sudo setfacl -m "u:$(id -un):rw" /dev/kvm
-          fi
-          echo no | avdmanager create avd --name dotmorn-ci --package 'system-images;android-36;default;x86_64'
-          avd="$HOME/.android/avd/dotmorn-ci.avd"
-          printf '\nhw.lcd.height=1600\nhw.lcd.width=760\nhw.lcd.density=320\nhw.ramSize=3072\n' >> "$avd/config.ini"
-          adb start-server
-          emulator -avd dotmorn-ci -port 5576 -accel on -no-window -no-audio -no-snapshot \
-            -no-boot-anim -gpu swiftshader -no-metrics -camera-front none -camera-back none > "$RUNNER_TEMP/emulator.log" 2>&1 &
-          trap 'adb -s "$ANDROID_SERIAL" emu kill || true' EXIT
-          timeout 180 adb wait-for-device
-          timeout 300 bash -c 'until adb shell getprop sys.boot_completed | grep -q 1; do sleep 2; done'
-          adb shell input keyevent 82
-          adb install --no-streaming output/android/DotMorn-One-x86_64-debug.apk
-          npm run test:android
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: Android-Preview
-          if-no-files-found: error
-          retention-days: 7
-          compression-level: 0
-          path: |
-            output/android/*.apk
-
-  ios:
-    if: ${{ false }} # Paused while the desktop preview targets Windows and Linux x64.
-    runs-on: macos-15
-    timeout-minutes: 100
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version: 24
-      - run: npm run bootstrap
-      - run: rustup toolchain install stable --profile minimal --no-self-update
-      - run: rustup override set stable
-      - name: Prepare Xcode and iOS targets
-        run: |
-          xcodebuild -version
-          rustup target add aarch64-apple-ios aarch64-apple-ios-sim
-          command -v xcodegen || brew install xcodegen
-          command -v pod || brew install cocoapods
-          if ! xcrun simctl list runtimes available | grep -q '^iOS'; then
-            xcodebuild -downloadPlatform iOS
-          fi
-      - name: Test file exchange and build the app
-        run: |
-          swiftc crates/tauri-plugin-vault-access/ios/Sources/Exchange.swift \
-            tools/ios/ExchangeTests.swift -o "$RUNNER_TEMP/check-ios"
-          "$RUNNER_TEMP/check-ios"
-          npm run init:ios
-          cargo check -p dotmorn-one --locked --target aarch64-apple-ios
-          npm run package:ios
-      - run: npm run test:ios
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: iOS-Simulator-Preview
-          if-no-files-found: error
-          retention-days: 7
-          compression-level: 0
-          path: |
-            output/ios/*

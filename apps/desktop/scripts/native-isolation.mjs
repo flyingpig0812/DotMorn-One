@@ -9,7 +9,7 @@ import {native} from './native-harness.mjs';
 const directories=[];
 const prepare=name=>async({root,profile})=>{
   const id=createHash('sha256').update(await realpath(profile)).digest('hex').slice(0,24);
-  const dir=path.join(process.env.APPDATA,'app.dotmorn.one.preview.test'+id);
+  const dir=path.join(process.env.APPDATA,'app.dotmorn.one.test'+id);
   assert.equal(existsSync(dir),false);
   directories.push(dir);
   await writeFile(path.join(profile,'workspace.json'),JSON.stringify({root}));

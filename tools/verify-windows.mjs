@@ -35,7 +35,7 @@ run(process.execPath,['scripts/mcp-contract.mjs'],app);
 run(process.execPath,['scripts/mcp-smoke.mjs',mcp],app);
 const suites=[
   'smoke','isolation','vault','index','tree','knowledge','markdown','statistics','task-pages','panes','mcp','sync',
-  'portable','git','tray','rendering','dpi','memory','reminders','notification','clipboard','transfer','association','updates','profiles',
+  'portable','git','tray','rendering','dpi','memory','reminders','notification','clipboard','transfer','association','updates',
 ];
 // Hosted runs should retain diagnostics from every independent suite, while
 // still failing the job if any process failed, crashed or timed out.

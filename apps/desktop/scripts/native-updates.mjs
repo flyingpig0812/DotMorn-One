@@ -13,7 +13,7 @@ const {publicKey,privateKey}=generateKeyPairSync('ed25519');
 const bytes=Buffer.alloc(2500000,0x61);
 const versions=['1.1.0','1.2.0-beta.1'];
 const digest=createHash('sha256').update(bytes).digest('hex');
-const name=v=>'DotMorn-One-Tauri-'+v+'-win-x64.exe';
+const name=v=>'DotMorn-One-'+v+'-win-x64.exe';
 const manifest=v=>Buffer.from(JSON.stringify({product:'DotMorn One',runtime:'tauri',version:v,arch:'x64',platform:'win32',date:'2026-12-26',notes:'临时测试包',
   assets:[{name:name(v),size:bytes.length,sha256:digest}]}));
 let fault='signature';

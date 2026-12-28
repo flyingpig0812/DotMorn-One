@@ -39,7 +39,7 @@ export default function About({ dirty,network }: { dirty: boolean;network:()=>vo
       {info && (
         <>
           <p>
-            {info.electron==='Tauri 2'?<>Tauri 2 · WebView {info.chrome}</>:<>Electron {info.electron} · Chromium {info.chrome} · Node {info.node}</>}
+            Tauri 2 · WebView {info.chrome}
           </p>
           <details onToggle={event => {
             if (event.currentTarget.open && !notices) {

@@ -5,8 +5,8 @@ if ($env:GITHUB_ACTIONS -ne 'true' -or $env:DOTMORN_JOB_HOST -ne 'github-hosted'
     $env:RUNNER_OS -ne 'Windows' -or !$env:RUNNER_TEMP -or !$IsWindows -or $env:DOTMORN_PROFILE) {
   throw 'Notification activation requires a disposable GitHub-hosted Windows runner.'
 }
-$clsid='{DF1F1ED8-1763-4730-9F08-43582F107A76}'
-$exe=Join-Path $env:LOCALAPPDATA 'DotMorn One Preview\dotmorn-one.exe'
+$clsid='{B7318791-B69C-4B57-80F7-3883E38CB5A6}'
+$exe=Join-Path $env:LOCALAPPDATA 'DotMorn One\dotmorn-one.exe'
 $key="HKCU:\Software\Classes\CLSID\$clsid\LocalServer32"
 if ((Get-Item -LiteralPath $key).GetValue('') -ne ('"'+$exe+'" --dotmorn-notification-server')) {
   throw 'Unexpected notification server'
@@ -26,7 +26,7 @@ public static class DotMornActivationProbe {
     public static void Invoke(Guid clsid, string id) {
         object entry = Activator.CreateInstance(Type.GetTypeFromCLSID(clsid, true));
         try {
-            ((INotificationActivationCallback)entry).Activate("app.dotmorn.one.preview", id, IntPtr.Zero, 0);
+            ((INotificationActivationCallback)entry).Activate("app.dotmorn.one", id, IntPtr.Zero, 0);
         } finally { Marshal.FinalReleaseComObject(entry); }
     }
 }

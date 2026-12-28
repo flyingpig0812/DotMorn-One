@@ -35,44 +35,19 @@ def prepare(root, profile):
     vscode.write_text('{// 保留注释\n"servers":{"other":{"type":"stdio","command":"preserved-other","args":[]},},}')
 
 
-def migration(root, invoke, until, execute):
-    assert not invoke("work", "profile-id")
-    assert invoke("about", "details")["profile"] == str(root.parent / "profile")
-    source = {"source": "MyNode"}
-    proposal = invoke("work", "profiles", "preview", source)
-    copy = dict(source, token=proposal["token"])
-    try:
-        invoke("work", "profiles", "copy", copy)
-    except AssertionError as err:
-        assert "确认" in str(err), err
-    else:
-        raise AssertionError("A migration must require confirmation")
-    invoke("work", "profiles", "copy", dict(copy, confirmed=True))
-    assert not invoke("work", "profile-id")
-    print("PASS migration preview, confirmation and deferred switch")
-
-
-def switch_back(root, invoke, until, execute):
-    assert invoke("work", "profile-id")
-    assert invoke("work", "profiles", "status")["source"] == "MyNode"
-    assert invoke("appearance", "get") == "light"
-    until(lambda: invoke("vault", "read", NOTE)["text"].startswith("# 保留原文"))
-    invoke("vault", "create", "切换时新建", "保留新增 📝\n")
-    invoke("work", "profiles", "rollback", {"confirmed": True})
-    assert invoke("work", "profile-id")
-    print("PASS migrated preferences and staged rollback")
+def independent(root, invoke, until, execute):
+    profile = root.parent / "profile"
+    assert invoke("about", "details")["profile"] == str(profile)
+    assert not (profile / "profiles.json").exists()
+    assert (root / NOTE).read_bytes() == "# 保留原文\r\n".encode()
+    print("PASS native profile and existing Markdown")
 
 
 def verify_clients(root, invoke, until, execute):
     profile = root.parent / "profile"
-    assert not invoke("work", "profile-id")
-    assert invoke("work", "profiles", "status")["rollback"]
-    assert invoke("appearance", "get") == "lavender"
     assert invoke("about", "details")["profile"] == str(profile)
     assert (profile / "test-appdata/MyNode/appearance.json").read_text() == '{"theme":"light"}'
     assert (root / NOTE).read_bytes() == "# 保留原文\r\n".encode()
-    assert (root / "切换时新建.md").read_text() == "保留新增 📝\n"
-    print("PASS original profile, old preferences and both notes survived rollback")
 
     def manage(op, **kw):
         return invoke("mcp", "manage", dict(kw, op=op))
@@ -135,8 +110,8 @@ if __name__ == "__main__":
         assert Path.home().name.startswith("dotmorn-linux-clients-")
         with TemporaryDirectory(dir=Path.home()) as folder:
             work = Path(folder)
-            run(deb, work, scenario=migration, prepare=prepare)
-            run(image, work, scenario=switch_back, reopen=True, expected_theme="light")
+            run(deb, work, scenario=independent, prepare=prepare)
+            run(image, work, scenario=independent, reopen=True)
             run(deb, work, scenario=verify_clients, reopen=True)
     else:
         isolated(deb, image)

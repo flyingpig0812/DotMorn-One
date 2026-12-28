@@ -24,7 +24,7 @@ use windows::{
     },
 };
 
-const ID: GUID = GUID::from_u128(0xdf1f1ed8_1763_4730_9f08_43582f107a76);
+const ID: GUID = GUID::from_u128(0xb7318791_b69c_4b57_80f7_3883e38cb5a6);
 #[implement(INotificationActivationCallback)]
 struct Callback(SyncSender<String>);
 

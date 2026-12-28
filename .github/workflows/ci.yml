@@ -23,7 +23,5 @@ jobs:
       - run: node scripts/check-licenses.mjs
         working-directory: apps/desktop
       - run: npm test
-      - run: npm run build:electron
-      - run: cargo test --workspace --locked
-      - run: npm run build
-      - run: npm run test:desktop
+      - run: npm --prefix apps/desktop run build:web
+      - run: cargo metadata --locked --format-version 1 --no-deps > $null

@@ -14,8 +14,8 @@ export async function manifest(directory,version,notes,privateKey,publicKey,nati
   if(secret.asymmetricKeyType!=='ed25519'||pub.asymmetricKeyType!=='ed25519')throw Error('更新签名需要 Ed25519 密钥');
   const assets=[];
   const files=linux
-    ? ['deb','AppImage'].map(extension=>'DotMorn-One-Tauri-'+version+'-linux-x64.'+extension)
-    : ['setup','portable','zip'].map(kind=>filename(version,kind).replace(/^DotMorn-One-/,native?'DotMorn-One-Tauri-':'DotMorn-One-'));
+    ? ['deb','AppImage'].map(extension=>'DotMorn-One-'+version+'-linux-x64.'+extension)
+    : ['setup','portable','zip'].map(kind=>filename(version,kind));
   for(const name of files){
     const file=path.join(directory,name);
     const size=(await stat(file)).size;

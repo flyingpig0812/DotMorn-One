@@ -11,8 +11,9 @@ test('0.13.1 desktop bridge preserves every request and event, without exposing 
   assert.deepEqual(matches(/ipc\.invoke\('([^']+)'/g),fixture.requests);
   assert.deepEqual(matches(/ipc\.on\('([^']+)'/g),fixture.events);
   assert.deepEqual(matches(/ipc\.send\('([^']+)'/g),fixture.send);
-  const main=readFileSync(new URL('../src/main/main.ts',import.meta.url),'utf8');
-  assert.deepEqual(Array.from(main.matchAll(/(?<![\w.])handle\('([^']+)'/g),m=>m[1]).sort(),fixture.requests);
+  const entry=readFileSync(new URL('../src/platform/index.ts',import.meta.url),'utf8');
+  assert.match(entry,/bindPlatform\(tauriApi\(\)\)/);
+  assert.doesNotMatch(entry,/electronApi/);
 });
 test('domain adapter forwards revisions, Unicode text and event cleanup',async()=>{
   const calls:unknown[][]=[];

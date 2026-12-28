@@ -11,15 +11,15 @@ import assert from 'node:assert/strict';
 const env=process.env;
 assert.ok(env.GITHUB_ACTIONS==='true' && env.DOTMORN_JOB_HOST==='github-hosted' && env.RUNNER_OS==='Windows' &&
   env.RUNNER_TEMP && process.platform==='win32' && !env.DOTMORN_PROFILE && env.PREVIEW_ARTIFACTS);
-const profile=join(env.APPDATA,'app.dotmorn.one.preview');
-const exe=join(env.LOCALAPPDATA,'DotMorn One Preview','dotmorn-one.exe');
-const uninstaller=join(env.LOCALAPPDATA,'DotMorn One Preview','uninstall.exe');
+const profile=join(env.APPDATA,'app.dotmorn.one');
+const exe=join(env.LOCALAPPDATA,'DotMorn One','dotmorn-one.exe');
+const uninstaller=join(env.LOCALAPPDATA,'DotMorn One','uninstall.exe');
 const installer=resolve(process.argv[2]);
 const {version}=JSON.parse(readFileSync('apps/desktop/package.json','utf8'));
-assert.equal(installer,resolve(env.PREVIEW_ARTIFACTS,'DotMorn-One-Tauri-'+version+'-win-x64-Setup.exe'));
+assert.equal(installer,resolve(env.PREVIEW_ARTIFACTS,'DotMorn-One-'+version+'-win-x64-Setup.exe'));
 assert.ok(!existsSync(exe) && !existsSync(uninstaller));
 const storage=realpathSync.native(env.RUNNER_TEMP)+'\\test-installed-library';
-const entry=()=>spawnSync('reg.exe',['query','HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run','/v','DotMorn One Preview'],{encoding:'utf8',windowsHide:true});
+const entry=()=>spawnSync('reg.exe',['query','HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run','/v','DotMorn One'],{encoding:'utf8',windowsHide:true});
 const loginFlag='--dotmorn-one-login';
 const matches=()=>{const r=entry();return r.status===0 && r.stdout.trim().toLowerCase().endsWith(('"'+exe+'" '+loginFlag).toLowerCase())};
 {
@@ -50,7 +50,7 @@ async function check(args){
   const status=await call('updates','command','status');
   console.log('Installed build update channel',status.kind,'canUpdate',status.canUpdate);
   assert.equal(status.kind,'setup');
-  assert.equal(status.canUpdate,false,'Preview must not offer production upgrades');
+  assert.equal(status.canUpdate,process.env.GITHUB_REF_TYPE==='tag','Update trust configuration mismatch');
   if(!args.length){
    assert.equal(state.startup,false);
    await page.locator('[data-item="case.md"]').first().waitFor({state:'attached',timeout:25000});

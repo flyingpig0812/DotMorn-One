@@ -1,29 +1,29 @@
 ; Advertise an editor for each extension without claiming the user's default.
-; These IDs are owned by the preview only. Keep other installations intact.
+; These IDs are owned by the native application only. Keep other installations intact.
 !macro DotMornOffer EXT LABEL
-  WriteRegStr HKCU "Software\Classes\DotMorn.One.Preview.${EXT}" "" "${LABEL}"
-  WriteRegStr HKCU "Software\Classes\DotMorn.One.Preview.${EXT}" "AllowSilentDefaultTakeOver" ""
-  WriteRegStr HKCU "Software\Classes\DotMorn.One.Preview.${EXT}\DefaultIcon" "" '$\"$INSTDIR\${MAINBINARYNAME}.exe$\",0'
-  WriteRegStr HKCU "Software\Classes\DotMorn.One.Preview.${EXT}\shell\open" "" "Open with ${PRODUCTNAME}"
-  WriteRegStr HKCU "Software\Classes\DotMorn.One.Preview.${EXT}\shell\open\command" "" '$\"$INSTDIR\${MAINBINARYNAME}.exe$\" $\"%1$\"'
-  WriteRegStr HKCU "Software\Classes\.${EXT}\OpenWithProgids" "DotMorn.One.Preview.${EXT}" ""
+  WriteRegStr HKCU "Software\Classes\DotMorn.One.Native.${EXT}" "" "${LABEL}"
+  WriteRegStr HKCU "Software\Classes\DotMorn.One.Native.${EXT}" "AllowSilentDefaultTakeOver" ""
+  WriteRegStr HKCU "Software\Classes\DotMorn.One.Native.${EXT}\DefaultIcon" "" '$\"$INSTDIR\${MAINBINARYNAME}.exe$\",0'
+  WriteRegStr HKCU "Software\Classes\DotMorn.One.Native.${EXT}\shell\open" "" "Open with ${PRODUCTNAME}"
+  WriteRegStr HKCU "Software\Classes\DotMorn.One.Native.${EXT}\shell\open\command" "" '$\"$INSTDIR\${MAINBINARYNAME}.exe$\" $\"%1$\"'
+  WriteRegStr HKCU "Software\Classes\.${EXT}\OpenWithProgids" "DotMorn.One.Native.${EXT}" ""
 !macroend
 
 !macro DotMornWithdraw EXT
   Push $R0
-  ReadRegStr $R0 HKCU "Software\Classes\DotMorn.One.Preview.${EXT}\shell\open\command" ""
+  ReadRegStr $R0 HKCU "Software\Classes\DotMorn.One.Native.${EXT}\shell\open\command" ""
   ${If} $R0 == '$\"$INSTDIR\${MAINBINARYNAME}.exe$\" $\"%1$\"'
-    DeleteRegValue HKCU "Software\Classes\.${EXT}\OpenWithProgids" "DotMorn.One.Preview.${EXT}"
+    DeleteRegValue HKCU "Software\Classes\.${EXT}\OpenWithProgids" "DotMorn.One.Native.${EXT}"
     DeleteRegKey /ifempty HKCU "Software\Classes\.${EXT}\OpenWithProgids"
     DeleteRegKey /ifempty HKCU "Software\Classes\.${EXT}"
-    DeleteRegKey HKCU "Software\Classes\DotMorn.One.Preview.${EXT}"
+    DeleteRegKey HKCU "Software\Classes\DotMorn.One.Native.${EXT}"
   ${EndIf}
   Pop $R0
 !macroend
 
 ; Only the installed, per-user executable owns this notification identity.
 ; A portable build must never take it over. Keep in sync with notifications.rs.
-!define DOTMORN_NOTIFY_ID "{DF1F1ED8-1763-4730-9F08-43582F107A76}"
+!define DOTMORN_NOTIFY_ID "{B7318791-B69C-4B57-80F7-3883E38CB5A6}"
 !define DOTMORN_NOTIFY_APP "Software\Classes\AppUserModelId\${BUNDLEID}"
 !define DOTMORN_NOTIFY_SERVER "Software\Classes\CLSID\${DOTMORN_NOTIFY_ID}\LocalServer32"
 

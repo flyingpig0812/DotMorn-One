@@ -5,22 +5,21 @@ mod login;
 mod notifications;
 #[cfg(windows)]
 pub use notifications::serve as serve_notifications;
-#[cfg(target_os = "macos")]
-mod macos;
-mod mobile;
-mod panes;
-mod startup;
-use dotmorn_core::profiles::Profiles;
 #[cfg(desktop)]
 mod desktop;
 #[cfg(desktop)]
 mod incoming;
+#[cfg(target_os = "macos")]
+mod macos;
 #[cfg(desktop)]
 mod mcp;
+mod mobile;
+mod panes;
 #[cfg(desktop)]
 mod printing;
 #[cfg(desktop)]
 mod reminders;
+mod startup;
 #[cfg(desktop)]
 mod transfer;
 #[cfg(desktop)]
@@ -88,13 +87,10 @@ fn native(window: &WebviewWindow, domain: &str, r: &Request) -> anyhow::Result<V
         ("vault", "restore") => app.state::<startup::Restore>().take(&engine, r),
         #[cfg(desktop)]
         ("work", "startup-timing") => Ok(app.state::<startup::Timing>().snapshot()),
-        ("work", "profile-id") => Ok(app.state::<Profiles>().id().into()),
-        #[cfg(desktop)]
-        ("work", "profiles") => app.state::<Profiles>().request(r.string(0)?, r.value(1)),
         ("about", "notices") => Ok(include_str!(concat!(env!("OUT_DIR"), "/notices.txt")).into()),
         #[cfg(desktop)]
         ("about", "details") => Ok(
-            json!({"version":env!("CARGO_PKG_VERSION"),"platform":std::env::consts::OS,"arch":std::env::consts::ARCH,"electron":"Tauri 2","chrome":tauri::webview_version().unwrap_or_default(),"node":"—","profile":engine.profile,"program":std::env::current_exe()?,"upgrade":if app.state::<Profiles>().warning{"配置选择记录异常，已使用默认配置"}else if app.state::<Profiles>().id().is_empty(){"当前使用独立的本机配置"}else{"当前使用旧版配置的迁移副本"},"pending":update::drafts(&engine)?}),
+            json!({"version":env!("CARGO_PKG_VERSION"),"platform":std::env::consts::OS,"arch":std::env::consts::ARCH,"electron":"Tauri 2","chrome":tauri::webview_version().unwrap_or_default(),"node":"—","profile":engine.profile,"program":std::env::current_exe()?,"upgrade":"独立本机配置","pending":update::drafts(&engine)?}),
         ),
         #[cfg(desktop)]
         ("tray", _) => desktop::tray(window, r),
@@ -239,14 +235,6 @@ pub fn run() {
                 .map(std::path::PathBuf::from)
                 .unwrap_or(app.path().app_data_dir()?);
             let profile = mobile::prepare(app, &profile)?;
-            let legacy = if std::env::var_os("DOTMORN_PROFILE").is_some() {
-                profile.join("test-appdata")
-            } else {
-                app.path().config_dir()?
-            };
-            let profiles = Profiles::new(&profile, &legacy)?;
-            let profile = profiles.current()?;
-            app.manage(profiles);
             let h = app.handle().clone();
             let engine = Engine::new(
                 &profile,

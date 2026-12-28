@@ -1,8 +1,7 @@
 # 可重复的候选归档。始终写到新文件，禁止把整个工作区放入源码包。
 param(
- [Parameter(Mandatory)][ValidateSet('source','portable')][string]$Kind,
- [Parameter(Mandatory)][string]$Destination,
- [string]$Program
+ [Parameter(Mandatory)][ValidateSet('source')][string]$Kind,
+ [Parameter(Mandatory)][string]$Destination
 )
 $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName System.IO.Compression.FileSystem
@@ -42,15 +41,6 @@ if ($Kind -eq 'source') {
     'apps/desktop/vite.config.ts',
     'apps/desktop/index.html'
   )
-} else {
-  $root = (Resolve-Path -LiteralPath $Program).Path
-  $name = "$stem-win-x64"
-  foreach ($need in @('DotMorn One.exe','RELEASE.txt','THIRD-PARTY-NOTICES.txt','LICENSE-DotMorn-One.txt','LICENSE','LICENSES.chromium.html','resources/app/dist/desktop/main.cjs')) {
-    if (!(Test-Path -LiteralPath (Join-Path $root $need) -PathType Leaf)) { throw "归档缺少 $need" }
-  }
-  $manifest = Get-Content -LiteralPath (Join-Path $root 'resources/app/package.json') -Raw -Encoding UTF8 | ConvertFrom-Json
-  if ($manifest.version -ne $version -or $manifest.productName -ne 'DotMorn One') { throw '版本不一致' }
-  $include = @('.')
 }
 $dir = [IO.Directory]::CreateDirectory([IO.Path]::GetFullPath($Destination))
 $archive = Join-Path $dir.FullName "$name.zip"
@@ -58,7 +48,7 @@ $base = $root.TrimEnd('\') + '\'
 # Respect the repository ignore rules, including local QA material.
 if ($Kind -eq 'source') {
   if (!(Test-Path -LiteralPath (Join-Path $root '.git'))) { throw '请在 Git 工作区中生成源码包' }
-  $paths = git -C $root -c core.quotepath=false ls-files --cached --others --exclude-standard -- @include
+  $paths = git -C $root -c core.quotepath=false ls-files --cached -- @include
   if ($LASTEXITCODE -ne 0) { throw '无法读取 Git 文件清单' }
   # Use the Git allowlist directly. Never enumerate generated Gradle, SPM or Xcode trees.
   $files = @(foreach ($relative in $paths) {
@@ -75,7 +65,7 @@ if ($Kind -eq 'source') {
     'apps/mcp-server/src/main.rs','crates/dotmorn-core/src/lib.rs',
     'crates/tauri-plugin-vault-access/ios/Sources/VaultAccessPlugin.swift',
     'crates/tauri-plugin-vault-access/android/src/main/java/app/dotmorn/access/VaultAccessPlugin.kt',
-    'apps/desktop/src-tauri/linux/app.dotmorn.one.preview.xml',
+    'apps/desktop/src-tauri/linux/app.dotmorn.one.xml',
     'apps/desktop/src-tauri/tauri.windows.conf.json','apps/desktop/src-tauri/windows/open-with.nsh',
     'apps/desktop/src-tauri/windows/installer.nsi','apps/desktop/src-tauri/windows/LICENSE-tauri.txt',
     'apps/desktop/src-tauri/src/login.rs','apps/desktop/src-tauri/tauri.linux.conf.json',
@@ -94,8 +84,6 @@ if ($Kind -eq 'source') {
   )) {
     if ($required -cnotin $paths) { throw "源码包缺少 $required" }
   }
-} else {
-  $files = @(Get-ChildItem -LiteralPath $root -File -Force -Recurse)
 }
 $zip = [IO.Compression.ZipFile]::Open($archive,[IO.Compression.ZipArchiveMode]::Create)
 try {

@@ -70,7 +70,7 @@ class Portal(dbus.service.Object):
         if self.mode == "legacy":
             raise dbus.exceptions.DBusException("No registry", name="org.freedesktop.DBus.Error.UnknownMethod")
         assert sender not in self.registered and sender not in self.inspected
-        assert desktop_id == "DotMorn One Preview" and not options
+        assert desktop_id == "DotMorn One" and not options
         self.registered.add(sender)
 
     @dbus.service.method(dbus.PROPERTIES_IFACE, in_signature="ss", out_signature="v", sender_keyword="sender")

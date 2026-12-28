@@ -17,7 +17,7 @@ if (!$CollectOnly) {
   npm --prefix apps/desktop run tauri -- build --bundles nsis
   if ($LASTEXITCODE) { throw 'Native build failed' }
 }
-$prefix="DotMorn-One-Tauri-$v-win-x64"
+$prefix="DotMorn-One-$v-win-x64"
 $target=if ($env:CARGO_TARGET_DIR) { Join-Path $env:CARGO_TARGET_DIR 'release' } else { 'target/release' }
 $exe=Get-Item -LiteralPath "$target/dotmorn-one.exe"
 $mcp=Get-Item -LiteralPath "$target/dotmorn-mcp.exe"

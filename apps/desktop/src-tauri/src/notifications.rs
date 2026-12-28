@@ -18,8 +18,8 @@ use windows_registry::CURRENT_USER;
 
 mod activation;
 pub use activation::serve;
-const AUMID: &str = "app.dotmorn.one.preview";
-const CLSID: &str = "{DF1F1ED8-1763-4730-9F08-43582F107A76}";
+const AUMID: &str = "app.dotmorn.one";
+const CLSID: &str = "{B7318791-B69C-4B57-80F7-3883E38CB5A6}";
 const PREFIX: &str = "--dotmorn-reminder=";
 const FILE: &str = "notification-actions.json";
 const MAX: usize = 32;

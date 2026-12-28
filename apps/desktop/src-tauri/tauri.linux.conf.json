@@ -4,7 +4,7 @@
     "linux": {
       "deb": {
         "files": {
-          "/usr/share/mime/packages/app.dotmorn.one.preview.xml": "linux/app.dotmorn.one.preview.xml"
+          "/usr/share/mime/packages/app.dotmorn.one.xml": "linux/app.dotmorn.one.xml"
         },
         "recommends": ["gstreamer1.0-plugins-bad"],
         "depends": [

@@ -3,7 +3,7 @@ $ErrorActionPreference='Stop'
 Set-Location -LiteralPath "$PSScriptRoot/../.."
 $base=(Resolve-Path -LiteralPath $Artifacts).Path
 $version=(Get-Content -LiteralPath apps/desktop/package.json -Raw|ConvertFrom-Json).version
-$prefix="DotMorn-One-Tauri-$version-win-x64"
+$prefix="DotMorn-One-$version-win-x64"
 foreach ($line in Get-Content -LiteralPath "$base/SHA256SUMS.txt") {
   if ($line -notmatch '^([0-9a-f]{64})  ([\w.-]+)$') { throw 'Malformed asset checksum' }
   if ((Get-FileHash -LiteralPath "$base/$($Matches[2])").Hash -ne $Matches[1]) { throw 'Invalid asset checksum' }

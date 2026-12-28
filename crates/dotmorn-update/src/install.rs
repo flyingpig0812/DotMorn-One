@@ -161,7 +161,7 @@ fn replace(from: &Path, target: &Path) -> Result<()> {
 }
 fn unzip(package: &Path, destination: &Path, version: &str) -> Result<PathBuf> {
     verify::parse(version)?;
-    let dir = destination.join(format!("DotMorn-One-Tauri-{version}-win-x64"));
+    let dir = destination.join(format!("DotMorn-One-{version}-win-x64"));
     ensure!(!dir.try_exists()?, "目标版本目录已存在");
     let staging = tempfile::tempdir_in(destination)?;
     let mut zip = zip::ZipArchive::new(fs::File::open(package)?)?;

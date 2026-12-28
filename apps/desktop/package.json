@@ -1,10 +1,9 @@
 {
   "name": "dotmorn-one",
   "productName": "DotMorn One",
-  "version": "0.13.1",
+  "version": "0.14.0",
   "private": true,
   "description": "本地 Markdown 笔记与任务清单",
-  "main": "dist/desktop/main.cjs",
   "scripts": {
     "tauri": "node scripts/tauri.mjs",
     "dev:web": "vite --host 127.0.0.1 --port 1420 --strictPort",
@@ -12,21 +11,11 @@
     "build:mobile": "npm run typecheck && vite build --mode mobile --outDir dist-mobile --manifest && node scripts/check-mobile-dist.mjs",
     "dev:native": "npm run tauri -- dev",
     "build:native": "npm run tauri -- build --no-bundle",
-    "dev": "npm run build && electron .",
     "typecheck": "tsc --noEmit",
-    "build": "npm run typecheck && vite build --base ./ && node scripts/build-desktop.mjs",
     "test": "node --test tests/*.test.ts",
-    "test:mcp": "node scripts/mcp-smoke.mjs",
-    "test:lifecycle": "node scripts/lifecycle-smoke.mjs",
-    "test:background": "node scripts/background-smoke.mjs",
-    "test:updates": "node scripts/update-smoke.mjs",
-    "test:desktop": "node scripts/smoke.mjs",
-    "test:properties": "node scripts/properties-smoke.mjs",
-    "benchmark:performance": "node scripts/performance-benchmark.mjs",
-    "release:inventory": "node scripts/release-inventory.mjs",
-    "portable": "npm run build && node scripts/windows/package.mjs --portable",
-    "installer": "node scripts/windows/installer.mjs",
-    "package": "npm run build && node scripts/windows/package.mjs"
+    "dev": "npm run dev:native",
+    "build": "npm run build:native",
+    "release:inventory": "node scripts/release-inventory.mjs"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "3.1196.0",
@@ -83,11 +72,8 @@
     "@types/proper-lockfile": "^4.1.4",
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
-    "electron": "45.4.1",
     "esbuild": "^0.27.0",
     "playwright": "^1.58.0",
-    "postject": "^1.0.0-alpha.6",
-    "resedit": "3.1.1",
     "typescript": "^5.9.3",
     "vite": "^7.3.0"
   },

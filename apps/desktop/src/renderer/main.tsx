@@ -9,20 +9,13 @@ import './themes/controls.css';
 import './themes/lavender.css';
 
 async function start() {
-  if(window.trayMenu){
-    document.documentElement.dataset.tray='true';
-    const {TrayMenu}=await import('./TrayMenu.tsx');
-    createRoot(document.getElementById('root')!).render(<TrayMenu/>);
-    return;
-  }
   performance.mark('dotmorn:entry');
   const services=import('../platform/index.ts');
   if(boot){
     selectProfile(boot.profile?boot.profile+'.':'');
     applyTheme(boot.theme);
   }else{
-    const {uiProfile}=await import('../platform/profiles.ts');
-    selectProfile(await uiProfile());
+    selectProfile('');
   }
   if(mobileOS&&boot){
     document.documentElement.dataset.mobile=mobileOS;
