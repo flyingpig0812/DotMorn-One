@@ -34,7 +34,7 @@ if(!existsSync(preview)||!existsSync(mcp))throw Error('Build the native binaries
 run(process.execPath,['scripts/mcp-contract.mjs'],app);
 run(process.execPath,['scripts/mcp-smoke.mjs',mcp],app);
 const suites=[
-  'smoke','isolation','vault','index','tree','knowledge','markdown','statistics','task-pages','panes','mcp','sync',
+  'smoke','isolation','vault','index','tree','knowledge','markdown','statistics','modules','task-pages','panes','mcp','sync',
   'portable','git','tray','rendering','dpi','memory','reminders','notification','clipboard','transfer','association','updates',
 ];
 // Hosted runs should retain diagnostics from every independent suite, while
