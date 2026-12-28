@@ -1,5 +1,7 @@
 # DotMorn One 原生架构迁移记录
 
+> 本目录保留 0.13.1 重构期的测试环境和命令。当前入口与平台范围见[项目说明](../../README.md)和 [0.14.0 验收记录](../development/0.14.0/ACCEPTANCE.md)。
+
 本次重构以 0.13.1、Git 提交 `2f051cc` 为对照。阶段编号用于验收，独立预览版沿用原版本号，不触发 GitHub 发布。Electron 工作区与原生预览版各自拥有独立配置目录。对照测试只使用临时笔记库。
 
 [本轮双平台六阶段验收](desktop-acceptance.md) · [逐项验收表](acceptance.md) · [实测指标](performance.md) · [手动验证工作流](../../.github/workflows/native.yml)

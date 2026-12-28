@@ -1,5 +1,9 @@
 # 更新记录
 
+## 0.14.0 · Windows 与 Linux 原生桌面版
+
+采用 Tauri 2、Rust 和系统 WebView，保留 Markdown 编辑、任务、统计和 MCP。新增 Linux x64 DEB 与 AppImage。使用独立配置，首次体验请备份笔记库并重新授权同步和 MCP。详见[版本说明](docs/releases/v0.14.0.md)。
+
 ## 0.13.1 · 文件树附件筛选与 Markdown 复制粘贴
 
 文件树默认只显示文件夹和 Markdown 笔记。需要对照表格、图片或脚本时，点击「笔记文件」旁的回形针即可显示附件。

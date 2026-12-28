@@ -187,8 +187,17 @@ fn notifier() -> Result<ToastNotifier> {
         &HSTRING::from(AUMID),
     )?)
 }
-pub fn permitted() -> Result<bool> {
-    Ok(notifier()?.Setting()? == NotificationSetting::Enabled)
+// A registered installation may be running without a notification service
+// (e.g. a server session). Never report it as enabled on a failed probe.
+// The caller still validates the vault and propagates actual delivery errors.
+pub fn permitted() -> bool {
+    match notifier().and_then(|sender| Ok(sender.Setting()?)) {
+        Ok(setting) => setting == NotificationSetting::Enabled,
+        Err(error) => {
+            eprintln!("Windows notification status unavailable: {error}");
+            false
+        }
+    }
 }
 
 fn content(id: &str, title: &str, body: &str) -> String {

@@ -21,7 +21,7 @@ const previous='0.0.1';
 assert.match(version,/^\d+\.\d+\.\d+$/);
 const source=path.join(desktop,'src-tauri');
 assert.equal((await read(path.join(source,'tauri.conf.json'))).version,version);
-const companion=path.join(project,'target/release/dotmorn-mcp.exe');
+const companion=path.resolve(project,process.env.CARGO_TARGET_DIR||'target','release/dotmorn-mcp.exe');
 const notices=path.join(desktop,'build/native-notices.txt');
 for(const file of [companion,notices,path.join(desktop,'dist-tauri/index.html')]){
   assert.ok((await stat(file)).isFile(),'Run npm run package:windows first');
@@ -139,9 +139,19 @@ async function scenario(kind,corrupt=false){
     await dialog.waitFor();
     if(corrupt)await appendFile(staged,Buffer.from([1]));
     await p.bringToFront();
+    // CDP selects the tab but cannot guarantee Windows foreground focus.
+    // Activate only the process created by this scenario. Keep the real
+    // native foreground check enabled for both corrupted and valid packages.
+    execFileSync('pwsh',['-NoProfile','-NonInteractive','-Command',
+      '(New-Object -ComObject WScript.Shell).AppActivate('+child.pid+')'],{windowsHide:true});
+    await until(()=>p.evaluate(()=>document.hasFocus()),'Isolated upgrade window did not receive focus');
     await dialog.getByText('立即安装',{exact:true}).click();
+    const foregroundError=dialog.getByText('请在主窗口确认安装',{exact:true});
     if(corrupt){
-      await until(async()=> (await status(invoke)).stage==='failed','Corrupted update was not rejected');
+      await until(async()=>{
+        if(await foregroundError.isVisible())throw Error('The test desktop did not grant foreground access. Installation was blocked.');
+        return (await status(invoke)).stage==='failed';
+      },'Corrupted update was not rejected');
       assert.equal(child.exitCode,null);
       assert.equal(await hash(exe),await hash(old));
       assert.deepEqual(await readdir(dir).then(a=>a.sort()),[version,'state.json'].sort());

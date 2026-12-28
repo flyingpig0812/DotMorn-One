@@ -1,8 +1,8 @@
-# 工程结构与原生预览版
+# 桌面架构与工程结构
 
-本分支使用一套 Cargo 工作区。Tauri 2 承载 React 与 CodeMirror，桌面和手机各有一套导航。原有 Electron 稳定版可单独构建。两套程序使用独立配置目录，测试时只打开笔记库副本。
+v0.14.0 发布目标为 Windows 和 Linux x64。Tauri 2 承载 React 与 CodeMirror，默认配置目录使用应用标识 `app.dotmorn.one`。旧版配置不自动迁移。移动工程保留，暂停分发。
 
-[分阶段验收](migration/acceptance.md) · [开发与回退](migration/README.md) · [性能测量](migration/performance.md) · [原五平台选型记录](cross-platform-roadmap.md)
+[双平台验收](development/0.14.0/ACCEPTANCE.md) · [历史性能测量](migration/desktop-phase-one.md)
 
 ## 模块与职责
 
@@ -14,14 +14,14 @@
 | `apps/desktop/src/shared`、`packages/core` | TypeScript 契约、视图与格式规则，供 React 和旧宿主使用 |
 | `apps/desktop/src-tauri` | Tauri 命令、系统对话框、窗口、菜单、提醒、更新与平台白名单 |
 | `apps/mcp-server` | 独立标准输入输出服务。与桌面共享授权、写入和任务规则 |
-| `crates/dotmorn-core` | 笔记库会话、权限校验、任务与知识库应用服务、迁移、移动库及 MCP |
+| `crates/dotmorn-core` | 笔记库会话、权限校验、任务与知识库应用服务、移动库及 MCP |
 | `crates/dotmorn-vault` | 路径约束、文件锁、原子写入、修订标识、历史、附件与 Markdown 解析 |
 | `crates/dotmorn-index` | 后台调度、监听、分批枚举与检索 |
 | `crates/dotmorn-storage` | SQLite 缓存、完成历史及系统凭据保护 |
 | `crates/dotmorn-sync` | 按库隔离的同步会话、冲突确认、WebDAV、S3 与桌面 Git |
 | `crates/dotmorn-update` | Windows 更新清单、版本、签名、文件校验及安装恢复 |
 | `crates/tauri-plugin-vault-access` | Android 目录授权与 Keystore，iOS 文档选择、书签与文件协调 |
-| `apps/desktop/src/main`、`preload`、`mcp` | Electron 回退实现与 Node.js 协议对照 |
+| `apps/desktop/src/main`、`mcp` | Node.js 协议对照与测试样本，桌面运行时走 Rust |
 | `tests/fixtures`、`tools` | 公共文件样本、平台构建、实机与模拟器回归 |
 
 ## 一次保存如何落盘
@@ -33,14 +33,14 @@
 
 ## 扩展约定
 
-- 优先修改领域服务及其测试。新增宿主能力需同时检查平台适配、Tauri 权限、移动端允许范围和 Electron 的回退行为。
+- 优先修改领域服务及其测试。新增宿主能力需同时检查平台适配、Tauri 权限和移动端允许范围。
 - TypeScript 规则可以留在共享模块，例如数据库视图的表达式计算。文件快照与带修订的提交由 Rust 管理。双端共有的文本算法用同一组样本核对。
 - 桌面命令先编译独立 MCP，再嵌入宿主。移动包只包含移动页面与相应许可。Android Studio 和 Xcode 工程由 Tauri 生成，避免直接编辑 `src-tauri/gen`。
-- 版本由 `apps/desktop/package.json`、`Cargo.toml` 和 `apps/desktop/src-tauri/tauri.conf.json` 共同约束。改版前核对版本和锁文件。预览构建不会自行创建发布或标签。
+- 版本由 `apps/desktop/package.json`、`Cargo.toml` 和 `apps/desktop/src-tauri/tauri.conf.json` 共同约束。改版前核对版本和锁文件。PR 构建不会创建发布或标签。
 
 ## 开发与源码归档
 
-日常命令见[本地构建](../README.md#本地构建)。原生验证入口为 [native.yml](../.github/workflows/native.yml)，稳定版流程保留独立入口。各平台构建与测试基于隔离样本，详见[复验方法](migration/README.md)。
+日常命令见[本地构建](../README.md#本地构建)。原生验证入口为 [native.yml](../.github/workflows/native.yml)，标签构建通过 [release.yml](../.github/workflows/release.yml) 复用相同作业。各平台构建与测试基于隔离样本，详见[验收记录](development/0.14.0/ACCEPTANCE.md)。
 
 Windows 下从 Git 工作区根目录运行以下 PowerShell 命令，生成源码包并逐一校验文件。目标目录中不能已有同名归档。
 
@@ -48,4 +48,4 @@ Windows 下从 Git 工作区根目录运行以下 PowerShell 命令，生成源�
 ./tools/windows/bundle.ps1 -Kind source -Destination ./output/source
 ```
 
-清单来自指定源码目录下的已跟踪文件和未忽略的新文件。脚本会检查必需的 Cargo 工程、移动端插件、测试样本以及每项归档摘要。发布前需要复核清单和解压构建。请勿把真实笔记、凭据、构建缓存或签名材料放进源码目录。
+清单来自指定源码目录下的已跟踪文件。脚本会检查必需的 Cargo 工程、移动端插件、测试样本以及每项归档摘要。发布前需要复核清单和解压构建。请勿把真实笔记、凭据、构建缓存或签名材料放进源码目录。

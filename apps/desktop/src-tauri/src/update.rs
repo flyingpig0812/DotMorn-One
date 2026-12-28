@@ -55,6 +55,27 @@ pub fn drafts(e: &Engine) -> Result<bool> {
         || d["notice"] != ""
         || d["items"].as_array().is_some_and(|a| !a.is_empty()))
 }
+
+fn active_main_window(w: &WebviewWindow) -> Result<bool> {
+    if w.label() != "main" || !w.is_visible()? || w.is_minimized()? {
+        return Ok(false);
+    }
+    #[cfg(windows)]
+    {
+        // WebView2 can hold keyboard focus in a child HWND. Compare the actual
+        // foreground top-level window with the caller, not a cached focus bit.
+        let main = w.hwnd()?;
+        // SAFETY: GetForegroundWindow takes no arguments and returns a borrowed
+        // handle. We only compare its value and never dereference or close it.
+        let foreground = unsafe { windows::Win32::UI::WindowsAndMessaging::GetForegroundWindow() };
+        Ok(!main.0.is_null() && foreground == main)
+    }
+    #[cfg(not(windows))]
+    {
+        Ok(w.is_focused()?)
+    }
+}
+
 pub fn request(w: &WebviewWindow, d: &str, r: &Request) -> Result<V> {
     use dotmorn_sync::network::Network;
     let updater = w.try_state::<Arc<Updater>>().context("更新目录不可用")?;
@@ -71,10 +92,7 @@ pub fn request(w: &WebviewWindow, d: &str, r: &Request) -> Result<V> {
             updater.command("status", &V::Null)
         }
         ("updates", "command") if r.string(0)? == "install" => {
-            ensure!(
-                w.is_focused()? && w.is_visible()? && !w.is_minimized()?,
-                "请在主窗口确认安装"
-            );
+            ensure!(active_main_window(w)?, "请在主窗口确认安装");
             let session = e.session().ok();
             let _lock = session.as_ref().map(|s| s.writing()).transpose()?;
             ensure!(!drafts(&e)?, "仍有未恢复的草稿，请先处理");

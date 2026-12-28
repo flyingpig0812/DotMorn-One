@@ -45,7 +45,10 @@ async function check(args){
   browser=await chromium.connectOverCDP(address,{timeout:10000});
   const page=await wait(async()=>browser.contexts()[0]?.pages()[0]);
   await wait(async()=>page.evaluate(()=>!!window.__TAURI_INTERNALS__?.invoke && !!document.querySelector('.theme-trigger')).catch(()=>false));
-  const call=(domain,op,...args)=>page.evaluate(([domain,op,args])=>window.__TAURI_INTERNALS__.invoke(domain+'_command',{request:{op,args}}),[domain,op,args]);
+  const call=(domain,op,...args)=>page.evaluate(async ([domain,op,args])=>{
+    try {return await window.__TAURI_INTERNALS__.invoke(domain+'_command',{request:{op,args}})}
+    catch(error){throw new Error(domain+'.'+op+' '+(error.code||'')+' '+(error.message||String(error)))}
+  },[domain,op,args]);
   const state=await call('tray','get');
   const status=await call('updates','command','status');
   console.log('Installed build update channel',status.kind,'canUpdate',status.canUpdate);
@@ -59,12 +62,14 @@ async function check(args){
    assert.ok((await call('tray','get')).startup && matches());
    console.log('PASS installed application creates the exact per-user login command');
    assert.equal(await call('tray','auto'),true,'The normal launch should show the UI when sync is off');
-   const notification=await call('task_notification','status',storage);
+   const vault=realpathSync.native(storage);
+   const notification=await call('task_notification','status',vault);
+   assert.ok(['ready','unsupported'].includes(notification));
    console.log('Installed notification API status',notification);
    const actions=join(profile,'notification-actions.json');
    let id;
    if(notification==='ready'){
-    await call('task_notification','test',storage);
+    await call('task_notification','test',vault);
     id=JSON.parse(readFileSync(actions,'utf8')).at(-1).id;
     console.log('PASS Windows accepted a test toast');
    } else {

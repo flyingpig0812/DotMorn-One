@@ -31,7 +31,7 @@ fn notification(app: &AppHandle) -> tauri_plugin_notification::NotificationBuild
 fn permitted(app: &AppHandle, ask: bool) -> Result<bool> {
     #[cfg(windows)]
     if notifications::installed() {
-        return notifications::permitted();
+        return Ok(notifications::permitted());
     }
     let api = app.notification();
     let value = if ask {
