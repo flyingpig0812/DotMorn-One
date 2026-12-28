@@ -7,7 +7,7 @@ import { RailAction } from '../workspace/WorkspaceNavigation.tsx';
 import { TaskSidebar } from './TaskSidebar.tsx';
 import { List,CalendarDays,Columns3,Bell,Keyboard,Plus,Upload } from 'lucide-react';
 import { inboxSource } from '../../../shared/task-view.ts';
-import { type taskModelProps } from './taskModel.ts';
+import { type TaskCenterProps } from './taskModel.ts';
 import { useTaskRecords } from './useTaskRecords.ts';
 import { useTaskFilters } from './useTaskFilters.ts';
 import { useTaskForm } from './useTaskForm.ts';
@@ -21,7 +21,7 @@ import { TaskList } from './TaskList.tsx';
 import { TaskForm } from './TaskForm.tsx';
 
 const Statistics=lazy(()=>import('../statistics/Statistics.tsx'));
-export function TaskCenter(props:taskModelProps) {
+export function TaskCenter(props:TaskCenterProps) {
 const taskRecordsModel=useTaskRecords(props);
 const taskFiltersModel=useTaskFilters(props,taskRecordsModel);
 const taskFormModel=useTaskForm(props,taskRecordsModel,taskFiltersModel);

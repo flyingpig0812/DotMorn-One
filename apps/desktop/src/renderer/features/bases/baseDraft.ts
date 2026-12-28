@@ -71,7 +71,7 @@ export function move<T>(items: T[], position: number, direction: number) {
 export function same(left: unknown, right: unknown) {
   return JSON.stringify(left) === JSON.stringify(right);
 }
-export type baseDraftProps = {
+export type BaseViewEditorProps = {
   root: string;
   path: string;
   view: number | null;

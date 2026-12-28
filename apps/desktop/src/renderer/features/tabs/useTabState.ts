@@ -1,7 +1,7 @@
 import { useEffect,useRef,useState } from 'react';
 import { captureEditor } from '../editor/EditorEntry.tsx';
 import type { EditorMode,WorkTab } from '../../../shared/workbench.ts';
-import { firstTab } from '../../app/workbenchModel.ts';
+import { firstTab } from '../workspace/workbenchModel.ts';
 import type { TaskStateModel } from '../tasks/useTaskState.ts';
 
 export function useTabState(taskStatePort:TaskStateModel){

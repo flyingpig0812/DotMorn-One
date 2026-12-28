@@ -3,10 +3,10 @@ import { useEffect,useRef,useState } from 'react';
 import type {
 BaseEditorState,BaseResult,BaseViewPatch
 } from '../../../shared/bases.ts';
-import { FilterDraft,Draft,filterDraftFor,draftFor,serializeFilters,same,type baseDraftProps } from './baseDraft.ts';
+import { FilterDraft,Draft,filterDraftFor,draftFor,serializeFilters,same,type BaseViewEditorProps } from './baseDraft.ts';
 
 
-export function useBaseDraft(props:baseDraftProps){
+export function useBaseDraft(props:BaseViewEditorProps){
 const {root,path,view,finish}=props;
 const dialog = useRef<HTMLDialogElement>(null);
   const [loaded, setLoaded] = useState<BaseEditorState | null>(null);

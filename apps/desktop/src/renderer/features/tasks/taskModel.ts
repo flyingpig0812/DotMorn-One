@@ -30,7 +30,7 @@ export function todayKeys(tasks:TaskItem[]){
  return map;
 }
 export type UserFilter={view:TaskView;order:string;name:string;today:boolean;inbox:boolean};
-export type taskModelProps = {
+export type TaskCenterProps = {
   root: string;
   index: IndexState | null;
   busy: boolean;

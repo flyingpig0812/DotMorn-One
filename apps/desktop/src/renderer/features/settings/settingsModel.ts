@@ -1,11 +1,11 @@
+import { bindings } from './keyboard-shortcuts.ts';
 import { type ReactNode } from 'react';
 import type { VaultSync,SyncPage } from '../sync/use-vault-sync.tsx';
 import { type TrayOptions } from '../../../shared/tray.ts';
-import { loadFeature } from '../../app/lazy-load.ts';
 import { type SaveSettings } from '../../../shared/drafts.ts';
 import { readLocal,writeLocal } from '../../lib/local.ts';
 import type { Theme } from '../../../shared/theme.ts';
-import { commands,initialLayout,cleanLayout,type LayoutPrefs } from '../../../shared/preferences.ts';
+import { initialLayout,cleanLayout,type LayoutPrefs } from '../../../shared/preferences.ts';
 
 
 export const trayFields:[keyof TrayOptions,string,string,string?][]=[
@@ -21,7 +21,7 @@ export const trayFields:[keyof TrayOptions,string,string,string?][]=[
   ['sync','后台自动同步','沿用当前笔记库的自动同步设置。'],
   ['confirm','完全退出前确认','停止后台运行前询问一次。','退出'],
 ];
-export const About=loadFeature(()=>import('../update/About.tsx'));
+
 export function currentLayout(){return cleanLayout(readLocal('appearance',initialLayout))}
 export function arrange(value:LayoutPrefs){
  document.documentElement.dataset.density=value.dense?'compact':'standard';
@@ -52,21 +52,7 @@ export function initDisplay(){
   }
   apply(options());arrange(currentLayout())
 }
-export type Keys=Record<string,string>;
-export function bindings(){
-  const v=readLocal<Keys>('bindings',{});
-  return Object.fromEntries(commands.map(([id,,,def])=>[id,typeof v[id]==='string' && (!v[id]||/^(Ctrl|Alt)\+/.test(v[id]))?v[id]:def])) as Keys;
-}
-export function combo(e:Pick<KeyboardEvent,'ctrlKey'|'metaKey'|'shiftKey'|'altKey'|'key'>) {
-  if(!e.key || !e.ctrlKey&&!e.metaKey&&!e.altKey || ['Shift','Alt','Control','Meta'].includes(e.key))return '';
-  return (e.ctrlKey||e.metaKey?'Ctrl+':'')+(e.altKey?'Alt+':'')+(e.shiftKey?'Shift+':'')+e.key.toUpperCase();
-}
-export function command(e:KeyboardEvent,tasks:boolean){
-  const value=combo(e);if(!value)return;
-  const keys=bindings();
-  return commands.find(([id,,scope])=>keys[id]===value && (scope==='全局'||scope===(tasks?'任务':'笔记')))?.[0];
-}
-export type settingsModelProps = {
+export type SettingsProps = {
   initialNetwork?:boolean;initialIndex?:boolean;sync:VaultSync;git:ReactNode;refreshGit:()=>void;startPage?:SyncPage;
   saveTheme: (value: Theme) => Promise<void>;
   layouts: (cancel: () => void) => ReactNode;

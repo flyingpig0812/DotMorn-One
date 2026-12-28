@@ -1,12 +1,12 @@
 import { Search } from 'lucide-react';
 import { inboxSource } from '../../../shared/task-view.ts';
 import { taskFilters,type TaskView } from '../../../shared/task-view.ts';
-import { priorityLabels,type taskModelProps } from './taskModel.ts';
+import { priorityLabels,type TaskCenterProps } from './taskModel.ts';
 import type { TaskRecordsModel } from './useTaskRecords.ts';
 import type { TaskFiltersModel } from './useTaskFilters.ts';
 import type { TaskDragModel } from './useTaskDrag.ts';
 
-type Props={taskRecordsModel:TaskRecordsModel;taskFiltersModel:TaskFiltersModel;taskDragModel:TaskDragModel;props:taskModelProps};
+type Props={taskRecordsModel:TaskRecordsModel;taskFiltersModel:TaskFiltersModel;taskDragModel:TaskDragModel;props:TaskCenterProps};
 export function TaskFilters({taskRecordsModel,taskFiltersModel,taskDragModel,props}:Props){
 const {onlyInbox,restrict,planned,showPlan,order,sort,saved,label,typeLabel,store}=taskRecordsModel;
 const {select,filter,query,source,sources,project,projects,priorityFilter}=taskFiltersModel;

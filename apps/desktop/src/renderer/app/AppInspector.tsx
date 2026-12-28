@@ -1,10 +1,10 @@
-import { loadFeature as lazy } from './lazy-load.ts';
+import { loadFeature as lazy } from '../lib/lazy-load.ts';
 import { Suspense } from 'react';
 import { ListTree } from 'lucide-react';
 import { goToLine } from '../features/editor/EditorEntry.tsx';
 import { BacklinkList } from '../features/knowledge/KnowledgePanels.tsx';
 import { isCanvas } from '../../shared/format.ts';
-import type { LayoutModel } from './useLayout.tsx';
+import type { LayoutModel } from '../features/workspace/useLayout.tsx';
 import type { KnowledgeStateModel } from '../features/knowledge/useKnowledgeState.ts';
 import type { DocumentSaveModel } from '../features/editor/useDocumentSave.ts';
 import type { NoteLinksModel } from '../features/knowledge/useNoteLinks.ts';

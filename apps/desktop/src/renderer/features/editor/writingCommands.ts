@@ -72,5 +72,5 @@ export function codeIndent(v: EditorView, out: boolean) {
   if (v.state.readOnly || !selectedFence(v.state)) return false;
   return out ? indentLess(v) : indentMore(v);
 }
-export type writingCommandsProps = { v: EditorView };
+export type WritingToolsProps = { v: EditorView };
 

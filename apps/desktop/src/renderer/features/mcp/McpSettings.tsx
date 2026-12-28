@@ -7,11 +7,11 @@ type Policy,
 type Action
 } from '../../../shared/mcp.ts';
 import './mcp.css';
-import { request,lines,labels,type mcpClientProps } from './mcpClient.ts';
+import { request,lines,labels,type McpSettingsProps } from './mcpClient.ts';
 import { useMcpConnection } from './useMcpConnection.ts';
 
 
-export default function McpSettings(props:mcpClientProps) {
+export default function McpSettings(props:McpSettingsProps) {
 const mcpConnectionModel=useMcpConnection();
 const {root,draft,edit}=props;
 const {state,busy,act,show,bump,set,tab,page,message,detect,rows,pick,selected,plan,preview,expanded,open,reset,filter,search,result,status}=mcpConnectionModel;

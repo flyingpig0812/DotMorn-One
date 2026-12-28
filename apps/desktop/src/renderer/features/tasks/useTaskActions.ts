@@ -1,12 +1,12 @@
 import type {
 TaskItem
 } from '../../../shared/contracts.ts';
-import { type taskModelProps } from './taskModel.ts';
+import { type TaskCenterProps } from './taskModel.ts';
 import type { TaskFormModel } from './useTaskForm.ts';
 import type { TaskFiltersModel } from './useTaskFilters.ts';
 import type { TaskRecordsModel } from './useTaskRecords.ts';
 
-export function useTaskActions(taskFormModel:TaskFormModel,taskFiltersModel:TaskFiltersModel,taskRecordsModel:TaskRecordsModel,props:taskModelProps){
+export function useTaskActions(taskFormModel:TaskFormModel,taskFiltersModel:TaskFiltersModel,taskRecordsModel:TaskRecordsModel,props:TaskCenterProps){
 const {setNotice,saving}=taskFormModel;
 const {select,multi,childrenOf,multipleInboxes,inboxRevision,inboxCompleted,inboxTasks}=taskFiltersModel;
 const {reloadRecords,predict,setRecords,all}=taskRecordsModel;

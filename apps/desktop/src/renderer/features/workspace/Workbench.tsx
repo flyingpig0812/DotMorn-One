@@ -2,7 +2,7 @@ import {platform as hostPlatform} from '../../../platform/index.ts';
 import {shortTitle} from '../../../shared/locations.ts';
 import {List,ChevronRight,Copy,Minus,Square} from 'lucide-react';
 import {recentTabs,type TabHistory} from '../../../shared/workspace-view.ts';
-import { PaneButtons,type OpenPane } from '../tabs/Panes.tsx';
+import { PaneButtons,type OpenPane } from '../tabs/PaneButtons.tsx';
 import { Popup } from '../../ui/Popup.tsx';
 import { Pin } from 'lucide-react';
 import { useState, useEffect, useLayoutEffect, useRef } from 'react';

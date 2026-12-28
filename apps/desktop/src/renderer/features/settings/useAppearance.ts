@@ -5,7 +5,7 @@ import type { Theme,ThemeChoice } from '../../../shared/theme.ts';
 import { writeLocal } from '../../lib/local.ts';
 import type { AppearanceStateModel } from './useAppearanceState.ts';
 import type { DraftStateModel } from '../editor/useDraftState.ts';
-import type { LibraryUiModel } from '../../app/useLibraryUi.ts';
+import type { LibraryUiModel } from '../workspace/useLibraryUi.ts';
 
 export function useAppearance({appearanceStatePort,draftStatePort,libraryUiPort}:{appearanceStatePort:AppearanceStateModel;draftStatePort:DraftStateModel;libraryUiPort:LibraryUiModel}){
 const {setTheme,themeWriter,followSystem}=appearanceStatePort;

@@ -1,12 +1,12 @@
 import { format } from './editor-format.ts';
 import { selectedFence } from './code-tools.ts';
 import { Popup } from '../../ui/Popup.tsx';
-import { commands,type writingCommandsProps } from './writingCommands.ts';
+import { commands,type WritingToolsProps } from './writingCommands.ts';
 import { useWritingTools } from './useWritingTools.ts';
 import { FindPanel } from './FindPanel.tsx';
 
 
-export function WritingTools(props:writingCommandsProps) {
+export function WritingTools(props:WritingToolsProps) {
 const writingToolsModel=useWritingTools(props);
 const {loc,owner,menu,disabled,clipboard,open,focus,hint,choice,apply}=writingToolsModel;
 const {v}=props;

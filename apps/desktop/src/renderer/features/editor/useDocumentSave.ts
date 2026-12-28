@@ -10,9 +10,9 @@ import type { Workspace } from '../../../shared/contracts.ts';
 import { lockEditor } from './EditorEntry.tsx';
 import { navigationTrace } from '../workspace/navigation.ts';
 import { describe } from '../../../shared/errors.ts';
-import { Draft } from '../../app/workbenchModel.ts';
+import { Draft } from '../workspace/workbenchModel.ts';
 import type { DraftStateModel } from './useDraftState.ts';
-import type { LibraryUiModel } from '../../app/useLibraryUi.ts';
+import type { LibraryUiModel } from '../workspace/useLibraryUi.ts';
 import type { WorkspaceStateModel } from '../workspace/useWorkspaceState.ts';
 import type { IndexRefreshModel } from '../background/useIndexRefresh.ts';
 

@@ -5,7 +5,7 @@ import type { TaskStateModel } from './useTaskState.ts';
 import type { DocumentSaveModel } from '../editor/useDocumentSave.ts';
 import type { DraftStateModel } from '../editor/useDraftState.ts';
 import type { TabStateModel } from '../tabs/useTabState.ts';
-import type { LibraryUiModel } from '../../app/useLibraryUi.ts';
+import type { LibraryUiModel } from '../workspace/useLibraryUi.ts';
 import type { DocumentTabsModel } from '../tabs/useDocumentTabs.ts';
 import type { KnowledgeStateModel } from '../knowledge/useKnowledgeState.ts';
 

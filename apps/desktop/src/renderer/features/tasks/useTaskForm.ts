@@ -4,11 +4,11 @@ import type {
 TaskDraft,TaskItem
 } from '../../../shared/contracts.ts';
 import { quickFields } from '../../../shared/task-import.ts';
-import { FormState,emptyDraft,type taskModelProps } from './taskModel.ts';
+import { FormState,emptyDraft,type TaskCenterProps } from './taskModel.ts';
 import type { TaskRecordsModel } from './useTaskRecords.ts';
 import type { TaskFiltersModel } from './useTaskFilters.ts';
 
-export function useTaskForm(props:taskModelProps,taskRecordsModel:TaskRecordsModel,taskFiltersModel:TaskFiltersModel){
+export function useTaskForm(props:TaskCenterProps,taskRecordsModel:TaskRecordsModel,taskFiltersModel:TaskFiltersModel){
 const {quickAddRequested,onQuickAddHandled,initialTask,busy,edit,create}=props;
 const {undo,predict,setRecords,all,reloadRecords}=taskRecordsModel;
 const {canReorder}=taskFiltersModel;

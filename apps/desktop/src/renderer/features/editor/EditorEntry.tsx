@@ -1,5 +1,5 @@
 import {Suspense, type ComponentProps} from 'react';
-import {loadFeature} from '../../app/lazy-load.ts';
+import {loadFeature} from '../../lib/lazy-load.ts';
 
 type Runtime = typeof import('./Editor.tsx');
 let ready: Runtime | undefined;

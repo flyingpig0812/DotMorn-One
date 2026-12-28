@@ -6,10 +6,10 @@ TaskQuickAddSettings,
 TaskQuickAddState,
 TaskReminderSettings,WindowsTaskNotificationStatus
 } from '../../../shared/contracts.ts';
-import { type taskModelProps } from './taskModel.ts';
+import { type TaskCenterProps } from './taskModel.ts';
 import type { TaskFormModel } from './useTaskForm.ts';
 
-export function useTaskReminders(props:taskModelProps,taskFormModel:TaskFormModel){
+export function useTaskReminders(props:TaskCenterProps,taskFormModel:TaskFormModel){
 const {root,busy,saveReminderSettings}=props;
 const {setNotice}=taskFormModel;
 const [reminderDraft, setReminderDraft] = useState<TaskReminderSettings | null>(null);

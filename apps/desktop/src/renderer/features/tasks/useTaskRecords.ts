@@ -6,10 +6,10 @@ import type {
 TaskDraft,TaskItem
 } from '../../../shared/contracts.ts';
 import { parseTasks } from '../../../shared/task-import.ts';
-import { UserFilter,type taskModelProps } from './taskModel.ts';
+import { UserFilter,type TaskCenterProps } from './taskModel.ts';
 
 
-export function useTaskRecords(props:taskModelProps){
+export function useTaskRecords(props:TaskCenterProps){
 const {root,index}=props;
 const loadId=useRef(0);
   const [all, setRecords] = useState<TaskItem[] | null>(null);

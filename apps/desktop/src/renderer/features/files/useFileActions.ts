@@ -1,6 +1,6 @@
 import { platform as hostPlatform } from '../../../platform/index.ts';
 import { type Stop } from '../../../shared/locations.ts';
-import { type OpenPane } from '../tabs/Panes.tsx';
+import { type OpenPane } from '../tabs/PaneButtons.tsx';
 import { compressChoice } from '../attachments/image-tools.ts';
 import type { EditorView } from 'codemirror';
 import { type CreateKind } from './TreeTools.tsx';
@@ -17,7 +17,7 @@ import type { WorkspaceStateModel } from '../workspace/useWorkspaceState.ts';
 import type { TabStateModel } from '../tabs/useTabState.ts';
 import type { DocumentTabsModel } from '../tabs/useDocumentTabs.ts';
 import type { DraftStateModel } from '../editor/useDraftState.ts';
-import type { LibraryUiModel } from '../../app/useLibraryUi.ts';
+import type { LibraryUiModel } from '../workspace/useLibraryUi.ts';
 import type { KnowledgeStateModel } from '../knowledge/useKnowledgeState.ts';
 import type { IndexRefreshModel } from '../background/useIndexRefresh.ts';
 import type { DraftRecoveryModel } from '../recovery/useDraftRecovery.ts';

@@ -1,5 +1,5 @@
 import { commands } from '../../../../shared/preferences.ts';
-import { combo } from '../settingsModel.ts';
+import {combo} from '../keyboard-shortcuts.ts';
 import type { SettingsDraftModel } from '../useSettingsDraft.ts';
 import type { SettingsSaveModel } from '../useSettingsSave.ts';
 

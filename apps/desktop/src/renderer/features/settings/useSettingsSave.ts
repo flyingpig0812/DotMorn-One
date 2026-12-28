@@ -3,10 +3,10 @@ import { writeLocal } from '../../lib/local.ts';
 import { applyTheme } from './theme.ts';
 import { conflict } from '../../../shared/preferences.ts';
 import { validateNetwork } from '../../../shared/network.ts';
-import { arrange,apply,type settingsModelProps } from './settingsModel.ts';
+import { arrange,apply,type SettingsProps } from './settingsModel.ts';
 import type { SettingsDraftModel } from './useSettingsDraft.ts';
 
-export function useSettingsSave(settingsDraftModel:SettingsDraftModel,props:settingsModelProps){
+export function useSettingsSave(settingsDraftModel:SettingsDraftModel,props:SettingsProps){
 const {initial,base,keys,error,bind,submitting,setSubmitting,networkChanged,network,show,assetOpts,v,mcpDraft,editMcp,applySync,assetRule,compress,language,order,locate,restore,saving,changedTray,tray,indexDraft,look,actual}=settingsDraftModel;
 const {theme,done,root,saveTheme,commitSaveOptions}=props;
 const cancel=()=>{apply(initial);applyTheme(theme);arrange(base);done()};

@@ -1,38 +1,30 @@
-import {platform as hostPlatform} from '../../../platform/index.ts';
-import { lazy, Suspense, useEffect, useRef, useState, type ReactNode } from 'react';
-import {createPortal} from 'react-dom';
-import { Columns2,Rows2,AppWindow, ArrowLeftRight, Combine } from 'lucide-react';
+import type { Side } from './PaneButtons.tsx';
+import { platform as hostPlatform } from '../../../platform/index.ts';
+import { lazy,Suspense,useEffect,useRef,useState,type ReactNode } from 'react';
+import { createPortal } from 'react-dom';
+import { ArrowLeftRight,Combine } from 'lucide-react';
 import type { EditorView } from 'codemirror';
-import type { Note, NoteChoice, Workspace, IndexState } from '../../../shared/contracts.ts';
-import {GroupTabs} from '../workspace/Workbench.tsx';
-import {sideWidths, type SideWidths, type TabHistory} from '../../../shared/workspace-view.ts';
-import {NoteHeader} from '../editor/NoteHeader.tsx';
-import type {WorkTab,EditorMode} from '../../../shared/workbench.ts';
+import type { Note,NoteChoice,Workspace,IndexState } from '../../../shared/contracts.ts';
+import { GroupTabs } from '../workspace/Workbench.tsx';
+import { sideWidths,type SideWidths,type TabHistory } from '../../../shared/workspace-view.ts';
+import { NoteHeader } from '../editor/NoteHeader.tsx';
+import type { WorkTab,EditorMode } from '../../../shared/workbench.ts';
+import type { AutoSave } from '../editor/auto-save.ts';
+import type { DraftKey } from '../../../shared/drafts.ts';
+import { Editor,lockEditor,format } from '../editor/EditorEntry.tsx';
+import { useLineJump } from '../workspace/navigation.ts';
+import { EditorToolbar } from '../editor/EditorToolbar.tsx';
+import { readLocal,writeLocal } from '../../lib/local.ts';
+import { wikiResolver } from '../../../shared/knowledge.ts';
+import { under } from '../../../shared/file-management.ts';
+import { SaveStatus,ConflictCompare } from '../editor/SaveStatus.tsx';
+import { saveReason } from '../../../shared/drafts.ts';
 const Preview=lazy(()=>import('../editor/Preview.tsx').then(m=>({default:m.Preview})));
-import type {AutoSave} from '../editor/auto-save.ts';
-import type {DraftKey} from '../../../shared/drafts.ts';
-import {Editor,lockEditor,format} from '../editor/EditorEntry.tsx';
-import {useLineJump} from '../workspace/navigation.ts';
-import {EditorToolbar} from '../editor/EditorToolbar.tsx';
-import {readLocal,writeLocal} from '../../lib/local.ts';
-import {wikiResolver} from '../../../shared/knowledge.ts';
-import {under} from '../../../shared/file-management.ts';
 const Canvas=lazy(()=>import('../canvas/CanvasView.tsx').then(m=>({default:m.CanvasView})));
 const Base=lazy(()=>import('../bases/BaseView.tsx').then(m=>({default:m.BaseView})));
 const api=hostPlatform.desktop;
-type Side='right'|'bottom'|'window';
-export type OpenPane=(path:string,side:Side)=>void;
-export function PaneButtons({path,open}:{path:string;open:OpenPane}) {
-  return /\.(md|canvas|base)$/i.test(path)?<>
-    <button role="menuitem" onClick={()=>open(path,'right')}><Columns2/>在右侧打开</button>
-    <button role="menuitem" onClick={()=>open(path,'bottom')}><Rows2/>在下方打开</button>
-    <button role="menuitem" onClick={()=>open(path,'window')}><AppWindow/>移到新窗口</button>
-  </>:null
-}
 type Page={recovered?:DraftKey;manualOnly?:boolean;selection?:{anchor:number;head:number};path:string;baseline:Note;text:string;error?:string;conflict?:boolean;saving?:boolean;key:string;pinned?:boolean;mode?:EditorMode};
 export const pageStatus=(p:Page)=>p.conflict?'检测到外部变更':p.saving?'正在保存…':p.error?'保存失败':dirty(p)?'未保存':'已保存到本地';
-import {SaveStatus,ConflictCompare} from '../editor/SaveStatus.tsx';
-import {saveReason} from '../../../shared/drafts.ts';
 type Group={side:Side;id:string;win?:Window;pages:Page[];active:string};
 type Layout={groups:Group[];reverse:boolean;ratio:number;root:string;widths:SideWidths};
 export type SavedPanes=Omit<Layout,'groups'|'widths'> & {widths?:SideWidths;groups:{paths:string[];active:string;side:Side;pins?:string[];modes?:Record<string,EditorMode>}[]};

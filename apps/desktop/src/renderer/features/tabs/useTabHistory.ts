@@ -1,10 +1,10 @@
 import { platform as hostPlatform } from '../../../platform/index.ts';
 import { closedLimit,validClosed,type Closed,type TabHistory } from '../../../shared/workspace-view.ts';
-import { bindings } from '../settings/settingsModel.ts';
+import {bindings} from '../settings/keyboard-shortcuts.ts';
 import { useRef } from 'react';
 import { readLocal,writeLocal } from '../../lib/local.ts';
 import type { WorkTab } from '../../../shared/workbench.ts';
-import { workspacePaths } from '../../app/workbenchModel.ts';
+import { workspacePaths } from '../workspace/workbenchModel.ts';
 import type { WorkspaceStateModel } from '../workspace/useWorkspaceState.ts';
 import type { DraftStateModel } from '../editor/useDraftState.ts';
 import type { DocumentSaveModel } from '../editor/useDocumentSave.ts';

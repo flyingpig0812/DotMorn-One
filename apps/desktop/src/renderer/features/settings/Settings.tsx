@@ -1,3 +1,5 @@
+import {loadFeature} from '../../lib/lazy-load.ts';
+const About=loadFeature(()=>import('../update/About.tsx'));
 import { ConfirmDialog } from '../../ui/ConfirmDialog.tsx';
 import { SettingsNavigation } from './SettingsNavigation.tsx';
 import { IndexSettings } from '../background/Background.tsx';
@@ -12,7 +14,7 @@ import { treeSorts } from '../files/TreeTools.tsx';
 import { languageGroups } from '../editor/code-languages.ts';
 import { commands,initialLayout } from '../../../shared/preferences.ts';
 import { NetworkPanel } from '../sync/NetworkPanel.tsx';
-import { About,defaults,type settingsModelProps } from './settingsModel.ts';
+import { defaults,type SettingsProps } from './settingsModel.ts';
 import { useSettingsDraft } from './useSettingsDraft.ts';
 import { useSettingsSave } from './useSettingsSave.ts';
 import { AttachmentSection } from './sections/AttachmentSection.tsx';
@@ -25,7 +27,7 @@ import { ShortcutsSection } from './sections/ShortcutsSection.tsx';
 
 const McpSettings=lazy(()=>import('../mcp/McpSettings.tsx'));
 const SyncSettings=lazy(()=>import('../sync/SyncSettings.tsx'));
-export function Settings(props:settingsModelProps) {
+export function Settings(props:SettingsProps) {
 const settingsDraftModel=useSettingsDraft(props);
 const settingsSaveModel=useSettingsSave(settingsDraftModel,props);
 const {hidden,root,backups,sync,git,refreshGit,startPage,dirty,draftCount,manage}=props;

@@ -7,7 +7,7 @@ import type { DraftStateModel } from '../features/editor/useDraftState.ts';
 import type { FileActionsModel } from '../features/files/useFileActions.ts';
 import type { WorkspaceModel } from '../features/workspace/useWorkspace.ts';
 import type { WorkspaceDerivedModel } from '../features/workspace/useWorkspaceDerived.ts';
-import type { LibraryUiModel } from './useLibraryUi.ts';
+import type { LibraryUiModel } from '../features/workspace/useLibraryUi.ts';
 import type { KnowledgeStateModel } from '../features/knowledge/useKnowledgeState.ts';
 
 type Props={session:{workspaceStatePort:WorkspaceStateModel;draftStatePort:DraftStateModel;libraryUiPort:LibraryUiModel;knowledgeStatePort:KnowledgeStateModel};actions:{fileActionsPort:FileActionsModel;workspacePort:WorkspaceModel};documents:{workspaceDerivedPort:WorkspaceDerivedModel}};

@@ -5,13 +5,13 @@ import {
 isolateHistory
 } from '@codemirror/commands';
 import { format,type FormatAction } from './editor-format.ts';
-import { bindings,combo } from '../settings/settingsModel.ts';
+import {bindings,combo} from '../settings/keyboard-shortcuts.ts';
 import FindWorker from '../search/find-worker.ts?worker&inline';
 import type { Hit,MatchOptions } from '../../../shared/writing.ts';
-import { slashAt,type writingCommandsProps } from './writingCommands.ts';
+import { slashAt,type WritingToolsProps } from './writingCommands.ts';
 
 
-export function useWritingTools(props:writingCommandsProps){
+export function useWritingTools(props:WritingToolsProps){
 const {v}=props;
 const owner = v.dom.ownerDocument,
     win = owner.defaultView!;

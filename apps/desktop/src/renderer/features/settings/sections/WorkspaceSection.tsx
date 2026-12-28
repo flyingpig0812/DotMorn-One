@@ -1,9 +1,9 @@
 import { platform as hostPlatform } from '../../../../platform/index.ts';
-import { type settingsModelProps } from '../settingsModel.ts';
+import { type SettingsProps } from '../settingsModel.ts';
 import type { SettingsDraftModel } from '../useSettingsDraft.ts';
 import type { SettingsSaveModel } from '../useSettingsSave.ts';
 
-type Props={settingsDraftModel:SettingsDraftModel;props:settingsModelProps;settingsSaveModel:SettingsSaveModel};
+type Props={settingsDraftModel:SettingsDraftModel;props:SettingsProps;settingsSaveModel:SettingsSaveModel};
 export function WorkspaceSection({settingsDraftModel,props,settingsSaveModel}:Props){
 const {restore,setRestore,showLayouts,toggleLayouts,error}=settingsDraftModel;
 const {root,layouts}=props;

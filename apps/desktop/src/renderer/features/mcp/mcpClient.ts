@@ -12,7 +12,7 @@ export const lines = (s: string) =>
     .map((v) => v.trim())
     .filter(Boolean);
 export const labels = { install: '配置', remove: '移除', restore: '恢复' };
-export type mcpClientProps = {
+export type McpSettingsProps = {
   root: string;
   draft?: Policy;
   edit: (p?: Policy) => void;

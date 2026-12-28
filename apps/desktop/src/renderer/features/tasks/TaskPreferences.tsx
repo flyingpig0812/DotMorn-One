@@ -1,12 +1,12 @@
 import { Download } from 'lucide-react';
-import { type taskModelProps } from './taskModel.ts';
+import { type TaskCenterProps } from './taskModel.ts';
 import type { TaskRemindersModel } from './useTaskReminders.ts';
 import type { TaskTransferModel } from './useTaskTransfer.ts';
 import type { TaskFiltersModel } from './useTaskFilters.ts';
 import type { TaskRecordsModel } from './useTaskRecords.ts';
 import type { TaskFormModel } from './useTaskForm.ts';
 
-type Props={taskRemindersModel:TaskRemindersModel;props:taskModelProps;taskTransferModel:TaskTransferModel;taskFiltersModel:TaskFiltersModel;taskRecordsModel:TaskRecordsModel;taskFormModel:TaskFormModel};
+type Props={taskRemindersModel:TaskRemindersModel;props:TaskCenterProps;taskTransferModel:TaskTransferModel;taskFiltersModel:TaskFiltersModel;taskRecordsModel:TaskRecordsModel;taskFormModel:TaskFormModel};
 export function TaskPreferences({taskRemindersModel,props,taskTransferModel,taskFiltersModel,taskRecordsModel,taskFormModel}:Props){
 const {quickAddDraft,saveQuickAdd,savingShortcut,setQuickAddDraft,quickAddState,reminderDraft,saveReminder,setReminderDraft,notificationBusy,notificationStatus,windowsNotificationAction,notificationMessage}=taskRemindersModel;
 const {busy}=props;

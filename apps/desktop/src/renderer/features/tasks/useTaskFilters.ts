@@ -6,10 +6,10 @@ TaskItem
 } from '../../../shared/contracts.ts';
 import { inboxSource } from '../../../shared/task-view.ts';
 import { canOrderInbox,filterTasks,taskSection } from '../../../shared/task-view.ts';
-import { pageSize,todayKeys,type taskModelProps } from './taskModel.ts';
+import { pageSize,todayKeys,type TaskCenterProps } from './taskModel.ts';
 import type { TaskRecordsModel } from './useTaskRecords.ts';
 
-export function useTaskFilters(props:taskModelProps,taskRecordsModel:TaskRecordsModel){
+export function useTaskFilters(props:TaskCenterProps,taskRecordsModel:TaskRecordsModel){
 const {view,position,root,changeView}=props;
 const {records,registered,onlyInbox,planned,order}=taskRecordsModel;
 const [stats,showStats]=useState(false);

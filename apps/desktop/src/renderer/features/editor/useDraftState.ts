@@ -2,7 +2,7 @@ import { defaultSaves,type DraftList } from '../../../shared/drafts.ts';
 import { useRef,useState } from 'react';
 import type { EditorView } from 'codemirror';
 import { useLocal } from '../../lib/local.ts';
-import { Draft } from '../../app/workbenchModel.ts';
+import { Draft } from '../workspace/workbenchModel.ts';
 import type { WorkspaceStateModel } from '../workspace/useWorkspaceState.ts';
 
 export function useDraftState(workspaceStatePort:WorkspaceStateModel){

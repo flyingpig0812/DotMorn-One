@@ -1,9 +1,9 @@
 import { Choice } from '../../../ui/Choice.tsx';
 import { AssetPrefs } from '../../attachments/attachment-ui.tsx';
-import { type settingsModelProps } from '../settingsModel.ts';
+import { type SettingsProps } from '../settingsModel.ts';
 import type { SettingsDraftModel } from '../useSettingsDraft.ts';
 
-type Props={props:settingsModelProps;settingsDraftModel:SettingsDraftModel};
+type Props={props:SettingsProps;settingsDraftModel:SettingsDraftModel};
 export function AttachmentSection({props,settingsDraftModel}:Props){
 const {root}=props;
 const {assetRule,rule,assetOpts,compress,compressSet,opts}=settingsDraftModel;

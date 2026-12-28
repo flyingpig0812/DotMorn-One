@@ -2,14 +2,14 @@ import { TaskPages } from './TaskPages.tsx';
 import { identity } from '../../../shared/task-context.ts';
 import { TaskViews } from './TaskViews.tsx';
 import { ArrowDown,ArrowUp,ArrowUpRight,FileText,GripVertical,Inbox,Pencil,Plus,Trash2 } from 'lucide-react';
-import { pageSize,emptyDraft,priorityLabels,repeatLabels,type taskModelProps } from './taskModel.ts';
+import { pageSize,emptyDraft,priorityLabels,repeatLabels,type TaskCenterProps } from './taskModel.ts';
 import type { TaskRecordsModel } from './useTaskRecords.ts';
 import type { TaskFiltersModel } from './useTaskFilters.ts';
 import type { TaskFormModel } from './useTaskForm.ts';
 import type { TaskActionsModel } from './useTaskActions.ts';
 import type { TaskDragModel } from './useTaskDrag.ts';
 
-type Props={taskRecordsModel:TaskRecordsModel;taskFiltersModel:TaskFiltersModel;props:taskModelProps;taskFormModel:TaskFormModel;taskActionsModel:TaskActionsModel;taskDragModel:TaskDragModel};
+type Props={taskRecordsModel:TaskRecordsModel;taskFiltersModel:TaskFiltersModel;props:TaskCenterProps;taskFormModel:TaskFormModel;taskActionsModel:TaskActionsModel;taskDragModel:TaskDragModel};
 export function TaskList({taskRecordsModel,taskFiltersModel,props,taskFormModel,taskActionsModel,taskDragModel}:Props){
 const {failed,records,setFailed,setRecords,setRetry}=taskRecordsModel;
 const {kind,context,today,results,projects,canReorder,inboxTasks,source,sources,scroll,limit,childrenOf,parentOf,siblingPositions,batch,selected,select,multipleInboxes,keys,updatePlan,plan,setLimit}=taskFiltersModel;

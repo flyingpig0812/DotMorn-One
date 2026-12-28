@@ -6,12 +6,12 @@ import type {
 TaskImportEntry
 } from '../../../shared/contracts.ts';
 import { parseTasks } from '../../../shared/task-import.ts';
-import { type taskModelProps } from './taskModel.ts';
+import { type TaskCenterProps } from './taskModel.ts';
 import type { TaskFiltersModel } from './useTaskFilters.ts';
 import type { TaskFormModel } from './useTaskForm.ts';
 import type { TaskRecordsModel } from './useTaskRecords.ts';
 
-export function useTaskTransfer(taskFiltersModel:TaskFiltersModel,taskFormModel:TaskFormModel,taskRecordsModel:TaskRecordsModel,props:taskModelProps){
+export function useTaskTransfer(taskFiltersModel:TaskFiltersModel,taskFormModel:TaskFormModel,taskRecordsModel:TaskRecordsModel,props:TaskCenterProps){
 const {results,today,inboxTasks}=taskFiltersModel;
 const {setNotice,saving,setSaving}=taskFormModel;
 const {review,reloadRecords}=taskRecordsModel;

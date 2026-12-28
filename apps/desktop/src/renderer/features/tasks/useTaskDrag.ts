@@ -4,12 +4,12 @@ TaskInboxDestination,
 TaskItem
 } from '../../../shared/contracts.ts';
 import { type TaskView } from '../../../shared/task-view.ts';
-import { DropTarget,inboxDragType,dropDirection,type taskModelProps } from './taskModel.ts';
+import { DropTarget,inboxDragType,dropDirection,type TaskCenterProps } from './taskModel.ts';
 import type { TaskFormModel } from './useTaskForm.ts';
 import type { TaskFiltersModel } from './useTaskFilters.ts';
 import type { TaskRecordsModel } from './useTaskRecords.ts';
 
-export function useTaskDrag(taskFormModel:TaskFormModel,props:taskModelProps,taskFiltersModel:TaskFiltersModel,taskRecordsModel:TaskRecordsModel){
+export function useTaskDrag(taskFormModel:TaskFormModel,props:TaskCenterProps,taskFiltersModel:TaskFiltersModel,taskRecordsModel:TaskRecordsModel){
 const {setNotice,saving}=taskFormModel;
 const {changeView,move,busy}=props;
 const {inboxRevision,canReorder}=taskFiltersModel;

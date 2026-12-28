@@ -2,12 +2,12 @@ import { X } from 'lucide-react';
 import type {
 TaskPriority,TaskRepeat
 } from '../../../shared/contracts.ts';
-import { priorityLabels,repeatLabels,type taskModelProps } from './taskModel.ts';
+import { priorityLabels,repeatLabels,type TaskCenterProps } from './taskModel.ts';
 import type { TaskFormModel } from './useTaskForm.ts';
 import type { TaskRecordsModel } from './useTaskRecords.ts';
 import type { TaskFiltersModel } from './useTaskFilters.ts';
 
-type Props={taskFormModel:TaskFormModel;props:taskModelProps;taskRecordsModel:TaskRecordsModel;taskFiltersModel:TaskFiltersModel};
+type Props={taskFormModel:TaskFormModel;props:TaskCenterProps;taskRecordsModel:TaskRecordsModel;taskFiltersModel:TaskFiltersModel};
 export function TaskForm({taskFormModel,props,taskRecordsModel,taskFiltersModel}:Props){
 const {form,closeForm,saveForm,draft,saving,awaitingFocus,textInput,setDraft,quick,setMoreOptions,moreOptions,notice}=taskFormModel;
 const {busy}=props;

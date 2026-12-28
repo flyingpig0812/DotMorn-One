@@ -1,9 +1,9 @@
-import { type SyncPage } from '../features/sync/use-vault-sync.tsx';
-import { initDisplay } from '../features/settings/settingsModel.ts';
+import { type SyncPage } from '../sync/use-vault-sync.tsx';
+import { initDisplay } from '../settings/settingsModel.ts';
 import { useEffect,useState } from 'react';
-import type { TaskItem } from '../../shared/contracts.ts';
-import { type CreateKind } from '../features/files/TreeTools.tsx';
-import { type FileAction } from '../features/files/FileActions.tsx';
+import type { TaskItem } from '../../../shared/contracts.ts';
+import { type CreateKind } from '../files/TreeTools.tsx';
+import { type FileAction } from '../files/FileActions.tsx';
 
 
 export function useLibraryUi(){

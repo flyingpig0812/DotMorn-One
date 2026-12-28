@@ -1,15 +1,15 @@
-import { platform as hostPlatform } from '../../platform/index.ts';
+import { platform as hostPlatform } from '../../../platform/index.ts';
 import { useEffect } from 'react';
-import { isCanvas } from '../../shared/format.ts';
-import { describe } from '../../shared/errors.ts';
-import type { TabStateModel } from '../features/tabs/useTabState.ts';
-import type { TaskStateModel } from '../features/tasks/useTaskState.ts';
-import type { WorkspaceStateModel } from '../features/workspace/useWorkspaceState.ts';
-import type { DraftStateModel } from '../features/editor/useDraftState.ts';
+import { isCanvas } from '../../../shared/format.ts';
+import { describe } from '../../../shared/errors.ts';
+import type { TabStateModel } from '../tabs/useTabState.ts';
+import type { TaskStateModel } from '../tasks/useTaskState.ts';
+import type { WorkspaceStateModel } from './useWorkspaceState.ts';
+import type { DraftStateModel } from '../editor/useDraftState.ts';
 import type { LibraryUiModel } from './useLibraryUi.ts';
-import type { TaskNavigationModel } from '../features/tasks/useTaskNavigation.ts';
-import type { KnowledgeStateModel } from '../features/knowledge/useKnowledgeState.ts';
-import type { DocumentSaveModel } from '../features/editor/useDocumentSave.ts';
+import type { TaskNavigationModel } from '../tasks/useTaskNavigation.ts';
+import type { KnowledgeStateModel } from '../knowledge/useKnowledgeState.ts';
+import type { DocumentSaveModel } from '../editor/useDocumentSave.ts';
 
 export function useNotifications({tabStatePort,taskStatePort,workspaceStatePort,draftStatePort,libraryUiPort,knowledgeStatePort}:{tabStatePort:TabStateModel;taskStatePort:TaskStateModel;workspaceStatePort:WorkspaceStateModel;draftStatePort:DraftStateModel;libraryUiPort:LibraryUiModel;knowledgeStatePort:KnowledgeStateModel},{taskNavigationPort}:{taskNavigationPort:TaskNavigationModel},{documentSavePort}:{documentSavePort:DocumentSaveModel}){
 const {tabs,active}=tabStatePort;

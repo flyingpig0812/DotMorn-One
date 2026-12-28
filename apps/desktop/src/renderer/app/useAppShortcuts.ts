@@ -1,9 +1,9 @@
-import { command } from '../features/settings/settingsModel.ts';
+import {command} from '../features/settings/keyboard-shortcuts.ts';
 import { useEffect } from 'react';
 import type { DocumentSaveModel } from '../features/editor/useDocumentSave.ts';
 import type { TabStateModel } from '../features/tabs/useTabState.ts';
 import type { DraftStateModel } from '../features/editor/useDraftState.ts';
-import type { LibraryUiModel } from './useLibraryUi.ts';
+import type { LibraryUiModel } from '../features/workspace/useLibraryUi.ts';
 import type { WorkspaceStateModel } from '../features/workspace/useWorkspaceState.ts';
 import type { TabHistoryModel } from '../features/tabs/useTabHistory.ts';
 import type { KnowledgeStateModel } from '../features/knowledge/useKnowledgeState.ts';

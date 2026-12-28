@@ -1,10 +1,10 @@
 import { platform as hostPlatform } from '../../platform/index.ts';
 import { Bell,X } from 'lucide-react';
 import type { DraftStateModel } from '../features/editor/useDraftState.ts';
-import type { LibraryUiModel } from './useLibraryUi.ts';
+import type { LibraryUiModel } from '../features/workspace/useLibraryUi.ts';
 import type { GitStateModel } from '../features/sync/useGitState.ts';
 import type { DraftRecoveryModel } from '../features/recovery/useDraftRecovery.ts';
-import type { NotificationsModel } from './useNotifications.ts';
+import type { NotificationsModel } from '../features/workspace/useNotifications.ts';
 import type { TaskNavigationModel } from '../features/tasks/useTaskNavigation.ts';
 import type { DocumentSaveModel } from '../features/editor/useDocumentSave.ts';
 import type { WorkspaceStateModel } from '../features/workspace/useWorkspaceState.ts';

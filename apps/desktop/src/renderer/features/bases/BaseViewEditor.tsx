@@ -4,13 +4,13 @@ BaseViewType
 } from '../../../shared/bases.ts';
 import { BaseCards } from './BaseCards.tsx';
 import { BaseTable } from './BaseTable.tsx';
-import { previewRows,move,type baseDraftProps } from './baseDraft.ts';
+import { previewRows,move,type BaseViewEditorProps } from './baseDraft.ts';
 import { useBaseDraft } from './useBaseDraft.ts';
 import { useBaseColumns } from './useBaseColumns.tsx';
 import { BaseOrder } from './BaseOrder.tsx';
 
 
-export function BaseViewEditor(props:baseDraftProps) {
+export function BaseViewEditor(props:BaseViewEditorProps) {
 const baseDraftModel=useBaseDraft(props);
 const baseColumnsModel=useBaseColumns(baseDraftModel);
 const {dialog,pending,submit,draft,error,loaded,update,globalFilters,setGlobalFilters,setPreview,formulas,setFormulas,preview,conflict}=baseDraftModel;

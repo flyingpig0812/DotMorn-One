@@ -38,6 +38,7 @@ if ($Kind -eq 'source') {
     'apps/desktop/package.json',
     'apps/desktop/package-lock.json',
     'apps/desktop/tsconfig.json',
+    'apps/desktop/.prettierrc.json',
     'apps/desktop/vite.config.ts',
     'apps/desktop/index.html'
   )

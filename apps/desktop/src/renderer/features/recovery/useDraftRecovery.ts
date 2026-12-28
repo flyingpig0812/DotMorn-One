@@ -6,7 +6,7 @@ import type { DocumentSaveModel } from '../editor/useDocumentSave.ts';
 import type { DraftStateModel } from '../editor/useDraftState.ts';
 import type { DocumentTabsModel } from '../tabs/useDocumentTabs.ts';
 import type { TabStateModel } from '../tabs/useTabState.ts';
-import type { LibraryUiModel } from '../../app/useLibraryUi.ts';
+import type { LibraryUiModel } from '../workspace/useLibraryUi.ts';
 import type { IndexRefreshModel } from '../background/useIndexRefresh.ts';
 
 export function useDraftRecovery({workspaceStatePort,draftStatePort,tabStatePort,libraryUiPort}:{workspaceStatePort:WorkspaceStateModel;draftStatePort:DraftStateModel;tabStatePort:TabStateModel;libraryUiPort:LibraryUiModel},{documentSavePort,documentTabsPort,indexRefreshPort}:{documentSavePort:DocumentSaveModel;documentTabsPort:DocumentTabsModel;indexRefreshPort:IndexRefreshModel}){

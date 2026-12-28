@@ -1,9 +1,9 @@
-import { platform as hostPlatform } from '../../platform/index.ts';
-import { type DraftKey } from '../../shared/drafts.ts';
-import type { Entry,Note } from '../../shared/contracts.ts';
-import type { captureEditor } from '../features/editor/EditorEntry.tsx';
-import type { Theme } from '../../shared/theme.ts';
-import type { WorkTab } from '../../shared/workbench.ts';
+import { platform as hostPlatform } from '../../../platform/index.ts';
+import { type DraftKey } from '../../../shared/drafts.ts';
+import type { Entry,Note } from '../../../shared/contracts.ts';
+import type { captureEditor } from '../editor/EditorEntry.tsx';
+import type { Theme } from '../../../shared/theme.ts';
+import type { WorkTab } from '../../../shared/workbench.ts';
 
 
 
@@ -32,5 +32,5 @@ export function workspacePaths(entries: Entry[]) {
   return files;
 }
 export const firstTab: WorkTab = { id: 'home:0', kind: 'home' };
-export type workbenchModelProps = { initialTheme: Theme };
+export type WorkbenchProps = { initialTheme: Theme };
 

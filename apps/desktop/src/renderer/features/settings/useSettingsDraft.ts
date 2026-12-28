@@ -8,10 +8,11 @@ import { readLocal } from '../../lib/local.ts';
 import { applyTheme } from './theme.ts';
 import { currentTheme,preferenceFile } from '../../../shared/preferences.ts';
 import { type NetworkSettings } from '../../../shared/network.ts';
-import { currentLayout,arrange,options,apply,bindings,type settingsModelProps } from './settingsModel.ts';
+import {currentLayout,arrange,options,apply,type SettingsProps} from './settingsModel.ts';
+import {bindings} from './keyboard-shortcuts.ts';
 
 
-export function useSettingsDraft(props:settingsModelProps){
+export function useSettingsDraft(props:SettingsProps){
 const {root,initialNetwork,saveOptions,theme,initialIndex,startPage,sync}=props;
 const [reset,askReset]=useState(false);
   const [submitting, setSubmitting] = useState(false);

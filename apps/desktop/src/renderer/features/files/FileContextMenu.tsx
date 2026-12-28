@@ -1,4 +1,4 @@
-import { PaneButtons,type OpenPane } from '../tabs/Panes.tsx';
+import { PaneButtons,type OpenPane } from '../tabs/PaneButtons.tsx';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
 import type { DesktopApi } from '../../../shared/contracts.ts';
 import { treeFolders, foldTree, type BeginFile } from './TreeTools.tsx';
