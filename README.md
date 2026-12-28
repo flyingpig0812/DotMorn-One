@@ -35,9 +35,9 @@ DotMorn One 把笔记、任务清单和知识图谱放在同一个工作空间�
 
 ## 快速开始
 
-**v0.14.0 面向 Windows x64 和 Linux x64。** 请先在 [Releases](https://github.com/flyingpig0812/DotMorn-One/releases) 核对版本号。未列出 v0.14.0 时可按[本地构建](#本地构建)运行源码。详见[版本说明](docs/releases/v0.14.0.md)和[验收记录](docs/development/0.14.0/ACCEPTANCE.md)。
+**[下载 v0.14.0 · Windows x64 / Linux x64](https://github.com/flyingpig0812/DotMorn-One/releases/tag/v0.14.0)**　[版本说明](docs/releases/v0.14.0.md) · [技术架构](#技术架构) · [实测数据](docs/development/0.14.0/REFACTOR.md)
 
-这是独立的 Tauri 桌面应用。先退出旧程序，备份笔记库和附件，再打开副本核对笔记和任务。不会自动导入旧版配置、历史、同步授权或 MCP 授权。确认库内容后再配置同步，避免两个客户端同时编辑。
+**从 Electron 旧版迁移时请手动下载。** 先退出旧程序，备份笔记库和附件，再打开副本核对笔记和任务。不会自动导入旧版配置、历史、同步授权或 MCP 授权。确认库内容后再配置同步，避免两个客户端同时编辑。
 
 | 平台 | 如何运行 |
 | --- | --- |
@@ -268,28 +268,42 @@ DotMorn One 把笔记、任务清单和知识图谱放在同一个工作空间�
   <a href="apps/desktop/package.json"><img alt="TypeScript 5.9" src="https://img.shields.io/badge/TypeScript-5.9-3178c6"></a>
 </p>
 
-Tauri 2 用系统 WebView 承载 React 与 CodeMirror 6。Rust 管理笔记文件、索引、同步、更新和 MCP。详见[工程结构](docs/architecture.md)。
+**桌面宿主从 Electron 迁移到了 Tauri 2。** Windows 使用 WebView2，Linux 使用 WebKitGTK。两个平台复用同一套 React 19 + TypeScript 工作台和 CodeMirror 6 编辑器。发布包使用系统 WebView，用户无需另装 Node.js。Node.js 仍用于源码构建和自动化测试。
 
 ```mermaid
 flowchart TB
-    UI["React · CodeMirror 6"] --> Bridge["Platform API · Tauri 2"]
-    Bridge --> Main["Rust · dotmorn-core"]
-    Main --> Vault["本地笔记库 · Markdown 与附件"]
-    Main --> Index["全文检索 · SQLite 或内存"]
-    AI["AI 客户端"] -->|stdio| MCP["独立 MCP 服务"]
-    MCP -->|按目录和操作授权| Vault
+    UI["React 19 · TypeScript · CodeMirror 6"] --> API["Platform API"]
+    API -->|IPC| Host["Tauri 2 · WebView2 / WebKitGTK"]
+    Host --> Core["dotmorn-core"]
+    Host --> Updater["dotmorn-update"]
+    AI["AI 客户端"] -->|stdio| MCP["dotmorn-mcp"]
+    MCP --> Core
+    Core --> Vault["dotmorn-vault"]
+    Core --> Index["dotmorn-index"]
+    Core --> Sync["dotmorn-sync"]
+    Core --> Storage["dotmorn-storage"]
+    Vault --> Files["Markdown · 附件"]
+    Index --> FTS["SQLite FTS5 / 内存检索"]
+    Sync --> Remote["Git · WebDAV · S3"]
 ```
 
-索引用于加速检索，笔记正文保存在 Markdown 文件中。独立的 MCP 服务按授权访问笔记库，桌面窗口关闭后也可以由客户端启动。
+### 一次编辑如何保存
 
-| 目录 | 内容 |
+在任务清单里勾选笔记待办时，工作台通过平台接口把笔记库、文件路径、修订和任务位置交给 Rust。核心服务校验当前会话和访问范围，文件模块取得写锁后复核原始内容、保存历史，再通过同目录临时文件替换原文。成功后刷新索引和任务视图。外部编辑导致修订变化时，客户端保留当前内容并提示处理冲突。
+
+### 模块职责
+
+| 入口 | 负责什么 |
 | --- | --- |
-| [apps/desktop](apps/desktop) | 桌面源码、静态资源、依赖锁文件、测试与 Windows 打包脚本 |
-| [crates](crates) | Rust 文件、搜索、统计、同步、更新与业务服务 |
-| [apps/mcp-server](apps/mcp-server) | 独立 Rust MCP 程序 |
-| [packages/core](packages/core) | 跨平台复用的重复任务规则和文本差异算法 |
-| [tools/windows](tools/windows) | 源码归档及完整性校验 |
-| [docs](docs) | 使用手册与技术架构 |
+| [工作台](apps/desktop/src/renderer/app) · [功能模块](apps/desktop/src/renderer/features) | `AppShell` 组装窗口，`useWorkbench` 协调会话、文档、导航与操作。编辑、任务、设置、白板、统计等按功能维护 |
+| [公共控件](apps/desktop/src/renderer/ui) · [通用方法](apps/desktop/src/renderer/lib) · [共享规则](apps/desktop/src/shared) | 复用弹层、选择、确认、格式化、下载与错误转换。边界测试检查反向引用和同步循环 |
+| [平台接口](apps/desktop/src/platform) · [Tauri 宿主](apps/desktop/src-tauri) | 具名命令与事件连接前端和 Rust。系统窗口、托盘、快捷键及启动行为按平台实现 |
+| [核心服务](crates/dotmorn-core) · [文件服务](crates/dotmorn-vault) | 会话、库权限、Markdown 解析、任务写入、附件、历史和冲突保护 |
+| [索引](crates/dotmorn-index) · [存储](crates/dotmorn-storage) | 分批扫描、文件监听、全文检索和本地记录。SQLite 自动初始化，禁用持久化时可使用内存检索 |
+| [同步](crates/dotmorn-sync) · [更新](crates/dotmorn-update) | 同步按比较、计划、执行分阶段处理。原生更新按平台校验清单签名和下载文件 |
+| [独立 MCP 服务](apps/mcp-server) | AI 客户端通过 stdio 启动 Rust 服务，复用笔记库读写规则并检查授权。关闭桌面窗口后也能由客户端启动 |
+
+[工程结构](docs/architecture.md) · [桌面模块开发指南](docs/architecture/desktop-modules.md) · [双平台回归与性能数据](docs/development/0.14.0/REFACTOR.md) · [贡献指南](CONTRIBUTING.md)
 
 ## 本地构建
 
@@ -312,7 +326,7 @@ Windows 下 `npm run package` 会在独立的 `output/windows-*/assets/` 中生�
 | `npm test` | 运行自动化测试，含临时 Git 仓库用例 |
 | `npm run build` / `npm run test:native` | 构建 Tauri 程序 / 验证 Rust 工作区 |
 | `npm run test:desktop` | Windows 构建后，以临时库验证 WebView2 |
-| `npm run test:windows` | 串行验证 24 组 WebView2 场景及两组 MCP 测试，需要可交互的测试桌面 |
+| `npm run test:windows` | 串行验证 25 组 WebView2 场景及两组 MCP 测试，需要可交互的测试桌面 |
 | `bash tools/linux/build-jammy.sh` | Linux x64 主机使用 Docker 在 Ubuntu 22.04 中构建 DEB 和 AppImage，检查 glibc 兼容性。已在 22.04 构建环境内可用 `npm run package:linux`，见[构建说明](.github/workflows/native.yml) |
 | `python3 tools/linux/collect.py` | 将 `BUNDLE_DIR` 设为本次 `release/bundle` 的绝对路径，检查架构、包格式与版本，生成 `preview` 目录和校验文件 |
 | `npm run package` | 按当前桌面系统打包 |
@@ -334,6 +348,6 @@ Windows 下 `npm run package` 会在独立的 `output/windows-*/assets/` 中生�
 
 ## 致谢与许可
 
-感谢 [Tauri](https://tauri.app/)、[Rust](https://www.rust-lang.org/)、[Tauri](https://tauri.app/)、[React](https://react.dev/)、[CodeMirror](https://codemirror.net/)、[remark](https://remark.js.org/)、[Lucide](https://lucide.dev/) 和 [Playwright](https://playwright.dev/) 等开源项目。
+感谢 [Tauri](https://tauri.app/)、[Rust](https://www.rust-lang.org/)、[React](https://react.dev/)、[CodeMirror](https://codemirror.net/)、[remark](https://remark.js.org/)、[Lucide](https://lucide.dev/) 和 [Playwright](https://playwright.dev/) 等开源项目。
 
 DotMorn One 采用 [MIT 许可证](LICENSE)。分发软件副本或实质性部分时，请保留原版权声明和许可声明。其他组件的许可与来源见[第三方声明](THIRD_PARTY_NOTICES.md)。

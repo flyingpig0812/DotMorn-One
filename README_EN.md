@@ -35,9 +35,9 @@ DotMorn One brings notes, tasks and a knowledge graph into one workspace. Connec
 
 ## Quick start
 
-**v0.14.0 targets Windows x64 and Linux x64.** Check the version on [Releases](https://github.com/flyingpig0812/DotMorn-One/releases) first. If v0.14.0 is not listed yet, [build from source](#local-build). See the [release notes](docs/releases/v0.14.0.md) and [test record](docs/development/0.14.0/ACCEPTANCE.md) in Chinese.
+**[Download v0.14.0 for Windows x64 and Linux x64](https://github.com/flyingpig0812/DotMorn-One/releases/tag/v0.14.0)** · [Release notes](docs/releases/v0.14.0.md) · [Architecture](#architecture) · [Test results](docs/development/0.14.0/REFACTOR.md)
 
-This is a fresh Tauri application. Exit any older client, back up the vault and attachments, then open a copy. Verify notes and tasks before enabling sync. Settings, history, sync credentials and MCP permissions are not imported. Avoid editing the same vault with both clients.
+Download this release manually when moving from Electron. Exit any older client, back up the vault and attachments, then open a copy. Verify notes and tasks before enabling sync. Settings, history, sync credentials and MCP permissions are not imported. Avoid editing the same vault with both clients.
 
 | Platform | How to run |
 | --- | --- |
@@ -268,19 +268,30 @@ Default local builds omit the production verification key. Download those update
   <a href="apps/desktop/package.json"><img alt="TypeScript 5.9" src="https://img.shields.io/badge/TypeScript-5.9-3178c6"></a>
 </p>
 
-Tauri 2 hosts React and CodeMirror 6 in the system WebView. Rust handles vault files, search, sync, updates and MCP. See [architecture](docs/architecture.md).
+**The desktop host moved from Electron to Tauri 2.** Windows uses WebView2 and Linux uses WebKitGTK. Both run the same React 19, TypeScript and CodeMirror 6 workbench. Packaged builds require no separate Node.js installation. Contributors still use Node.js to build and test the frontend.
 
 ```mermaid
 flowchart TB
-    UI["React · CodeMirror 6"] --> Bridge["Platform API · Tauri 2"]
-    Bridge --> Main["Rust · dotmorn-core"]
-    Main --> Vault["Local vault · Markdown and attachments"]
-    Main --> Index["Full-text search · SQLite or memory"]
-    AI["AI client"] -->|stdio| MCP["Standalone MCP service"]
-    MCP -->|Authorized folders and actions| Vault
+    UI["React 19 · TypeScript · CodeMirror 6"] --> API["Platform API"]
+    API -->|IPC| Host["Tauri 2 · WebView2 / WebKitGTK"]
+    Host --> Core["dotmorn-core"]
+    Host --> Updater["dotmorn-update"]
+    AI["AI client"] -->|stdio| MCP["dotmorn-mcp"]
+    MCP --> Core
+    Core --> Vault["dotmorn-vault"]
+    Core --> Index["dotmorn-index"]
+    Core --> Sync["dotmorn-sync"]
+    Core --> Storage["dotmorn-storage"]
+    Vault --> Files["Markdown · Attachments"]
+    Index --> FTS["SQLite FTS5 / In-memory search"]
+    Sync --> Remote["Git · WebDAV · S3"]
 ```
 
-The search index speeds up queries. Markdown files hold the original notes. An AI client can launch the standalone MCP service even when the desktop window is closed. Searches and edits are limited by the permissions you grant.
+When you complete a task in a note, the UI passes the vault, path, revision and task position through a named command. Rust checks access and verifies the original text under a write lock, saves history and replaces the file via a temporary file in the same directory. The index and task list then refresh. A revision mismatch prompts you to resolve the conflict.
+
+The [workbench](apps/desktop/src/renderer/app) coordinates documents and navigation across [feature modules](apps/desktop/src/renderer/features). The [platform API](apps/desktop/src/platform) handles native commands and events. The standalone MCP service shares the Rust file rules and checks folder and operation permissions, even when the desktop window is closed.
+
+[Architecture](docs/architecture.md) · [Module guide](docs/architecture/desktop-modules.md) · [Regression and performance data](docs/development/0.14.0/REFACTOR.md)
 
 | Directory | Contents |
 | --- | --- |
@@ -312,7 +323,7 @@ After `npm run bootstrap`, run these commands from the repository root.
 | `npm test` | Run automated tests, including temporary Git repositories |
 | `npm run build` / `npm run test:native` | Build Tauri / test the Rust workspace |
 | `npm run test:desktop` | Smoke-test WebView2 with a temporary vault after a Windows build |
-| `npm run test:windows` | Run 24 WebView2 suites and two MCP checks on an interactive test desktop |
+| `npm run test:windows` | Run 25 WebView2 suites and two MCP checks on an interactive test desktop |
 | `bash tools/linux/build-jammy.sh` | Build DEB and AppImage on a Linux x64 host using an Ubuntu 22.04 Docker container and check glibc compatibility. In a 22.04 build environment, use `npm run package:linux`. See the [build notes](.github/workflows/native.yml). |
 | `python3 tools/linux/collect.py` | Set `BUNDLE_DIR` to the absolute path of this build’s `release/bundle` directory. Verify the architecture, package format and version, then stage files and checksums in `preview`. |
 | `npm run package` | Package for the desktop host |
