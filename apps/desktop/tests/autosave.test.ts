@@ -1,6 +1,6 @@
 import test, {type TestContext} from 'node:test';
 import assert from 'node:assert/strict';
-import {AutoSave, type SavePort, type Editing} from '../src/renderer/auto-save.ts';
+import {AutoSave, type SavePort, type Editing} from '../src/renderer/features/editor/auto-save.ts';
 import {defaultSaves, type DraftInput, type DraftKey} from '../src/shared/drafts.ts';
 
 function setup(t:TestContext) {

@@ -1,0 +1,10 @@
+.new-entry { padding:4px; background:var(--paper); border-radius:6px; border:1px solid var(--control-line); }
+.new-entry > div { display:flex;align-items:center; gap:3px; }
+.new-entry input, .new-entry select { font:inherit; min-width:0; color:var(--text); background:var(--paper); padding:4px; border:0; outline-offset:-1px; }
+.new-entry input { flex:1; }
+.new-entry select { margin-top:4px;width:100%;font-size:12px; }
+.new-entry .icon-button { width:21px;height:24px; }
+.new-entry p { margin:4px 0; color:var(--error); font-size:12px; }
+.file-heading-actions {flex-wrap:wrap;}
+.file-context-menu { -webkit-app-region:no-drag; }
+.file-context-menu button { -webkit-app-region:no-drag; }

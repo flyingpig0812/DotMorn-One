@@ -1,0 +1,25 @@
+.editor-host .cm-cursor { border-color: var(--accent); }
+.editor-host .cm-editor { --note-selection: #454b54; }
+.editor-host .cm-editor.cm-focused { --note-selection: #264f78; }
+[data-mode="light"] .editor-host .cm-editor { --note-selection: #d5dde8; }
+[data-mode="light"] .editor-host .cm-editor.cm-focused { --note-selection: #a8ceff; }
+/* CodeMirror 默认隐藏原生选区，底层选区又会被当前行、行内代码和代码块的底色挡住。
+   主选区在文字上绘制，同时保留底层的跨行空白及多选区。 */
+.editor-host .cm-editor .cm-scroller .cm-selectionLayer .cm-selectionBackground,
+.editor-host .cm-editor .cm-content .cm-line::selection,
+.editor-host .cm-editor .cm-content .cm-line *::selection {
+  background-color: var(--note-selection) !important;
+}
+.editor-host .cm-tooltip { background: var(--raised); color: var(--text); border: 1px solid var(--line); }
+.editor-host .cm-tooltip-autocomplete ul li[aria-selected] { background: var(--accent-soft); color: var(--accent); }
+.editor-host .cm-panels { background: var(--panel); color: var(--text); border-color: var(--line); }
+.editor-host .cm-panel :is(.cm-button, .cm-textfield), .editor-host .cm-foldPlaceholder {
+  background: var(--paper); color: var(--text); border-color: var(--control-line);
+}
+
+.modal input, .template-select, .git-controls input, .canvas-tools select {
+  background: var(--paper); color: inherit; border: 1px solid var(--line); border-radius: 6px;
+}
+.status { font-size: 11px; }
+.status > span { overflow: hidden; white-space: nowrap; }
+.tag-section { margin-top: 0; }

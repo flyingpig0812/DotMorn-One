@@ -1,0 +1,98 @@
+.file-entry { position: relative; }
+.file-entry .file-row { padding-right: 30px; }
+.file-entry-menu { position: absolute; top: 50%; right: 3px; transform: translateY(-50%); opacity: 0; width: 24px; height: 24px; }
+.file-entry:is(:hover, :focus-within, .menu-open) .file-entry-menu { opacity: 1; }
+.file-entry.menu-open .file-row:not(.selected) { background: var(--raised); }
+.file-rename-row { display: flex; align-items: center; gap: 5px; min-height: 34px; padding-right: 4px; }
+.file-rename-row svg { flex: none; color: var(--muted); }
+.file-rename-row input {
+  flex: 1; min-width: 55px; padding: 2px 5px; border: 1px solid var(--accent); border-radius: 4px;
+  background: var(--paper); color: var(--text); outline: none;
+}
+.file-context-menu {
+  position: fixed; z-index: 9; padding: 4px; width: 202px; max-height: calc(100vh - 52px);
+  overflow: auto; overscroll-behavior: contain; scrollbar-width: thin; outline: none;
+  background: var(--panel); color: var(--text); border: 1px solid var(--control-line); border-radius: 8px;
+  box-shadow: 0 4px 18px #0003, 0 1px 4px #0002; font-size: 13px; user-select: none;
+}
+:root[data-mode="light"] .file-context-menu { background: var(--paper); border-color: var(--line); }
+.file-context-menu button {
+  display: flex; align-items: center; gap: 9px; width: 100%; min-height: 32px; padding: 5px 9px;
+  border: 0; border-radius: 4px; background: transparent; font: inherit; text-align: left;
+}
+.file-context-menu button:enabled:is(:hover, :focus-visible, [aria-expanded=true]) { background: var(--raised); outline: none; }
+.file-context-menu button.danger { color: var(--error); }
+.file-context-menu button.danger:enabled:is(:hover, :focus-visible) { background: var(--error-surface); }
+.file-context-menu svg { flex: none; width: 15px; height: 15px; }
+.file-context-menu kbd, .file-menu-arrow { margin-left: auto; color: var(--muted); font: inherit; font-size: 12px; }
+.file-context-menu hr { border: 0; border-top: 1px solid var(--line); margin: 4px 5px; }
+.file-folder-menu { width: max-content; min-width: 178px; max-width: min(320px, 43vw); max-height: min(360px, calc(100vh - 52px)); }
+.file-folder-menu span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.file-context-menu[aria-label="标签操作"]{width:238px}
+.file-context-menu.tab-recent-menu{max-height:calc(100vh - 52px);min-width:196px}
+.tab-recent-menu button{white-space:nowrap}
+.file-context-menu[aria-label="标签操作"] button:disabled{color:var(--muted);opacity:.6}
+.file-context-menu kbd{white-space:nowrap}
+.file-trash-hint { margin: 4px 9px 6px; overflow-wrap: anywhere; }
+.file-rename [role="alert"], .file-context-menu [role="alert"] {
+  margin: 4px 6px; font-size: 12px; color: var(--error); overflow-wrap: anywhere;
+}
+.sidebar .side-heading { flex-wrap: wrap; height: auto; min-height: 46px; padding: 7px 9px 7px 12px; gap: 2px; font-size: 13px; }
+.side-heading .file-heading-actions { display: flex; margin-left: auto; }
+.side-heading .tree-attachment-toggle { color: var(--muted); }
+.side-heading .tree-attachment-toggle:is([aria-pressed="true"], [aria-expanded="true"]) {
+  color: var(--accent);
+  background: var(--accent-soft);
+}
+.tree-attachment-heading { display: flex; align-items: center; gap: 6px; padding: 2px 5px; }
+.tree-attachment-heading strong { font-size: 13px; }
+.tree-attachment-heading span, .tree-type-count { color: var(--muted); font-variant-numeric: tabular-nums; }
+.tree-attachment-heading span { margin-right: auto; }
+.tree-type-count { margin-left: auto; }
+.file-context-menu .tree-attachment-heading button { width: auto; padding: 4px; min-height: 26px; color: var(--accent); }
+.tree-type-check {
+  display: grid; place-items: center; width: 15px; height: 15px;
+  border: 1px solid var(--control-line); border-radius: 4px; color: transparent;
+}
+.tree-attachment-options [aria-checked="true"] .tree-type-check {
+  border-color: var(--accent); color: var(--accent); background: var(--accent-soft);
+}
+.tree-type-check svg { max-width: 13px; max-height: 13px; stroke-width: 3; }
+.side-heading .file-heading-actions .icon-button { width: 26px; }
+@media (max-width: 990px) {
+  .note-toolbar { flex-wrap: wrap; gap: 3px; padding-inline: 7px; }
+  .note-label { flex: 1 1 72px; }
+  .note-actions { margin-left: auto; gap: 1px; }
+  .note-actions .button { padding-inline: 6px; }
+  .note-path { display: none; }
+  .inspector-tabs button { padding-inline: 3px; font-size: 12px; }
+}
+.file-action-modal { width: min(570px, calc(100vw - 40px)); }
+.file-action-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.file-action-path { color: var(--muted); overflow-wrap: anywhere; font-size: 13px; }
+.file-action-scroll { max-height: 42vh; overflow: auto; overflow-wrap: anywhere; }
+.file-action-scroll h3 { margin: 12px 0 6px; font-size: 14px; }
+.file-action-scroll ul { padding-left: 20px; }
+.trash-list { padding: 0; list-style: none; overflow-anchor: none; }
+.trash-list li {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center;
+  gap: 8px 12px; padding: 9px 2px; border-bottom: 1px solid var(--line);
+}
+.trash-info { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.trash-info > svg { color: var(--muted); flex: none; }
+.trash-info > div { min-width: 0; }
+.trash-info small { display: block; margin-top: 2px; color: var(--muted); font-size: 12px; }
+.trash-actions { display: flex; gap: 7px; justify-self: end; }
+.trash-actions .button { padding: 6px 9px; min-height: 32px; gap: 5px; }
+.trash-actions .trash-delete, .trash-actions .trash-confirm { color: var(--error); }
+.trash-actions .trash-delete:not(:disabled):hover, .trash-actions .trash-confirm {
+  background: var(--error-surface); border-color: color-mix(in srgb, var(--error) 40%, transparent);
+}
+.trash-actions .trash-confirm:not(:disabled):hover { color: var(--panel); background: var(--error); }
+.trash-list li.confirming { grid-template-columns: minmax(0, 1fr); }
+.trash-list .confirming p { margin: 0 0 2px 27px; font-size: 13px; color: var(--error); }
+.trash-list .confirming .trash-info > svg { color: var(--error); }
+@media (max-width: 475px) {
+  .trash-list li { grid-template-columns: minmax(0, 1fr); }
+}
+.file-action-modal .file-action-hint { color: var(--muted); margin: 8px 0 0; font-size: 12px; }

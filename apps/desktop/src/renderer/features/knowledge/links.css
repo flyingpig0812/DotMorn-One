@@ -1,0 +1,31 @@
+.md-cell-input{position:fixed;z-index:8;box-sizing:border-box;border:1px solid var(--accent);outline:1px solid var(--accent);padding:6px 10px;background:var(--paper);color:var(--text);font:var(--note-font-size,15px) var(--note-font,system-ui)}
+.outgoing-group{padding:4px 0 7px;border-bottom:1px solid var(--line)}
+.outgoing-group summary{margin:0 8px;color:var(--muted);cursor:pointer;font-size:12px}
+.outgoing-group details button{padding-left:18px;font-size:12px}
+.history-grid>div:last-child{container-type:inline-size;scroll-padding-top:54px}
+.history-compare{margin:8px 0 14px;user-select:text}
+.history-panel .diff-tools label,.history-panel .inline-fields label{padding:0;border:0;margin-bottom:0;white-space:nowrap;flex-shrink:0;display:inline-flex;align-items:center}
+.history-panel input[type=checkbox]{width:15px;height:15px;margin:0;flex:none;accent-color:var(--accent)}
+.diff-sticky{position:sticky;top:-10px;z-index:1;background:var(--paper)}
+.diff-tools{display:flex;flex-wrap:wrap;gap:5px;align-items:center;background:var(--paper);padding:5px 0}
+.diff-tools label{display:inline-flex;align-items:center;gap:4px;font-size:12px;margin-right:auto}
+.diff-tools [role=status],.diff-legend,.history-summary{font-size:12px;color:var(--muted)}
+.diff-head,.diff-line{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+.diff-head strong{background:var(--panel);padding:7px 10px}
+.diff-legend{padding:6px 0 9px}
+.diff-line{font:12px/1.7 var(--mono);border-inline-start:2px solid transparent}
+.diff-line>div{white-space:pre-wrap;overflow-wrap:anywhere;display:flex;gap:6px;padding:1px 5px;min-width:0}
+.diff-line>div span{flex-shrink:0;width:5ch;white-space:pre;text-align:right;user-select:none;color:var(--muted)}
+.diff-line code{font:inherit;min-width:0;tab-size:3}
+.diff-line .diff-new{border-left:1px solid var(--line)}
+.diff-line.focused{border-color:var(--accent)}
+.diff-line:is(.edit,.remove) .diff-old{background:rgb(225 70 70 / 17%)}
+.diff-line:is(.edit,.add) .diff-new{background:rgb(37 182 104 / 17%)}
+@container (max-width:500px){
+ .diff-line{grid-template-columns:1fr}
+ .diff-line .diff-new{border-left:none}
+ .diff-line.same .diff-old,.diff-line>div:empty{display:none}
+ .diff-head strong:first-child::before{content:"− "}
+ .diff-head strong:last-child::before{content:"+ "}
+}
+@media(max-width:950px){.history-grid{grid-template-columns:136px 144px minmax(180px,1fr);gap:6px}}

@@ -1,0 +1,41 @@
+.git-panel { overflow: auto; min-height: 0; }
+.git-controls { padding: 4px 12px 10px; display: grid; gap: 7px; }
+.git-controls p, .git-notice { color: var(--muted); font-size: 12px; line-height: 1.6; margin: 0; }
+.git-notice { margin: 4px 12px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.git-branch, .git-actions, .git-file { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.git-branch strong { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.git-branch span { margin-left: auto; white-space: nowrap; color: var(--muted); font-size: 11px; }
+.git-controls input { min-width: 0; padding: 6px 8px; }
+.git-file > div { display: flex; }
+.git-file .icon-button { width: 24px; }
+.diff-modal { width: min(800px, calc(100vw - 40px)); }
+.diff-modal > p { overflow-wrap: anywhere; }
+.diff-modal pre { overflow: auto; min-height: 52px; background: var(--paper); padding: 12px; tab-size: 4; }
+.git-conflict-modal { width: min(1120px, calc(100vw - 40px)); max-height: calc(100vh - 36px); overflow: auto; }
+.git-conflict-modal .search-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.git-conflict-modal .search-heading h2 { margin-bottom: 3px; }
+.git-conflict-modal .file-action-path { color: var(--muted); font-size: 12px; overflow-wrap: anywhere; }
+.git-conflict-modal .inline-fields > label, .save-compare .diff-tools label {
+  display: inline-flex; align-items: center; gap: 4px; flex: none; white-space: nowrap; margin-bottom: 0;
+}
+.git-conflict-modal .inline-fields input[type=checkbox], .save-compare .diff-tools input[type=checkbox] {
+  flex: none; width: 16px; height: 16px; margin: 0; padding: 0;
+}
+.git-conflict-help { color: var(--muted); }
+.git-conflict-target { display: flex; align-items: center; gap: 10px; margin: 10px 0; }
+.git-conflict-target select { min-width: 0; max-width: 100%; flex: 1; }
+.git-conflict-delete-notice { color: var(--warning); }
+.git-conflict-versions { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 10px 0 14px; }
+.git-conflict-versions section { display: flex; flex-direction: column; align-items: stretch; min-width: 0; }
+.git-conflict-versions h3 { margin: 0 0 6px; font-size: 13px; }
+.git-conflict-versions pre { min-height: 90px; max-height: 24vh; overflow: auto; overflow-wrap: anywhere; white-space: pre-wrap; tab-size: 4;
+  margin: 0 0 7px; padding: 9px; border: 1px solid var(--line); border-radius: 6px; background: var(--paper); font: 12px/1.5 var(--mono); }
+.git-merge-result { display: block; width: 100%; min-height: 190px; max-height: 38vh; resize: vertical; padding: 10px;
+  border: 1px solid var(--line); border-radius: 6px; background: var(--paper); color: var(--text); font: 12px/1.55 var(--mono); }
+@media (max-width: 780px) { .git-conflict-versions { grid-template-columns: 1fr; } .git-conflict-versions pre { max-height: 18vh; } }
+.git-conflict-groups { display: grid; gap: 6px; margin: 8px 0 14px; }
+.git-conflict-group { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px; border: 1px solid var(--line); border-radius: 7px; }
+.git-conflict-group > div { display: grid; min-width: 0; gap: 3px; }
+.git-conflict-group small { color: var(--muted); overflow-wrap: anywhere; }
+.git-conflict-group .button { flex: 0 0 auto; }
+.git-conflict-manual { text-align: right; }

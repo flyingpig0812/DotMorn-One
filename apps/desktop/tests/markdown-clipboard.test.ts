@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {copyRange} from '../src/renderer/markdown-clipboard.ts';
+import {copyRange} from '../src/renderer/features/editor/markdown-clipboard.ts';
 
 function part(source:string,fragment=source){
   const start=source.indexOf(fragment);

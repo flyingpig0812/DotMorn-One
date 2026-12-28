@@ -1,0 +1,78 @@
+/* 自动保存和草稿恢复与笔记库的颜色主题保持一致 */
+.draft-banner,.save-manage,.draft-recovery header,.draft-recovery footer,.draft-back,
+.draft-recovery label,.draft-row{display:flex;align-items:center;gap:10px}
+.draft-banner{border-bottom:1px solid var(--line);padding:5px 12px;background:var(--warning-surface);font-size:13px;flex-wrap:wrap}
+.draft-banner span,.save-manage span,.draft-recovery header span,.draft-recovery footer span,.draft-row label,.draft-back strong{flex:1;min-width:0}
+.draft-banner .button,.draft-row .button,.draft-back .button{font-size:13px;padding:5px 10px}
+.save-prefs small,.draft-recovery small,.draft-recovery header span,.draft-help,.draft-empty{display:block;font-size:12px;color:var(--muted)}
+.save-prefs small,.draft-row label small{margin-top:4px}
+.save-manage{padding-top:14px}
+.save-prefs input[type=checkbox],.draft-recovery input[type=checkbox]{flex:none;width:16px;height:16px;margin:0;accent-color:var(--accent)}
+.modal.draft-recovery{width:min(900px,95vw);height:min(600px,90vh);display:flex;flex-direction:column;gap:12px;min-height:0}
+.draft-recovery header strong{font-size:17px}
+.draft-recovery label{margin:0;cursor:pointer}
+.draft-recovery [role=alert],.draft-recovery>div[role=status]{overflow:auto;max-height:75px;overflow-wrap:anywhere;font-size:13px;user-select:text}
+.draft-recovery [role=alert],.draft-recovery .draft-danger:enabled{color:var(--error)}
+.draft-recovery .draft-changed,.status-warn{color:var(--warning)}
+.draft-scroll{min-height:0;flex:1;overflow:auto;background:var(--paper);border-radius:7px;border:1px solid var(--line);padding:0 12px}
+.draft-scroll .diff-sticky{top:0}
+.draft-scroll .diff-tools label{margin-right:auto;gap:5px}
+.draft-scroll .history-summary{overflow-wrap:anywhere}
+.draft-scroll .history-summary pre{white-space:pre-wrap}
+.draft-empty{display:grid;place-items:center;height:100%}
+.draft-row{padding:12px 0}
+.draft-row+.draft-row{border-top:1px solid var(--line)}
+.draft-row label span{min-width:0}
+.draft-row strong,.draft-back strong{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.draft-all{padding-left:13px}
+.draft-recovery footer{justify-content:flex-end;flex-wrap:wrap;gap:8px;font-size:13px}
+.draft-recovery footer .draft-danger:first-child{margin-right:auto}
+/* 恢复与备份面板把长路径和批量结果限制在各自滚动区内。 */
+.draft-filter,.retention { display:flex;align-items:center;gap:10px;flex-wrap:wrap }
+.draft-filter input.field { flex:1;min-width:120px;width:auto }
+.draft-filter select.field,.retention select.field { width:auto;max-width:100% }
+.draft-row label small,.draft-help { overflow-wrap:anywhere }
+.draft-recovery>.recovery-report[role=status] { max-height:min(135px,22vh);padding:6px 10px;background:var(--paper);border-radius:6px;line-height:1.7 }
+.recovery-report .button{margin:4px 0;font-size:12px;padding:2px 8px}
+.recovery-report .outcome-failed,.recovery-report .outcome-review{color:var(--error)}
+.recovery-report .outcome-cleanup{color:var(--warning)}
+.retention-list { font-size:12px;line-height:1.7;max-height:85px;overflow:auto;background:var(--paper);border-radius:6px;padding:4px 9px }
+.modal.history-panel {overflow:auto}
+.draft-recovery .draft-scroll {min-height:72px}
+.modal.draft-recovery {overflow:auto}
+.save-trigger,.locate-failed {display:inline-flex;align-items:center;gap:5px;padding:2px 5px;border:0;
+  border-radius:4px;color:inherit;background:transparent;font:inherit;white-space:nowrap;cursor:pointer}
+.save-trigger:hover,.save-trigger[aria-expanded=true],.locate-failed:hover {background:var(--raised);color:var(--text)}
+.save-trigger:focus-visible,.locate-failed:focus-visible {outline:1px solid var(--accent);outline-offset:-1px}
+.save-trigger span {overflow:hidden;text-overflow:ellipsis}
+.status>[role=status] { max-width:74vw; flex-shrink:1 }
+.locate-failed {flex:none;color:var(--warning)}
+.save-detail {position:fixed;left:10px;bottom:32px;z-index:80;width:min(390px,calc(100vw - 20px));
+  max-height:calc(100vh - 55px);overflow:auto;padding:12px 16px;font-size:13px;line-height:1.55;color:var(--text);
+  background:var(--panel);border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 30px #0004;user-select:text}
+.save-detail header,.save-compare header {display:flex;align-items:center;justify-content:space-between;gap:10px}
+.save-detail dl {display:grid;grid-template-columns:auto minmax(0,1fr);gap:7px 18px;margin:12px 0 4px}
+.save-detail dd {margin:0}.save-detail dt {color:var(--muted)}
+.save-path {padding:5px 0 10px;border-bottom:1px solid var(--line)}
+.save-path,.save-detail dd,.save-detail p,.draft-banner>span,.save-failure>span,.save-compare header strong {overflow-wrap:anywhere;white-space:normal}
+.save-detail p {color:var(--error);margin:8px 0}
+.save-compare[open] {display:flex;flex-direction:column;gap:10px;margin:auto;max-height:88vh;width:min(940px,94vw);height:660px;color:var(--text);font-size:13px}
+.save-compare::backdrop {background:#0006}
+.save-compare .draft-scroll {user-select:text}
+.banner.conflict,.save-failure,.draft-banner {flex-wrap:wrap;max-height:38vh;overflow:auto;flex-shrink:0}
+.save-failure>span,.draft-banner>span {flex:1 1 165px}
+.save-failure .button,.draft-banner .button,.save-compare .button {flex:none;white-space:nowrap}
+@media(max-height:660px){
+  .modal.draft-recovery {gap:7px;padding:12px;height:94vh}
+  .draft-recovery>.recovery-report[role=status] {max-height:90px}
+}
+.welcome {overflow:auto;min-height:0;max-height:100%}
+.welcome form small {text-align:left;color:var(--muted)}
+.recovery-report>div {display:grid;grid-template-columns:4.6em minmax(0,1fr);align-items:baseline;line-height:1.45;padding:2px 0}
+.recovery-report>div small {display:inline;margin-left:1em}
+.draft-filter select.field {margin-right:0}
+@container (max-width:520px) {
+  .draft-banner>span,.save-failure>span {flex-basis:100%}
+  .draft-banner,.save-failure {gap:6px;padding:7px 10px;justify-content:flex-start}
+  .draft-banner .button,.save-failure .button {padding:4px 7px;font-size:12px}
+}

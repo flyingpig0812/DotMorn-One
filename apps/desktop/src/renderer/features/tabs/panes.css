@@ -1,0 +1,23 @@
+/* 两组标签和正文都按完整编辑区宽度分配。仅最右侧的标签组给窗口按钮留位。 */
+.main-tab-host { display: flex; min-width: 0; flex: 1; padding-right: var(--caption-space); }
+.document-top:has(.split-tab-host:not(:empty)) .main-tab-host { flex: 0 0 auto; }
+.document-top:has(.split-tab-host:not(:empty, .reversed)) .main-tab-host { padding-right: 0; }
+.split-tab-host { display: flex; flex: 1; min-width: 0; -webkit-app-region: no-drag; }
+.split-tab-host:empty { display: none; }
+.split-tab-host:not(.reversed) { padding-right: var(--caption-space); }
+.split-tab-host.reversed { order: -1; }
+.split-tab-host::before { content: ""; flex: 0 0 var(--split-divider); background: var(--line); }
+.split-tab-host.reversed::before { order: 1; }
+.split-tab-host .pane-head { flex: 1; border: 0; }
+
+/* 侧栏隐藏且分屏比例接近极限时，保留标签、交换和合并按钮的操作空间。 */
+.hide-right .document-top:has(.split-tab-host:not(:empty, .reversed)) .main-tab-host,
+.hide-right .pane-layout:not(.stacked, .reversed):has(.split-grip) .primary-group {
+  max-width: calc(100% - var(--caption-space) - var(--split-divider) - 130px);
+}
+.hide-right .document-top:has(.split-tab-host.reversed:not(:empty)) .main-tab-host,
+.hide-right .pane-layout.reversed:not(.stacked):has(.split-grip) .primary-group {
+  min-width: calc(var(--caption-space) + 100px);
+}
+.status>span:last-child{min-width:0;text-overflow:ellipsis;white-space:nowrap;overflow:hidden}
+.status>[role=status]{flex-shrink:0}

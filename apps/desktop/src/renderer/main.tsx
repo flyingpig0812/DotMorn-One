@@ -2,11 +2,11 @@ import { flushSync } from 'react-dom';
 import { createRoot } from 'react-dom/client';
 
 import {boot,mobileOS} from '../platform/boot.ts';
-import {selectProfile} from './local.ts';
-import { applyTheme } from './theme.ts';
-import './styles.css';
-import './themes/controls.css';
-import './themes/lavender.css';
+import {selectProfile} from './lib/local.ts';
+import { applyTheme } from './features/settings/theme.ts';
+import './styles/index.css';
+import './styles/themes/controls.css';
+import './styles/themes/lavender.css';
 
 async function start() {
   performance.mark('dotmorn:entry');

@@ -1,10 +1,10 @@
 import {createRoot} from 'react-dom/client';
 import {boot,mobileOS} from '../platform/boot.ts';
-import {selectProfile} from '../renderer/local.ts';
-import {applyTheme} from '../renderer/theme.ts';
-import '../renderer/styles.css';
-import '../renderer/themes/controls.css';
-import '../renderer/themes/lavender.css';
+import {selectProfile} from '../renderer/lib/local.ts';
+import {applyTheme} from '../renderer/features/settings/theme.ts';
+import '../renderer/styles/index.css';
+import '../renderer/styles/themes/controls.css';
+import '../renderer/styles/themes/lavender.css';
 
 // Keep the desktop shell and its dependencies out of the phone packages.
 async function start(){

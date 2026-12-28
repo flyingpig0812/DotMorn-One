@@ -1,0 +1,218 @@
+import {Embedded,settings as assetSettings} from '../attachments/attachment-ui.tsx';
+import {group as assetGroup,viewer} from '../../../shared/attachment-formats.ts';
+import {lazy,Suspense,useMemo} from 'react';
+import {useMarkdown} from './MarkdownSettings.tsx';
+import {maskMetadata} from '../../../shared/md-mask.ts';
+import {extras} from './md-extras.ts';
+import {outline,section} from './markdown.ts';
+import {Toc} from '../knowledge/Toc.tsx';
+import './markdown011.css';
+const Diagram=lazy(()=>import('./Diagram.tsx'));
+const kinds:Record<string,string>={NOTE:'注意',INFO:'信息',TIP:'技巧',IMPORTANT:'重要',WARNING:'警告',CAUTION:'谨慎',DANGER:'危险',SUCCESS:'成功',FAILURE:'失败',QUESTION:'问题',EXAMPLE:'示例',QUOTE:'引用',TODO:'待办',BUG:'缺陷'};
+function Include({path,target,props}:{path:string;target:string;props:PreviewProps}){
+ const [body,show]=useState('加载中…');
+ useEffect(()=>{
+   let active=true;
+   let version=0;
+   const read=()=>{const request=++version;return props.desktop.read(path).then(n=>{
+     if(active&&request===version)show(n?section(n.text,target)||'未找到章节或内容块':'笔记不存在');
+   }).catch(()=>{if(active&&request===version)show('无法读取嵌入笔记')})};
+   void read();
+   const off=props.desktop.onIndexChanged(root=>{if(root===props.root)void read()});
+   return()=>{active=false;off()};
+ },[path,target,props.root,props.desktop]);
+ return <aside className="dt-embed"><button onClick={()=>props.openWiki(path+(target?'#'+target:''))}>{path} ↗</button>
+ <Preview {...props} note={path} text={body} embedded/></aside>;
+}
+import {inspectImage} from '../attachments/image-tools.ts';
+import {widthTag, copyText} from './markdown-tools.ts';
+import { useEffect, useState,useRef } from 'react';
+import ReactMarkdown from 'react-markdown';
+import remarkGfm from 'remark-gfm';
+import rehypeHighlight from 'rehype-highlight';
+import rehypeSlug from 'rehype-slug';
+import type { BaseResult } from '../../../shared/bases.ts';
+import type { DesktopApi, NoteChoice } from '../../../shared/contracts.ts';
+import { remarkWikiLinks } from '../../../shared/markdown-knowledge.ts';
+import { BaseCards } from '../bases/BaseCards.tsx';
+import { BaseTable } from '../bases/BaseTable.tsx';
+import { getCodeHighlightOptions } from './code-languages.ts';
+
+const embedVisibleRows = 50;
+
+function VaultImage({ desktop, note, href, alt, width,align, title }: {
+  width?:number;align?:string; title?:string;
+  desktop: DesktopApi;
+  note: string;
+  href: string;
+  alt: string;
+}) {
+  const host=useRef<HTMLSpanElement>(null);
+  const [source,setSource]=useState<string|null>();
+  useEffect(()=>{
+    const el=host.current!;
+    let generation=0;
+    const observer=new IntersectionObserver(([entry])=>{
+      const stamp=++generation;
+      if(!entry.isIntersecting){setSource(undefined);return}
+      void desktop.image(note,href).then(data=>{if(stamp===generation)setSource(data)}).catch(()=>{if(stamp===generation)setSource(null)});
+    },{rootMargin:'320px'});
+    observer.observe(el);
+    return ()=>{generation++;observer.disconnect()};
+  },[desktop,note,href]);
+  return <span ref={host} style={{display:'inline-block',maxWidth:'100%',width:align?'100%':undefined,minHeight:'1em'}}>
+   {source?<img onLoad={e=>{if(host.current)host.current.style.minHeight=e.currentTarget.offsetHeight+'px'}} onClick={e=>inspectImage(e.currentTarget)} style={{width,display:align?'block':undefined,marginInline:align==='center'?'auto':align==='right'?'auto 0':undefined,cursor:'zoom-in'}} title={title} src={source} alt={alt} loading="lazy"/>:
+    <span className="image-fallback">{source===undefined?'正在读取图片…':'图片不可用 '+alt}</span>}
+  </span>
+}
+
+function EmbeddedBase({ desktop, root, note, target, openNote }: {
+  desktop: DesktopApi;
+  root?: string;
+  note: string;
+  target: string;
+  openNote: (href: string) => void;
+}) {
+  const [result, setResult] = useState<BaseResult | null>(null);
+  const [error, setError] = useState('');
+  const hashIndex = target.indexOf('#');
+  const rawFile = (hashIndex >= 0 ? target.slice(0, hashIndex) : target).trim();
+  const viewName = hashIndex >= 0 ? target.slice(hashIndex + 1).trim() : '';
+
+  useEffect(() => {
+    if (!root || !rawFile) { setError('当前未打开笔记库。'); return; }
+    let active = true;
+    setResult(null);
+    setError('');
+    const basePath = rawFile.startsWith('./')
+      ? (note.includes('/') ? note.slice(0, note.lastIndexOf('/') + 1) : '') + rawFile.slice(2)
+      : rawFile;
+    void desktop.readBaseView(root, basePath, viewName || 0).then(
+      (data) => { if (active) setResult(data); },
+      (reason: unknown) => { if (active) setError(reason instanceof Error ? reason.message : '无法加载内嵌数据库。'); },
+    );
+    return () => { active = false; };
+  }, [desktop, root, note, rawFile, viewName]);
+
+  return <div className="embedded-base" aria-label={'内嵌数据库 ' + rawFile}>
+    <div className="embedded-base-header">
+      <strong>{rawFile}{viewName ? ' · ' + viewName : ''}</strong>
+      <button type="button" className="button" onClick={() => openNote(rawFile)}>打开数据库</button>
+    </div>
+    {error && <p className="base-notice" role="alert">{error}</p>}
+    {!error && !result && <p className="base-notice">正在读取数据库…</p>}
+    {result?.error && <p className="base-notice" role="alert">{result.error}</p>}
+    {result && !result.error && (result.rows.length ? <div className="properties-scroll base-scroll">
+      {result.viewType === 'cards'
+        ? <BaseCards result={result} visible={embedVisibleRows} open={async (p) => openNote(p)} />
+        : <BaseTable result={result} visible={embedVisibleRows} open={async (p) => openNote(p)} />}
+    </div> : <p className="base-notice">没有符合条件的笔记。</p>)}
+  </div>;
+}
+
+type PreviewProps={embedded?:boolean;
+  desktop: DesktopApi;
+  root?: string;
+  note: string;
+  text: string;
+  openNote: (href: string) => void;
+  openWiki: (target: string) => void;
+  resolveWiki: (target: string) => NoteChoice[];
+};
+export function Preview(props:PreviewProps) {
+  const {desktop,root,note,openNote,openWiki,resolveWiki,embedded}=props;
+  const [o]=useMarkdown();
+  const text=useMemo(()=>{
+    let value=maskMetadata(props.text,o.comments);
+    if(o.wikiToc)value=value.replace(/^\[\[toc\]\]$/gim,'[TOC]');
+    return value;
+  },[props.text,o.comments,o.wikiToc]);
+  const items=useMemo(()=>outline(text),[text]);
+  const [math,setMath]=useState<typeof import('./math-render.ts')>();
+  const needsMath=o.math&&text.includes('$');
+  useEffect(()=>{if(needsMath)void import('./math-render.ts').then(setMath)},[needsMath]);
+  const [highlightOptions, setHighlightOptions] = useState<Awaited<ReturnType<typeof getCodeHighlightOptions>> | null>(null);
+  useEffect(() => {
+    let active = true;
+    void getCodeHighlightOptions().then((options) => {
+      if (active) setHighlightOptions(options);
+    });
+    return () => { active = false; };
+  }, []);
+
+  return <article className="markdown-body">
+    <ReactMarkdown
+      remarkRehypeOptions={{footnoteLabel:"脚注",footnoteBackLabel:()=>"返回正文"}}
+      remarkPlugins={[[remarkGfm,{singleTilde:!o.subscript}],...(needsMath&&math?[math.parse]:[]),remarkWikiLinks,[extras,{o,items}]]}
+      rehypePlugins={[rehypeSlug,...(needsMath&&math?[math.render]:[]),...(highlightOptions?[[rehypeHighlight, highlightOptions] as [typeof rehypeHighlight,typeof highlightOptions]]:[])]}
+      components={{
+        p:({node,children})=>{
+          if(node?.properties.dataToc)return <Toc items={items}/>;
+          if(node?.children.some(n=>n.type==='element'&&(n.properties.dataEmbed||n.properties.dataBaseEmbed||n.properties.dataFootnoteRef)))return <div>{children}</div>;
+          return <p>{children}</p>;
+        },
+        blockquote:({node,children})=>{
+          const k=String(node?.properties.dataCallout||'');
+          if(!k)return <blockquote>{children}</blockquote>;
+          const title=String(node?.properties.dataTitle||kinds[k]);
+          return <details className={'dt-callout '+k} open={node?.properties.dataFold!=='-'}><summary>{title}</summary>{children}</details>
+        },
+        table: ({children}) => <div className="read-table"><table>{children}</table></div>,
+        pre: ({node,children}) => {
+          const raw=text.slice(node?.position?.start.offset,node?.position?.end.offset);
+          if(o.diagram&&/^\s*(?:~{3,}|\x60{3,})mermaid\s*\r?\n/i.test(raw)){
+            const source=raw.split(/\r?\n/).slice(1);
+            if(/^\s*(?:~{3,}|\x60{3,})\s*$/.test(source.at(-1)??''))source.pop();
+            return <Suspense fallback={<pre>{children}</pre>}><Diagram source={source.join('\n')}/></Suspense>;
+          }
+          return <div className="read-code">
+          <button className="code-copy" onClick={e=>{
+            const raw=text.slice(node?.position?.start.offset,node?.position?.end.offset);
+            const code=/^(?:~{3,}|`{3,})/.test(raw)?raw.replace(/^[^\n]*\n/,'').replace(/(?:^|\r?\n)\s{0,3}(?:~{3,}|`{3,})[ \t]*$/,'')
+              : e.currentTarget.nextElementSibling?.textContent?.replace(/\n$/,'')??'';
+            void copyText(e.currentTarget,code);
+          }}>复制代码</button><pre>{children}</pre></div>},
+        img: ({ src, alt, node, title }) => root&&typeof src==='string'&&assetGroup(src)&&(viewer(src)!=='image'||!assetSettings(root).images)?<Embedded root={root} note={note} href={src} open={openNote}/>:<VaultImage title={title??undefined}
+          align={widthTag.exec(text.slice(node?.position?.end.offset))?.[2]} width={Number(widthTag.exec(text.slice(node?.position?.end.offset))?.[1])||undefined} key={note + ':' + src} desktop={desktop} note={note}
+          href={typeof src === 'string' ? src : ''} alt={alt ?? ''} />,
+        a: ({ href, children, node }) => {
+          const embedBase = node?.properties.dataBaseEmbed;
+          if (typeof embedBase === 'string') {
+            return <EmbeddedBase desktop={desktop} root={root} note={note} target={embedBase} openNote={openNote} />;
+          }
+          const target = node?.properties.dataWikiTarget;
+          if (typeof target === 'string') {
+            const [filename,fragment='']=target.split('#');
+            if(root&&assetGroup(filename))return <Embedded root={root} note={note} href={filename} open={openNote} wiki/>;
+            const matches = resolveWiki(filename.replace(/\.md$/i,''));
+            if(node?.properties.dataEmbed==='yes'&&o.embed){
+              if(viewer(filename)==='image')
+                return <VaultImage desktop={desktop} note={note} href={filename} alt={filename} width={Math.min(2000,Number(children))||undefined}/>;
+              if(!embedded&&matches.length===1&&matches[0].path!==note&&/\.md$/i.test(matches[0].path))
+                return <Include props={props} path={matches[0].path} target={fragment}/>;
+            }
+            const title = matches.length === 0 ? '找不到笔记：' + target
+              : matches.length > 1 ? '存在同名笔记：' + target : matches[0].path;
+            return <a href="#" title={title} data-wiki-state={matches.length === 0 ? 'missing' : 'found'}
+              onClick={(event) => { event.preventDefault(); openWiki(target); }}>{children}</a>;
+          }
+          if(root&&href&&!/^(?:[a-z]+:|\/|#)/i.test(href)&&assetGroup(href))return <Embedded root={root} note={note} href={href} open={openNote}/>;
+          if (!href) return <span>{children}</span>;
+          return <a href={href} onClick={(event) => {
+            event.preventDefault();
+            if(href.startsWith('#')){
+              let id=href.slice(1);try{id=decodeURIComponent(id)}catch{return}
+              const anchor=event.currentTarget.closest('article')?.querySelector('#'+CSS.escape(id));
+              if(anchor){anchor.scrollIntoView({block:'start'});return}
+            }
+            if (/^https?:\/\//i.test(href)) {
+              void desktop.openLink(href).catch(() => {});
+            } else {
+              openNote(href);
+            }
+          }}>{children}</a>;
+        },
+      }}
+    >{text}</ReactMarkdown>
+  </article>;
+}

@@ -1,0 +1,40 @@
+* { box-sizing: border-box; }
+
+:root {
+  font: 14px/1.45 "Segoe UI", "Microsoft YaHei UI", sans-serif;
+  color-scheme: dark;
+  color: var(--text);
+  background: var(--paper);
+  --text: #dedede;
+  --line: #363636;
+  --muted: #a8a8a8;
+  --accent: #d3d3d3;
+  --accent-soft: #363636;
+  --panel: #282828;
+  --segment-track: #202022;
+  --segment-face: #414145;
+  --segment-edge: rgb(255 255 255 / 10%);
+  --segment-shadow: 0 1px 3px rgb(0 0 0 / 28%), 0 0 0 1px var(--segment-edge);
+  --paper: #1c1c1c;
+  --raised: #3e3e3e;
+  --error: #ffac9d;
+  --error-surface: #41282a;
+  --warning: #ffcf9e;
+  --warning-surface: #3c3023;
+  --control-line: #505050;
+  --primary-hover: #4b4b4b;
+  --dirty: #f3b76b;
+  --gutter: #959595;
+  --selection: #464646;
+  --active-line: #242424;
+  --tool-surface: #222;
+  --code-surface: #252525;
+  --inline-code: #292929;
+  --check: #b4b4b4;
+  --diagram-dot: #6666;
+  --diagram-line: #7a7a7a;
+  --markup-keyword: #e2aaff;
+  --markup-string: #9cd894;
+  --markup-number: #ffbf8c;
+  --mono: "Cascadia Mono", Consolas, "Microsoft YaHei UI", monospace;
+}

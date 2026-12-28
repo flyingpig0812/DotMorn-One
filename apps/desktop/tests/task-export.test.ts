@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import type {TaskItem} from '../src/shared/contracts.ts';
-import {serializeTasks} from '../src/renderer/task-export.ts';
+import {serializeTasks} from '../src/renderer/features/tasks/task-export.ts';
 
 test('任务导出保留 CSV 转义、BOM、Markdown 元数据和 JSON 字段', () => {
  const rows=[{text:'"a,b"',completed:true,path:'笔记.md',priority:'high',project:'研发',dueDate:null}] as TaskItem[];

@@ -1,0 +1,18 @@
+.git-history-modal { width: min(1040px, calc(100vw - 40px)); max-height: 88vh; display: flex; flex-direction: column; overflow: auto; }
+.git-history-modal .search-heading { margin-bottom: 7px; }
+.git-history-modal h2 { display: flex; align-items: center; gap: 8px; margin: 0; }
+.git-history-modal .modal-error { margin-bottom: 10px; }
+.git-history-body { display: grid; grid-template-columns: minmax(155px, 24%) minmax(0, 1fr); gap: 12px; min-height: 180px; height: 48vh; }
+.git-history-list { min-height: 0; overflow: auto; padding-right: 6px; border-right: 1px solid var(--line); }
+.git-history-list .knowledge-row { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; margin-bottom: 3px; }
+.git-history-list .knowledge-row span { max-width: 100%; }
+.git-history-list .knowledge-row[aria-pressed="true"] { background: var(--accent-soft); color: var(--accent); }
+.git-history-list small { display: flex; flex-wrap: wrap; gap: 8px; font-size: 11px; }
+.git-history-detail { min-height: 0; min-width: 0; display: flex; flex-direction: column; }
+.git-history-compare { min-height: 0; flex: 1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.git-history-compare section { min-height: 0; display: flex; flex-direction: column; }
+.git-history-compare h3 { margin: 0; padding: 8px 10px; font-size: 13px; }
+.git-history-compare h3 code { margin-left: 6px; color: var(--muted); }
+.git-history-compare pre { overflow: auto; flex: 1; margin: 0; padding: 10px; tab-size: 4; font-size: 12px;
+  background: var(--paper); border: 1px solid var(--line); border-radius: 6px; }
+.git-history-modal .side-empty { padding: 8px 0; margin-bottom: 0; }

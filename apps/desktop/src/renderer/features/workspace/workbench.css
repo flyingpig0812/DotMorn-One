@@ -1,0 +1,139 @@
+/* 顶部和正文使用同一组列宽。折叠右栏时，为窗口按钮让出顶部空间。 */
+.workbench-bar {
+  position: relative; align-items: stretch; background: var(--panel);
+  -webkit-app-region: drag;
+}
+.library-top { grid-column: 1 / 3; display: grid; grid-template-columns: subgrid; min-width: 0; }
+.navigation-heading, .context-heading, .task-workspace-title {
+  display: flex; min-width: 0; align-items: center; border-right: 1px solid var(--line); overflow: hidden;
+}
+.navigation-heading { justify-content: space-between; padding: 0 6px 0 11px; gap: 4px; }
+.navigation-heading strong { display:flex; align-items:center; gap:7px; white-space:nowrap; overflow: hidden; font-size: 15px; letter-spacing: .2px; font-weight: 650; }
+.rail-collapsed .navigation-heading { justify-content: center; padding: 0; }
+.context-heading { padding: 0 7px; gap: 7px; font-size: 13px; color: var(--muted); }
+.context-heading .rail-label { display: none; }
+.task-workspace-title { gap: 9px; padding: 0 20px; font-size: 13px; border-right: 0; color: var(--muted); }
+.library-shortcuts { display: flex; align-items: center; gap: 2px; }
+.library-shortcuts .icon-button, .panel-toggle { -webkit-app-region: no-drag; }
+.library-shortcuts [aria-pressed=true], .panel-toggle[aria-pressed=true] {
+  color: var(--text); background: var(--accent-soft);
+}
+.library-top .panel-toggle { flex: 0 0 29px; color: var(--muted); }
+.document-top { grid-column: 3; display: flex; align-items: stretch; min-width: 0; }
+.app:not(.hide-right) .workbench-bar::after {
+  /* Windows 也会把继承了 drag 的伪元素计入拖动区。只覆盖分隔线本身。 */
+  content: ""; grid-column: 4; justify-self: start; width: 1px; border-left: 1px solid var(--line); pointer-events: none;
+}
+.right-toggle { position: absolute; inset-block: 0; height: 30px; margin-block: auto; right: calc(var(--window-controls-width) + 6px); }
+.window-controls {
+  position: absolute; inset: 0 0 0 auto; width: var(--window-controls-width);
+  /* 搜索和设置等浮层打开时仍可操作主窗口。 */
+  display: flex; z-index: 21; -webkit-app-region: no-drag;
+}
+.window-controls .icon-button { flex: 1; -webkit-app-region: no-drag; }
+.window-controls .icon-button[aria-label="关闭窗口"]:hover { color: white; background: #c42b1c; }
+.window-controls .icon-button:focus-visible { outline-offset: -3px; }
+/* 当前文件与标签共用分段选择器的选中颜色。 */
+.tab-strip {
+  display:flex; align-self:center; align-items:center; min-width:0; height:31px;
+  padding:2px 3px; gap:2px; margin:0 5px; border-radius:8px; background:var(--segment-track);
+  overflow-x:auto; scrollbar-width:none; -webkit-app-region:no-drag;
+}
+.main-tab-host > .tab-strip {
+  /* 保留标签左边距，避免缩放时圆角抗锯齿覆盖相邻分隔线。 */
+  margin-left:0; border-left:6px solid transparent; border-radius:13px 8px 8px 13px;
+  background-clip:padding-box;
+}
+.tab-strip:empty { display:none; }
+.work-tab {
+  display:inline-flex; position:relative; flex:0 0 clamp(116px,13.5vw,172px);
+  min-width:0; height:27px; border-radius:6px;
+}
+.work-tab.active { background:var(--segment-face); box-shadow:var(--segment-shadow); font-weight:600; }
+.work-tab:not(.active) { color:var(--muted); }
+.work-tab:hover:not(.active) { background:color-mix(in srgb,var(--segment-face) 52%,transparent); color:var(--text); }
+.tab-label {
+  display:flex; flex:1; align-items:center; justify-content:center; gap:7px;
+  min-width:0; padding:0 0 0 27px; color:inherit; border:0; border-radius:6px; background:transparent;
+}
+.tab-label span:first-of-type { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.tab-label svg { flex-shrink:0; color:var(--muted); }
+.work-tab > .icon-button { margin:auto 3px auto 0; flex:0 0 24px; height:23px; min-height:23px; padding:3px; }
+.tab-strip button:focus-visible { outline-offset:-2px; }
+.tab-close { opacity:0; pointer-events:none; }
+.work-tab.active .tab-close, .work-tab:hover .tab-close, .work-tab:focus-within .tab-close {
+  opacity: 1; pointer-events: auto;
+}
+.add-tab { align-self: center; flex: 0 0 29px; margin: 0 4px; -webkit-app-region: no-drag; }
+.tool-rail {
+  grid-column: 1; display: flex; flex-direction: column; min-height: 0; min-width: 0;
+  background: var(--panel); border-right: 1px solid var(--line); overflow: hidden;
+}
+.rail-primary, .rail-actions, .rail-footer, .tool-rail .library-shortcuts, .task-tools {
+  display: flex; flex-direction: column; align-items: stretch; gap: 3px;
+}
+.rail-primary, .rail-footer { padding: 9px 7px; flex-shrink: 0; }
+.rail-primary { border-bottom: 1px solid var(--line); }
+.rail-footer { border-top: 1px solid var(--line); }
+.rail-actions { flex: 1; padding: 10px 7px; min-height: 0; overflow-y: auto; scrollbar-width: none; }
+.rail-actions > * { flex-shrink: 0; }
+.tool-rail .library-shortcuts { padding-bottom: 9px; margin-bottom: 6px; border-bottom: 1px solid var(--line); }
+.tool-rail .icon-button {
+  position: relative; width: 100%; min-height: 34px; flex-shrink: 0; padding: 0 10px; gap: 11px;
+  justify-content: flex-start; color: var(--muted); font-size: 13px; font-weight: 450; border: 0; border-radius: 6px;
+}
+.tool-rail svg { flex: none; }
+.tool-rail .icon-button:enabled, .panel-toggle { cursor: pointer; }
+.tool-rail .rail-label { overflow: hidden; text-overflow: ellipsis; }
+.rail-primary .rail-button { padding-inline: 9px; gap: 8px; color: var(--text); font-size: 14px; font-weight: 550; min-height: 37px; }
+.tool-rail .icon-button:is([aria-pressed=true], [aria-expanded=true]) { color: var(--text); background: var(--accent-soft); }
+.rail-primary .rail-button[aria-pressed=true]::before {
+  content: ""; position: absolute; left: 0; top: 9px; bottom: 9px; width: 3px; border-radius: 3px; background: var(--accent);
+}
+.task-rail-badge {
+  margin-left: auto; min-width: 19px; height: 18px; padding: 0 4px;
+  display: grid; place-items: center; border-radius: 9px; background: var(--accent);
+  color: var(--paper); font-size: 10px; font-weight: 650; line-height: 1; font-variant-numeric: tabular-nums;
+}
+.rail-collapsed .rail-label { display: none; }
+.rail-collapsed .tool-rail .icon-button { justify-content: center; padding: 0; }
+.rail-collapsed .task-rail-badge {
+  position: absolute; right: -4px; top: -1px; height: 15px; min-width: 15px; padding: 0 3px;
+  border: 1px solid var(--panel); font-size: 9px;
+}
+@media (max-height: 600px) {
+  .rail-primary, .rail-footer, .rail-actions { padding-block: 5px; gap: 1px; }
+  .tool-rail .icon-button { min-height: 31px; }
+}
+.workbench .sidebar { grid-column: 2; }
+.workbench .work { grid-column: 3; }
+.workbench .outline { grid-column: 4; }
+.workbench .sidebar[hidden], .workbench .outline[hidden] { display: none; }
+.vault-bar { margin-top: auto; padding: 6px 10px 6px 15px; border-top: 1px solid var(--line); display: flex; gap: 6px; align-items: center; justify-content: space-between; }
+.vault-label { display: flex; min-width: 0; align-items: center; gap: 7px; }
+.workspace-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--muted); }
+.brand-mark { display: grid; flex: 0 0 18px; height: 18px; place-items: center; border-radius: 4px;
+  background: var(--raised); color: var(--text); font-size: 11px; font-weight: 800; }
+.vault-bar .icon-button { flex: 0 0 30px; }
+.side-heading { height: 46px; }
+.file-row:hover:not(.selected), .outline-list button:hover { background: var(--raised); }
+.file-scroll, .outline-list { scrollbar-width: thin; }
+.button, .icon-button { background: transparent; }
+.inspector-tabs { margin: 8px; }
+.inspector-tabs button, .diagram-tools .segmented button { display: flex; width: auto; gap: 5px; align-items: center; justify-content: center; padding-inline: 9px; }
+.inspector-tabs button { flex: 1; }
+.diagram-tools .segmented button { flex: none; white-space: nowrap; }
+.backlink-section { border-top: 0; margin-top: 0; }
+.welcome { width: min(330px, 100%); }
+.welcome-mark { width: 58px; height: 58px; background: transparent; margin-bottom: 12px; }
+.welcome-mark img { display:block; width:100%; height:100%; }
+.welcome .brand-line { font-size:14px; font-weight:600; line-height:1.6; }
+.welcome .brand-line small { display:block; margin-top:4px; font-size:12px; font-weight:400; }
+.welcome form { display:grid; gap:7px; }
+.welcome form .field { min-width:0; width:100%; }
+.welcome-actions .button svg:last-child:not(:first-child) {margin-left:auto}
+.welcome h1 { font-size: 23px; }
+.welcome-actions { display: grid; margin: 21px auto 0; gap: 7px; width: min(235px, 100%); }
+.welcome-actions .button { width: 100%; justify-content: flex-start; padding-inline: 13px; }
+kbd { margin-left: auto; font: 11px var(--mono); opacity: .82; }
+.note-toolbar { min-height: 49px; }

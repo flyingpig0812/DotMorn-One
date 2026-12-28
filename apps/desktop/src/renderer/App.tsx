@@ -1,1 +1,1 @@
-export { AppShell as App } from './AppShell.tsx';
+export { AppShell as App } from './app/AppShell.tsx';

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createThemeWriter } from '../src/renderer/theme-save.ts';
+import { createThemeWriter } from '../src/renderer/features/settings/theme-save.ts';
 
 function deferred() {
   let resolve!: () => void, reject!: (error: Error) => void;

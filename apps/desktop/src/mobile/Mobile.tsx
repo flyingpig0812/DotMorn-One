@@ -2,7 +2,7 @@ import {lazy,Suspense,useCallback,useEffect,useState} from 'react';
 import {NotebookText,ListChecks,ChartNoAxesCombined,Settings2,Palette,X} from 'lucide-react';
 import {platform} from '../platform/index.ts';
 import {phone,type Library} from '../platform/mobile.ts';
-import {applyTheme} from '../renderer/theme.ts';
+import {applyTheme} from '../renderer/features/settings/theme.ts';
 import type {Theme} from '../shared/theme.ts';
 import type {Progress} from '../shared/background.ts';
 import type {OpenNote} from './session.ts';

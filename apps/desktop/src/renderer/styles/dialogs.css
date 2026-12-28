@@ -1,0 +1,34 @@
+/* 原生 dialog 进入顶层后仍会继承 Windows 标题栏的拖动区域。 */
+.tab-picker { -webkit-app-region: no-drag; }
+
+.share-list,.task-inspect{max-height:24vh;overflow:auto;overflow-wrap:anywhere;font-size:13px;line-height:1.9}.share-paper{width:100%;height:60vh;border:1px solid var(--line);background:white;color-scheme:light}
+.dt-page fieldset{border:0;padding:0}.dt-page select{max-width:100%}
+.personal-tasks,.task-writeback,.task-quick-hint{display:flex;gap:10px;flex-wrap:wrap;align-items:center;color:var(--muted);font-size:13px}
+.personal-tasks{padding:5px 0}.personal-tasks summary{cursor:pointer}.personal-tasks details[open]{width:100%}.personal-tasks .button,.task-writeback .button,.task-quick-hint .button{padding:3px 7px;min-height:23px;height:auto;font-size:12px}
+.task-writeback small{max-width:100%;overflow-wrap:anywhere}.personal-tasks button[aria-pressed=true]{background:var(--raised);color:var(--text)}
+
+:root[data-width="固定"] .editor-host .cm-scroller{padding-inline:max(0px,calc((100% - 720px)/2))}
+:root[data-width="固定"] .markdown-body{max-width:720px}
+/* 外边距只加在每个编辑或阅读窗格上，设置页的示例不受影响。 */
+:root[data-width="全宽"] { --note-inset:12px; }
+:root[data-width="全宽"] .editor-host .cm-scroller { padding-inline:var(--note-inset); }
+:root[data-width="全宽"] .preview > .markdown-body { max-width:none; padding-inline:var(--note-inset); }
+:root[data-width="全宽"] .md-live-table:not([data-sized]) table { min-width:100%; }
+.read-table { max-width:100%; overflow:auto; }
+:root[data-width="全宽"] .preview .read-table > table { display:table; width:100%; }
+:root[data-width="全宽"] .preview .read-table :is(td,th) { min-width:76px; }
+.prefs .width-hint { margin:6px 0 0; color:var(--muted); font-size:12px; line-height:1.6; }
+:root[data-density=compact]{--row-height:28px}
+:root[data-density=compact] :is(.file-row,.rail-button,.file-rename-row,.outline-list button){min-height:28px;padding-block:3px}
+:root[data-density=compact] [role="menuitem"]{padding-block:3px;min-height:26px}
+:root[data-density=compact] .task-row{padding-block:4px}
+:where(button,input,select,textarea,summary,[tabindex]):focus-visible{outline:2px solid var(--text);outline-offset:-2px}
+.dt-retry{position:fixed;z-index:5000;top:55px;left:50%;transform:translateX(-50%);background:var(--panel);padding:14px;border:1px solid var(--line);border-radius:9px;box-shadow:0 8px 22px #0004}
+.personal-tasks {padding-inline:20px;flex-shrink:0}
+.dt-about{overflow-wrap:anywhere}.dt-about>input{width:100%;margin-block:6px}.dt-about summary{cursor:pointer}.dt-about p{line-height:1.7;color:var(--muted)}.dt-about [role=status],.dt-about .warning{color:var(--text);font-weight:600}
+.asset-thumbnail{display:block;max-height:220px;max-width:100%;cursor:zoom-in;object-fit:contain}
+.task-writeback{margin:5px 0}.task-writeback small{font-size:12px}
+.dt-page button[aria-pressed=true],.dt-modal button[aria-pressed=true],.batch-picked{background:var(--raised)!important;box-shadow:inset 2px 0 var(--accent)}
+.dt-page button:disabled,.dt-modal button:disabled{cursor:default;opacity:.55}
+.note-toolbar .note-actions .note-more{display:inline-flex}
+@container (max-width:480px){.note-toolbar .note-actions{gap:3px}}

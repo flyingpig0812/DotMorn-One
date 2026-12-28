@@ -1,0 +1,43 @@
+.diagram { position: relative; display: flex; flex-direction: column; flex: 1; min-height: 0; overflow: hidden; }
+.diagram-tools {
+  position: relative; z-index: 1; display: flex; flex-wrap: wrap; align-items: center; gap: 7px;
+  min-height: 46px; padding: 7px 11px; background: var(--panel); border-bottom: 1px solid var(--line);
+}
+.diagram-tools strong { padding-inline: 5px; }
+.diagram-option, .diagram-zoom { display: flex; gap: 5px; align-items: center; color: var(--muted); font-size: 12px; }
+.diagram-zoom { margin-left: auto; }
+.diagram-zoom span { min-width: 34px; text-align: center; }
+.diagram-view { position: relative; flex: 1; overflow: hidden; touch-action: none; cursor: grab; background-image: radial-gradient(var(--diagram-dot) 1px, transparent 1px); background-size: 24px 24px; }
+.diagram-view:active { cursor: grabbing; }
+.diagram-world { position: absolute; top: 50%; left: 50%; transform-origin: 0 0; }
+.diagram-lines { position: absolute; overflow: visible; pointer-events: none; }
+.diagram-lines line { stroke: var(--diagram-line); stroke-width: 1.5; }
+.diagram-lines .line-active { stroke: var(--accent); stroke-width: 2.4; }
+.graph-node { position: absolute; transform: translate(-50%, -50%); min-height: 26px; max-width: 150px;
+  padding: 4px 10px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; border-radius: 20px;
+  border: 1px solid var(--control-line); background: var(--panel); }
+.graph-node:hover, .graph-node.focus-node { color: var(--accent); background: var(--accent-soft); border-color: var(--accent); }
+.diagram-empty { pointer-events: none; color: var(--muted); position: absolute; top: 50%; align-self: center; }
+.diagram-empty.connect-tip { top: 47px; padding: 4px 8px; background: var(--panel); }
+.diagram-count { position: absolute; bottom: 9px; right: 11px; padding: 4px 7px; background: var(--panel); color: var(--muted); border-radius: 5px; font-size: 11px; pointer-events: none; }
+.canvas-tools select, .canvas-tools input { padding: 6px; max-width: 170px; min-width: 78px; }
+.canvas-tools > input { width: 145px; }
+.canvas-selection { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; padding: 3px 6px; border-left: 1px solid var(--line); }
+.canvas-selection label { display: flex; align-items: center; gap: 4px; color: var(--muted); font-size: 11px; }
+.canvas-selection input { width: 106px; }
+.canvas-selection select { max-width: 116px; }
+.canvas-card { position: absolute; display: flex; flex-direction: column; gap: 5px; background-color: var(--panel); background-position: center; background-repeat: no-repeat; border: 1px solid var(--control-line); border-radius: 8px; overflow: hidden; box-shadow: 0 12px 24px #0002; }
+.canvas-card.current { border-color: var(--accent); }
+.card-handle { background: var(--raised); color: var(--muted); border: 0; padding: 5px 7px; font-weight: 650; text-align: left; cursor: move !important; }
+.canvas-card textarea, .canvas-file { background: transparent; color: inherit; border: 0; font: inherit; resize: none; flex: 1; min-height: 0; margin: 0 4px 4px; padding: 5px 6px; }
+.canvas-file { display: flex; align-items: flex-start; gap: 6px; overflow-wrap: anywhere; text-align: left; }
+.canvas-file span { overflow-wrap: anywhere; }
+.canvas-file small, .canvas-group-body small { display: block; color: var(--muted); font-size: 10px; overflow-wrap: anywhere; }
+.canvas-group-body { display: flex; align-items: flex-start; flex-direction: column; gap: 7px; padding: 8px; color: var(--muted); overflow: auto; }
+.canvas-unknown { border-style: dashed; }
+.canvas-unknown-body { margin: auto; padding: 12px; color: var(--muted); text-align: center; font-size: 12px; }
+.canvas-resize { position: absolute; right: 2px; bottom: 2px; width: 13px; height: 13px; padding: 0; border: 0; border-radius: 3px; background: var(--accent); cursor: nwse-resize; touch-action: none; }
+.canvas-lines .canvas-edge { stroke: var(--diagram-line); stroke-width: 2; pointer-events: stroke; cursor: pointer; }
+.canvas-lines .canvas-edge:hover, .canvas-lines .canvas-edge.line-active { stroke: var(--accent); stroke-width: 3; }
+.canvas-edge-label { fill: var(--text); stroke: var(--panel); stroke-width: 4px; paint-order: stroke; font-size: 12px; text-anchor: middle; pointer-events: none; }
+.canvas-error { margin: 18px; color: var(--error); }

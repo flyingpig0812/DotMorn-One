@@ -1,0 +1,37 @@
+/* 宽度来自实际编辑组，分屏和独立窗口各自折叠命令。 */
+@media (min-width:1200px) and (max-width:1439px) {
+  .app:not(.hide-left){--library-width:var(--left-choice,185px)}
+  .app:not(.hide-right){--inspector-width:max(var(--right-choice,184px),calc(var(--window-controls-width) + 42px))}
+}
+.note-toolbar{flex-wrap:nowrap}
+.note-label{flex:1;min-width:0}
+.note-label h1{flex:0 1 auto;min-width:0}
+.note-path{max-width:42%;flex:0 2 auto}
+.note-actions .note-more{display:none}
+.editor-toolbar .format-more{flex:none;margin-left:auto;height:28px;min-height:28px}
+.editor-toolbar>select{max-width:107px}
+@container (max-width:640px){
+  .note-toolbar{padding-inline:8px;gap:5px}
+  .note-path,.note-actions .note-save span,.note-actions .note-history,.note-actions .note-star{display:none}
+  .note-actions .note-more{display:inline-flex}
+  .note-actions .note-save{width:30px;min-height:30px;padding:4px}
+  .editor-toolbar{margin:5px 6px 0}
+}
+@container (max-width:425px){
+  .note-actions .segmented,.note-label>svg{display:none}
+  .note-label{gap:5px}
+}
+@container (max-width:230px){
+  .note-actions .note-save{display:none}
+  .note-label h1{font-size:12px}
+  .pane-head .work-tab{flex-basis:100%}
+}
+/* 避免宽表格参与 CodeMirror 的最小宽度计算，按 Tab 时只滚动表格。 */
+.md-live-table{contain:inline-size;width:100%;max-width:100%;overflow:auto;padding:5px 2px;scrollbar-width:thin;white-space:normal}
+.md-live-table table{table-layout:fixed;border-collapse:collapse;max-width:none;font:inherit;font-size:.94em;line-height:1.55}
+.md-live-table :is(td,th){position:relative;vertical-align:top;cursor:text;white-space:pre-wrap;overflow-wrap:anywhere;padding:7px 11px;border:1px solid var(--control-line)}
+.md-live-table th{font-weight:600;background:var(--panel)}
+.md-live-table :is(td,th):is(:hover,:focus){background:var(--raised);outline:1px solid var(--accent);outline-offset:-1px}
+.md-resize{position:absolute;right:-3px;top:0;height:100%;width:7px;cursor:col-resize;touch-action:none;z-index:1}
+.md-live-table th:last-child .md-resize{right:0}
+.md-resize:hover{background:var(--accent)}
