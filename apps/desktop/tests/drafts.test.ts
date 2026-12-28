@@ -4,9 +4,9 @@ import {promises as fs} from 'node:fs';
 import {randomUUID} from 'node:crypto';
 import {tmpdir} from 'node:os';
 import path from 'node:path';
-import {DraftStore} from '../src/main/drafts.ts';
-import {Vault} from '../src/main/vault.ts';
-import {readSaveSettings,writeSaveSettings} from '../src/main/save-settings.ts';
+import {DraftStore} from './reference/main/drafts.ts';
+import {Vault} from './reference/main/vault.ts';
+import {readSaveSettings,writeSaveSettings} from './reference/main/save-settings.ts';
 import {recoverBatch,saveReason,defaultSaves,type DraftInput} from '../src/shared/drafts.ts';
 
 async function sample(t:TestContext) {

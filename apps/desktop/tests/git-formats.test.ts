@@ -5,10 +5,10 @@ import { promisify } from 'node:util';
 import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import { GitService } from '../src/main/git-service.ts';
-import { Vault } from '../src/main/vault.ts';
+import { GitService } from './reference/main/git-service.ts';
+import { Vault } from './reference/main/vault.ts';
 
-import {working,validateMerged,writeVersion} from '../src/main/conflict-files.ts';
+import {working,validateMerged,writeVersion} from './reference/main/conflict-files.ts';
 const run = promisify(execFile);
 
 async function git(root: string, ...args: string[]) {

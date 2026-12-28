@@ -9,8 +9,8 @@ import {history,undo} from '@codemirror/commands';
 import {applyStyle,insertSnippet} from '../src/renderer/features/editor/format-state.ts';
 import {outline,section,staticToc} from '../src/renderer/features/editor/markdown.ts';
 import {extractKnowledge} from '../src/shared/markdown-knowledge.ts';
-import {Vault} from '../src/main/vault.ts';
-import {KnowledgeIndex} from '../src/main/knowledge-index.ts';
+import {Vault} from './reference/main/vault.ts';
+import {KnowledgeIndex} from './reference/main/knowledge-index.ts';
 
 function editor(doc:string,anchor=0,head=doc.length){
  const view={state:EditorState.create({doc,selection:{anchor,head},extensions:[history(),markdown({base:markdownLanguage})]}),

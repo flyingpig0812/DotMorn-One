@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { compileFormula, evaluateFormula } from '../src/main/base-formulas.ts';
-import type { FormulaValue } from '../src/main/base-formulas.ts';
+import { compileFormula, evaluateFormula } from './reference/main/base-formulas.ts';
+import type { FormulaValue } from './reference/main/base-formulas.ts';
 
 function run(source: string, props: Record<string, FormulaValue> = {}, formulas: Record<string, string> = {}) {
   const stack = new Set<string>();

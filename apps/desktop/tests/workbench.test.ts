@@ -5,9 +5,9 @@ import { promisify } from 'node:util';
 import { mkdir, mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import { GitService } from '../src/main/git-service.ts';
-import { loadSession, saveSession } from '../src/main/workspace-session.ts';
-import { Vault } from '../src/main/vault.ts';
+import { GitService } from './reference/main/git-service.ts';
+import { loadSession, saveSession } from './reference/main/workspace-session.ts';
+import { Vault } from './reference/main/vault.ts';
 import { parseCanvas } from '../src/shared/workbench.ts';
 
 test('日记按本地日期复用，白板保存可重开并保留卡片和连线', async (test) => {

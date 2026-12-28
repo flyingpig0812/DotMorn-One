@@ -3,8 +3,8 @@ import { mkdir, mkdtemp, readFile, readdir, realpath, rename, rm, symlink, write
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import test, { type TestContext } from 'node:test';
-import { FileManagement } from '../src/main/file-management.ts';
-import { Vault } from '../src/main/vault.ts';
+import { FileManagement } from './reference/main/file-management.ts';
+import { Vault } from './reference/main/vault.ts';
 
 async function fixture(t: TestContext) {
   const temp = await realpath(await mkdtemp(path.join(tmpdir(), 'MyNode-trash-')));

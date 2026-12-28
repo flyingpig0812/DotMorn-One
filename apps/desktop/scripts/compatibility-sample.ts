@@ -3,9 +3,9 @@ import assert from 'node:assert/strict';
 import { cp, mkdir, mkdtemp, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { Vault } from '../src/main/vault.ts';
-import { changeBaseView } from '../src/main/base-editor.ts';
-import { evaluateBase } from '../src/main/bases.ts';
+import { Vault } from '../tests/reference/main/vault.ts';
+import { changeBaseView } from '../tests/reference/main/base-editor.ts';
+import { evaluateBase } from '../tests/reference/main/bases.ts';
 import { parseCanvas } from '../src/shared/workbench.ts';
 import { extractTasks } from '../src/shared/markdown-knowledge.ts';
 

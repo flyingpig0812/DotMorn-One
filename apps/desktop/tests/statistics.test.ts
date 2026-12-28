@@ -3,10 +3,10 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import {apply,openStore,report} from '../src/main/statistics/store.ts';
-import {changeFor,attachStatistics,statsPath} from '../src/main/statistics/journal.ts';
-import {run} from '../src/main/statistics/statistics-worker.ts';
-import {Vault} from '../src/main/vault.ts';
+import {apply,openStore,report} from './reference/main/statistics/store.ts';
+import {changeFor,attachStatistics,statsPath} from './reference/main/statistics/journal.ts';
+import {run} from './reference/main/statistics/statistics-worker.ts';
+import {Vault} from './reference/main/vault.ts';
 import {metrics,period,calendar,shift,buckets} from '../src/shared/statistics.ts';
 
 const request={start:'2024-01-01',end:'2024-12-31',today:'2024-12-31',day:'',project:'',repeat:'',source:''};

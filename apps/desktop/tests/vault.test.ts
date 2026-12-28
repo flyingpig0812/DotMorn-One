@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { Vault } from '../src/main/vault.ts';
+import { Vault } from './reference/main/vault.ts';
 
 test('笔记库保护已有内容并识别外部修改', async (t) => {
   const temp = await mkdtemp(path.join(tmpdir(), 'MyNode-'));

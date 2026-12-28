@@ -1,6 +1,6 @@
 // The Electron fallback owns the compatibility fixture, only developers regenerate it.
 import {readFile,writeFile} from 'node:fs/promises';
-import {tools} from '../src/mcp/tools.ts';
+import {tools} from '../tests/reference/mcp/tools.ts';
 import {z} from 'zod';
 import assert from 'node:assert/strict';
 const dest=new URL('../../../crates/dotmorn-core/src/mcp/tools.json',import.meta.url);

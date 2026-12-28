@@ -3,9 +3,9 @@ import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
-import { Vault } from '../src/main/vault.ts';
-import { KnowledgeIndex } from '../src/main/knowledge-index.ts';
-import { extractNoteProperties, readNoteProperty, replaceNoteProperty } from '../src/main/note-properties.ts';
+import { Vault } from './reference/main/vault.ts';
+import { KnowledgeIndex } from './reference/main/knowledge-index.ts';
+import { extractNoteProperties, readNoteProperty, replaceNoteProperty } from './reference/main/note-properties.ts';
 
 test('表格属性读取实际类型，局部替换保留 BOM、CRLF、注释和其他原文', () => {
   const text = '\ufeff' + [

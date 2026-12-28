@@ -4,8 +4,8 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { tmpdir } from 'node:os';
 import { clients } from '../src/shared/mcp.ts';
-import { manage, locations, patch } from '../src/mcp/clients.ts';
-import { directory } from '../src/mcp/common.ts';
+import { manage, locations, patch } from './reference/mcp/clients.ts';
+import { directory } from './reference/mcp/common.ts';
 const mock = { encryptString: (s: string) => Buffer.from(s), decryptString: (b: Buffer) => b.toString() };
 for (const name of clients)
   test('配置、重复、撤销、过期预览与无损保护 ' + name, async (t) => {

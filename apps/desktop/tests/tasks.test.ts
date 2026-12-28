@@ -3,10 +3,10 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { Vault } from '../src/main/vault.ts';
-import { KnowledgeIndex } from '../src/main/knowledge-index.ts';
+import { Vault } from './reference/main/vault.ts';
+import { KnowledgeIndex } from './reference/main/knowledge-index.ts';
 import { extractTasks } from '../src/shared/markdown-knowledge.ts';
-import { extractNoteProperties } from '../src/main/note-properties.ts';
+import { extractNoteProperties } from './reference/main/note-properties.ts';
 import { taskInboxPath } from '../src/shared/contracts.ts';
 
 const source = [

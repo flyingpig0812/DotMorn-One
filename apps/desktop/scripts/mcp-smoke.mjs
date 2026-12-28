@@ -100,7 +100,7 @@ try {
   await call('tasks_get', await anchor());
   await call('tasks_update', { ...(await anchor()), priority: 'high' });
   await call('tasks_complete', await anchor());
-  const {run}=await import('../src/main/statistics/statistics-worker.ts');
+  const {run}=await import('../tests/reference/main/statistics/statistics-worker.ts');
   const today=new Date().toLocaleDateString('sv-SE');
   const count=async()=> (await run(profile,settings.root,{request:{today,start:today,end:today,project:'研发'},files:[],warning:false})).days[0]?.count??0;
   assert.equal(await count(),1);

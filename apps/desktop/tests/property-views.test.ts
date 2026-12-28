@@ -3,7 +3,7 @@ import { mkdir, mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promis
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
-import { changePropertyViews, loadPropertyViews } from '../src/main/property-views.ts';
+import { changePropertyViews, loadPropertyViews } from './reference/main/property-views.ts';
 import type { NoteProperty } from '../src/shared/contracts.ts';
 import { defaultPropertyView, propertyViewRows, samePropertyView } from '../src/shared/property-views.ts';
 

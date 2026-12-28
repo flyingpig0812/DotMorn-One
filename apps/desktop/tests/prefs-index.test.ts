@@ -4,8 +4,8 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
 import { cleanLayout, preferenceFile, conflict, initialLayout, currentTheme } from '../src/shared/preferences.ts';
-import { KnowledgeIndex } from '../src/main/knowledge-index.ts';
-import { Vault } from '../src/main/vault.ts';
+import { KnowledgeIndex } from './reference/main/knowledge-index.ts';
+import { Vault } from './reference/main/vault.ts';
 
 test('宽度默认全宽，读取和导入已有偏好时保留三种有效选项', () => {
   assert.equal(initialLayout.width, '全宽');

@@ -200,7 +200,7 @@ export interface DesktopApi extends DraftApi {
   assetChunk(id:string,index:number,data:Uint8Array):Promise<void>;
   finishAssets(id:string):Promise<Attachment[]>;
   cancelAssets(id:string):Promise<void>;
-  assetView(root:string,path:string,info?:boolean):Promise<import('../main/attachment-preview.ts').PreviewData>;
+  assetView(root:string,path:string,info?:boolean):Promise<import('./attachment-formats.ts').PreviewData>;
   assetSave(root:string,path:string):Promise<void>;
   openAttachment(note: string, href: string): Promise<void>;
   save(path: string, text: string, revision: string, root: string, automatic?: boolean): Promise<SaveResult>;

@@ -4,13 +4,13 @@ import {promises as fs} from 'node:fs';
 import path from 'node:path';
 import {tmpdir} from 'node:os';
 import {crc32} from 'node:zlib';
-import {Vault} from '../src/main/vault.ts';
-import {startBatch,chunk,finishBatch,discard} from '../src/main/attachment-import.ts';
-import {attachmentPreview,serveMedia,archive} from '../src/main/attachment-preview.ts';
+import {Vault} from './reference/main/vault.ts';
+import {startBatch,chunk,finishBatch,discard} from './reference/main/attachment-import.ts';
+import {attachmentPreview,serveMedia,archive} from './reference/main/attachment-preview.ts';
 import {defaults,errors,MiB,group,restricted} from '../src/shared/attachment-formats.ts';
-import {scope} from '../src/main/sync/policy.ts';
+import {scope} from './reference/main/sync/policy.ts';
 import {defaults as sync} from '../src/shared/sync.ts';
-import {planTransfer,deliver} from '../src/main/transfer.ts';
+import {planTransfer,deliver} from './reference/main/transfer.ts';
 import {printDefaults} from '../src/shared/transfer.ts';
 async function fixture(t:test.TestContext){
  const tmp=await fs.mkdtemp(path.join(tmpdir(),'dt-asset-')),root=path.join(tmp,'库'),out=path.join(tmp,'导出');

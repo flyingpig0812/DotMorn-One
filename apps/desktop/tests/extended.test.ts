@@ -3,9 +3,9 @@ import assert from 'node:assert/strict';
 import {promises as fs} from 'node:fs';
 import path from 'node:path';
 import os from 'node:os';
-import {Vault} from '../src/main/vault.ts';
-import {History} from '../src/main/history.ts';
-import {KnowledgeIndex} from '../src/main/knowledge-index.ts';
+import {Vault} from './reference/main/vault.ts';
+import {History} from './reference/main/history.ts';
+import {KnowledgeIndex} from './reference/main/knowledge-index.ts';
 import {extractTasks} from '../src/shared/markdown-knowledge.ts';
 import {taskInboxPath,inboxMarker} from '../src/shared/contracts.ts';
 

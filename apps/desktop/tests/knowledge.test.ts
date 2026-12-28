@@ -3,9 +3,9 @@ import assert from 'node:assert/strict';
 import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { tmpdir } from 'node:os';
-import { Vault } from '../src/main/vault.ts';
-import { KnowledgeIndex } from '../src/main/knowledge-index.ts';
-import { fixBrokenLinks, scanBrokenLinks } from '../src/main/references.ts';
+import { Vault } from './reference/main/vault.ts';
+import { KnowledgeIndex } from './reference/main/knowledge-index.ts';
+import { fixBrokenLinks, scanBrokenLinks } from './reference/main/references.ts';
 import { extractKnowledge } from '../src/shared/markdown-knowledge.ts';
 import { expandTemplate, wikiResolver } from '../src/shared/knowledge.ts';
 

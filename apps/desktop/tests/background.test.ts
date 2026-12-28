@@ -1,10 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {KnowledgeIndex,parse} from '../src/main/knowledge-index.ts';
+import {KnowledgeIndex,parse} from './reference/main/knowledge-index.ts';
 import {attach} from '../src/shared/background.ts';
-import {cachePath} from '../src/main/index-cache.ts';
+import {cachePath} from './reference/main/index-cache.ts';
 import type {Entry} from '../src/shared/contracts.ts';
-import type {Vault} from '../src/main/vault.ts';
+import type {Vault} from './reference/main/vault.ts';
 const note=(p:string,text:string)=>parse(p,{text,revision:text});
 const make=()=>new KnowledgeIndex({root:'A'} as Vault);
 test('迟到的扫描不得覆盖保存、删除、移动或新增',()=>{

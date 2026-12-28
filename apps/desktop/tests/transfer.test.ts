@@ -3,11 +3,11 @@ import assert from 'node:assert/strict';
 import { tmpdir } from 'node:os';
 import { promises as fs } from 'node:fs';
 import path from 'node:path';
-import { Vault } from '../src/main/vault.ts';
-import { planTransfer, deliver } from '../src/main/transfer.ts';
+import { Vault } from './reference/main/vault.ts';
+import { planTransfer, deliver } from './reference/main/transfer.ts';
 import { printDefaults as paper } from '../src/shared/transfer.ts';
 import { parseTasks, quickFields } from '../src/shared/task-import.ts';
-import { TaskReminders } from '../src/main/task-reminders.ts';
+import { TaskReminders } from './reference/main/task-reminders.ts';
 
 test('导入预检、隐私提示、导出可携带副本，变更后中止', async (t) => {
   const temp = await fs.mkdtemp(path.join(tmpdir(), 'dt-transfer-'));

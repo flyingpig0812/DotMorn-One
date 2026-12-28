@@ -4,9 +4,9 @@ import path from 'node:path';
 import { tmpdir } from 'node:os';
 import { promises as fs } from 'node:fs';
 import { shortTitle, fitBounds, jump } from '../src/shared/locations.ts';
-import { Vault } from '../src/main/vault.ts';
-import { History } from '../src/main/history.ts';
-import { batchReplace } from '../src/main/replace.ts';
+import { Vault } from './reference/main/vault.ts';
+import { History } from './reference/main/history.ts';
+import { batchReplace } from './reference/main/replace.ts';
 test('同名标签、历史去失效位置、移除副屏和高缩放', () => {
   const files = ['技术/索引/图.md', '备忘/索引/图.md', '图.md'];
   assert.equal(shortTitle(files[0], files), '图 · 技术/索引');

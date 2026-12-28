@@ -3,11 +3,11 @@ import assert from 'node:assert/strict';
 import {promises as fs} from 'node:fs';
 import {tmpdir} from 'node:os';
 import path from 'node:path';
-import {Vault} from '../src/main/vault.ts';
-import {createLibrary} from '../src/main/welcome.ts';
-import {History} from '../src/main/history.ts';
+import {Vault} from './reference/main/vault.ts';
+import {createLibrary} from './reference/main/welcome.ts';
+import {History} from './reference/main/history.ts';
 import {inboxMarker,legacyInboxPath,taskInboxPath} from '../src/shared/contracts.ts';
-import {loadSession,saveSession} from '../src/main/workspace-session.ts';
+import {loadSession,saveSession} from './reference/main/workspace-session.ts';
 
 async function setup(t:TestContext){
   const temp=await fs.mkdtemp(path.join(tmpdir(),'DotMorn-One-upgrade-'));

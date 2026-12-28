@@ -4,12 +4,12 @@ import {createServer} from 'node:http';
 import {tmpdir} from 'node:os';
 import {mkdtemp,rm} from 'node:fs/promises';
 import path from 'node:path';
-import {configureNetwork,route,withUpdateNetwork,localAddress,updateError} from '../src/main/network.ts';
+import {configureNetwork,route,withUpdateNetwork,localAddress,updateError} from './reference/main/network.ts';
 import {defaults,validateNetwork} from '../src/shared/network.ts';
 import {defaults as sync} from '../src/shared/sync.ts';
-import {connect} from '../src/main/sync/remote.ts';
-import {transfer} from '../src/main/update-download.ts';
-import {GitService} from '../src/main/git-service.ts';
+import {connect} from './reference/main/sync/remote.ts';
+import {transfer} from './reference/main/update-download.ts';
+import {GitService} from './reference/main/git-service.ts';
 
 test.afterEach(()=>configureNetwork(defaults,async()=>'DIRECT'));
 

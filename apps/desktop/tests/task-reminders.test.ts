@@ -3,9 +3,9 @@ import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
-import { KnowledgeIndex } from '../src/main/knowledge-index.ts';
-import { TaskReminders } from '../src/main/task-reminders.ts';
-import { Vault } from '../src/main/vault.ts';
+import { KnowledgeIndex } from './reference/main/knowledge-index.ts';
+import { TaskReminders } from './reference/main/task-reminders.ts';
+import { Vault } from './reference/main/vault.ts';
 import { taskInboxPath } from '../src/shared/contracts.ts';
 
 const due = { dueToday: 1, overdue: 2 };

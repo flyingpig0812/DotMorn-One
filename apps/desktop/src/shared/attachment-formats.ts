@@ -42,3 +42,5 @@ export function errors(items:Meta[],o:Options){
  return bad;
 }
 export {formatBytes as bytes} from './format.ts';
+
+export type PreviewData={size:number;url?:string;body?:Uint8Array;parts?:Record<string,Uint8Array>;entries?:string[]};

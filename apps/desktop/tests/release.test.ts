@@ -4,7 +4,7 @@ import { promises as fs } from 'node:fs';
 import path from 'node:path';
 import { tmpdir } from 'node:os';
 import { createHash } from 'node:crypto';
-import { checkRelease, verifyArtifact, preserveProfile } from '../src/main/updates.ts';
+import { checkRelease, verifyArtifact, preserveProfile } from './reference/main/updates.ts';
 import { diagnostics } from '../src/shared/release.ts';
 test('手动检查只读可信格式的清单，来源和网络失败均可重试', async () => {
   const addr = 'https://example.invalid/latest.json';

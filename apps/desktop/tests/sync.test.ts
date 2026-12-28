@@ -6,10 +6,10 @@ import path from 'node:path';
 import {randomUUID} from 'node:crypto';
 import {execFileSync} from 'node:child_process';
 import {mockStorage} from '../scripts/sync-fixture.ts';
-import {Vault} from '../src/main/vault.ts';
-import {History} from '../src/main/history.ts';
-import {SyncManager} from '../src/main/sync/manager.ts';
-import {cleanConfig,scope,checkNames,validateBody,issue,target,withinLimit,difference,hash,type Index} from '../src/main/sync/policy.ts';
+import {Vault} from './reference/main/vault.ts';
+import {History} from './reference/main/history.ts';
+import {SyncManager} from './reference/main/sync/manager.ts';
+import {cleanConfig,scope,checkNames,validateBody,issue,target,withinLimit,difference,hash,type Index} from './reference/main/sync/policy.ts';
 import {defaults,retryDelays,type SyncRequest,type SyncConfig} from '../src/shared/sync.ts';
 import {taskInboxPath,inboxMarker} from '../src/shared/contracts.ts';
 

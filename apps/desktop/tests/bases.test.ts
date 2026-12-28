@@ -3,10 +3,10 @@ import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
-import { evaluateBase } from '../src/main/bases.ts';
-import { changeBaseView, describeBaseEditor, manageBaseView } from '../src/main/base-editor.ts';
-import { extractNoteProperties } from '../src/main/note-properties.ts';
-import { Vault } from '../src/main/vault.ts';
+import { evaluateBase } from './reference/main/bases.ts';
+import { changeBaseView, describeBaseEditor, manageBaseView } from './reference/main/base-editor.ts';
+import { extractNoteProperties } from './reference/main/note-properties.ts';
+import { Vault } from './reference/main/vault.ts';
 import type { BaseViewPatch } from '../src/shared/bases.ts';
 
 function note(file: string, yaml = '', extra?: { tags?: string[]; links?: string[] }) {

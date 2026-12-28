@@ -6,7 +6,7 @@ import {parse} from 'csv-parse/browser/esm/sync';
 import {EditorView,basicSetup} from 'codemirror';
 import {EditorState} from '@codemirror/state';
 import {bytes,extension,restricted,viewer} from '../../../shared/attachment-formats.ts';
-import type {PreviewData} from '../../../main/attachment-preview.ts';
+import type {PreviewData} from '../../../shared/attachment-formats.ts';
 import {encoded,external,FileIcon,Player,settings} from './attachment-ui.tsx';
 
 function xml(b?:Uint8Array){

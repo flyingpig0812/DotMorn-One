@@ -1,14 +1,12 @@
 import { platform as hostPlatform } from '../../platform/index.ts';
 import { type DraftKey } from '../../shared/drafts.ts';
-import type { DesktopApi,Entry,Note } from '../../shared/contracts.ts';
-import { captureEditor } from '../features/editor/EditorEntry.tsx';
+import type { Entry,Note } from '../../shared/contracts.ts';
+import type { captureEditor } from '../features/editor/EditorEntry.tsx';
 import type { Theme } from '../../shared/theme.ts';
 import type { WorkTab } from '../../shared/workbench.ts';
 
 
-declare global {
-  interface Window { desktop: DesktopApi }
-}
+
 export type Draft = {
   path: string;
   baseline: Note;

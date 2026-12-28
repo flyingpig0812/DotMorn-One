@@ -1,5 +1,5 @@
-import {openStore,apply,report} from '../src/main/statistics/store.ts';
-import {changeFor} from '../src/main/statistics/journal.ts';
+import {openStore,apply,report} from '../tests/reference/main/statistics/store.ts';
+import {changeFor} from '../tests/reference/main/statistics/journal.ts';
 import {mkdtempSync,rmSync} from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';

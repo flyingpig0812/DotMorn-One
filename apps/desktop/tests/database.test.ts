@@ -1,15 +1,15 @@
 import {test,type TestContext} from 'node:test';
 import assert from 'node:assert/strict';
 import {promises as fs} from 'node:fs';
-import {History} from '../src/main/history.ts';
-import {Vault} from '../src/main/vault.ts';
+import {History} from './reference/main/history.ts';
+import {Vault} from './reference/main/vault.ts';
 import os from 'node:os';
 import path from 'node:path';
 import {DatabaseSync} from 'node:sqlite';
-import {cache,cachePath,clearCache} from '../src/main/index-cache.ts';
-import {parse} from '../src/main/knowledge-index.ts';
+import {cache,cachePath,clearCache} from './reference/main/index-cache.ts';
+import {parse} from './reference/main/knowledge-index.ts';
 import {defaults,preferences,exclusions} from '../src/shared/scan-rules.ts';
-import {loadPrefs,storePrefs} from '../src/main/index-settings.ts';
+import {loadPrefs,storePrefs} from './reference/main/index-settings.ts';
 
 async function setup(t:TestContext){
   const profile=await fs.mkdtemp(path.join(os.tmpdir(),'dotmorn-one-index-'));
