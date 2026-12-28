@@ -1,3 +1,4 @@
+import {errorMessage} from '../shared/errors.ts';
 import {platform as hostPlatform} from '../platform/index.ts';
 import { useState } from 'react';
 import type { NotePropertyChange, NotePropertyValue } from '../shared/contracts.ts';
@@ -40,9 +41,7 @@ function readDraft(edit: CellEdit): NotePropertyValue {
 }
 
 export function propertyErrorMessage(error: unknown) {
-  return error instanceof Error
-    ? error.message.replace(/^Error invoking remote method '[^']+': (?:Error: )?/u, '')
-    : '该操作无法完成。';
+  return errorMessage(error,'该操作无法完成。');
 }
 
 export function usePropertyCellEditor(root: string, busy: boolean, save: SaveNoteProperty) {

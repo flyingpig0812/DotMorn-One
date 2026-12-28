@@ -1,5 +1,5 @@
 import {platform as hostPlatform} from '../platform/index.ts';
-import {Choice} from './UpdateDialog.tsx';
+import {Choice} from './Choice.tsx';
 import {group,labels,bytes,viewer} from '../shared/attachment-formats.ts';
 import {FileIcon,Thumb,sendFiles} from './attachment-ui.tsx';
 import { useEffect, useMemo, useState } from 'react';

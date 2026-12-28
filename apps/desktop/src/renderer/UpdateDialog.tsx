@@ -1,3 +1,4 @@
+import { formatBytes, localDateTime } from '../shared/format.ts';
 import {boot} from '../platform/boot.ts';
 import {platform as hostPlatform} from '../platform/index.ts';
 import {lazy,Suspense,useEffect,useRef,useState,useSyncExternalStore} from 'react';
@@ -20,33 +21,15 @@ async function action(cmd:Command,prefs?:Partial<Preferences>){
  try{await hostPlatform.updates.updateCommand(cmd,prefs)}
  catch(e){if(snapshot)publish({...snapshot,message:String(e).split('Error: ').at(-1)||'操作失败'})}
 }
-const size=(bytes:number)=>bytes>=1048576?(bytes/1048576).toFixed(1)+' MB':Math.round(bytes/1024)+' KB';
-const time=(n:number)=>n?new Date(n).toLocaleString('zh-CN'):'尚未检查';
+const size = (n: number) => formatBytes(n, 'update');
+const time=(n:number)=>localDateTime(n, '尚未检查');
 function linuxPackage(s:Status){
  return s.kind==='deb'||s.kind==='appimage';
 }
 function Notes({text}:{text:string}){
  return <div className="du-notes"><Suspense fallback={<pre>{text}</pre>}><ReactMarkdown skipHtml components={{img:()=>null,a:({children})=><span>{children}</span>}}>{text}</ReactMarkdown></Suspense></div>;
 }
-export function Choice({title,value,options,change,disabled}:{title:string;value:string;options:Record<string,string>;change:(v:string)=>void;disabled?:boolean}){
- const [open,toggle]=useState(false),ref=useRef<HTMLDivElement>(null);
- useEffect(()=>{
-   if(!open)return;
-   const close=(e:PointerEvent)=>{if(!ref.current?.contains(e.target as Node))toggle(false)};
-   document.addEventListener('pointerdown',close,true);return()=>document.removeEventListener('pointerdown',close,true);
- },[open]);
- return <div className="dt-choice" ref={ref} onBlur={e=>{if(!e.currentTarget.contains(e.relatedTarget))toggle(false)}} onKeyDown={e=>{
-    if(e.key==='Escape'&&open){e.stopPropagation();toggle(false);ref.current?.querySelector('button')?.focus()}
-    if(['ArrowDown','ArrowUp'].includes(e.key)){
-      e.preventDefault();toggle(true);
-      requestAnimationFrame(()=>{const items=Array.from(ref.current?.querySelectorAll<HTMLButtonElement>('[role=option]')??[]);
-      const i=items.indexOf(document.activeElement as HTMLButtonElement);
-      items[(i<0?0:i+(e.key==='ArrowDown'?1:-1)+items.length)%items.length]?.focus()});
-    }
- }}>
- <button type="button" disabled={disabled} className="button" aria-label={title} aria-haspopup="listbox" aria-expanded={open} onClick={()=>toggle(!open)}>{options[value]}<ChevronDown size={15}/></button>
- {open&&<div role="listbox" aria-label={title}>{Object.entries(options).map(([k,label])=><button type="button" role="option" key={k} aria-selected={k===value} onClick={()=>{toggle(false);change(k);ref.current?.querySelector('button')?.focus()}}>{label}{value===k&&<Check size={15}/>}</button>)}</div>}</div>;
-}
+import {Choice} from './Choice.tsx';
 export function UpdateProgress({compact=false,network}:{compact?:boolean;network?:()=>void}){
  const s=useUpdate();if(!s)return null;
  const {release:r,stage,bytes,speed,prefs:p}=s;

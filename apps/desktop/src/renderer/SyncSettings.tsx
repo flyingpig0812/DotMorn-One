@@ -1,4 +1,6 @@
-import {SettingsConfirm} from './SettingsNavigation.tsx';
+import {downloadJson} from './download.ts';
+import { formatBytes, localDateTime } from '../shared/format.ts';
+import {ConfirmDialog} from './ConfirmDialog.tsx';
 import {useEffect,useState,type ReactNode} from 'react';
 import {isInboxPath} from '../shared/contracts.ts';
 import {actions,activeMode,defaults,intervalOptions,providers,remoteMode,scopeLabels,
@@ -7,9 +9,9 @@ import type {SyncPage,VaultSync} from './use-vault-sync.tsx';
 
 type Form={config:SyncConfig;keys:SyncKeys};
 const blank={access:'',password:''};
-const when=(ts:number)=>ts?new Date(ts).toLocaleString('zh-CN',{hour12:false}):'暂无';
+const when=(ts:number)=>localDateTime(ts, '暂无', {hour12:false});
 const modes=Object.keys(providers) as Provider[];
-const bytes=(n:number)=>n>=1048576?(n/1048576).toFixed(1)+' MiB':n>=1024?Math.ceil(n/1024)+' KiB':n+' B';
+const bytes = (n: number) => formatBytes(n, 'default');
 
 export default function SyncSettings({sync,git,refreshGit,startPage,form,edit,apply}:{
   sync:VaultSync;git:ReactNode;refreshGit:()=>void;startPage?:SyncPage;form?:Form;edit:(f?:Form)=>void;apply:()=>Promise<boolean>;
@@ -50,17 +52,14 @@ export default function SyncSettings({sync,git,refreshGit,startPage,form,edit,ap
     return <label>{label}<input spellCheck={false} autoComplete="off" disabled={s.busy} value={String(c[name])} placeholder={placeholder} onChange={e=>change({[name]:e.target.value})}/></label>;
   }
   const records=log.filter(r=>!filter||r.status===filter);
-  const exportLog=()=>{
-    const link=document.createElement('a');
-    link.href=URL.createObjectURL(new Blob([JSON.stringify(records,null,2)],{type:'application/json'}));
-    link.download='DotMorn-One-sync-log.json';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),2000);
+  const exportLog=()=>{ downloadJson(records, 'DotMorn-One-sync-log.json');
   };
   const showPlan=plan&&!dirty&&page!=='记录'&&!gitMode;
   const saved=c.provider!==s.config.provider?'请输入':s.saved==='encrypted'?'系统加密保存':s.saved==='session'?'仅本次会话有效':s.saved==='locked'?'需要重新输入':'尚未保存';
   return <section className="sync-body" aria-label="当前笔记库同步">
-    {confirmation&&<SettingsConfirm cancel={()=>ask(undefined)} accept={()=>{
+    {confirmation&&<ConfirmDialog cancel={()=>ask(undefined)} accept={()=>{
       ask(undefined);if(!s.busy)void run(confirmation)
-    }}>{confirmation==='forget'?'移除本机凭据并关闭自动同步？':'已备份并确认要重建当前目标的比较基线？'}</SettingsConfirm>}
+    }}>{confirmation==='forget'?'移除本机凭据并关闭自动同步？':'已备份并确认要重建当前目标的比较基线？'}</ConfirmDialog>}
     <h3>当前笔记库</h3>
     <label>同步方式<select disabled={s.busy} value={c.provider} onChange={e=>{
       const provider=e.target.value as Provider;

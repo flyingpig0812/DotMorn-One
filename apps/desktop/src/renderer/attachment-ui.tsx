@@ -3,7 +3,7 @@ import {bufferedMedia,loadMedia} from '../platform/media.ts';
 import {useEffect,useState} from 'react';
 import {defaults,limits,errors,bytes,MiB,viewer,group,labels,restricted,extension,type Options} from '../shared/attachment-formats.ts';
 import {readLocal} from './local.ts';
-import {Choice} from './UpdateDialog.tsx';
+import {Choice} from './Choice.tsx';
 import {FileText,FileArchive,FileCode,FileSpreadsheet,FileAudio,FileVideo,Image,File} from 'lucide-react';
 import './attachments.css';
 

@@ -96,19 +96,10 @@ function workspacePaths(entries: Entry[]) {
   walk(entries);
   return files;
 }
-const titleFor = (path: string) => path.split('/').at(-1)!.replace(/\.(md|canvas)$/i, '');
-const isCanvas = (path: string) => /\.canvas$/i.test(path);
+import {noteTitle as titleFor,isCanvas} from '../shared/format.ts';
 const firstTab: WorkTab = { id: 'home:0', kind: 'home' };
 
-function describe(error: unknown) {
-  if (error instanceof Error) {
-    if (/EEXIST/.test(error.message)) return '该名称已存在，请使用另一个名称。';
-    if (/EPERM|EACCES|EBUSY/.test(error.message)) return '文件暂时无法写入，请检查权限或是否被其他程序占用。';
-    return error.message.replace(/^Error invoking remote method '[^']+': Error: /, '');
-  }
-  return String(error);
-}
-
+import {describe} from '../shared/errors.ts';
 export function App({ initialTheme }: { initialTheme: Theme }) {
   const [origin,sourceView]=useState<{task:TaskItem;text:string}|null>(null);
   const [historyOpen,historyVisible]=useState(false);

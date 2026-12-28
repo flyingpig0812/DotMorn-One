@@ -1,3 +1,4 @@
+import {downloadJson} from './download.ts';
 import {boot} from '../platform/boot.ts';
 import {rustNotices} from '../platform/profiles.ts';
 import {platform as hostPlatform} from '../platform/index.ts';
@@ -18,14 +19,7 @@ export default function About({ dirty,network }: { dirty: boolean;network:()=>vo
       .catch(() => tell('无法读取版本信息，请重新打开设置'));
   }, []);
   function exportDiagnostics() {
-    if (!info) return;
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(
-      new Blob([JSON.stringify(diagnostics(info), null, 2)], { type: 'application/json' }),
-    );
-    a.download = 'DotMorn-One-environment.json';
-    a.click();
-    setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+    if (!info) return; downloadJson(diagnostics(info), 'DotMorn-One-environment.json');
   }
   return (
     <article className="dt-about">

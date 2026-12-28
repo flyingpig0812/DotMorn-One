@@ -1,6 +1,8 @@
+import {ConfirmDialog} from './ConfirmDialog.tsx';
+import {downloadJson} from './download.ts';
 import {platform as hostPlatform} from '../platform/index.ts';
-import {SettingsNavigation, PresetField, SettingsConfirm} from './SettingsNavigation.tsx';
-import {Choice} from './UpdateDialog.tsx';
+import {SettingsNavigation, PresetField} from './SettingsNavigation.tsx';
+import {Choice} from './Choice.tsx';
 import {IndexSettings} from './Background.tsx';
 import {MarkdownSettings} from './MarkdownSettings.tsx';
 import {Suspense,lazy,type ReactNode} from 'react';
@@ -219,7 +221,7 @@ export function Settings({saveTheme,initialNetwork,initialIndex,dirty,root,theme
       </>:tab==='索引与性能'?<IndexSettings draft={indexDraft} change={changeIndex}/>:tab==='偏好迁移'?<>
       <h3>导入或导出本机偏好</h3><p>仅共享主题、宽度、密度、工具条、侧栏和快捷键。忽略未知字段，其他设备信息留在本机。</p>
       <button className="button" onClick={()=>{
-       try{const link=document.createElement('a');link.href=URL.createObjectURL(new Blob([JSON.stringify(portable(),null,2)],{type:'application/json'}));link.download='DotMorn-One-preferences.json';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),3000)}catch(e){error((e as Error).message)}
+       try{ downloadJson(portable(), 'DotMorn-One-preferences.json',3000);}catch(e){error((e as Error).message)}
       }}>导出偏好</button>
       <label>导入偏好<input type="file" accept=".json" onChange={async e=>{const f=e.target.files?.[0];preview(undefined);error('');if(!f)return;try{if(f.size>65536)throw Error('文件过大');preview(preferenceFile(JSON.parse(await f.text())))}catch(x){error(x instanceof SyntaxError?'偏好文件格式无效':(x as Error).message)}}}/></label>
       {pending&&<><h3>待应用的变更</h3>{([['主题',palette,pending.theme],['跟随系统',look.system,pending.layout.system],['宽度',look.width,pending.layout.width],['紧凑',look.dense,pending.layout.dense],['工具顺序',look.tools,pending.layout.tools],['隐藏工具',look.omit,pending.layout.omit],['隐藏侧栏',look.rail,pending.layout.rail],...commands.map(([id,n])=>[n,keys[id],pending.keys[id]])] as const)
@@ -282,9 +284,9 @@ export function Settings({saveTheme,initialNetwork,initialIndex,dirty,root,theme
     {err&&<p className="modal-error">{err}</p>}
     <div className="modal-actions">
       <button className="button" onClick={()=>askReset(true)}>恢复默认设置</button>
-      {reset&&<SettingsConfirm cancel={()=>askReset(false)} accept={()=>{
+      {reset&&<ConfirmDialog cancel={()=>askReset(false)} accept={()=>{
         askReset(false);
-        setSaving(defaultSaves);setRestore(defaultRestore);choose(initialLayout);change(defaults);color('dark');loc(true);sort(0);bind(Object.fromEntries(commands.map(([id,,,d])=>[id,d])));error('')}}>恢复本机外观、编辑、保存、快捷键以及当前库排序和定位设置？笔记、历史与收藏均保留。</SettingsConfirm>}
+        setSaving(defaultSaves);setRestore(defaultRestore);choose(initialLayout);change(defaults);color('dark');loc(true);sort(0);bind(Object.fromEntries(commands.map(([id,,,d])=>[id,d])));error('')}}>恢复本机外观、编辑、保存、快捷键以及当前库排序和定位设置？笔记、历史与收藏均保留。</ConfirmDialog>}
       <button className="button" onClick={cancel}>取消</button><button className="button primary" onClick={save}>{submitting?'正在保存…':'保存设置'}</button>
     </div>
   </section></div>

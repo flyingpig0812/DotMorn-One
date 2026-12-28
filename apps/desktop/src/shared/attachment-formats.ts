@@ -41,4 +41,4 @@ export function errors(items:Meta[],o:Options){
  if(items.reduce((n,f)=>n+f.size,0)>o.total*MiB)bad.push('总大小超过 '+o.total+' MiB');
  return bad;
 }
-export function bytes(n:number){return n>=MiB?(n/MiB).toFixed(1)+' MiB':n>=1024?Math.ceil(n/1024)+' KiB':n+' B'}
+export {formatBytes as bytes} from './format.ts';

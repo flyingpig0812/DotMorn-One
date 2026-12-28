@@ -1,3 +1,4 @@
+import { formatBytes } from '../shared/format.ts';
 import {platform as hostPlatform} from '../platform/index.ts';
 import {useState} from 'react';
 import {ArrowLeft, Check, Copy, FileClock, RefreshCw, Trash2, X} from 'lucide-react';
@@ -7,7 +8,7 @@ import {HistoryDiff} from './HistoryDiff.tsx';
 const labels={ready:'可恢复',changed:'原文件已变化',missing:'找不到原文件',trash:'原文件在回收站',
   same:'与原文件一致',unreadable:'原文件无法读取',cleanup:'已写入，草稿待清理',review:'结果待核对'};
 const states={done:'已完成',failed:'失败',cleanup:'待清理',skipped:'未处理',review:'待核对'};
-const size=(n:number)=>n>=1048576?(n/1048576).toFixed(2)+' MiB':n>=1024?(n/1024).toFixed(1)+' KiB':n+' B';
+const size = (n: number) => formatBytes(n, 'draft');
 const when=(time:number)=>new Date(time).toLocaleString('zh-CN',{hour12:false});
 
 export function DraftRecovery({root,data,busy,apply,refresh,close}:{

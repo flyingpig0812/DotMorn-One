@@ -1,10 +1,11 @@
+import { formatBytes } from '../shared/format.ts';
 import {platform as hostPlatform} from '../platform/index.ts';
 import {useEffect,useState} from 'react';
 import {HistoryDiff} from './HistoryDiff.tsx';
 import {Archive,X} from 'lucide-react';
 import {retentionOptions} from '../shared/history.ts';
 import type {BackupAction,BackupInfo,Compare} from '../shared/history.ts';
-const size=(bytes:number)=>bytes>1024**2?(bytes/1024**2).toFixed(2)+' MiB':Math.ceil(bytes/1024)+' KiB';
+const size = (n: number) => formatBytes(n, 'backup');
 export function BackupPanel({root,close,draft,refresh,filterPath='',git}:{
   filterPath?:string;git?:()=>void;
   root:string;close:()=>void;draft:(path:string,text:string)=>Promise<void>;refresh:()=>Promise<void>
