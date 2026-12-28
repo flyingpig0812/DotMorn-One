@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {formatBytes, noteTitle, isCanvas, localDateTime} from '../src/shared/format.ts';
-import {errorMessage, describe} from '../src/shared/errors.ts';
+import { formatBytes, noteTitle, isCanvas, localDateTime } from '../src/shared/format.ts';
+import { errorMessage, describe } from '../src/shared/errors.ts';
 test('各视图保留单位、舍入方式和空时间文案', () => {
   assert.equal(formatBytes(1023), '1023 B');
   assert.equal(formatBytes(1048576, 'backup'), '1024 KiB');

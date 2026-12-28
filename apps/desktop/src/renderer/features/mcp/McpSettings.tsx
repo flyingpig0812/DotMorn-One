@@ -1,20 +1,36 @@
-import { Plug,ShieldCheck,History,Monitor,RefreshCw,ChevronDown } from 'lucide-react';
-import {
-grants,
-presets,type Client,
-type Grant,
-type Policy,
-type Action
-} from '../../../shared/mcp.ts';
+import { Plug, ShieldCheck, History, Monitor, RefreshCw, ChevronDown } from 'lucide-react';
+import { grants, presets, type Client, type Grant, type Policy, type Action } from '../../../shared/mcp.ts';
 import './mcp.css';
-import { request,lines,labels,type McpSettingsProps } from './mcpClient.ts';
+import { request, lines, labels, type McpSettingsProps } from './mcpClient.ts';
 import { useMcpConnection } from './useMcpConnection.ts';
 
-
-export default function McpSettings(props:McpSettingsProps) {
-const mcpConnectionModel=useMcpConnection();
-const {root,draft,edit}=props;
-const {state,busy,act,show,bump,set,tab,page,message,detect,rows,pick,selected,plan,preview,expanded,open,reset,filter,search,result,status}=mcpConnectionModel;
+export default function McpSettings(props: McpSettingsProps) {
+  const mcpConnectionModel = useMcpConnection();
+  const { root, draft, edit } = props;
+  const {
+    state,
+    busy,
+    act,
+    show,
+    bump,
+    set,
+    tab,
+    page,
+    message,
+    detect,
+    rows,
+    pick,
+    selected,
+    plan,
+    preview,
+    expanded,
+    open,
+    reset,
+    filter,
+    search,
+    result,
+    status,
+  } = mcpConnectionModel;
   if (!state) return <p>{message || '正在读取 MCP 设置…'}</p>;
   const current = state.policy;
   const p = draft ?? current;
@@ -39,8 +55,10 @@ const {state,busy,act,show,bump,set,tab,page,message,detect,rows,pick,selected,p
         tokens: valid.map((r) => r.token!),
       });
       const results = r.reports ?? [];
-      const ok = results.filter(row => row.status === '等待重载').length;
-      const unchanged = results.filter(row => row.status !== '等待重载').map(row => row.name + ' · ' + row.status);
+      const ok = results.filter((row) => row.status === '等待重载').length;
+      const unchanged = results
+        .filter((row) => row.status !== '等待重载')
+        .map((row) => row.name + ' · ' + row.status);
       const done = ok ? ok + ' 个客户端已' + labels[plan.action] + '，请重启或重载客户端。' : '';
       show(done + unchanged.join('，'));
       await detect();
@@ -374,5 +392,4 @@ const {state,busy,act,show,bump,set,tab,page,message,detect,rows,pick,selected,p
       )}
     </section>
   );
-
 }

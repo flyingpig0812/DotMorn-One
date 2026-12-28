@@ -1,17 +1,10 @@
-import { EditorView,ViewPlugin,type ViewUpdate } from '@codemirror/view';
+import { EditorView, ViewPlugin, type ViewUpdate } from '@codemirror/view';
 import { syntaxTree } from '@codemirror/language';
 import { EditorSelection } from '@codemirror/state';
 import { selectNextOccurrence } from '@codemirror/search';
-import {
-moveLineUp,
-moveLineDown,
-copyLineDown,
-deleteLine,indentMore,
-indentLess
-} from '@codemirror/commands';
+import { moveLineUp, moveLineDown, copyLineDown, deleteLine, indentMore, indentLess } from '@codemirror/commands';
 import { type FormatAction } from './editor-format.ts';
 import { selectedFence } from './code-tools.ts';
-
 
 export const commands: Record<string, (v: EditorView) => unknown> = {
   选中下一匹配: selectNextOccurrence,
@@ -38,9 +31,19 @@ export const commands: Record<string, (v: EditorView) => unknown> = {
   },
 };
 export const slash: [string, FormatAction][] = [
-  ['目录 toc','toc'],['静态目录','staticToc'],['公式 math','math'],['流程图 mermaid','diagram'],
-  ['提示 tip','tip'],['警告 warning','warning'],['脚注 footnote','footnote'],['嵌入 embed','embed'],['注释 comment','comment'],
-  ['引用 quote','quote'],['四级标题 h4',{heading:4}],['五级标题 h5',{heading:5}],['六级标题 h6',{heading:6}],
+  ['目录 toc', 'toc'],
+  ['静态目录', 'staticToc'],
+  ['公式 math', 'math'],
+  ['流程图 mermaid', 'diagram'],
+  ['提示 tip', 'tip'],
+  ['警告 warning', 'warning'],
+  ['脚注 footnote', 'footnote'],
+  ['嵌入 embed', 'embed'],
+  ['注释 comment', 'comment'],
+  ['引用 quote', 'quote'],
+  ['四级标题 h4', { heading: 4 }],
+  ['五级标题 h5', { heading: 5 }],
+  ['六级标题 h6', { heading: 6 }],
   ['一级标题 h1', { heading: 1 }],
   ['二级标题 h2', { heading: 2 }],
   ['三级标题 h3', { heading: 3 }],
@@ -73,4 +76,3 @@ export function codeIndent(v: EditorView, out: boolean) {
   return out ? indentLess(v) : indentMore(v);
 }
 export type WritingToolsProps = { v: EditorView };
-

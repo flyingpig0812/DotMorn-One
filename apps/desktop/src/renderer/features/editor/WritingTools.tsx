@@ -1,25 +1,26 @@
 import { format } from './editor-format.ts';
 import { selectedFence } from './code-tools.ts';
 import { Popup } from '../../ui/Popup.tsx';
-import { commands,type WritingToolsProps } from './writingCommands.ts';
+import { commands, type WritingToolsProps } from './writingCommands.ts';
 import { useWritingTools } from './useWritingTools.ts';
 import { FindPanel } from './FindPanel.tsx';
 
-
-export function WritingTools(props:WritingToolsProps) {
-const writingToolsModel=useWritingTools(props);
-const {loc,owner,menu,disabled,clipboard,open,focus,hint,choice,apply}=writingToolsModel;
-const {v}=props;
+export function WritingTools(props: WritingToolsProps) {
+  const writingToolsModel = useWritingTools(props);
+  const { loc, owner, menu, disabled, clipboard, open, focus, hint, choice, apply } = writingToolsModel;
+  const { v } = props;
   return (
     <>
-<FindPanel writingToolsModel={writingToolsModel} />
+      <FindPanel writingToolsModel={writingToolsModel} />
       {loc && (
         <Popup {...loc} title="编辑操作" owner={owner} dismiss={() => menu(undefined)}>
           <button disabled={disabled} onClick={() => clipboard('cut')}>
             剪切
           </button>
           <button onClick={() => clipboard('copy')}>复制</button>
-          <button disabled={disabled} onClick={() => clipboard('paste')}>粘贴</button>
+          <button disabled={disabled} onClick={() => clipboard('paste')}>
+            粘贴
+          </button>
           <button disabled={disabled} onClick={() => clipboard('plain')}>
             粘贴为纯文本
           </button>
@@ -67,7 +68,6 @@ const {v}=props;
       )}
     </>
   );
-
 }
 
-export {writingPlugin,codeIndent} from './writingCommands.ts';
+export { writingPlugin, codeIndent } from './writingCommands.ts';

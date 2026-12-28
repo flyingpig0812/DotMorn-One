@@ -1,5 +1,5 @@
 import { platform as hostPlatform } from '../../../platform/index.ts';
-import type { Entry,Note } from '../../../shared/contracts.ts';
+import type { Entry, Note } from '../../../shared/contracts.ts';
 import type { WorkTab } from '../../../shared/workbench.ts';
 import { describe } from '../../../shared/errors.ts';
 import type { KnowledgeStateModel } from '../knowledge/useKnowledgeState.ts';
@@ -8,13 +8,26 @@ import type { TabStateModel } from './useTabState.ts';
 import type { DraftStateModel } from '../editor/useDraftState.ts';
 import type { DocumentSaveModel } from '../editor/useDocumentSave.ts';
 
-export function useDocumentTabs({knowledgeStatePort,workspaceStatePort,tabStatePort,draftStatePort}:{knowledgeStatePort:KnowledgeStateModel;workspaceStatePort:WorkspaceStateModel;tabStatePort:TabStateModel;draftStatePort:DraftStateModel},documentSavePort:DocumentSaveModel){
-const {shortcutsRef,setShortcuts}=knowledgeStatePort;
-const {workspaceRef}=workspaceStatePort;
-const {tabsRef,layoutRef,setTabs,setActive,nextTab,notePosition}=tabStatePort;
-const {setMessage,editorKey,setSaveState}=draftStatePort;
-const {updateDraft,updateWorkspace,run,save}=documentSavePort;
-function updateShortcuts(next: { favorites: string[]; recent: string[] }, persist = true) {
+export function useDocumentTabs(
+  {
+    knowledgeStatePort,
+    workspaceStatePort,
+    tabStatePort,
+    draftStatePort,
+  }: {
+    knowledgeStatePort: KnowledgeStateModel;
+    workspaceStatePort: WorkspaceStateModel;
+    tabStatePort: TabStateModel;
+    draftStatePort: DraftStateModel;
+  },
+  documentSavePort: DocumentSaveModel,
+) {
+  const { shortcutsRef, setShortcuts } = knowledgeStatePort;
+  const { workspaceRef } = workspaceStatePort;
+  const { tabsRef, layoutRef, setTabs, setActive, nextTab, notePosition } = tabStatePort;
+  const { setMessage, editorKey, setSaveState } = draftStatePort;
+  const { updateDraft, updateWorkspace, run, save } = documentSavePort;
+  function updateShortcuts(next: { favorites: string[]; recent: string[] }, persist = true) {
     const normalized = {
       favorites: [...new Set(next.favorites)].slice(0, 100),
       recent: [...new Set(next.recent)].slice(0, 20),
@@ -24,7 +37,8 @@ function updateShortcuts(next: { favorites: string[]; recent: string[] }, persis
     setShortcuts(normalized);
     const root = workspaceRef.current?.root;
     if (persist && root) {
-      void hostPlatform.workspace.saveSession(root, { ...tabsRef.current, ...layoutRef.current, ...normalized })
+      void hostPlatform.workspace
+        .saveSession(root, { ...tabsRef.current, ...layoutRef.current, ...normalized })
         .catch((error) => setMessage('快捷入口保存失败：' + describe(error)));
     }
   }
@@ -41,7 +55,10 @@ function updateShortcuts(next: { favorites: string[]; recent: string[] }, persis
   function recordRecent(path: string) {
     if (!/\.(md|canvas)$/iu.test(path)) return;
     const current = shortcutsRef.current;
-    updateShortcuts({ ...current, recent: [path, ...current.recent.filter((item) => item !== path)].slice(0, 20) });
+    updateShortcuts({
+      ...current,
+      recent: [path, ...current.recent.filter((item) => item !== path)].slice(0, 20),
+    });
   }
 
   function applyTabs(next: WorkTab[], activeId: string) {
@@ -49,8 +66,10 @@ function updateShortcuts(next: { favorites: string[]; recent: string[] }, persis
     const inTasks = activeId === 'tasks';
     const visible = inTasks ? next : next.filter((tab) => tab.kind !== 'tasks');
     const lastNoteTab = inTasks
-      ? (visible.find((tab) => tab.id === tabsRef.current.lastNoteTab && tab.kind !== 'tasks') ??
-        visible.find((tab) => tab.kind !== 'tasks'))?.id ?? null
+      ? ((
+          visible.find((tab) => tab.id === tabsRef.current.lastNoteTab && tab.kind !== 'tasks') ??
+          visible.find((tab) => tab.kind !== 'tasks')
+        )?.id ?? null)
       : activeId;
     tabsRef.current = { tabs: visible, active: activeId, lastNoteTab };
     setTabs(visible);
@@ -58,10 +77,14 @@ function updateShortcuts(next: { favorites: string[]; recent: string[] }, persis
   }
 
   function showTab(tab: WorkTab, replaceHome: boolean, list = tabsRef.current.tabs) {
-    const existing = list.findIndex((item) => 'path' in tab && 'path' in item ? item.path===tab.path : item.id===tab.id);
-    if (existing>=0 && 'path' in tab) tab=list[existing];
+    const existing = list.findIndex((item) =>
+      'path' in tab && 'path' in item ? item.path === tab.path : item.id === tab.id,
+    );
+    if (existing >= 0 && 'path' in tab) tab = list[existing];
     const previous = tabsRef.current;
-    const current = list.findIndex((item) => item.id === (previous.active === 'tasks' ? previous.lastNoteTab : previous.active));
+    const current = list.findIndex(
+      (item) => item.id === (previous.active === 'tasks' ? previous.lastNoteTab : previous.active),
+    );
     const position = existing >= 0 ? existing : replaceHome && list[current]?.kind === 'home' ? current : -1;
     const next = [...list];
     if (position === -1) next.push(tab);
@@ -70,7 +93,7 @@ function updateShortcuts(next: { favorites: string[]; recent: string[] }, persis
   }
 
   function newHome(): WorkTab {
-    return { id: 'home:' + (++nextTab.current), kind: 'home' };
+    return { id: 'home:' + ++nextTab.current, kind: 'home' };
   }
 
   function setDocument(path: string, note: Note, replaceHome = true) {
@@ -119,7 +142,16 @@ function updateShortcuts(next: { favorites: string[]; recent: string[] }, persis
       updateDraft(null);
     });
   }
-return {updateEntries,showTab,setDocument,applyTabs,newHome,acceptNote,updateShortcuts,addTab,toggleFavorite};
+  return {
+    updateEntries,
+    showTab,
+    setDocument,
+    applyTabs,
+    newHome,
+    acceptNote,
+    updateShortcuts,
+    addTab,
+    toggleFavorite,
+  };
 }
-export type DocumentTabsModel=ReturnType<typeof useDocumentTabs>;
-
+export type DocumentTabsModel = ReturnType<typeof useDocumentTabs>;

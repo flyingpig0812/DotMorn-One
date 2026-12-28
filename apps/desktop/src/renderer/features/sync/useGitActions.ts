@@ -1,6 +1,6 @@
 import { platform as hostPlatform } from '../../../platform/index.ts';
 import { writeLocal } from '../../lib/local.ts';
-import type { GitAction,WorkTab } from '../../../shared/workbench.ts';
+import type { GitAction, WorkTab } from '../../../shared/workbench.ts';
 import { isCanvas } from '../../../shared/format.ts';
 import { describe } from '../../../shared/errors.ts';
 import type { DocumentSaveModel } from '../editor/useDocumentSave.ts';
@@ -11,19 +11,53 @@ import type { DraftStateModel } from '../editor/useDraftState.ts';
 import type { TabStateModel } from '../tabs/useTabState.ts';
 import type { IndexRefreshModel } from '../background/useIndexRefresh.ts';
 
-export function useGitActions({documentSavePort,documentTabsPort,indexRefreshPort}:{documentSavePort:DocumentSaveModel;documentTabsPort:DocumentTabsModel;indexRefreshPort:IndexRefreshModel},{gitStatePort,workspaceStatePort,draftStatePort,tabStatePort}:{gitStatePort:GitStateModel;workspaceStatePort:WorkspaceStateModel;draftStatePort:DraftStateModel;tabStatePort:TabStateModel}){
-const {run,save,panes,updateDraft}=documentSavePort;
-const {setGitNotice,setGitState,gitState,setGitConflict,gitConflict,setHistoryVersion,setGitHistory,gitHistory,historyVersion}=gitStatePort;
-const {workspaceRef}=workspaceStatePort;
-const {updateEntries,applyTabs,acceptNote,newHome}=documentTabsPort;
-const {draftRef,setMessage,editorKey,setSaveState}=draftStatePort;
-const {tabsRef,mode,setMode}=tabStatePort;
-const {refreshIndex}=indexRefreshPort;
-function refreshGit() {
+export function useGitActions(
+  {
+    documentSavePort,
+    documentTabsPort,
+    indexRefreshPort,
+  }: {
+    documentSavePort: DocumentSaveModel;
+    documentTabsPort: DocumentTabsModel;
+    indexRefreshPort: IndexRefreshModel;
+  },
+  {
+    gitStatePort,
+    workspaceStatePort,
+    draftStatePort,
+    tabStatePort,
+  }: {
+    gitStatePort: GitStateModel;
+    workspaceStatePort: WorkspaceStateModel;
+    draftStatePort: DraftStateModel;
+    tabStatePort: TabStateModel;
+  },
+) {
+  const { run, save, panes, updateDraft } = documentSavePort;
+  const {
+    setGitNotice,
+    setGitState,
+    gitState,
+    setGitConflict,
+    gitConflict,
+    setHistoryVersion,
+    setGitHistory,
+    gitHistory,
+    historyVersion,
+  } = gitStatePort;
+  const { workspaceRef } = workspaceStatePort;
+  const { updateEntries, applyTabs, acceptNote, newHome } = documentTabsPort;
+  const { draftRef, setMessage, editorKey, setSaveState } = draftStatePort;
+  const { tabsRef, mode, setMode } = tabStatePort;
+  const { refreshIndex } = indexRefreshPort;
+  function refreshGit() {
     void run(async () => {
       setGitNotice('');
-      try { setGitState(await hostPlatform.sync.gitState()); }
-      catch (error) { setGitNotice(describe(error)); }
+      try {
+        setGitState(await hostPlatform.sync.gitState());
+      } catch (error) {
+        setGitNotice(describe(error));
+      }
     });
   }
 
@@ -32,13 +66,19 @@ function refreshGit() {
       if (!(await save())) return;
       setGitNotice('正在执行 Git 操作…');
       try {
-        const state=await hostPlatform.sync.gitAct(action,value);setGitState(state);
-        const notice=state.syncMessage||'操作完成。';
-        if(action==='sync')writeLocal('last-sync:'+workspaceRef.current?.root,new Date().toLocaleString()+' · '+notice);
+        const state = await hostPlatform.sync.gitAct(action, value);
+        setGitState(state);
+        const notice = state.syncMessage || '操作完成。';
+        if (action === 'sync')
+          writeLocal('last-sync:' + workspaceRef.current?.root, new Date().toLocaleString() + ' · ' + notice);
         setGitNotice(notice);
       } catch (error) {
         setGitNotice(describe(error));
-        if(action==='sync')writeLocal('last-sync:'+workspaceRef.current?.root,new Date().toLocaleString()+' · '+describe(error));
+        if (action === 'sync')
+          writeLocal(
+            'last-sync:' + workspaceRef.current?.root,
+            new Date().toLocaleString() + ' · ' + describe(error),
+          );
         setGitState(await hostPlatform.sync.gitState().catch(() => null));
       }
       updateEntries(await hostPlatform.vault.list());
@@ -55,31 +95,39 @@ function refreshGit() {
     void run(async () => {
       const root = workspaceRef.current?.root;
       if (!root) throw new Error('请先打开笔记库。');
-      if(!await panes.save())return;
+      if (!(await panes.save())) return;
       setGitConflict(await hostPlatform.sync.gitConflict(root, path));
     });
   }
 
-  function resolveGitConflict(text: string | null, targetPath: string | null,bothPath?:string) {
+  function resolveGitConflict(text: string | null, targetPath: string | null, bothPath?: string) {
     const conflict = gitConflict;
     const root = workspaceRef.current?.root;
     if (!conflict || !root) return;
     void run(async () => {
       setGitNotice('正在保存合并结果并暂存冲突组…');
       const result = await hostPlatform.sync.gitResolveConflict(root, {
-        path: conflict.path,bothPath,confirmDelete:text===null,
+        path: conflict.path,
+        bothPath,
+        confirmDelete: text === null,
         fingerprint: conflict.fingerprint,
         targetPath,
-        revisions: Object.fromEntries(conflict.paths.map((item) => [item, conflict.current[item]?.revision ?? null])),
+        revisions: Object.fromEntries(
+          conflict.paths.map((item) => [item, conflict.current[item]?.revision ?? null]),
+        ),
         text,
       });
       const activeTab = tabsRef.current.tabs.find((tab) => tab.id === tabsRef.current.active);
-      const activeAffected = ((activeTab?.kind === 'document'||activeTab?.kind==='base') && conflict.paths.includes(activeTab.path)) ||
+      const activeAffected =
+        ((activeTab?.kind === 'document' || activeTab?.kind === 'base') &&
+          conflict.paths.includes(activeTab.path)) ||
         conflict.paths.includes(draftRef.current?.path ?? '');
       const retained = tabsRef.current.tabs.filter((tab) => !('path' in tab && conflict.paths.includes(tab.path)));
-      if(activeAffected && result.note && targetPath && /\.base$/i.test(targetPath)){
-        const tab:WorkTab={kind:'base',id:'tab:'+crypto.randomUUID(),path:targetPath};applyTabs([...retained,tab],tab.id);updateDraft(null);
-      }else if (activeAffected && result.note && targetPath) {
+      if (activeAffected && result.note && targetPath && /\.base$/i.test(targetPath)) {
+        const tab: WorkTab = { kind: 'base', id: 'tab:' + crypto.randomUUID(), path: targetPath };
+        applyTabs([...retained, tab], tab.id);
+        updateDraft(null);
+      } else if (activeAffected && result.note && targetPath) {
         const tab = { id: 'tab:' + crypto.randomUUID(), kind: 'document' as const, path: targetPath };
         applyTabs([...retained.filter((item) => item.id !== tab.id), tab], tab.id);
         acceptNote(targetPath, result.note);
@@ -101,8 +149,8 @@ function refreshGit() {
     });
   }
 
-  function showGitHistory(file=draftRef.current?.path) {
-    if(file!==draftRef.current?.path)window.focus();
+  function showGitHistory(file = draftRef.current?.path) {
+    if (file !== draftRef.current?.path) window.focus();
     void run(async () => {
       const root = workspaceRef.current?.root;
       if (!root || !file || isCanvas(file)) return;
@@ -123,21 +171,45 @@ function refreshGit() {
 
   function loadGitHistory() {
     void run(async () => {
-      const aux=gitHistory&&gitHistory.file!==draftRef.current?.path?panes.owner(gitHistory.file)?.pages.find(t=>t.path===gitHistory.file):undefined;
-      const current = aux??draftRef.current;
+      const aux =
+        gitHistory && gitHistory.file !== draftRef.current?.path
+          ? panes.owner(gitHistory.file)?.pages.find((t) => t.path === gitHistory.file)
+          : undefined;
+      const current = aux ?? draftRef.current;
       if (!current || current.path !== gitHistory?.file || !historyVersion) return;
-      if ((aux?aux.conflict:draftRef.current?.conflict!==undefined) || current.text !== current.baseline.text) {
+      if (
+        (aux ? aux.conflict : draftRef.current?.conflict !== undefined) ||
+        current.text !== current.baseline.text
+      ) {
         throw new Error('请先处理当前笔记的未保存内容或外部修改。');
       }
       const disk = await hostPlatform.vault.read(current.path);
       if (!disk || disk.revision !== historyVersion.current.revision) {
         throw new Error('磁盘上的笔记自比较后已变化，请重新比较。');
       }
-      if(aux){
-        panes.update(aux,{baseline:disk,text:historyVersion.text,manualOnly:true,recovered:undefined,selection:undefined,key:crypto.randomUUID(),mode:'即时预览',error:undefined});
+      if (aux) {
+        panes.update(aux, {
+          baseline: disk,
+          text: historyVersion.text,
+          manualOnly: true,
+          recovered: undefined,
+          selection: undefined,
+          key: crypto.randomUUID(),
+          mode: '即时预览',
+          error: undefined,
+        });
         panes.locate(aux.path);
-      }else{
-        updateDraft({ ...draftRef.current!, baseline: disk, text: historyVersion.text, manualOnly:true, recovered:undefined, selection:undefined, resume:undefined, editorKey: ++editorKey.current });
+      } else {
+        updateDraft({
+          ...draftRef.current!,
+          baseline: disk,
+          text: historyVersion.text,
+          manualOnly: true,
+          recovered: undefined,
+          selection: undefined,
+          resume: undefined,
+          editorKey: ++editorKey.current,
+        });
         setSaveState('idle');
         if (mode === '阅读') setMode('即时预览');
       }
@@ -145,7 +217,14 @@ function refreshGit() {
       setHistoryVersion(null);
     });
   }
-return {compareGitHistory,loadGitHistory,resolveGitConflict,showGitHistory,refreshGit,gitAction,openGitConflict};
+  return {
+    compareGitHistory,
+    loadGitHistory,
+    resolveGitConflict,
+    showGitHistory,
+    refreshGit,
+    gitAction,
+    openGitConflict,
+  };
 }
-export type GitActionsModel=ReturnType<typeof useGitActions>;
-
+export type GitActionsModel = ReturnType<typeof useGitActions>;

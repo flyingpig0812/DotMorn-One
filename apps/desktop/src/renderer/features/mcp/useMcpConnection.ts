@@ -1,15 +1,10 @@
-import { useEffect,useState } from 'react';
-import {
-type State,
-type Client,type Action,
-type Report
-} from '../../../shared/mcp.ts';
+import { useEffect, useState } from 'react';
+import { type State, type Client, type Action, type Report } from '../../../shared/mcp.ts';
 import './mcp.css';
 import { request } from './mcpClient.ts';
 
-
-export function useMcpConnection(){
-const [state, set] = useState<State>(),
+export function useMcpConnection() {
+  const [state, set] = useState<State>(),
     [rows, list] = useState<Report[]>([]),
     [selected, pick] = useState<Client[]>([]);
   const [message, show] = useState(''),
@@ -50,7 +45,29 @@ const [state, set] = useState<State>(),
       clearInterval(t);
     };
   }, []);
-return {state,busy,act,show,bump,set,tab,page,message,detect,rows,pick,selected,plan,preview,expanded,open,reset,filter,search,result,status};
+  return {
+    state,
+    busy,
+    act,
+    show,
+    bump,
+    set,
+    tab,
+    page,
+    message,
+    detect,
+    rows,
+    pick,
+    selected,
+    plan,
+    preview,
+    expanded,
+    open,
+    reset,
+    filter,
+    search,
+    result,
+    status,
+  };
 }
-export type McpConnectionModel=ReturnType<typeof useMcpConnection>;
-
+export type McpConnectionModel = ReturnType<typeof useMcpConnection>;

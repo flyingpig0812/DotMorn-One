@@ -1,19 +1,16 @@
-import { useEffect,useLayoutEffect,useRef,useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Text } from '@codemirror/state';
 import { clipboardCommand } from './editor-clipboard.ts';
-import {
-isolateHistory
-} from '@codemirror/commands';
-import { format,type FormatAction } from './editor-format.ts';
-import {bindings,combo} from '../settings/keyboard-shortcuts.ts';
+import { isolateHistory } from '@codemirror/commands';
+import { format, type FormatAction } from './editor-format.ts';
+import { bindings, combo } from '../settings/keyboard-shortcuts.ts';
 import FindWorker from '../search/find-worker.ts?worker&inline';
-import type { Hit,MatchOptions } from '../../../shared/writing.ts';
-import { slashAt,type WritingToolsProps } from './writingCommands.ts';
+import type { Hit, MatchOptions } from '../../../shared/writing.ts';
+import { slashAt, type WritingToolsProps } from './writingCommands.ts';
 
-
-export function useWritingTools(props:WritingToolsProps){
-const {v}=props;
-const owner = v.dom.ownerDocument,
+export function useWritingTools(props: WritingToolsProps) {
+  const { v } = props;
+  const owner = v.dom.ownerDocument,
     win = owner.defaultView!;
   const [mode, show] = useState(''),
     [tip, say] = useState(''),
@@ -213,10 +210,7 @@ const owner = v.dom.ownerDocument,
             '--note-font-size',
             Math.max(
               10,
-              Math.min(
-                44,
-                parseFloat(win.getComputedStyle(v.contentDOM).fontSize) + (e.key === '-' ? -1 : 1),
-              ),
+              Math.min(44, parseFloat(win.getComputedStyle(v.contentDOM).fontSize) + (e.key === '-' ? -1 : 1)),
             ) + 'px',
           );
       } else if (['Ctrl+F', 'Ctrl+H', 'Ctrl+G', 'Ctrl+Alt+G'].includes(k)) {
@@ -246,7 +240,7 @@ const owner = v.dom.ownerDocument,
       v.contentDOM.removeEventListener('blur', hide);
     };
   });
-  const clipboard=(kind:'copy'|'cut'|'paste'|'plain')=>clipboardCommand(v,kind);
+  const clipboard = (kind: 'copy' | 'cut' | 'paste' | 'plain') => clipboardCommand(v, kind);
   const disabled = v.state.readOnly;
   const enter = () => {
     if (mode !== 'line') return goto(pos + 1);
@@ -258,7 +252,37 @@ const owner = v.dom.ownerDocument,
     v.dispatch({ selection: { anchor: v.state.doc.line(n).from }, scrollIntoView: true });
     close();
   };
-return {loc,owner,menu,disabled,clipboard,open,focus,hint,choice,apply,mode,close,goto,pos,enter,box,opts,set,area,scoped,scope,hits,show,busy,stop,say,replace,ask,confirm,tip};
+  return {
+    loc,
+    owner,
+    menu,
+    disabled,
+    clipboard,
+    open,
+    focus,
+    hint,
+    choice,
+    apply,
+    mode,
+    close,
+    goto,
+    pos,
+    enter,
+    box,
+    opts,
+    set,
+    area,
+    scoped,
+    scope,
+    hits,
+    show,
+    busy,
+    stop,
+    say,
+    replace,
+    ask,
+    confirm,
+    tip,
+  };
 }
-export type WritingToolsModel=ReturnType<typeof useWritingTools>;
-
+export type WritingToolsModel = ReturnType<typeof useWritingTools>;

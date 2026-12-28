@@ -1,13 +1,14 @@
-import { type DragEvent,type RefObject } from 'react';
+import { type DragEvent, type RefObject } from 'react';
 import type {
-IndexState,
-TaskDraft,TaskInboxDestination,
-TaskItem,
-TaskPriority,TaskReminderSettings,
-TaskRepeat
+  IndexState,
+  TaskDraft,
+  TaskInboxDestination,
+  TaskItem,
+  TaskPriority,
+  TaskReminderSettings,
+  TaskRepeat,
 } from '../../../shared/contracts.ts';
 import { type TaskView } from '../../../shared/task-view.ts';
-
 
 export type FormState = { kind: 'new'; continued?: boolean } | { kind: 'edit'; task: TaskItem };
 export type DropTarget = { offset: number; direction: 'before' | 'after' };
@@ -21,15 +22,18 @@ export function dropDirection(event: DragEvent<HTMLLIElement>) {
   return event.clientY < top + height / 2 ? 'before' : 'after';
 }
 
-export function todayKeys(tasks:TaskItem[]){
- const map=new Map<TaskItem,string>(),counts=new Map<string,number>();
- for(const task of tasks){
-  const key=JSON.stringify([task.path,task.text,task.project]);
-  const ordinal=counts.get(key)??0;counts.set(key,ordinal+1);map.set(task,key+':'+ordinal);
- }
- return map;
+export function todayKeys(tasks: TaskItem[]) {
+  const map = new Map<TaskItem, string>(),
+    counts = new Map<string, number>();
+  for (const task of tasks) {
+    const key = JSON.stringify([task.path, task.text, task.project]);
+    const ordinal = counts.get(key) ?? 0;
+    counts.set(key, ordinal + 1);
+    map.set(task, key + ':' + ordinal);
+  }
+  return map;
 }
-export type UserFilter={view:TaskView;order:string;name:string;today:boolean;inbox:boolean};
+export type UserFilter = { view: TaskView; order: string; name: string; today: boolean; inbox: boolean };
 export type TaskCenterProps = {
   root: string;
   index: IndexState | null;
@@ -40,7 +44,7 @@ export type TaskCenterProps = {
   edit: (task: TaskItem, draft: TaskDraft) => Promise<boolean>;
   remove: (task: TaskItem) => Promise<boolean>;
   move: (task: TaskItem, destination: TaskInboxDestination) => Promise<boolean>;
-  clearCompleted: (revision: string,file:string) => Promise<{ ok: boolean; removed: number }>;
+  clearCompleted: (revision: string, file: string) => Promise<{ ok: boolean; removed: number }>;
   reminderSettings: TaskReminderSettings | null;
   saveReminderSettings: (settings: TaskReminderSettings) => Promise<boolean>;
   view: TaskView;
@@ -49,8 +53,8 @@ export type TaskCenterProps = {
   sidebarHost: HTMLDivElement | null;
   toolsHost: HTMLDivElement | null;
   statsHost: HTMLDivElement | null;
-  initialTask?:string;quickAddRequested?: number;
+  initialTask?: string;
+  quickAddRequested?: number;
   onQuickAddHandled?: () => void;
   onImported?: () => Promise<void>;
 };
-

@@ -1,9 +1,33 @@
 import type { WritingToolsModel } from './useWritingTools.ts';
 
-type Props={writingToolsModel:WritingToolsModel};
-export function FindPanel({writingToolsModel}:Props){
-const {mode,close,goto,pos,enter,open,box,opts,set,area,scoped,scope,hits,disabled,show,busy,stop,say,replace,ask,confirm,tip}=writingToolsModel;
-return <>
+type Props = { writingToolsModel: WritingToolsModel };
+export function FindPanel({ writingToolsModel }: Props) {
+  const {
+    mode,
+    close,
+    goto,
+    pos,
+    enter,
+    open,
+    box,
+    opts,
+    set,
+    area,
+    scoped,
+    scope,
+    hits,
+    disabled,
+    show,
+    busy,
+    stop,
+    say,
+    replace,
+    ask,
+    confirm,
+    tip,
+  } = writingToolsModel;
+  return (
+    <>
       {mode && (
         <div
           className="write-find"
@@ -102,5 +126,6 @@ return <>
           </button>
         </div>
       )}
-</>;
+    </>
+  );
 }

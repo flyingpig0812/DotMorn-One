@@ -1,11 +1,9 @@
 import { platform as hostPlatform } from '../../../platform/index.ts';
 import { type DraftKey } from '../../../shared/drafts.ts';
-import type { Entry,Note } from '../../../shared/contracts.ts';
+import type { Entry, Note } from '../../../shared/contracts.ts';
 import type { captureEditor } from '../editor/EditorEntry.tsx';
 import type { Theme } from '../../../shared/theme.ts';
 import type { WorkTab } from '../../../shared/workbench.ts';
-
-
 
 export type Draft = {
   path: string;
@@ -14,7 +12,7 @@ export type Draft = {
   editorKey: number;
   resume?: ReturnType<typeof captureEditor>;
   conflict?: Note | null;
-  selection?: {anchor:number;head:number};
+  selection?: { anchor: number; head: number };
   recovered?: DraftKey;
   manualOnly?: boolean;
 };
@@ -33,4 +31,3 @@ export function workspacePaths(entries: Entry[]) {
 }
 export const firstTab: WorkTab = { id: 'home:0', kind: 'home' };
 export type WorkbenchProps = { initialTheme: Theme };
-

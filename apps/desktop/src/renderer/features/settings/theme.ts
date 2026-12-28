@@ -2,7 +2,8 @@ import darkSyntax from 'highlight.js/styles/github-dark-dimmed.css?inline';
 import lightSyntax from 'highlight.js/styles/github.css?inline';
 import { themeColors, type Theme } from '../../../shared/theme.ts';
 
-const syntax = document.createElement('style');syntax.id='dt-syntax';
+const syntax = document.createElement('style');
+syntax.id = 'dt-syntax';
 
 export function applyTheme(theme: Theme) {
   const root = document.documentElement;

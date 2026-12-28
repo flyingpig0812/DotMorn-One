@@ -12,5 +12,9 @@ export function formatBytes(bytes: number, style: 'default' | 'backup' | 'draft'
 export const localDateTime = (timestamp: number, empty: string, options?: Intl.DateTimeFormatOptions) =>
   timestamp ? new Date(timestamp).toLocaleString('zh-CN', options) : empty;
 
-export const noteTitle = (path: string) => path.split('/').at(-1)!.replace(/\.(md|canvas)$/i, '');
+export const noteTitle = (path: string) =>
+  path
+    .split('/')
+    .at(-1)!
+    .replace(/\.(md|canvas)$/i, '');
 export const isCanvas = (path: string) => /\.canvas$/i.test(path);

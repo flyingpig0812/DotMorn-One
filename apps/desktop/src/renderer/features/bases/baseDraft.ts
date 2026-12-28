@@ -1,9 +1,10 @@
 import type {
-BaseComparison,
-BaseCondition,BaseFilter,BaseSummaryKind,
-BaseViewFields
+  BaseComparison,
+  BaseCondition,
+  BaseFilter,
+  BaseSummaryKind,
+  BaseViewFields,
 } from '../../../shared/bases.ts';
-
 
 export type ValueKind = 'string' | 'number' | 'boolean' | 'null';
 export type Condition =
@@ -17,14 +18,29 @@ export type Draft = Omit<BaseViewFields, 'filters' | 'limit'> & {
   limit: string;
 };
 export const operators: [BaseComparison, string][] = [
-  ['==', '等于'], ['!=', '不等于'], ['contains', '包含'], ['!contains', '不包含'],
-  ['>', '大于'], ['>=', '大于等于'], ['<', '小于'], ['<=', '小于等于'],
+  ['==', '等于'],
+  ['!=', '不等于'],
+  ['contains', '包含'],
+  ['!contains', '不包含'],
+  ['>', '大于'],
+  ['>=', '大于等于'],
+  ['<', '小于'],
+  ['<=', '小于等于'],
 ];
 export const summaryOptions: [BaseSummaryKind | '', string][] = [
-  ['', '不汇总'], ['count', '计数'], ['sum', '求和'], ['avg', '平均值'], ['min', '最小值'], ['max', '最大值'],
+  ['', '不汇总'],
+  ['count', '计数'],
+  ['sum', '求和'],
+  ['avg', '平均值'],
+  ['min', '最小值'],
+  ['max', '最大值'],
 ];
 export const fileLabels: Record<string, string> = {
-  'file.name': '文件名', 'file.basename': '名称', 'file.path': '文件路径', 'file.folder': '所属目录', 'file.ext': '扩展名',
+  'file.name': '文件名',
+  'file.basename': '名称',
+  'file.path': '文件路径',
+  'file.folder': '所属目录',
+  'file.ext': '扩展名',
 };
 export const previewRows = 8;
 export function filterDraftFor(filter: BaseFilter): FilterDraft {
@@ -33,7 +49,7 @@ export function filterDraftFor(filter: BaseFilter): FilterDraft {
     conditions: filter.conditions.map((condition): Condition => {
       if ('folder' in condition || 'tag' in condition || 'link' in condition) return condition;
       const { property, operator, value } = condition;
-      const kind = value === null ? 'null' : typeof value as ValueKind;
+      const kind = value === null ? 'null' : (typeof value as ValueKind);
       return { property, operator, kind, input: value === null ? '' : String(value) };
     }),
   };
@@ -78,4 +94,3 @@ export type BaseViewEditorProps = {
   close: (reload?: boolean) => void;
   finish: (view: number) => void;
 };
-

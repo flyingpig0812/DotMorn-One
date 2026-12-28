@@ -1,4 +1,4 @@
-import {platform as hostPlatform} from '../../../platform/index.ts';
+import { platform as hostPlatform } from '../../../platform/index.ts';
 import { useEffect, useMemo, useState } from 'react';
 import type { GraphData } from '../../../shared/workbench.ts';
 import type { Catalog, ReplaceRequest, ReplaceResult } from '../../../shared/library.ts';
@@ -173,9 +173,7 @@ export default function Review({
                 disabled={busy || !enabled || !last.done.length || !!last.skipped.length}
                 onClick={() => {
                   if (
-                    confirm(
-                      '将以下文件恢复至替换前的快照，恢复前会再次核对修订并备份。\n' + last.done.join('\n'),
-                    )
+                    confirm('将以下文件恢复至替换前的快照，恢复前会再次核对修订并备份。\n' + last.done.join('\n'))
                   )
                     submit({ kind: 'undo' });
                 }}
@@ -257,10 +255,7 @@ export default function Review({
                 ?.filter((x) => x !== n.path)
                 .slice(0, 3)
                 .map((other) => (
-                  <button
-                    key={other}
-                    onClick={() => void details(n.path, other).catch((e) => say(e.message))}
-                  >
+                  <button key={other} onClick={() => void details(n.path, other).catch((e) => say(e.message))}>
                     比较 {other}
                   </button>
                 ))}

@@ -1,18 +1,19 @@
-import {errorMessage} from '../../../shared/errors.ts';
+import { errorMessage } from '../../../shared/errors.ts';
 import { platform as hostPlatform } from '../../../platform/index.ts';
-import { useEffect,useState } from 'react';
+import { useEffect, useState } from 'react';
 import type {
-TaskQuickAddSettings,
-TaskQuickAddState,
-TaskReminderSettings,WindowsTaskNotificationStatus
+  TaskQuickAddSettings,
+  TaskQuickAddState,
+  TaskReminderSettings,
+  WindowsTaskNotificationStatus,
 } from '../../../shared/contracts.ts';
 import { type TaskCenterProps } from './taskModel.ts';
 import type { TaskFormModel } from './useTaskForm.ts';
 
-export function useTaskReminders(props:TaskCenterProps,taskFormModel:TaskFormModel){
-const {root,busy,saveReminderSettings}=props;
-const {setNotice}=taskFormModel;
-const [reminderDraft, setReminderDraft] = useState<TaskReminderSettings | null>(null);
+export function useTaskReminders(props: TaskCenterProps, taskFormModel: TaskFormModel) {
+  const { root, busy, saveReminderSettings } = props;
+  const { setNotice } = taskFormModel;
+  const [reminderDraft, setReminderDraft] = useState<TaskReminderSettings | null>(null);
   const [notificationStatus, setNotificationStatus] = useState<WindowsTaskNotificationStatus | null>(null);
   const [notificationBusy, setNotificationBusy] = useState(false);
   const [notificationMessage, setNotificationMessage] = useState('');
@@ -31,12 +32,16 @@ const [reminderDraft, setReminderDraft] = useState<TaskReminderSettings | null>(
         const state = await hostPlatform.reminders.getTaskQuickAdd();
         if (!stopped) setQuickAddState(state);
       } catch {
-        if (!stopped) setQuickAddState(s => s && {...s,active:false,pending:false,error:'无法确认系统快捷键状态。'});
+        if (!stopped)
+          setQuickAddState((s) => s && { ...s, active: false, pending: false, error: '无法确认系统快捷键状态。' });
       }
       if (!stopped) timer = setTimeout(refresh, 1000);
     };
     timer = setTimeout(refresh, 350);
-    return () => { stopped = true; clearTimeout(timer); };
+    return () => {
+      stopped = true;
+      clearTimeout(timer);
+    };
   }, [watchingPortal]);
   const reminderSettingsOpen = reminderDraft !== null;
 
@@ -45,20 +50,29 @@ const [reminderDraft, setReminderDraft] = useState<TaskReminderSettings | null>(
     let current = true;
     setNotificationStatus(null);
     setNotificationMessage('');
-    hostPlatform.reminders.getWindowsTaskNotificationStatus(root).then((status) => {
-      if (current) setNotificationStatus(status);
-    }).catch(() => {
-      if (current) setNotificationMessage('无法读取 Windows 通知状态。');
-    });
-    return () => { current = false; };
+    hostPlatform.reminders
+      .getWindowsTaskNotificationStatus(root)
+      .then((status) => {
+        if (current) setNotificationStatus(status);
+      })
+      .catch(() => {
+        if (current) setNotificationMessage('无法读取 Windows 通知状态。');
+      });
+    return () => {
+      current = false;
+    };
   }, [root, reminderSettingsOpen]);
 
   async function saveReminder() {
-    if (reminderDraft && !busy && !notificationBusy && await saveReminderSettings(reminderDraft)) setReminderDraft(null);
+    if (reminderDraft && !busy && !notificationBusy && (await saveReminderSettings(reminderDraft)))
+      setReminderDraft(null);
   }
 
   async function toggleQuickAddPanel() {
-    if (quickAddDraft) { setQuickAddDraft(null); return; }
+    if (quickAddDraft) {
+      setQuickAddDraft(null);
+      return;
+    }
     try {
       const state = await hostPlatform.reminders.getTaskQuickAdd();
       setQuickAddState(state);
@@ -75,8 +89,12 @@ const [reminderDraft, setReminderDraft] = useState<TaskReminderSettings | null>(
       const state = await hostPlatform.reminders.setTaskQuickAdd(quickAddDraft);
       setQuickAddState(state);
       setQuickAddDraft(state.settings);
-      setNotice(state.backend === 'wayland' ? '' :
-        state.error ?? (state.active ? `全局快速录入已启用（${state.settings.accelerator}）。` : '全局快速录入已关闭。'));
+      setNotice(
+        state.backend === 'wayland'
+          ? ''
+          : (state.error ??
+              (state.active ? `全局快速录入已启用（${state.settings.accelerator}）。` : '全局快速录入已关闭。')),
+      );
     } catch (error) {
       setNotice(error instanceof Error ? error.message : '无法保存全局快捷键。');
     } finally {
@@ -97,12 +115,25 @@ const [reminderDraft, setReminderDraft] = useState<TaskReminderSettings | null>(
         setNotificationMessage('测试通知已交给 Windows，请查看通知横幅或通知中心。');
       }
     } catch (error) {
-      setNotificationMessage(errorMessage(error,'无法发送或配置 Windows 通知。'));
+      setNotificationMessage(errorMessage(error, '无法发送或配置 Windows 通知。'));
     } finally {
       setNotificationBusy(false);
     }
   }
-return {notificationBusy,reminderDraft,setQuickAddDraft,setReminderDraft,quickAddDraft,toggleQuickAddPanel,saveQuickAdd,savingShortcut,quickAddState,saveReminder,notificationStatus,windowsNotificationAction,notificationMessage};
+  return {
+    notificationBusy,
+    reminderDraft,
+    setQuickAddDraft,
+    setReminderDraft,
+    quickAddDraft,
+    toggleQuickAddPanel,
+    saveQuickAdd,
+    savingShortcut,
+    quickAddState,
+    saveReminder,
+    notificationStatus,
+    windowsNotificationAction,
+    notificationMessage,
+  };
 }
-export type TaskRemindersModel=ReturnType<typeof useTaskReminders>;
-
+export type TaskRemindersModel = ReturnType<typeof useTaskReminders>;

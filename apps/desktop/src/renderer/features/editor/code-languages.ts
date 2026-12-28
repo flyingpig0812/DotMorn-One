@@ -84,7 +84,22 @@ for (const [canonical, aliases] of Object.entries(highlightAliases)) {
   canonicalMap.set(canonical, canonical);
   for (const alias of aliases) canonicalMap.set(alias, canonical);
 }
-for (const base of ['sql', 'pgsql', 'csharp', 'java', 'python', 'go', 'javascript', 'typescript', 'xml', 'css', 'json', 'yaml', 'bash', 'powershell']) {
+for (const base of [
+  'sql',
+  'pgsql',
+  'csharp',
+  'java',
+  'python',
+  'go',
+  'javascript',
+  'typescript',
+  'xml',
+  'css',
+  'json',
+  'yaml',
+  'bash',
+  'powershell',
+]) {
   canonicalMap.set(base, base);
 }
 
@@ -123,7 +138,9 @@ function notifyLoaded() {
 
 export function subscribeHighlightLoaded(listener: () => void) {
   listeners.add(listener);
-  return () => { listeners.delete(listener); };
+  return () => {
+    listeners.delete(listener);
+  };
 }
 
 function ensureGrammar(canonical: string) {
@@ -139,7 +156,11 @@ function ensureGrammar(canonical: string) {
     if (highlightAliases[canonical]) highlighter.registerAlias({ [canonical]: highlightAliases[canonical] });
     loadedGrammars.add(canonical);
     notifyLoaded();
-  })().catch(() => {}).finally(() => { grammarLoading.delete(canonical); });
+  })()
+    .catch(() => {})
+    .finally(() => {
+      grammarLoading.delete(canonical);
+    });
   grammarLoading.set(canonical, task);
 }
 
@@ -155,7 +176,11 @@ export function highlightCode(info: string, code: string): Root | null {
   return highlighter.registered(resolved) ? highlighter.highlight(resolved, code) : null;
 }
 
-let previewOptionsPromise: Promise<{ languages: Record<string, LanguageFn>; aliases: Record<string, string[]>; plainText: string[] }> | null = null;
+let previewOptionsPromise: Promise<{
+  languages: Record<string, LanguageFn>;
+  aliases: Record<string, string[]>;
+  plainText: string[];
+}> | null = null;
 
 export function getCodeHighlightOptions() {
   previewOptionsPromise ??= Promise.all(

@@ -8,18 +8,28 @@ type Target = LineJump & { root: string; group: string; key: string; path: strin
 export function useLineJump() {
   const latest = useRef(0);
   const [target, show] = useState<Target>();
-  function cancel() { latest.current++; }
+  function cancel() {
+    latest.current++;
+  }
   function request(root: string, group: string, key: string, path: string, line: number) {
     const id = ++latest.current;
-    show({root, group, key, path, line, take() {
-      if (latest.current !== id) return false;
-      cancel();
-      return true;
-    }});
+    show({
+      root,
+      group,
+      key,
+      path,
+      line,
+      take() {
+        if (latest.current !== id) return false;
+        cancel();
+        return true;
+      },
+    });
   }
   function forEditor(root: string, group: string, key: string, path: string) {
-    return target && target.root === root && target.group === group &&
-      target.key === key && target.path === path ? target : undefined;
+    return target && target.root === root && target.group === group && target.key === key && target.path === path
+      ? target
+      : undefined;
   }
   return { request, forEditor, cancel };
 }
@@ -55,12 +65,18 @@ export function guardSearchEnter(win: Window) {
 // values enter this ring buffer. Never send these events to disk or a server.
 type EventKind = 'request' | 'stale' | 'duplicate' | 'composition' | 'select' | 'edit' | 'draft';
 type Metadata = {
-  kind: EventKind; at: number; changed?: boolean; dirty?: boolean;
-  composing?: boolean; focused?: boolean; input?: boolean; deletion?: boolean;
+  kind: EventKind;
+  at: number;
+  changed?: boolean;
+  dirty?: boolean;
+  composing?: boolean;
+  focused?: boolean;
+  input?: boolean;
+  deletion?: boolean;
 };
 export function navigationTrace(kind: EventKind, flags: Omit<Metadata, 'kind' | 'at'> = {}) {
   const events = (window as Window & { __DOTMORN_NAV_TRACE__?: Metadata[] }).__DOTMORN_NAV_TRACE__;
   if (!Array.isArray(events)) return;
   if (events.length >= 64) events.splice(0, events.length - 63);
-  events.push({kind, at: Math.round(performance.now()), ...flags});
+  events.push({ kind, at: Math.round(performance.now()), ...flags });
 }

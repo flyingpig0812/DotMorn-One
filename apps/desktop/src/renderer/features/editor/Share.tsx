@@ -1,5 +1,10 @@
 import { useState } from 'react';
-import { printDefaults, type Format, type TransferRequest, type TransferResult } from '../../../shared/transfer.ts';
+import {
+  printDefaults,
+  type Format,
+  type TransferRequest,
+  type TransferResult,
+} from '../../../shared/transfer.ts';
 const formats: Record<Format, string> = {
   markdown: 'Markdown 携带包',
   html: '离线 HTML',
@@ -85,12 +90,7 @@ export default function Share({
           ))}
         </select>
         {format !== 'import' && (
-          <select
-            className="dt-input"
-            aria-label="分享范围"
-            value={scope}
-            onChange={(e) => pick(e.target.value)}
-          >
+          <select className="dt-input" aria-label="分享范围" value={scope} onChange={(e) => pick(e.target.value)}>
             <option value="">{full ? '整个笔记库' : '请选择笔记'}</option>
             {full &&
               folders.map((p) => (

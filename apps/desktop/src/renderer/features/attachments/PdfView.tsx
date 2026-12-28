@@ -1,4 +1,4 @@
-import {platform as hostPlatform} from '../../../platform/index.ts';
+import { platform as hostPlatform } from '../../../platform/index.ts';
 import { useEffect, useRef, useState } from 'react';
 import { readLocal, writeLocal } from '../../lib/local.ts';
 import { getDocument, type PDFDocumentProxy } from 'pdfjs-dist';

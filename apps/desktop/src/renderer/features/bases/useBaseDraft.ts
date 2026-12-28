@@ -1,14 +1,19 @@
 import { platform as hostPlatform } from '../../../platform/index.ts';
-import { useEffect,useRef,useState } from 'react';
-import type {
-BaseEditorState,BaseResult,BaseViewPatch
-} from '../../../shared/bases.ts';
-import { FilterDraft,Draft,filterDraftFor,draftFor,serializeFilters,same,type BaseViewEditorProps } from './baseDraft.ts';
+import { useEffect, useRef, useState } from 'react';
+import type { BaseEditorState, BaseResult, BaseViewPatch } from '../../../shared/bases.ts';
+import {
+  FilterDraft,
+  Draft,
+  filterDraftFor,
+  draftFor,
+  serializeFilters,
+  same,
+  type BaseViewEditorProps,
+} from './baseDraft.ts';
 
-
-export function useBaseDraft(props:BaseViewEditorProps){
-const {root,path,view,finish}=props;
-const dialog = useRef<HTMLDialogElement>(null);
+export function useBaseDraft(props: BaseViewEditorProps) {
+  const { root, path, view, finish } = props;
+  const dialog = useRef<HTMLDialogElement>(null);
   const [loaded, setLoaded] = useState<BaseEditorState | null>(null);
   const [draft, setDraft] = useState<Draft | null>(null);
   const [globalFilters, setGlobalFilters] = useState<FilterDraft>({ mode: 'and', conditions: [] });
@@ -24,17 +29,23 @@ const dialog = useRef<HTMLDialogElement>(null);
     const node = dialog.current!;
     node.showModal();
     let mounted = true;
-    void hostPlatform.bases.readBaseEditor(root, path, view).then((state) => {
-      if (mounted) {
-        setLoaded(state);
-        setDraft(draftFor(state.fields));
-        setGlobalFilters(filterDraftFor(state.globalFilters));
-        setFormulas(Object.entries(state.formulas).map(([name, expr]) => ({ name, expr })));
-      }
-    }, (reason: unknown) => {
-      if (mounted) setError(reason instanceof Error ? reason.message : '无法读取配置。');
-    });
-    return () => { mounted = false; node.close(); };
+    void hostPlatform.bases.readBaseEditor(root, path, view).then(
+      (state) => {
+        if (mounted) {
+          setLoaded(state);
+          setDraft(draftFor(state.fields));
+          setGlobalFilters(filterDraftFor(state.globalFilters));
+          setFormulas(Object.entries(state.formulas).map(([name, expr]) => ({ name, expr })));
+        }
+      },
+      (reason: unknown) => {
+        if (mounted) setError(reason instanceof Error ? reason.message : '无法读取配置。');
+      },
+    );
+    return () => {
+      mounted = false;
+      node.close();
+    };
   }, [root, path, view]);
 
   function update<T extends keyof Draft>(key: T, value: Draft[T]) {
@@ -55,11 +66,14 @@ const dialog = useRef<HTMLDialogElement>(null);
       if (!loaded.locked.type && (view === null || draft.type !== previous.type)) change.type = draft.type;
       if (!loaded.locked.order && !same(draft.order, previous.order)) change.order = draft.order;
       if (!loaded.locked.sort && !same(draft.sort, previous.sort)) change.sort = draft.sort;
-      if (!loaded.locked.filters && !same(draft.filters, previous.filters)) change.filters = serializeFilters(draft.filters);
+      if (!loaded.locked.filters && !same(draft.filters, previous.filters))
+        change.filters = serializeFilters(draft.filters);
       if (!loaded.locked.groupBy && !same(draft.groupBy, previous.groupBy)) change.groupBy = draft.groupBy;
-      if (!loaded.locked.summaries && !same(draft.summaries, previous.summaries)) change.summaries = draft.summaries;
+      if (!loaded.locked.summaries && !same(draft.summaries, previous.summaries))
+        change.summaries = draft.summaries;
       if (!loaded.locked.image && draft.image !== previous.image) change.image = draft.image;
-      if (!loaded.locked.limit && draft.limit !== previous.limit) change.limit = draft.limit.trim() ? Number(draft.limit) : null;
+      if (!loaded.locked.limit && draft.limit !== previous.limit)
+        change.limit = draft.limit.trim() ? Number(draft.limit) : null;
 
       const prevGlobal = filterDraftFor(loaded.globalFilters);
       if (!loaded.locked.globalFilters && !same(globalFilters, prevGlobal)) {
@@ -93,12 +107,15 @@ const dialog = useRef<HTMLDialogElement>(null);
         const label = aliases[item.property];
         if (label === null) return item.alias ? [{ property: item.property, label: null }] : [];
         return draft.order.includes(item.property) && label.trim() !== item.alias
-          ? [{ property: item.property, label }] : [];
+          ? [{ property: item.property, label }]
+          : [];
       });
       if (rename.length) change.aliases = rename;
 
       const request = { root, path, view, revision: loaded.revision, change };
-      const response = save ? await hostPlatform.bases.saveBaseEdit(request) : await hostPlatform.bases.previewBaseEdit(request);
+      const response = save
+        ? await hostPlatform.bases.saveBaseEdit(request)
+        : await hostPlatform.bases.previewBaseEdit(request);
       if (!response.ok) {
         setConflict(true);
         setError('磁盘上的数据库配置已变化。当前草稿仍在，可复制需要保留的内容，再重新读取。');
@@ -110,7 +127,26 @@ const dialog = useRef<HTMLDialogElement>(null);
       setPending(false);
     }
   }
-return {formulas,loaded,draft,columnToAdd,dialog,pending,submit,error,update,globalFilters,setGlobalFilters,setPreview,setFormulas,preview,conflict,aliases,setAliases,setError,setColumnToAdd};
+  return {
+    formulas,
+    loaded,
+    draft,
+    columnToAdd,
+    dialog,
+    pending,
+    submit,
+    error,
+    update,
+    globalFilters,
+    setGlobalFilters,
+    setPreview,
+    setFormulas,
+    preview,
+    conflict,
+    aliases,
+    setAliases,
+    setError,
+    setColumnToAdd,
+  };
 }
-export type BaseDraftModel=ReturnType<typeof useBaseDraft>;
-
+export type BaseDraftModel = ReturnType<typeof useBaseDraft>;

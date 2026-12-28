@@ -1,20 +1,22 @@
-import { useEffect,useRef,useState,type DragEvent } from 'react';
-import type {
-TaskInboxDestination,
-TaskItem
-} from '../../../shared/contracts.ts';
+import { useEffect, useRef, useState, type DragEvent } from 'react';
+import type { TaskInboxDestination, TaskItem } from '../../../shared/contracts.ts';
 import { type TaskView } from '../../../shared/task-view.ts';
-import { DropTarget,inboxDragType,dropDirection,type TaskCenterProps } from './taskModel.ts';
+import { DropTarget, inboxDragType, dropDirection, type TaskCenterProps } from './taskModel.ts';
 import type { TaskFormModel } from './useTaskForm.ts';
 import type { TaskFiltersModel } from './useTaskFilters.ts';
 import type { TaskRecordsModel } from './useTaskRecords.ts';
 
-export function useTaskDrag(taskFormModel:TaskFormModel,props:TaskCenterProps,taskFiltersModel:TaskFiltersModel,taskRecordsModel:TaskRecordsModel){
-const {setNotice,saving}=taskFormModel;
-const {changeView,move,busy}=props;
-const {inboxRevision,canReorder}=taskFiltersModel;
-const {reloadRecords}=taskRecordsModel;
-const [dropTarget, setDropTarget] = useState<DropTarget | null>(null);
+export function useTaskDrag(
+  taskFormModel: TaskFormModel,
+  props: TaskCenterProps,
+  taskFiltersModel: TaskFiltersModel,
+  taskRecordsModel: TaskRecordsModel,
+) {
+  const { setNotice, saving } = taskFormModel;
+  const { changeView, move, busy } = props;
+  const { inboxRevision, canReorder } = taskFiltersModel;
+  const { reloadRecords } = taskRecordsModel;
+  const [dropTarget, setDropTarget] = useState<DropTarget | null>(null);
   const draggedTask = useRef<TaskItem | null>(null);
 
   function chooseView(next: TaskView) {
@@ -43,7 +45,10 @@ const [dropTarget, setDropTarget] = useState<DropTarget | null>(null);
   }
 
   function startDrag(event: DragEvent, task: TaskItem) {
-    if (!canReorder || busy || saving) { event.preventDefault(); return; }
+    if (!canReorder || busy || saving) {
+      event.preventDefault();
+      return;
+    }
     setNotice('');
     draggedTask.current = task;
     event.dataTransfer.setData(inboxDragType, 'move');
@@ -51,7 +56,8 @@ const [dropTarget, setDropTarget] = useState<DropTarget | null>(null);
   }
 
   function dragSource(event: DragEvent<HTMLLIElement>, target: TaskItem) {
-    if (!canReorder || busy || saving || !target.inbox || !event.dataTransfer.types.includes(inboxDragType)) return null;
+    if (!canReorder || busy || saving || !target.inbox || !event.dataTransfer.types.includes(inboxDragType))
+      return null;
     const source = draggedTask.current;
     if (source?.offset === target.offset && source.revision === target.revision) return null;
     return source;
@@ -62,13 +68,16 @@ const [dropTarget, setDropTarget] = useState<DropTarget | null>(null);
     event.preventDefault();
     event.dataTransfer.dropEffect = 'move';
     const direction = dropDirection(event);
-    setDropTarget((current) => current?.offset === task.offset && current.direction === direction
-      ? current : { offset: task.offset, direction });
+    setDropTarget((current) =>
+      current?.offset === task.offset && current.direction === direction
+        ? current
+        : { offset: task.offset, direction },
+    );
   }
 
   function leaveTask(event: DragEvent<HTMLLIElement>, task: TaskItem) {
     if (event.relatedTarget instanceof Node && event.currentTarget.contains(event.relatedTarget)) return;
-    setDropTarget((current) => current?.offset === task.offset ? null : current);
+    setDropTarget((current) => (current?.offset === task.offset ? null : current));
   }
 
   function dropTask(event: DragEvent<HTMLLIElement>, target: TaskItem) {
@@ -83,7 +92,6 @@ const [dropTarget, setDropTarget] = useState<DropTarget | null>(null);
     }
     void moveTask(source, { direction: dropDirection(event), targetOffset: target.offset });
   }
-return {chooseView,dropTarget,hoverTask,leaveTask,dropTask,startDrag,resetDrag,moveTask};
+  return { chooseView, dropTarget, hoverTask, leaveTask, dropTask, startDrag, resetDrag, moveTask };
 }
-export type TaskDragModel=ReturnType<typeof useTaskDrag>;
-
+export type TaskDragModel = ReturnType<typeof useTaskDrag>;

@@ -1,7 +1,7 @@
 export function errorMessage(error: unknown, fallback?: string) {
   return error instanceof Error
     ? error.message.replace(/^Error invoking remote method '[^']+': (?:Error: )?/u, '')
-    : fallback ?? String(error);
+    : (fallback ?? String(error));
 }
 
 export function describe(error: unknown) {

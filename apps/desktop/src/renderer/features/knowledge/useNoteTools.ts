@@ -11,16 +11,34 @@ import type { DraftStateModel } from '../editor/useDraftState.ts';
 import type { WorkspaceDerivedModel } from '../workspace/useWorkspaceDerived.ts';
 import type { FileActionsModel } from '../files/useFileActions.ts';
 
-export function useNoteTools({documentSavePort,documentTabsPort,indexRefreshPort,workspaceDerivedPort}:{documentSavePort:DocumentSaveModel;documentTabsPort:DocumentTabsModel;indexRefreshPort:IndexRefreshModel;workspaceDerivedPort:WorkspaceDerivedModel},{workspaceStatePort,tabStatePort,draftStatePort}:{workspaceStatePort:WorkspaceStateModel;tabStatePort:TabStateModel;draftStatePort:DraftStateModel},fileActionsPort:FileActionsModel){
-const {run,save,updateDraft}=documentSavePort;
-const {showTab,setDocument,updateEntries}=documentTabsPort;
-const {workspaceRef}=workspaceStatePort;
-const {tabsRef}=tabStatePort;
-const {refreshIndex}=indexRefreshPort;
-const {draftRef}=draftStatePort;
-const {choices,templates}=workspaceDerivedPort;
-const {showCreate}=fileActionsPort;
-function openProperties() {
+export function useNoteTools(
+  {
+    documentSavePort,
+    documentTabsPort,
+    indexRefreshPort,
+    workspaceDerivedPort,
+  }: {
+    documentSavePort: DocumentSaveModel;
+    documentTabsPort: DocumentTabsModel;
+    indexRefreshPort: IndexRefreshModel;
+    workspaceDerivedPort: WorkspaceDerivedModel;
+  },
+  {
+    workspaceStatePort,
+    tabStatePort,
+    draftStatePort,
+  }: { workspaceStatePort: WorkspaceStateModel; tabStatePort: TabStateModel; draftStatePort: DraftStateModel },
+  fileActionsPort: FileActionsModel,
+) {
+  const { run, save, updateDraft } = documentSavePort;
+  const { showTab, setDocument, updateEntries } = documentTabsPort;
+  const { workspaceRef } = workspaceStatePort;
+  const { tabsRef } = tabStatePort;
+  const { refreshIndex } = indexRefreshPort;
+  const { draftRef } = draftStatePort;
+  const { choices, templates } = workspaceDerivedPort;
+  const { showCreate } = fileActionsPort;
+  function openProperties() {
     void run(async () => {
       if (!(await save())) return;
       showTab({ id: 'properties', kind: 'properties' }, true);
@@ -70,7 +88,6 @@ function openProperties() {
     }
     showCreate('daily');
   }
-return {daily,openGraph,openProperties,openBrokenLinks,saveProperty};
+  return { daily, openGraph, openProperties, openBrokenLinks, saveProperty };
 }
-export type NoteToolsModel=ReturnType<typeof useNoteTools>;
-
+export type NoteToolsModel = ReturnType<typeof useNoteTools>;

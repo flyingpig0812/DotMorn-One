@@ -1,9 +1,6 @@
 import { platform as hostPlatform } from '../../../platform/index.ts';
-import {
-type Policy
-} from '../../../shared/mcp.ts';
+import { type Policy } from '../../../shared/mcp.ts';
 import './mcp.css';
-
 
 export const request = hostPlatform.integrations.mcp;
 export const lines = (s: string) =>
@@ -17,4 +14,3 @@ export type McpSettingsProps = {
   draft?: Policy;
   edit: (p?: Policy) => void;
 };
-
