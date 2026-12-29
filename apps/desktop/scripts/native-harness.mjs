@@ -40,15 +40,29 @@ async function launch(test,prepare,temp,entry=process.argv[2],args=[]){
     DOTMORN_PROFILE:profile,DOTMORN_TEST_PICKER:'1',WEBVIEW2_USER_DATA_FOLDER:path.join(temp,'webview'),
     WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS:'--remote-debugging-address=127.0.0.1 --remote-debugging-port='+debug}});
   child.on('error',e=>errors.push(e.message));
-  for(let i=0;i<120&&!browser;i++){
+  // WebView2 can advertise a temporary about:blank target before the desktop
+  // page exists. Attaching the debugger to it can stall the initial navigation.
+  const isApp=url=>/^(?:https?:\/\/tauri\.localhost|http:\/\/127\.0\.0\.1:1420)(?:\/|$)/.test(url);
+  let targets=[];
+  const deadline=performance.now()+30000;
+  while(performance.now()<deadline&&!browser){
     if(child.exitCode!==null||errors.length)throw Error('Tauri exited '+child.exitCode+' '+errors.join(','));
-    try{if((await fetch(url+'/json/version')).ok)browser=await chromium.connectOverCDP(url,{timeout:3000})}
-    catch{}
+    try{
+      const response=await fetch(url+'/json/list',{signal:AbortSignal.timeout(1500)});
+      if(response.ok){
+        targets=(await response.json()).filter(t=>t.type==='page').map(t=>t.url);
+        if(targets.some(isApp))browser=await chromium.connectOverCDP(url,{timeout:3000});
+      }
+    }catch{}
     if(!browser)await pause(150);
   }
-  assert.ok(browser,'WebView2 未建立连接');
+  assert.ok(browser,'WebView2 未加载应用页面，目标数 '+targets.length+'，空白页 '+targets.filter(t=>t==='about:blank').length);
   const ctx=browser.contexts()[0];
-  p=ctx.pages()[0]||await ctx.waitForEvent('page',{timeout:10000});
+  for(let i=0;i<40&&!p;i++){
+    p=ctx.pages().find(page=>!page.isClosed()&&isApp(page.url()));
+    if(!p)await pause(100);
+  }
+  assert.ok(p,'未找到 DotMorn One 应用窗口');
   p.setDefaultTimeout(12000);
   p.on('pageerror',e=>errors.push(e.message));
   p.on('console',m=>{if(m.type()==='error')console.error(m.text().slice(0,220))});
