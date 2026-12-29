@@ -77,7 +77,8 @@ def run(browser, folder, peer_port=None, provider=None, scenario=None, xdg_home=
             (profile / (key + ".json")).write_text(json.dumps(value))
         if prepare:
             prepare(root, profile)
-    if peer_port is None and provider is None and scenario is None:
+    startup_only = os.environ.get("DOTMORN_STARTUP_ONLY") == "1"
+    if not startup_only and peer_port is None and provider is None and scenario is None:
         doc = root / "测试笔记.md"
         doc.write_text("# Linux\n\n中文原文 📝\n- [ ] 示例\n")
         with wave.open(str(root / '静音.wav'), 'wb') as w:
@@ -172,7 +173,9 @@ def run(browser, folder, peer_port=None, provider=None, scenario=None, xdg_home=
                             found[child] = birth
                             found.update(processes(child))
                 return found
-        if scenario:
+        if startup_only:
+            print("PASS GTK startup", flush=True)
+        elif scenario:
             until(lambda: (profile / 'index-rust').is_dir())
             scenario(root, invoke, until, execute)
         elif provider:

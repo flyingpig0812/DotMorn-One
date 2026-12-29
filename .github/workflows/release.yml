@@ -1,11 +1,16 @@
-name: Desktop release draft
+name: Release
 on:
   push:
     tags: ['v*.*.*']
 permissions:
   contents: read
+env:
+  CARGO_INCREMENTAL: "0"
+  CARGO_TERM_COLOR: always
+  CARGO_BUILD_JOBS: "3"
 jobs:
   version:
+    if: github.event.created
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
@@ -17,14 +22,185 @@ jobs:
         run: |
           version=$(node -p 'require("./apps/desktop/package.json").version')
           [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
-          test "$GITHUB_REF_NAME" = "v$version"
+          # Rebuild tags stage a draft without moving the public version tag.
+          if [[ "$GITHUB_REF_NAME" != "v$version" ]]; then
+            [[ "${GITHUB_REF_NAME%.*}" == "v$version-rebuild" && "${GITHUB_REF_NAME##*.}" =~ ^[0-9]+$ ]]
+          fi
           test -s "docs/releases/v$version.md"
           test -n "$PUBLIC_KEY"
-  packages:
+  windows:
     needs: version
-    uses: ./.github/workflows/native.yml
+    runs-on: windows-2025
+    timeout-minutes: 100
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: apps/desktop/package-lock.json
+      - run: npm run bootstrap
+      - run: rustup toolchain install stable --profile minimal --no-self-update
+      - run: rustup override set stable
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
+        with:
+          shared-key: dotmorn-native
+          cache-on-failure: false
+      - run: rustup component add rustfmt
+      - run: cargo fmt --all --check
+      - run: npm test
+      - run: node scripts/check-licenses.mjs
+        working-directory: apps/desktop
+      - run: cargo build --locked -p dotmorn-mcp
+      - run: cargo test --workspace --locked --no-fail-fast
+      - name: Check WebView2 on the disposable Windows runner
+        env:
+          HOST_KIND: ${{ runner.environment }}
+        shell: pwsh
+        run: |
+          if ($env:HOST_KIND -ne 'github-hosted' -or $env:GITHUB_ACTIONS -ne 'true' -or $env:RUNNER_OS -ne 'Windows') { throw 'Expected disposable Windows runner' }
+          $ErrorActionPreference='Stop'
+          function Get-PreviewWebViewVersion {
+            foreach ($root in 'HKLM:\SOFTWARE\WOW6432Node','HKCU:\SOFTWARE','HKLM:\SOFTWARE') {
+              $reg=Join-Path $root 'Microsoft\EdgeUpdate\Clients\{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}'
+              if (Test-Path -LiteralPath $reg) {
+                $v=(Get-ItemProperty -LiteralPath $reg -Name pv -ErrorAction SilentlyContinue).pv
+                if ($v -and [version]$v -gt [version]'0.0.0.0') { return $v }
+              }
+            }
+          }
+          $v=Get-PreviewWebViewVersion
+          Write-Host "Hosted WebView2 initial version = [$v], interactive = $([Environment]::UserInteractive), session = $([System.Diagnostics.Process]::GetCurrentProcess().SessionId)"
+          if (!$v) {
+            $bootstrap=Join-Path $env:RUNNER_TEMP 'MicrosoftEdgeWebView2Setup.exe'
+            Invoke-WebRequest -Uri 'https://go.microsoft.com/fwlink/p/?LinkId=2124703' -OutFile $bootstrap -TimeoutSec 90
+            $signature=Get-AuthenticodeSignature -LiteralPath $bootstrap
+            if ($signature.Status -ne 'Valid' -or $signature.SignerCertificate.Subject -notmatch '(^|, )CN=Microsoft Corporation(,|$)') { throw 'Microsoft bootstrapper signature invalid' }
+            $p=Start-Process -FilePath $bootstrap -ArgumentList '/silent /install' -WindowStyle Hidden -Wait -PassThru
+            Write-Host "WebView2 bootstrapper exit = $($p.ExitCode)"
+            $v=Get-PreviewWebViewVersion
+          }
+          if (!$v) { throw 'WebView2 runtime missing' }
+          Write-Host "PASS hosted WebView2 runtime $v"
+      - name: Prepare a standard privilege test process for WebView2
+        shell: pwsh
+        run: |
+          $ErrorActionPreference='Stop'
+          $zip=Join-Path $env:RUNNER_TEMP 'preview-gsudo.zip'
+          $folder=Join-Path $env:RUNNER_TEMP 'preview-gsudo'
+          Invoke-WebRequest -Uri 'https://github.com/gerardog/gsudo/releases/download/v2.6.1/gsudo.portable.zip' -OutFile $zip -TimeoutSec 90
+          if ((Get-FileHash $zip -Algorithm SHA256).Hash -ne '21130bf178d7b9891207f00bff56f05b6b363ce9cec7b2d084e45fb12ee51f44') { throw 'Portable tool checksum mismatch' }
+          Expand-Archive -LiteralPath $zip -DestinationPath $folder
+          $runner=@(Get-ChildItem -LiteralPath $folder -Recurse -Filter 'gsudo.exe'|Where-Object {$_.Directory.Name -in 'x64','amd64'})
+          if ($runner.Count -ne 1) { throw "Need one x64 permission dropper, found $($runner.Count)" }
+          $tool=$runner[0].FullName
+          $before=(whoami /groups | Out-String) -match 'S-1-16-12288'
+          $groups=(& $tool --direct --wait -i Medium whoami.exe /groups | Out-String)
+          if ($LASTEXITCODE -or $groups -notmatch 'S-1-16-8192' -or $groups -match 'S-1-16-12288') { throw 'Could not obtain a medium integrity test process' }
+          Write-Host "PASS hosted high integrity = $before, test integrity = Medium"
+          "TEST_RUNNER=$tool" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+      - name: Check the source archive and its Rust workspace
+        run: |
+          ./tools/windows/bundle.ps1 -Kind source -Destination "$env:RUNNER_TEMP/source-preview"
+          $zip = Get-ChildItem -LiteralPath "$env:RUNNER_TEMP/source-preview" -Filter '*-source.zip'
+          Expand-Archive -LiteralPath $zip.FullName -DestinationPath "$env:RUNNER_TEMP/source-check"
+          Set-Location "$env:RUNNER_TEMP/source-check/$($zip.BaseName)"
+          cargo metadata --format-version=1 --locked --no-deps | Out-Null
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: Source
+          if-no-files-found: error
+          retention-days: 7
+          path: ${{ runner.temp }}/source-preview/*-source.zip
+      - id: assets
+        env:
+          DOTMORN_UPDATE_PUBLIC_KEY: ${{ startsWith(github.ref, 'refs/tags/v') && vars.DOTTASK_UPDATE_PUBLIC_KEY || '' }}
+        run: npm run package:windows
+      - name: Verify hashes and launch EXE, ZIP and NSIS payloads
+        env:
+          PREVIEW_ARTIFACTS: ${{ steps.assets.outputs.path }}
+        run: |
+          & $env:TEST_RUNNER --direct --wait -i Medium pwsh.exe -NoProfile -NonInteractive -File ./tools/windows/check-tauri.ps1 -Artifacts $env:PREVIEW_ARTIFACTS -StartupOnly
+          if ($LASTEXITCODE) { throw "Package tests failed ($LASTEXITCODE)" }
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: Windows-x64
+          if-no-files-found: error
+          retention-days: 7
+          compression-level: 0
+          path: |
+            ${{ steps.assets.outputs.path }}
+  linux:
+    needs: version
+    runs-on: ubuntu-24.04
+    timeout-minutes: 100
+    env:
+      APPIMAGE_EXTRACT_AND_RUN: "1"
+      NO_STRIP: "1"
+      LIBGL_ALWAYS_SOFTWARE: "1"
+      GDK_BACKEND: x11
+      WEBKIT_DISABLE_DMABUF_RENDERER: "1"
+      DOTMORN_STARTUP_ONLY: "1"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: apps/desktop/package-lock.json
+      - run: npm run bootstrap
+      - run: rustup toolchain install stable --profile minimal --no-self-update
+      - run: rustup override set stable
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
+        with:
+          shared-key: dotmorn-native
+          cache-on-failure: false
+      - name: Install desktop build and smoke test packages
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libayatana-appindicator3-dev \
+            libxdo-dev libssl-dev librsvg2-dev libdbus-1-dev libgtk-3-dev patchelf \
+            file wget curl xdg-utils desktop-file-utils webkit2gtk-driver xvfb xauth dbus-x11 \
+            librsvg2-bin gstreamer1.0-plugins-base gstreamer1.0-plugins-good gstreamer1.0-plugins-bad \
+            gstreamer1.0-tools fonts-noto-cjk  shared-mime-info libglib2.0-bin \
+            python3-dbus python3-gi gir1.2-glib-2.0 xdotool systemd
+      - run: cargo build --locked -p dotmorn-mcp
+      - run: cargo test --workspace --locked --no-fail-fast
+      - name: Cache isolated Jammy Cargo downloads
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        with:
+          path: target/jammy-cargo/registry
+          key: jammy-x64-cargo-${{ hashFiles('Cargo.lock') }}
+          restore-keys: jammy-x64-cargo-
+      - name: Package on Ubuntu 22.04 and check the minimum glibc version
+        id: jammy
+        env:
+          DOTMORN_UPDATE_PUBLIC_KEY: ${{ startsWith(github.ref, 'refs/tags/v') && vars.DOTTASK_UPDATE_PUBLIC_KEY || '' }}
+        run: bash tools/linux/build-jammy.sh
+      - name: Run both bundled formats under WebKitGTK
+        run: |
+          dpkg-deb -x "${{ steps.jammy.outputs.bundle }}"/deb/*.deb "$RUNNER_TEMP/dotmorn-deb"
+          for binary in "$RUNNER_TEMP/dotmorn-deb/usr/bin/dotmorn-one" "${{ steps.jammy.outputs.bundle }}"/appimage/*.AppImage; do
+            xvfb-run -a -s '-screen 0 1512x982x24' dbus-run-session -- python3 tools/linux/smoke.py "$binary"
+          done
+      - name: Verify Linux package identities and stage checksummed files
+        env:
+          BUNDLE_DIR: ${{ steps.jammy.outputs.bundle }}
+        run: python3 tools/linux/collect.py
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: Linux-x64
+          if-no-files-found: error
+          retention-days: 7
+          compression-level: 0
+          path: |
+            ${{ steps.jammy.outputs.bundle }}/preview/*
   draft:
-    needs: packages
+    needs: [windows, linux]
     runs-on: ubuntu-24.04
     permissions:
       contents: write
@@ -40,19 +216,21 @@ jobs:
           path: packages-out
       - name: Verify both sets of packages
         run: |
+          echo "VERSION_TAG=${GITHUB_REF_NAME%-rebuild.*}" >> "$GITHUB_ENV"
+          VERSION_TAG=${GITHUB_REF_NAME%-rebuild.*}
           mkdir assets
           for os in Windows Linux; do
             (cd "packages-out/$os-x64" && sha256sum -c SHA256SUMS.txt)
           done
           cp packages-out/Windows-x64/{*.exe,*.zip,THIRD-PARTY-NOTICES.txt} assets/
           cp packages-out/Linux-x64/{*.deb,*.AppImage} assets/
-          cp "packages-out/Source/DotMorn-One-${GITHUB_REF_NAME#v}-source.zip" assets/
+          cp "packages-out/Source/DotMorn-One-${VERSION_TAG#v}-source.zip" assets/
       - name: Sign the unified update manifest and the 0.14.0 transition feeds
         env:
           DOTMORN_UPDATE_PUBLIC_KEY: ${{ vars.DOTTASK_UPDATE_PUBLIC_KEY }}
           DOTMORN_UPDATE_PRIVATE_KEY: ${{ secrets.DOTTASK_UPDATE_PRIVATE_KEY }}
         run: |
-          node apps/desktop/scripts/generate-update-manifest.mjs assets "${GITHUB_REF_NAME#v}" "docs/releases/$GITHUB_REF_NAME.md"
+          node apps/desktop/scripts/generate-update-manifest.mjs assets "${VERSION_TAG#v}" "docs/releases/$VERSION_TAG.md"
           cd assets
           sha256sum * > ../SHA256SUMS.txt
           mv ../SHA256SUMS.txt .
@@ -61,5 +239,5 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "$GITHUB_REF_NAME" --verify-tag --draft --title "DotMorn One $GITHUB_REF_NAME" \
-            --notes-file "docs/releases/$GITHUB_REF_NAME.md" assets/*
+          gh release create "$GITHUB_REF_NAME" --verify-tag --draft --title "DotMorn One $VERSION_TAG" \
+            --notes-file "docs/releases/$VERSION_TAG.md" assets/*

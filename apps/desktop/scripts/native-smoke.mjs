@@ -3,7 +3,13 @@ import {readFile} from 'node:fs/promises';
 import {setTimeout as pause} from 'node:timers/promises';
 import path from 'node:path';
 import assert from 'node:assert/strict';
-await nativeSequence([async({p,invoke})=>{
+if(process.env.DOTMORN_STARTUP_ONLY==='1'){
+  await nativeSequence([async({p,invoke})=>{
+    await p.getByRole('button',{name:'选择文件夹',exact:true}).waitFor();
+    assert.equal((await invoke('about:details')).electron,'Tauri 2');
+  }],async()=>{});
+  console.log('PASS packaged Tauri startup');
+}else await nativeSequence([async({p,invoke})=>{
  await p.getByRole('button',{name:'选择文件夹',exact:true}).waitFor();
  for(const [name,value] of [['浅色','light'],['浅紫','lavender'],['深色','dark']]){
     await p.locator('.theme-trigger').click();await p.getByRole('menuitemradio',{name,exact:true}).click();
@@ -25,4 +31,4 @@ await nativeSequence([async({p,invoke})=>{
  assert.equal(await invoke('appearance:get'),'lavender');
  assert.equal(await p.evaluate(()=>document.documentElement.dataset.theme),'lavender');
 }],async()=>{});
-console.log('PASS: Tauri startup, persisted themes, maximization, close and relaunch');
+if(process.env.DOTMORN_STARTUP_ONLY!=='1')console.log('PASS: Tauri startup, persisted themes, maximization, close and relaunch');

@@ -1,4 +1,4 @@
-param([Parameter(Mandatory)][string]$Artifacts,[string]$ExtractTool='')
+param([Parameter(Mandatory)][string]$Artifacts,[string]$ExtractTool='',[switch]$StartupOnly)
 $ErrorActionPreference='Stop'
 Set-Location -LiteralPath "$PSScriptRoot/../.."
 $base=(Resolve-Path -LiteralPath $Artifacts).Path
@@ -37,10 +37,12 @@ try {
   if ((Get-FileHash -InputStream $stream).Hash -ne (Get-FileHash -LiteralPath $exe).Hash) { throw 'NSIS payload differs outside the package marker' }
 } finally { $stream.Dispose() }
 Set-Location apps/desktop
+if ($StartupOnly) { $env:DOTMORN_STARTUP_ONLY='1' }
 foreach ($app in @($exe,$expanded,$embedded)) {
   node scripts/native-smoke.mjs $app
   if ($LASTEXITCODE) {throw 'Packaged startup failed'}
 }
+if ($StartupOnly) { Write-Host 'PASS package integrity and startup'; return }
 node scripts/native-vault.mjs $expanded
 if ($LASTEXITCODE) {throw 'Packaged vault check failed'}
 node scripts/native-mcp.mjs $exe

@@ -11,7 +11,7 @@ node_root=$(dirname "$(dirname "$(readlink -f "$(command -v node)")")")
 rust_root=$(rustc --print sysroot)
 test -x "$node_root/bin/npm"
 test -x "$rust_root/bin/cargo"
-mkdir -p target
+mkdir -p target/jammy-cargo
 dest=$(mktemp -d "$PWD/target/linux-22.04-XXXXXXXX")
 bash tools/linux/prepare-runtime.sh "$dest"
 docker run --rm --init \
@@ -19,6 +19,7 @@ docker run --rm --init \
   --mount "type=bind,src=$node_root,dst=/opt/node,readonly" \
   --mount "type=bind,src=$rust_root,dst=/opt/rust,readonly" \
   --env "BUILD_UID=$(id -u)" --env "BUILD_GID=$(id -g)" \
+  --env CARGO_HOME=/work/target/jammy-cargo \
   --env "CARGO_TARGET_DIR=/work/target/$(basename "$dest")" \
   --env "LDAI_RUNTIME_FILE=/work/target/$(basename "$dest")/runtime-x86_64" \
   --env DOTMORN_UPDATE_PUBLIC_KEY \
