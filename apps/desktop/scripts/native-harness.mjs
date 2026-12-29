@@ -43,26 +43,42 @@ async function launch(test,prepare,temp,entry=process.argv[2],args=[]){
   // WebView2 can advertise a temporary about:blank target before the desktop
   // page exists. Attaching the debugger to it can stall the initial navigation.
   const isApp=url=>/^(?:https?:\/\/tauri\.localhost|http:\/\/127\.0\.0\.1:1420)(?:\/|$)/.test(url);
-  let targets=[];
   const deadline=performance.now()+30000;
-  while(performance.now()<deadline&&!browser){
+  let last='尚未发现应用目标';
+  while(performance.now()<deadline&&!p){
     if(child.exitCode!==null||errors.length)throw Error('Tauri exited '+child.exitCode+' '+errors.join(','));
     try{
       const response=await fetch(url+'/json/list',{signal:AbortSignal.timeout(1500)});
-      if(response.ok){
-        targets=(await response.json()).filter(t=>t.type==='page').map(t=>t.url);
-        if(targets.some(isApp))browser=await chromium.connectOverCDP(url,{timeout:3000});
+      if(!response.ok)throw Error('WebView2 HTTP '+response.status);
+      const targets=(await response.json()).filter(t=>t.type==='page'&&isApp(t.url));
+      // The target list can show the destination before navigation commits.
+      // Wait for the HTML title, then check the live document instead of a
+      // possibly stale Playwright mainFrame URL. Never reload or relaunch.
+      if(!targets.some(t=>t.title?.includes('DotMorn One'))){
+        last='应用目标尚未提交页面标题';
+        await pause(150);
+        continue;
       }
-    }catch{}
-    if(!browser)await pause(150);
+      browser=await chromium.connectOverCDP(url,{timeout:3000});
+      const pages=browser.contexts().flatMap(ctx=>ctx.pages());
+      last='已连接，但应用文档未就绪，页面数 '+pages.length;
+      for(const candidate of pages){
+        if(candidate.isClosed())continue;
+        const doc=await Promise.race([
+          candidate.evaluate(()=>({url:location.href,tauri:typeof window.__TAURI_INTERNALS__?.invoke==='function'})),
+          pause(1500,null,{ref:false}),
+        ]);
+        if(doc?.tauri&&isApp(doc.url)){p=candidate;break}
+      }
+    }catch(e){last=e.message.slice(0,120)}
+    if(!p){
+      // Disconnect the CDP client only. The original process stays alive.
+      await browser?.close().catch(()=>{});
+      browser=undefined;
+      await pause(250);
+    }
   }
-  assert.ok(browser,'WebView2 未加载应用页面，目标数 '+targets.length+'，空白页 '+targets.filter(t=>t==='about:blank').length);
-  const ctx=browser.contexts()[0];
-  for(let i=0;i<40&&!p;i++){
-    p=ctx.pages().find(page=>!page.isClosed()&&isApp(page.url()));
-    if(!p)await pause(100);
-  }
-  assert.ok(p,'未找到 DotMorn One 应用窗口');
+  assert.ok(p,'WebView2 未找到应用窗口: '+last);
   p.setDefaultTimeout(12000);
   p.on('pageerror',e=>errors.push(e.message));
   p.on('console',m=>{if(m.type()==='error')console.error(m.text().slice(0,220))});

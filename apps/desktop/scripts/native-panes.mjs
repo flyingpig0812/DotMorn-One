@@ -12,13 +12,15 @@ await native(async({p,invoke,root})=>{
  const split=p.locator('.secondary-group .cm-content').first();await split.waitFor();
  assert.match(await split.innerText(),/右侧原文/);
  await split.click();await p.keyboard.press('Control+End');await p.keyboard.insertText('右侧追加');await p.keyboard.press('Control+s');
- await file('独立笔记').click({button:'right'});
+ // Wait for the save and document refresh before opening a context menu.
+ await eventually(p,async()=> (await window.__TAURI_INTERNALS__.invoke('vault_command',{request:{op:'read',args:['副笔记.md']}})).text==='右侧原文右侧追加');
  // WebView2 retargets the blank page to the child HWND. Its original CDP
  // target is detached, so retain the real same-origin window returned by open.
  await p.evaluate(()=>{
    const original=window.open;
    window.open=(...args)=>{window.popped=original(...args);return window.popped};
  });
+ await file('独立笔记').click({button:'right'});
  await p.getByRole('menuitem',{name:'移到新窗口'}).click();
  await p.waitForFunction(()=>window.popped?.document?.querySelector('.aux-group .cm-content')?.innerText.includes('独立原文'));
  const inserted=await p.evaluate(()=>{
