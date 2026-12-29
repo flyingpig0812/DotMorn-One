@@ -1,3 +1,4 @@
+import { tr, uiLabel } from '../../../i18n/index.ts';
 import { ExternalLink, FileText, FolderClosed } from 'lucide-react';
 import { DiagramView } from '../diagrams/DiagramViewport.tsx';
 import { canvasColor, safeVaultPath, safeHttpUrl, edgeAnchor, type CanvasProps } from './canvasModel.ts';
@@ -30,8 +31,8 @@ export function CanvasBoard({ canvasModel, props }: Props) {
   const { disabled, openFile, openLink } = props;
   return (
     <>
-      <DiagramView view={view} label="白板画布">
-        <svg className="diagram-lines canvas-lines" width="1" height="1" data-no-pan aria-label="白板连线">
+      <DiagramView view={view} label={tr('canvas.canvasWorkspace')}>
+        <svg className="diagram-lines canvas-lines" width="1" height="1" data-no-pan aria-label={tr('canvas.canvasConnections')}>
           <defs>
             {board.edges.map((edge, index) => (
               <marker
@@ -61,7 +62,7 @@ export function CanvasBoard({ canvasModel, props }: Props) {
                 <line
                   role="button"
                   tabIndex={0}
-                  aria-label={'选择连线 ' + (edge.label || '')}
+                  aria-label={tr('canvas.selectConnection') + ' ' + (edge.label || '')}
                   className={'canvas-edge' + (selectedEdgeId === edge.id ? ' line-active' : '')}
                   x1={start.x}
                   y1={start.y}
@@ -133,7 +134,7 @@ export function CanvasBoard({ canvasModel, props }: Props) {
             >
               <button
                 className="card-handle"
-                aria-label={'选择' + title}
+                aria-label={tr('database.select') + uiLabel(title)}
                 onKeyDown={(event) => {
                   if (event.key === 'Enter' || event.key === ' ') pick(node.id);
                 }}
@@ -160,11 +161,11 @@ export function CanvasBoard({ canvasModel, props }: Props) {
                   setDragged(null);
                 }}
               >
-                {title}
+                {uiLabel(title)}
               </button>
               {node.type === 'text' ? (
                 <textarea
-                  aria-label="卡片文本"
+                  aria-label={tr('canvas.cardText')}
                   value={node.text ?? ''}
                   readOnly={disabled}
                   onChange={(event) => {
@@ -200,17 +201,17 @@ export function CanvasBoard({ canvasModel, props }: Props) {
               ) : node.type === 'group' ? (
                 <div className="canvas-group-body">
                   <FolderClosed size={16} />
-                  {node.label || '分组'}
-                  {node.background && !background && <small>背景：{node.background}</small>}
+                  {node.label || tr('database.grouping')}
+                  {node.background && !background && <small>{tr('canvas.background')}{node.background}</small>}
                 </div>
               ) : (
-                <div className="canvas-unknown-body">此版本保留并显示「{node.type}」节点数据。</div>
+                <div className="canvas-unknown-body">{tr('canvas.thisVersionPreservesAndDisplays')}{node.type}{tr('canvas.nodeData')}</div>
               )}
               {selected === node.id && (
                 <button
                   className="canvas-resize"
-                  aria-label="调整卡片大小"
-                  title="拖动调整大小"
+                  aria-label={tr('canvas.resizeCard')}
+                  title={tr('canvas.dragToResize')}
                   disabled={disabled}
                   onPointerDown={(event) => {
                     event.stopPropagation();

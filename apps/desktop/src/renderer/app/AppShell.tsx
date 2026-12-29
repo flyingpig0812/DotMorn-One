@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { platform as hostPlatform } from '../../platform/index.ts';
 import { UpdateDialog } from '../features/update/UpdateDialog.tsx';
 import { WorkbenchBar } from '../features/workspace/Workbench.tsx';
@@ -12,6 +13,8 @@ import { useWorkbench } from './useWorkbench.ts';
 import { WorkArea } from './WorkArea.tsx';
 import { AppStatus } from './AppStatus.tsx';
 export function AppShell(props: WorkbenchProps) {
+  // Re-render the workbench in place, preserving tabs, selections and undo stacks.
+  useTranslation();
   const workbench = useWorkbench(props);
   const { session, documents, actions, routes } = workbench;
   const {

@@ -1,8 +1,11 @@
+import { tr, uiMessage } from '../../../i18n/index.ts';
 import { platform as hostPlatform } from '../../../platform/index.ts';
 import { useEffect, useRef, useState } from 'react';
 import { bytes, restricted, viewer } from '../../../shared/attachment-formats.ts';
 import type { PreviewData } from '../../../shared/attachment-formats.ts';
-import { encoded, external, FileIcon, Player } from './attachment-ui.tsx';
+import { encoded, external, FileIcon, Player, referenceLabel } from './attachment-ui.tsx';
+import type { LocationRef } from '../../../shared/library.ts';
+import { copyAttachmentLink } from './attachment-link.ts';
 
 import { Contents } from './AttachmentContent.tsx';
 export default function AttachmentViewer({ root, path }: { root: string; path: string }) {
@@ -13,8 +16,9 @@ export default function AttachmentViewer({ root, path }: { root: string; path: s
     [zoom, scale] = useState(0),
     [angle, rotate] = useState(0),
     [files, list] = useState<string[]>([]),
-    [refs, show] = useState<string[]>([]);
+    [refs, show] = useState<LocationRef[]>();
   const host = useRef<HTMLElement>(null),
+    request = useRef(0),
     k = viewer(p),
     api = hostPlatform.desktop;
   const safe = (job: Promise<unknown>) => void job.catch((e) => fail(e.message));
@@ -25,7 +29,7 @@ export default function AttachmentViewer({ root, path }: { root: string; path: s
     scale(0);
     rotate(0);
     fail('');
-    show([]);
+    show(undefined);
     safe(
       (async () => {
         const data = await api.assetView(root, p);
@@ -43,6 +47,7 @@ export default function AttachmentViewer({ root, path }: { root: string; path: s
     );
     return () => {
       alive = false;
+      request.current++;
     };
   }, [root, p]);
   const active = files.indexOf(p);
@@ -52,38 +57,36 @@ export default function AttachmentViewer({ root, path }: { root: string; path: s
         <FileIcon path={p} />
         <strong>{p}</strong>
         {d && bytes(d.size)}
-        {!restricted(p) && <button onClick={() => safe(external(root, p))}>外部打开</button>}
-        <button onClick={() => safe(api.fileTool(root, p, 'reveal'))}>定位</button>
-        <button onClick={() => safe(api.assetSave(root, p))}>另存为</button>
-        <button onClick={() => safe(navigator.clipboard.writeText(p))}>复制路径</button>
-        <button onClick={() => safe(navigator.clipboard.writeText(p.split('/').pop()!))}>复制文件名</button>
-        <button
-          onClick={() => safe(navigator.clipboard.writeText('[' + p.split('/').pop() + '](' + encoded(p) + ')'))}
-        >
-          复制链接
+        {!restricted(p) && <button onClick={() => safe(external(root, p))}>{tr('files.openExternally')}</button>}
+        <button onClick={() => safe(api.fileTool(root, p, 'reveal'))}>{tr('files.locate')}</button>
+        <button onClick={() => safe(api.assetSave(root, p))}>{tr('files.saveAs')}</button>
+        <button onClick={() => safe(navigator.clipboard.writeText(p))}>{tr('files.copyPath')}</button>
+        <button onClick={() => safe(navigator.clipboard.writeText(p.split('/').pop()!))}>{tr('files.copyFileName')}</button>
+        <button onClick={() => safe(copyAttachmentLink(root, p))}>
+          {tr('files.copyLink')}
         </button>
         <button
-          onClick={() =>
-            safe(
-              api
-                .catalog(root, true)
-                .then((c) =>
-                  show(c.files.find((f) => f.path === p)?.refs.map((r) => r.file + ' · ' + r.line) || []),
-                ),
-            )
-          }
+          onClick={() => {
+            const id = ++request.current;
+            void api.catalog(root, true).then((catalog) => {
+              if (id === request.current) show(catalog.files.find((file) => file.path === p)?.refs ?? []);
+            }).catch((e) => {
+              if (id === request.current) fail(e.message);
+            });
+          }}
         >
-          查看引用
+          {tr('files.viewReferences')}
         </button>
       </div>
-      {refs.map((r, i) => (
-        <p key={i}>{r}</p>
+      {refs?.length === 0 && <p role="status">{tr('files.noKnownReferences')}</p>}
+      {refs?.map((r, i) => (
+        <p key={i}>{referenceLabel(r)}</p>
       ))}
-      {err && <p role="alert">{err}</p>}
+      {err && <p role="alert">{uiMessage(err)}</p>}
       {d && (
         <span key={p} style={{ display: 'contents' }}>
           {k === 'external' ? (
-            <p>此格式不支持内置预览。可定位文件或使用系统程序打开。</p>
+            <p>{tr('files.noBuiltInPreviewLocateTheFile')}</p>
           ) : d.url ? (
             <Player url={d.url} size={d.size} video={k === 'video'} />
           ) : k === 'image' ? (
@@ -95,14 +98,14 @@ export default function AttachmentViewer({ root, path }: { root: string; path: s
                     disabled={files.length < 2}
                     onClick={() => choose(files[(active + n + files.length) % files.length])}
                   >
-                    {n < 0 ? '上一张' : '下一张'}
+                    {n < 0 ? tr('files.previousImage') : tr('files.nextImage')}
                   </button>
                 ))}
-                <button onClick={() => scale(0)}>适应窗口</button>
-                <button onClick={() => scale(1)}>原始大小</button>
-                <button onClick={() => scale(Math.max(0.1, (zoom || 1) - 0.2))}>缩小</button>
-                <button onClick={() => scale(Math.min(8, (zoom || 1) + 0.2))}>放大</button>
-                <button onClick={() => rotate(angle + 90)}>旋转</button>
+                <button onClick={() => scale(0)}>{tr('files.fitToWindow')}</button>
+                <button onClick={() => scale(1)}>{tr('files.actualSize')}</button>
+                <button onClick={() => scale(Math.max(0.1, (zoom || 1) - 0.2))}>{tr('files.zoomOut')}</button>
+                <button onClick={() => scale(Math.min(8, (zoom || 1) + 0.2))}>{tr('files.zoomIn')}</button>
+                <button onClick={() => rotate(angle + 90)}>{tr('files.rotate')}</button>
                 <button
                   onClick={() =>
                     safe(
@@ -110,7 +113,7 @@ export default function AttachmentViewer({ root, path }: { root: string; path: s
                     )
                   }
                 >
-                  全屏
+                  {tr('files.fullScreen')}
                 </button>
                 <button
                   onClick={() =>
@@ -129,7 +132,7 @@ export default function AttachmentViewer({ root, path }: { root: string; path: s
                     )
                   }
                 >
-                  复制图片
+                  {tr('files.copyImage')}
                 </button>
               </div>
               <div

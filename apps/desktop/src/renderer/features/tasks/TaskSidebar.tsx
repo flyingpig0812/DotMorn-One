@@ -1,3 +1,4 @@
+import { tr, uiLabel } from '../../../i18n/index.ts';
 import { useMemo } from 'react';
 import {
   ChartNoAxesCombined,
@@ -56,7 +57,7 @@ export function TaskSidebar({
   const current = taskSection(view);
   function item(Icon: LucideIcon, name: string, count: number, next: TaskView, project = false) {
     const selected = project ? current === '项目' && view.project === name : current === name;
-    const label = project ? '项目 ' + name : name;
+    const label = project ? uiLabel('项目') + ' ' + name : uiLabel(name);
     return (
       <button
         key={label}
@@ -68,7 +69,7 @@ export function TaskSidebar({
         onClick={() => choose(next)}
       >
         <Icon size={16} aria-hidden="true" />
-        <span>{name}</span>
+        <span>{project ? name : label}</span>
         <small>{records ? count : '…'}</small>
       </button>
     );
@@ -76,8 +77,8 @@ export function TaskSidebar({
   const total = records?.length ?? 0;
   return (
     <>
-      <section aria-label="任务视图">
-        <h2>任务视图</h2>
+      <section aria-label={tr('tasks.taskView')}>
+        <h2>{tr('tasks.taskView')}</h2>
         {item(Inbox, '收件箱', counts.inbox, inboxView())}
         {item(CalendarDays, '今天到期', counts.due, taskView({ filter: '今天到期' }))}
         {item(CircleAlert, '已逾期', counts.overdue, taskView({ filter: '已逾期' }))}
@@ -87,22 +88,22 @@ export function TaskSidebar({
           type="button"
           className="task-category"
           aria-current={stats ? 'page' : undefined}
-          title="统计"
+          title={tr('statistics.statistics')}
           onClick={statistics}
         >
           <ChartNoAxesCombined size={16} />
-          <span>统计</span>
+          <span>{tr('statistics.statistics')}</span>
         </button>
       </section>
       {!onlyInbox && (
-        <section aria-label="笔记关联">
-          <h2>笔记关联</h2>
+        <section aria-label={tr('tasks.linkedToNotes')}>
+          <h2>{tr('tasks.linkedToNotes')}</h2>
           {item(FileCheck2, '笔记待办', total - counts.inbox, taskView({ source: 'notes' }))}
         </section>
       )}
       {!!counts.projects.length && (
-        <section aria-label="项目">
-          <h2>项目</h2>
+        <section aria-label={tr('tasks.project')}>
+          <h2>{tr('tasks.project')}</h2>
           {counts.projects.map(([project, count]) => item(Hash, project, count, taskView({ project }), true))}
         </section>
       )}

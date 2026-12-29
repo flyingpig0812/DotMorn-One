@@ -1,3 +1,4 @@
+import { tr, uiLabel } from '../../../i18n/index.ts';
 import { useLocal } from '../../lib/local.ts';
 export const defaults = {
   toc: true,
@@ -47,19 +48,19 @@ export function MarkdownSettings() {
   };
   return (
     <section className="dt-md-options">
-      <p>显示设置即时生效，不改写笔记。注释仍保存在原文件中。</p>
+      <p>{tr('editor.displaySettingsApplyImmediatelyNotesAndComments')}</p>
       <label>
-        目录标题
+        {tr('editor.tableOfContentsTitle')}
         <input value={o.title} maxLength={32} onChange={(e) => save({ ...o, title: e.target.value })} />
       </label>
       <label>
-        标题范围 H{o.min} – H{o.max}
+        {tr('editor.headingLevelsH')}{o.min} – H{o.max}
         <span>
           {(['min', 'max'] as const).map((k) => (
             <input
               key={k}
               type="range"
-              aria-label={k === 'min' ? '起始标题' : '结束标题'}
+              aria-label={k === 'min' ? tr('editor.firstLevel') : tr('editor.lastLevel')}
               min={1}
               max={6}
               value={o[k]}
@@ -79,15 +80,15 @@ export function MarkdownSettings() {
         const k = key as keyof typeof names;
         return (
           <label key={key}>
-            {label}
+            {uiLabel(label)}
             <button className="button" aria-pressed={o[k]} onClick={() => save({ ...o, [k]: !o[k] })}>
-              {o[k] ? '开启' : '关闭'}
+              {o[k] ? tr('editor.enable') : tr('files.close')}
             </button>
           </label>
         );
       })}
       <button className="button" onClick={() => save(defaults)}>
-        恢复 Markdown 默认设置
+        {tr('editor.restoreMarkdownDefaults')}
       </button>
     </section>
   );

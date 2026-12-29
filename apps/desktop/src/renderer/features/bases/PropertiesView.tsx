@@ -1,3 +1,4 @@
+import { tr, uiMessage } from '../../../i18n/index.ts';
 import { platform as hostPlatform } from '../../../platform/index.ts';
 import { useEffect, useMemo, useState } from 'react';
 import { ArrowUpRight, TableProperties } from 'lucide-react';
@@ -111,13 +112,13 @@ export function PropertiesView({
   }
 
   return (
-    <section className="properties-view" aria-label="笔记属性">
+    <section className="properties-view" aria-label={tr('database.properties')}>
       <header className="properties-header">
         <div>
           <TableProperties size={22} />
-          <h1>笔记属性</h1>
+          <h1>{tr('database.properties')}</h1>
         </div>
-        <span>{records ? `${rows.length} 篇笔记` : '正在读取…'}</span>
+        <span>{records ? tr('interfaceText.noteCount', { count: rows.length }) : tr('database.reading')}</span>
       </header>
       <PropertyViewControls
         saved={savedViews}
@@ -129,17 +130,17 @@ export function PropertiesView({
       />
       {notice && (
         <p className="property-edit-notice" role="status">
-          {notice}
+          {uiMessage(notice)}
         </p>
       )}
       {!records ? (
-        <p className="side-empty">正在读取笔记属性…</p>
+        <p className="side-empty">{tr('database.readingProperties')}</p>
       ) : (
         <div className="properties-scroll">
           <table>
             <thead>
               <tr>
-                <th>笔记</th>
+                <th>{tr('navigation.notes')}</th>
                 {columns.map((name) => (
                   <th key={name}>{name}</th>
                 ))}
@@ -180,9 +181,9 @@ export function PropertiesView({
               ))}
             </tbody>
           </table>
-          {!rows.length && <p className="side-empty">没有符合条件的笔记。</p>}
+          {!rows.length && <p className="side-empty">{tr('database.noMatchingNotes')}</p>}
           {!fields.length && !!rows.length && (
-            <p className="side-empty">笔记还没有 YAML 属性。可在 Markdown 文件开头添加属性区块。</p>
+            <p className="side-empty">{tr('database.noYamlPropertiesYetAddFrontMatter')}</p>
           )}
         </div>
       )}

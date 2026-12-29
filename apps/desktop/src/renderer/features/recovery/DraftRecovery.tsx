@@ -1,3 +1,5 @@
+import {displayLocale} from '../../../i18n/format.ts';
+import { tr, uiLabel, uiMessage } from '../../../i18n/index.ts';
 import { formatBytes } from '../../../shared/format.ts';
 import { platform as hostPlatform } from '../../../platform/index.ts';
 import { useState } from 'react';
@@ -24,7 +26,7 @@ const labels = {
 };
 const states = { done: '已完成', failed: '失败', cleanup: '待清理', skipped: '未处理', review: '待核对' };
 const size = (n: number) => formatBytes(n, 'draft');
-const when = (time: number) => new Date(time).toLocaleString('zh-CN', { hour12: false });
+const when = (time: number) => new Date(time).toLocaleString(displayLocale(), { hour12: false });
 
 export function DraftRecovery({
   root,
@@ -132,7 +134,7 @@ export function DraftRecovery({
   const draft = view?.preview.draft;
   const cleanButton = (
     <button className="button primary" disabled={locked} onClick={() => void resolve('cleanup')}>
-      核对并清理
+      {tr('backup.reviewAndCleanUp')}
     </button>
   );
   return (
@@ -140,7 +142,7 @@ export function DraftRecovery({
       <section
         className="modal draft-recovery"
         role="dialog"
-        aria-label="草稿恢复"
+        aria-label={tr('backup.draftRecovery')}
         aria-modal="true"
         onKeyDown={(e) => {
           e.stopPropagation();
@@ -149,13 +151,13 @@ export function DraftRecovery({
       >
         <header>
           <FileClock size={19} />
-          <strong>草稿恢复</strong>
+          <strong>{tr('backup.draftRecovery')}</strong>
           <span>
-            {data.items.length} 条待处理
+            {data.items.length} {tr('backup.pending')}
             {data.usage && (
               <>
-                　·　本库共 {data.usage.count} 条，{size(data.usage.bytes)}
-                {data.usage.latest > 0 && <>　·　最近更新 {when(data.usage.latest)}</>}
+                　{tr('backup.totalInVault')} {data.usage.count} {tr('backup.entries')}{size(data.usage.bytes)}
+                {data.usage.latest > 0 && <>　{tr('backup.lastUpdated')} {when(data.usage.latest)}</>}
               </>
             )}
           </span>
@@ -163,7 +165,7 @@ export function DraftRecovery({
             <button
               className="icon-button"
               disabled={locked}
-              aria-label="刷新草稿"
+              aria-label={tr('backup.refreshDrafts')}
               onClick={async () => {
                 wait(true);
                 reset();
@@ -178,23 +180,23 @@ export function DraftRecovery({
               <RefreshCw size={15} />
             </button>
           )}
-          <button className="icon-button" aria-label="关闭草稿恢复" disabled={locked} autoFocus onClick={close}>
+          <button className="icon-button" aria-label={tr('backup.closeDraftRecovery')} disabled={locked} autoFocus onClick={close}>
             <X size={17} />
           </button>
         </header>
-        {data.notice && <div role="alert">{data.notice}</div>}
-        {data.damaged > 0 && <div role="alert">另有 {data.damaged} 份草稿无法读取，已保留原始文件。</div>}
-        {error && <div role="alert">{error}</div>}
+        {data.notice && <div role="alert">{uiMessage(data.notice)}</div>}
+        {data.damaged > 0 && <div role="alert">{tr('backup.another')} {data.damaged} {tr('backup.draftsCouldNotBeReadOriginalFiles')}</div>}
+        {error && <div role="alert">{uiMessage(error)}</div>}
         {result && <div role="status">{result}</div>}
         {rows.length > 0 && (
-          <div className="recovery-report" role="status" aria-label="逐条处理结果">
+          <div className="recovery-report" role="status" aria-label={tr('backup.resultsByDraft')}>
             {rows.map((row) => (
               <div key={row.id} className={'outcome-' + row.status}>
-                <strong>{states[row.status]}</strong>
+                <strong>{uiLabel(states[row.status])}</strong>
                 <span>
                   {row.path}
                   {row.target !== row.path ? ' → ' + row.target : ''}
-                  {row.reason && <small>{row.reason}</small>}
+                  {row.reason && <small>{uiMessage(row.reason)}</small>}
                 </span>
               </div>
             ))}
@@ -212,7 +214,7 @@ export function DraftRecovery({
                   );
                 }}
               >
-                选中失败和未处理项
+                {tr('backup.selectFailedAndPending')}
               </button>
             )}
           </div>
@@ -222,22 +224,22 @@ export function DraftRecovery({
             <div className="draft-back">
               <button className="button" disabled={locked} onClick={back}>
                 <ArrowLeft size={14} />
-                返回列表
+                {tr('backup.backToList')}
               </button>
               <strong title={draft.path}>{draft.path}</strong>
               <small>{when(draft.updatedAt)}</small>
             </div>
             <div className="draft-help">
               {draft.receipt
-                ? '写入目标　' + draft.receipt.target + '　·　核对磁盘内容后再处理草稿。'
+                ? tr('backup.writeTarget') + ' ' + draft.receipt.target + ' ' + tr('backup.checkDiskContentsBeforeProcessingDrafts')
                 : draft.trash
-                  ? '原文件已移入回收站，可单独另存副本。'
+                  ? tr('backup.originalMovedToTrashSaveASeparate')
                   : !disk
-                    ? '无法读取原文件，仅可另存副本。'
+                    ? tr('backup.originalUnreadableOnlySaveACopyIs')
                     : disk.text === draft.content
-                      ? '内容一致，可返回列表放弃重复草稿。'
-                      : (disk.revision !== draft.baseRevision ? '原文件已变化。' : '') +
-                        '载入只会打开编辑器，确认后请按 Ctrl+S 保存。'}
+                      ? tr('backup.identicalContentReturnToDiscardTheDuplicate')
+                      : (disk.revision !== draft.baseRevision ? tr('backup.originalHasChanged') : '') +
+                        tr('backup.loadingOpensTheEditorPressCtrlS')}
             </div>
             <div className="draft-scroll">
               <HistoryDiff
@@ -253,8 +255,8 @@ export function DraftRecovery({
               <input
                 type="search"
                 className="field"
-                placeholder="搜索路径"
-                aria-label="搜索草稿路径"
+                placeholder={tr('backup.searchPaths')}
+                aria-label={tr('backup.searchDraftPaths')}
                 disabled={locked || !!confirm}
                 value={search}
                 onChange={(e) => {
@@ -264,7 +266,7 @@ export function DraftRecovery({
               />
               <select
                 className="field"
-                aria-label="草稿状态"
+                aria-label={tr('backup.draftStatus')}
                 disabled={locked || !!confirm}
                 value={status}
                 onChange={(e) => {
@@ -272,10 +274,10 @@ export function DraftRecovery({
                   select([]);
                 }}
               >
-                <option value="">全部状态</option>
+                <option value="">{tr('backup.allStatuses')}</option>
                 {Object.entries(labels).map(([key, label]) => (
                   <option key={key} value={key}>
-                    {label}
+                    {uiLabel(label)}
                   </option>
                 ))}
               </select>
@@ -288,13 +290,13 @@ export function DraftRecovery({
                   disabled={locked || !!confirm}
                   onChange={(e) => select(e.target.checked ? visible.map((i) => i.documentId) : [])}
                 />
-                全选
-                <small>已选 {items.length} 条</small>
+                {tr('files.selectAll')}
+                <small>{tr('database.selected')} {items.length} {tr('database.rows')}</small>
               </label>
             )}
             <div className="draft-scroll">
-              {data.items.length === 0 && <div className="draft-empty">当前笔记库没有待处理的草稿</div>}
-              {data.items.length > 0 && !visible.length && <div className="draft-empty">没有匹配的草稿</div>}
+              {data.items.length === 0 && <div className="draft-empty">{tr('backup.noPendingDraftsInThisVault')}</div>}
+              {data.items.length > 0 && !visible.length && <div className="draft-empty">{tr('backup.noMatchingDrafts')}</div>}
               {visible.map((i) => (
                 <div className="draft-row" key={i.documentId}>
                   <label>
@@ -320,10 +322,10 @@ export function DraftRecovery({
                     </span>
                   </label>
                   <small className={i.state === 'ready' || i.state === 'same' ? '' : 'draft-changed'}>
-                    {labels[i.state]}
+                    {uiLabel(labels[i.state])}
                   </small>
                   <button className="button" disabled={locked || !!confirm} onClick={() => void inspect(i)}>
-                    比较
+                    {tr('backup.compare')}
                   </button>
                 </div>
               ))}
@@ -335,20 +337,20 @@ export function DraftRecovery({
             <>
               <span>
                 {confirm === 'restore'
-                  ? '将写入 ' + items.length + ' 个原文件，写入前会再次核对版本。'
+                  ? tr('backup.aboutToWrite') + ' ' + items.length + ' ' + tr('backup.originalFilesVersionsWillBeCheckedAgain')
                   : confirm === 'reset'
-                    ? '已核对目标，解除写入记录并保留草稿？原文件和副本均不会改变。'
-                    : '永久放弃 ' + items.length + ' 条本地草稿？原文件不受影响。'}
+                    ? tr('backup.targetVerifiedClearTheWriteRecordAnd')
+                    : tr('backup.permanentlyDiscard') + ' ' + items.length + ' ' + tr('backup.localDraftsOriginalFilesAreUnaffected')}
               </span>
               <button className="button" onClick={() => ask(undefined)} disabled={locked}>
-                取消
+                {tr('common.cancel')}
               </button>
               <button
                 className={'button ' + (confirm === 'discard' ? 'draft-danger' : 'primary')}
                 disabled={locked}
                 onClick={() => void resolve(confirm)}
               >
-                {confirm === 'restore' ? '确认恢复' : confirm === 'reset' ? '确认解除' : '确认放弃'}
+                {confirm === 'restore' ? tr('backup.confirmRestore') : confirm === 'reset' ? tr('backup.confirmRemoval') : tr('backup.confirmDiscard')}
               </button>
             </>
           ) : view && draft?.receipt ? (
@@ -356,21 +358,21 @@ export function DraftRecovery({
               cleanButton
             ) : (
               <button className="button" disabled={locked || view.preview.unreadable} onClick={() => ask('reset')}>
-                已核对，保留草稿
+                {tr('backup.verifiedKeepDraft')}
               </button>
             )
           ) : view ? (
             <>
               <button className="button" disabled={locked} onClick={() => void resolve('copy')}>
                 <Copy size={14} />
-                另存副本
+                {tr('editor.saveACopy')}
               </button>
               <button
                 className="button primary"
                 disabled={locked || !disk || !!draft?.trash || disk.text === draft?.content}
                 onClick={() => void resolve('load')}
               >
-                载入草稿
+                {tr('backup.loadDraft')}
               </button>
             </>
           ) : (
@@ -381,7 +383,7 @@ export function DraftRecovery({
                 onClick={() => ask('discard')}
               >
                 <Trash2 size={14} />
-                放弃所选
+                {tr('backup.discardSelected')}
               </button>
               {canClean ? (
                 cleanButton
@@ -389,16 +391,16 @@ export function DraftRecovery({
                 <>
                   <button className="button" disabled={!canCopy || locked} onClick={() => void resolve('copy')}>
                     <Copy size={14} />
-                    另存副本
+                    {tr('editor.saveACopy')}
                   </button>
                   <button
                     className="button primary"
                     disabled={locked || !canRestore}
                     onClick={() => ask('restore')}
-                    title="仅限原文件未变化，且每个文件只选一份草稿"
+                    title={tr('backup.onlyUnchangedOriginalsOneDraftPerFile')}
                   >
                     <Check size={14} />
-                    {retry ? '重试恢复所选' : '恢复所选'}
+                    {retry ? tr('backup.retrySelected') : tr('backup.restoreSelected')}
                   </button>
                 </>
               )}

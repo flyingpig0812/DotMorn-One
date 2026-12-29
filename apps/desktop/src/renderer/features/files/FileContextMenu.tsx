@@ -1,3 +1,4 @@
+import { tr, uiMessage } from '../../../i18n/index.ts';
 import { PaneButtons, type OpenPane } from '../tabs/PaneButtons.tsx';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
 import type { DesktopApi } from '../../../shared/contracts.ts';
@@ -174,7 +175,7 @@ export function FileContextMenu({
       ref={panel}
       className="file-context-menu"
       role="menu"
-      aria-label="文件操作"
+      aria-label={tr('files.fileActions')}
       tabIndex={-1}
       onKeyDown={onKeyDown}
       onContextMenu={(event) => event.preventDefault()}
@@ -193,14 +194,14 @@ export function FileContextMenu({
     >
       {confirmDelete ? (
         <>
-          <p className="file-trash-hint">将「{entry.name}」移入回收站？</p>
+          <p className="file-trash-hint">{tr('files.move')}{entry.name}{tr('files.toTrash')}</p>
           <button type="button" role="menuitem" disabled={busy} onClick={close}>
             <X />
-            取消
+            {tr('common.cancel')}
           </button>
           <button type="button" role="menuitem" className="danger" disabled={busy} onClick={() => trash(path)}>
             <Trash2 />
-            确认移入回收站
+            {tr('files.confirmMoveToTrash')}
           </button>
         </>
       ) : (
@@ -209,19 +210,19 @@ export function FileContextMenu({
             <>
               <button type="button" role="menuitem" disabled={busy} onClick={() => begin('new', path)}>
                 <FilePlus2 />
-                在此新建笔记
+                {tr('files.newNoteHere')}
               </button>
               <button type="button" role="menuitem" disabled={busy} onClick={() => begin('folder', path)}>
                 <FolderPlus />
-                在此新建文件夹
+                {tr('files.newFolderHere')}
               </button>
               <button role="menuitem" onClick={() => begin('base', path)}>
                 <TableProperties />
-                新建数据库
+                {tr('common.newBase')}
               </button>
               <button role="menuitem" onClick={() => begin('canvas', path)}>
                 <LayoutGrid />
-                新建白板
+                {tr('common.newCanvas')}
               </button>
               <hr />
               <button
@@ -232,7 +233,7 @@ export function FileContextMenu({
                 }}
               >
                 <ChevronsUpDown />
-                展开所有子目录
+                {tr('files.expandAllSubfolders')}
               </button>
               <button
                 role="menuitem"
@@ -242,7 +243,7 @@ export function FileContextMenu({
                 }}
               >
                 <ChevronsDownUp />
-                折叠所有子目录
+                {tr('files.collapseAllSubfolders')}
               </button>
               <hr />
             </>
@@ -259,7 +260,7 @@ export function FileContextMenu({
                   }}
                 >
                   <Star fill={favorite ? 'currentColor' : 'none'} />
-                  {favorite ? '取消收藏' : '添加到收藏'}
+                  {favorite ? tr('editor.removeBookmark') : tr('editor.addBookmark')}
                 </button>
                 <hr />
               </>
@@ -267,7 +268,7 @@ export function FileContextMenu({
           )}
           <button type="button" role="menuitem" disabled={busy} onClick={() => choose({ kind: 'rename', entry })}>
             <Pencil />
-            重命名<kbd aria-hidden="true">F2</kbd>
+            {tr('files.rename')}<kbd aria-hidden="true">F2</kbd>
           </button>
           <button
             type="button"
@@ -276,14 +277,14 @@ export function FileContextMenu({
             disabled={busy || !folders.length}
             aria-haspopup="menu"
             aria-expanded={!!moving}
-            title={folders.length ? undefined : '没有其他可用文件夹'}
+            title={folders.length ? undefined : tr('files.noOtherFoldersAvailable')}
             onPointerEnter={() => {
               if (!busy && folders.length) setMoving('hover');
             }}
             onClick={() => setMoving('focus')}
           >
             <FolderInput />
-            移动到文件夹
+            {tr('files.moveToFolder')}
             <ChevronRight className="file-menu-arrow" />
           </button>
           <hr />
@@ -298,7 +299,7 @@ export function FileContextMenu({
                   }}
                 >
                   <PanelTopOpen />
-                  在新标签页打开
+                  {tr('files.openInNewTab')}
                 </button>
               )}
               <PaneButtons
@@ -310,56 +311,56 @@ export function FileContextMenu({
               />
               <button role="menuitem" disabled={busy} onClick={() => fileTool(path, 'duplicate')}>
                 <Files />
-                创建副本
+                {tr('files.duplicate')}
               </button>
               {/\.md$/iu.test(path) && (
                 <button role="menuitem" onClick={() => fileTool(path, 'link')}>
                   <Link2 />
-                  复制笔记链接
+                  {tr('files.copyNoteLink')}
                 </button>
               )}
             </>
           )}
           <button role="menuitem" onClick={() => fileTool(path, 'relative')}>
             <Copy />
-            复制相对路径
+            {tr('files.copyRelativePath')}
           </button>
           <button role="menuitem" onClick={() => fileTool(path, 'absolute')}>
             <Copy />
-            复制绝对路径
+            {tr('files.copyAbsolutePath')}
           </button>
           <button role="menuitem" onClick={() => fileTool(path, 'reveal')}>
             <FolderOpen />
-            在文件资源管理器中显示
+            {tr('files.showInFileManager')}
           </button>
           <hr />
           <button type="button" role="menuitem" className="danger" disabled={busy} onClick={confirmTrash}>
             <Trash2 />
-            移入回收站<kbd aria-hidden="true">Del</kbd>
+            {tr('files.moveToTrash')}<kbd aria-hidden="true">Del</kbd>
           </button>
           {moving && (
-            <div ref={submenu} className="file-context-menu file-folder-menu" role="menu" aria-label="目标文件夹">
+            <div ref={submenu} className="file-context-menu file-folder-menu" role="menu" aria-label={tr('files.destinationFolder')}>
               {folders.map((folder) => (
                 <button
                   key={folder}
                   type="button"
                   role="menuitem"
                   disabled={busy}
-                  title={folder || '笔记库根目录'}
+                  title={folder || tr('files.vaultRoot')}
                   onClick={() => {
                     setMoving(null);
                     move({ from: path, folder, name: path.split('/').at(-1)! });
                   }}
                 >
                   <Folder />
-                  <span>{folder || '笔记库根目录'}</span>
+                  <span>{folder || tr('files.vaultRoot')}</span>
                 </button>
               ))}
             </div>
           )}
         </>
       )}
-      {error && <p role="alert">{error}</p>}
+      {error && <p role="alert">{uiMessage(error)}</p>}
     </div>
   );
 }

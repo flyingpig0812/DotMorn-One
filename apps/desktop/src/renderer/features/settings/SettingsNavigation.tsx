@@ -1,3 +1,4 @@
+import { tr, uiLabel } from '../../../i18n/index.ts';
 import { supportsAssociations } from '../../../platform/fileAssociations.ts';
 import { useEffect, useRef, type ReactNode } from 'react';
 import {
@@ -23,48 +24,69 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 
+export const pageNames: Record<string, string> = {
+  "appearance": "外观与主题",
+  "layout": "工作区布局",
+  "shortcuts": "快捷键",
+  "startup": "启动与退出",
+  "editor": "编辑器设置",
+  "markdown": "Markdown",
+  "toolbar": "工具条与侧栏",
+  "files": "文件树",
+  "associations": "文件关联",
+  "attachments": "附件管理",
+  "save": "保存与恢复",
+  "history": "本地历史与备份",
+  "sync": "数据同步",
+  "network": "网络与代理",
+  "mcp": "MCP 与 AI 工具",
+  "index": "索引与性能",
+  "migration": "偏好迁移",
+  "about": "关于与更新"
+};
+
 const groups: [string, [string, LucideIcon][]][] = [
   [
     '常规',
     [
-      ['外观与主题', Palette],
-      ['工作区布局', PanelsTopLeft],
-      ['快捷键', Keyboard],
-      ['启动与退出', Power],
+      ['appearance', Palette],
+      ['layout', PanelsTopLeft],
+      ['shortcuts', Keyboard],
+      ['startup', Power],
     ],
   ],
   [
     '编辑器',
     [
-      ['编辑器设置', TextCursorInput],
-      ['Markdown', FileCode2],
-      ['工具条与侧栏', PanelLeft],
+      ['editor', TextCursorInput],
+      ['markdown', FileCode2],
+      ['toolbar', PanelLeft],
     ],
   ],
   [
     '文件与数据',
     [
-      ['文件树', FolderTree],
-      ['文件关联', FileSymlink],
-      ['附件管理', Paperclip],
-      ['保存与恢复', Save],
-      ['本地历史与备份', FileClock],
+      ['files', FolderTree],
+      ['associations', FileSymlink],
+      ['attachments', Paperclip],
+      ['save', Save],
+      ['history', FileClock],
     ],
   ],
   [
     '连接与扩展',
     [
-      ['数据同步', Cloud],
-      ['网络与代理', Network],
-      ['MCP 与 AI 工具', Plug],
+      ['sync', Cloud],
+      ['network', Network],
+      ['mcp', Plug],
     ],
   ],
   [
     '系统',
     [
-      ['索引与性能', Gauge],
-      ['偏好迁移', ArrowLeftRight],
-      ['关于与更新', Info],
+      ['index', Gauge],
+      ['migration', ArrowLeftRight],
+      ['about', Info],
     ],
   ],
 ];
@@ -83,13 +105,13 @@ export function SettingsNavigation({
     current.current?.scrollIntoView({ block: 'nearest' });
   }, [tab]);
   return (
-    <nav aria-label="设置分类">
+    <nav aria-label={tr('settings.settingsCategories')}>
       {groups.map(([group, entries]) => (
-        <section key={group} aria-label={group}>
-          <div className="pref-group">{group}</div>
+        <section key={group} aria-label={uiLabel(group)}>
+          <div className="pref-group">{uiLabel(group)}</div>
           {entries.map(([name, Icon]) => {
-            if (name === '文件关联' && !supportsAssociations()) return null;
-            const history = name === '本地历史与备份';
+            if (name === 'associations' && !supportsAssociations()) return null;
+            const history = name === 'history';
             if (history && !backups) return null;
             return (
               <button
@@ -99,7 +121,7 @@ export function SettingsNavigation({
                 onClick={history ? backups : () => show(name)}
               >
                 <Icon aria-hidden size={16} />
-                {name}
+                {uiLabel(pageNames[name])}
               </button>
             );
           })}
@@ -124,10 +146,10 @@ export function PresetField({
 }) {
   return (
     <div className="pref-field">
-      <span>{label}</span>
+      <span>{uiLabel(label)}</span>
       <div className="pref-preset">
         <input
-          aria-label={label}
+          aria-label={uiLabel(label)}
           type={numeric ? 'number' : 'text'}
           {...numeric}
           value={numeric && value === 0 ? '' : value}
@@ -135,12 +157,12 @@ export function PresetField({
         />
         <ChevronDown size={15} aria-hidden />
         <select
-          aria-label={label + '预设'}
+          aria-label={uiLabel(label) + tr('settings.preset')}
           value={choices.includes(String(value)) ? value : ''}
           onChange={(e) => change(e.target.value)}
         >
           <option value="" disabled hidden>
-            自定义
+            {tr('canvas.custom')}
           </option>
           {choices.map((item) => (
             <option key={item} value={item}>

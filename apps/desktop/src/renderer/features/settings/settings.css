@@ -92,3 +92,11 @@ button.workspace-name{background:none;color:var(--text);border:0;cursor:pointer}
 .template-preview{flex:1;overflow:auto;background:var(--paper);padding:16px;white-space:pre-wrap}
 .outgoing{overflow:auto;padding:8px}
 .inspector-tabs button{white-space:nowrap;padding-inline:4px}
+
+/* Preserve readable labels in longer locales, including narrow desktop windows. */
+:lang(en).prefs nav button { white-space: normal; text-align: start; overflow-wrap: anywhere; }
+:lang(en).prefs .pref-body label { white-space: normal; }
+:lang(en).prefs .modal-actions { flex-wrap: wrap; }
+:lang(en).prefs .binding { flex-wrap: wrap; }
+:lang(en).prefs .binding span { min-width: 120px; }
+@media (min-width: 950px) { :lang(en).prefs .pref-body { grid-template-columns: 242px minmax(0,1fr); } }

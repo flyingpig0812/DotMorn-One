@@ -1,3 +1,4 @@
+import { uiLabel } from '../../i18n/index.ts';
 import { useLayoutEffect, useRef, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 
@@ -5,6 +6,7 @@ export function Popup({
   x,
   y,
   title,
+  kind,
   dismiss,
   children,
   owner = document,
@@ -13,6 +15,7 @@ export function Popup({
   x: number;
   y: number;
   title: string;
+  kind?: 'recent' | 'tab';
   dismiss: () => void;
   children: ReactNode;
 }) {
@@ -43,10 +46,11 @@ export function Popup({
   return createPortal(
     <div
       className="file-context-menu"
+      data-kind={kind}
       ref={ref}
       role="menu"
       tabIndex={-1}
-      aria-label={title}
+      aria-label={uiLabel(title)}
       onContextMenu={(e) => e.preventDefault()}
       onClick={(e) => {
         e.stopPropagation();

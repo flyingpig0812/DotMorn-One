@@ -105,7 +105,13 @@ pub fn notify(app: &AppHandle, r: &Request) -> Result<V> {
             if !permitted(app, false)? {
                 bail!("请先允许系统通知。")
             }
-            show(app, &session.vault.key, "DotMorn One", "任务通知测试", None)?;
+            show(
+                app,
+                &session.vault.key,
+                "DotMorn One",
+                crate::i18n::text("test"),
+                None,
+            )?;
             Ok(V::Null)
         }
         _ => bail!("未知通知操作"),
@@ -134,8 +140,10 @@ pub fn check(app: &AppHandle, r: Option<&Request>) -> Result<V> {
         if show(
             app,
             &session.vault.key,
-            "DotMorn One · 任务到期提醒",
-            &format!("今天到期 {} 项，已逾期 {} 项", a["dueToday"], a["overdue"]),
+            crate::i18n::text("reminder"),
+            &crate::i18n::text("counts")
+                .replace("{{due}}", &a["dueToday"].to_string())
+                .replace("{{late}}", &a["overdue"].to_string()),
             Some(filter),
         )
         .is_err()

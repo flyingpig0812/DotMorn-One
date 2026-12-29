@@ -1,6 +1,18 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {copyRange} from '../src/renderer/features/editor/markdown-clipboard.ts';
+import {attachmentLink} from '../src/renderer/features/attachments/attachment-link.ts';
+
+test('附件链接按粘贴位置计算，目录和 Markdown 特殊字符正确转义', () => {
+  const file = 'Assets/图文/a [1](2)#.txt';
+  const encoded = '%E5%9B%BE%E6%96%87/a%20%5B1%5D%282%29%23.txt';
+  const label = '[a \\[1\\](2)#.txt]';
+  assert.equal(attachmentLink(file), label + '(Assets/' + encoded + ')');
+  assert.equal(attachmentLink(file, '工作/二级/文章.md'), label + '(../../Assets/' + encoded + ')');
+  assert.equal(attachmentLink(file, 'Assets/笔记.md'), label + '(' + encoded + ')');
+  assert.equal(attachmentLink('资料/a.txt', '资料/子/笔记.md'), '[a.txt](../a.txt)');
+  assert.equal(attachmentLink('../a b#1.txt', '', '原 [1]'), '[原 \\[1\\]](../a%20b%231.txt)');
+});
 
 function part(source:string,fragment=source){
   const start=source.indexOf(fragment);

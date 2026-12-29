@@ -32,11 +32,11 @@
 :root[data-theme=lavender] .workbench-bar .work-tab:not(.active):hover { background: var(--raised); }
 :root[data-theme=lavender] :is(.work:has(.welcome), .task-mode .work, .dt-page, .diagram) { background-color: var(--page); }
 :root[data-theme=lavender] :is(.modal, .dt-modal, .task-card, .graph-node:not(:hover, .focus-node), .month-grid > div) { background-color: var(--paper); }
-:root[data-theme=lavender] :is(.button.primary, .tool-rail .rail-button:is([aria-label="新建任务"],[aria-label="新建笔记"])) {
+:root[data-theme=lavender] :is(.button.primary, .tool-rail .rail-button[data-create]) {
   color: white; background: var(--accent); border-color: var(--accent);
   box-shadow: 0 4px 10px rgb(41 38 92 / 15%);
 }
-:root[data-theme=lavender] :is(.button.primary, .tool-rail .rail-button:is([aria-label="新建任务"],[aria-label="新建笔记"])):enabled:hover {
+:root[data-theme=lavender] :is(.button.primary, .tool-rail .rail-button[data-create]):enabled:hover {
   background: var(--primary-hover); border-color: var(--primary-hover);
 }
 :root[data-theme=lavender] :is(.tool-rail .icon-button:is([aria-pressed=true],[aria-expanded=true]),

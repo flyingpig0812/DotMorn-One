@@ -72,11 +72,9 @@ pub fn request(w: &WebviewWindow, r: &Request) -> Result<V> {
     ensure!(parent.parent().is_some(), "请先选择独立的笔记库目录。");
     if !files::confirm(
         w,
-        format!(
-            "「{}」位于当前笔记库之外。\n\n是否将以下文件夹作为笔记库并索引其中的文档？\n{}\n\n取消将保留当前工作区。",
-            file,
-            parent.display()
-        ),
+        crate::i18n::text("outsideVault")
+            .replacen("{{path}}", &parent.display().to_string(), 1)
+            .replacen("{{file}}", &file, 1),
     ) {
         return Ok(V::Null);
     }

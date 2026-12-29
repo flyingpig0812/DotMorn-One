@@ -1,3 +1,5 @@
+import { tr } from '../../../i18n/index.ts';
+import { displayLocale } from '../../../i18n/format.ts';
 import './markdown011.css';
 import { editorClipboard } from './editor-clipboard.ts';
 import { liveBlocks } from './live-blocks.tsx';
@@ -51,7 +53,7 @@ export function captureEditor(view: EditorView) {
 }
 
 export function Editor({
-  tableKey,
+  location,
   initial,
   resume,
   selection,
@@ -66,7 +68,7 @@ export function Editor({
   jump,
 }: {
   jump?: LineJump;
-  tableKey: string;
+  location: [root: string | undefined, path: string];
   initial: string;
   resume?: ReturnType<typeof captureEditor>;
   selection?: { anchor: number; head: number };
@@ -82,6 +84,11 @@ export function Editor({
   const host = useRef<HTMLDivElement>(null);
   const editor = useRef<EditorView | null>(null);
   const preview = useRef(new Compartment());
+  const controls = useRef(new Compartment());
+  const locale = displayLocale();
+  const tableKey = JSON.stringify(location);
+  const currentNote = useRef(location);
+  currentNote.current = location;
   const liveMode = useRef(live);
   liveMode.current = live;
   const wrap = useLocal('wrap', true)[0],
@@ -137,7 +144,7 @@ export function Editor({
               return true;
             },
           }),
-          editorClipboard(() => liveMode.current),
+          editorClipboard(() => liveMode.current, () => currentNote.current),
           basicSetup,
           Prec.highest(
             keymap.of(
@@ -165,7 +172,7 @@ export function Editor({
           resume ? historyField.init(() => resume.history) : [],
           editing.of([]),
           markdown({ base: markdownLanguage }),
-          codeTools,
+          controls.current.of([]),
           writingPlugin,
           preview.current.of([]),
           wikiCompletion(() => options.current.choices),
@@ -188,7 +195,6 @@ export function Editor({
           EditorState.lineSeparator.of(initial.includes('\r\n') ? '\r\n' : '\n'),
           // 粘贴时只统一新片段的换行，已有正文保持原样。避免在 CRLF 文件里插入孤立 LF。
           EditorView.clipboardInputFilter.of((text, state) => text.replace(/\r\n?|\n/g, state.lineBreak)),
-          EditorView.contentAttributes.of({ 'aria-label': 'Markdown 编辑器' }),
           EditorView.updateListener.of((update) => {
             if (update.selectionSet || update.focusChanged || update.docChanged) {
               const parent = update.view.dom.closest('.document')?.previousElementSibling;
@@ -247,7 +253,17 @@ export function Editor({
           : [],
       ),
     });
-  }, [live, tableKey, JSON.stringify(md)]);
+  }, [live, tableKey, JSON.stringify(md), locale]);
+
+  // Reconfigure the translated controls without replacing the document, selection or history.
+  useLayoutEffect(() => {
+    editor.current?.dispatch({
+      effects: controls.current.reconfigure([
+        codeTools(),
+        EditorView.contentAttributes.of({ 'aria-label': tr('editor.markdownEditor') }),
+      ]),
+    });
+  }, [locale]);
 
   useLayoutEffect(() => {
     editor.current?.dispatch({ effects: wrapping.current.reconfigure(wrap ? EditorView.lineWrapping : []) });

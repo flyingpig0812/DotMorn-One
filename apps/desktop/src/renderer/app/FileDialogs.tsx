@@ -1,3 +1,4 @@
+import { tr, uiMessage } from '../../i18n/index.ts';
 import { platform as hostPlatform } from '../../platform/index.ts';
 import { loadFeature as lazy } from '../lib/lazy-load.ts';
 import { FileContextMenu } from '../features/files/FileContextMenu.tsx';
@@ -103,16 +104,16 @@ export function FileDialogs({
               }
             }}
           >
-            <h2 id="new-title">{createAs === 'copy' ? '另存为副本' : '创建今日笔记'}</h2>
+            <h2 id="new-title">{createAs === 'copy' ? tr('common.saveACopy') : tr('common.createDailyNote')}</h2>
             {createAs !== 'daily' && (
               <>
-                <label htmlFor="note-name">笔记名称</label>
+                <label htmlFor="note-name">{tr('common.noteName')}</label>
                 <input
                   id="note-name"
                   autoFocus
                   value={name}
                   onChange={(event) => setName(event.target.value)}
-                  placeholder="输入名称"
+                  placeholder={tr('common.enterAName')}
                   maxLength={120}
                   disabled={busy}
                 />
@@ -122,12 +123,12 @@ export function FileDialogs({
               <select
                 className="template-select"
                 autoFocus={createAs === 'daily'}
-                aria-label="笔记模板"
+                aria-label={tr('common.noteTemplate')}
                 value={template}
                 onChange={(event) => setTemplate(event.target.value)}
                 disabled={busy}
               >
-                <option value="">空白笔记</option>
+                <option value="">{tr('common.blankNote')}</option>
                 {templates.map((choice) => (
                   <option key={choice.path} value={choice.path}>
                     {choice.path.slice('Templates/'.length)}
@@ -137,7 +138,7 @@ export function FileDialogs({
             )}
             {message && (
               <p className="modal-error" role="alert">
-                {message}
+                {uiMessage(message)}
               </p>
             )}
             <div className="modal-actions">
@@ -150,14 +151,14 @@ export function FileDialogs({
                   setMessage('');
                 }}
               >
-                取消
+                {tr('common.cancel')}
               </button>
               <button
                 type="submit"
                 className="button primary"
                 disabled={busy || (createAs !== 'daily' && !name.trim())}
               >
-                创建
+                {tr('common.create')}
               </button>
             </div>
           </form>

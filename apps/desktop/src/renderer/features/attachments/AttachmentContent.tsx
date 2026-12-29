@@ -1,3 +1,4 @@
+import { tr, uiMessage } from '../../../i18n/index.ts';
 import { Decoration } from '@codemirror/view';
 import { highlightCode, subscribeHighlightLoaded } from '../editor/code-languages.ts';
 import { useEffect, useRef, useState, useMemo, type ReactNode } from 'react';
@@ -6,6 +7,7 @@ import { EditorView, basicSetup } from 'codemirror';
 import { EditorState } from '@codemirror/state';
 import { extension } from '../../../shared/attachment-formats.ts';
 import type { PreviewData } from '../../../shared/attachment-formats.ts';
+import { addMerge, numberFormat, pageCell, pageSize, type Merges } from './excel-preview.ts';
 
 function xml(b?: Uint8Array) {
   const text = new TextDecoder().decode(b);
@@ -95,12 +97,14 @@ function word(parts: Record<string, Uint8Array>) {
   }
   return render(body, 0);
 }
-type Sheet = { name: string; rows: string[][]; span?: Map<string, [number, number]> };
+type Sheet = { name: string; rows: string[][]; span?: Merges };
 function workbook(parts: Record<string, Uint8Array>): Sheet[] {
   const strings = parts['xl/sharedStrings.xml']
     ? nodes(xml(parts['xl/sharedStrings.xml']), 'si').map((e) => e.textContent)
     : [];
-  const tabs = parts['xl/workbook.xml'] ? nodes(xml(parts['xl/workbook.xml']), 'sheet') : [];
+  const book = parts['xl/workbook.xml'] && xml(parts['xl/workbook.xml']);
+  const tabs = book ? nodes(book, 'sheet') : [];
+  const date1904 = !!book && /^(1|true)$/i.test(nodes(book, 'workbookPr')[0]?.getAttribute('date1904') ?? '');
   const names = tabs.map((e) => e.getAttribute('name'));
   const rels = parts['xl/_rels/workbook.xml.rels'];
   const links = new Map(
@@ -109,11 +113,14 @@ function workbook(parts: Record<string, Uint8Array>): Sheet[] {
   const ordered = tabs
     .map((t) => links.get(t.getAttribute('r:id')))
     .map((p) => (p?.startsWith('/') ? p.slice(1) : 'xl/' + p));
-  const formats = parts['xl/styles.xml']
-    ? Array.from(nodes(xml(parts['xl/styles.xml']), 'cellXfs')[0]?.children || []).map((e) =>
-        Number(e.getAttribute('numFmtId')),
-      )
-    : [];
+  const styles = parts['xl/styles.xml'] && xml(parts['xl/styles.xml']);
+  const custom = new Map((styles ? nodes(styles, 'numFmt') : []).map((e) =>
+    [Number(e.getAttribute('numFmtId')), e.getAttribute('formatCode') ?? ''] as const,
+  ));
+  const formats = styles ? Array.from(nodes(styles, 'cellXfs')[0]?.children ?? [], (e) => {
+    const id = Number(e.getAttribute('numFmtId'));
+    return numberFormat(id, custom.get(id), date1904);
+  }) : [];
   const col = (ref: string) =>
     [...(ref.match(/^[A-Z]+/)?.[0] || 'A')].reduce((n, x) => n * 26 + x.charCodeAt(0) - 64, 0) - 1;
   const files =
@@ -126,7 +133,7 @@ function workbook(parts: Record<string, Uint8Array>): Sheet[] {
   return files.map((name, i) => {
     const doc = xml(parts[name]),
       rows: string[][] = [],
-      span = new Map<string, [number, number]>();
+      span: Merges = new Map();
     for (const row of nodes(doc, 'row')) {
       const y = Number(row.getAttribute('r') || rows.length + 1) - 1;
       if (y >= 10000) throw Error('工作表超过 10000 行');
@@ -146,23 +153,15 @@ function workbook(parts: Record<string, Uint8Array>): Sheet[] {
                 ? v === '1'
                   ? 'TRUE'
                   : 'FALSE'
-                : v && fmt >= 14 && fmt <= 22 && +v > 0 && +v < 2958466
-                  ? new Date((+v - 25569) * 86400000).toISOString().slice(0, 10)
-                  : v && [9, 10].includes(fmt)
-                    ? (+v * 100).toFixed(fmt === 9 ? 0 : 2) + '%'
-                    : v || (nodes(cell, 'f').length ? '[无缓存结果]' : '');
+                : v && fmt && (!type || type === 'n') && Number.isFinite(+v)
+                  ? fmt(+v)
+                  : v || (nodes(cell, 'f').length ? tr('files.noCachedResult') : '');
       }
     }
     for (const m of nodes(doc, 'mergeCell')) {
       const [a, b] = (m.getAttribute('ref') || '').split(':');
       if (!a || !b) continue;
-      const y = +a.replace(/\D/g, '') - 1,
-        x = col(a),
-        h = +b.replace(/\D/g, '') - y,
-        w = col(b) - x + 1;
-      if (h * w > 2000 || h < 1 || w < 1 || span.size > 30000) continue;
-      for (let r = 0; r < h; r++)
-        for (let c = 0; c < w; c++) span.set(r + y + ',' + (c + x), r || c ? [0, 0] : [h, w]);
+      addMerge(span, rows, +a.replace(/\D/g, '') - 1, col(a), +b.replace(/\D/g, '') - 1, col(b));
     }
     return { name: names[i] || name, rows: Array.from(rows, (r) => r || []), span };
   });
@@ -178,7 +177,7 @@ function Grid({ sheets }: { sheets: Sheet[] }) {
     .filter((x) => !q || x.row.join(' ').toLowerCase().includes(q.toLowerCase()));
   const width = Math.min(
     256,
-    list.reduce((n, x) => Math.max(n, x.row.length), 0),
+    sheet.rows.reduce((n, row) => Math.max(n, row.length), 0),
   );
   const cols = Array.from({ length: width }, (_, x) => x);
   return (
@@ -198,19 +197,19 @@ function Grid({ sheets }: { sheets: Sheet[] }) {
         ))}
         <input
           className="dt-input"
-          placeholder="搜索表格"
+          placeholder={tr('files.searchTable')}
           value={q}
           onChange={(e) => {
             query(e.target.value);
             go(0);
           }}
         />
-        {list.length} 行 · 第 {page + 1} 页
+        {list.length} {tr('files.rowsPage')} {page + 1} {tr('files.pages')}
         <button disabled={!page} onClick={() => go(page - 1)}>
-          上一页
+          {tr('files.previousPage')}
         </button>
-        <button disabled={(page + 1) * 100 >= list.length} onClick={() => go(page + 1)}>
-          下一页
+        <button disabled={(page + 1) * pageSize >= list.length} onClick={() => go(page + 1)}>
+          {tr('files.nextPage')}
         </button>
       </div>
       <div className="att-grid">
@@ -227,20 +226,20 @@ function Grid({ sheets }: { sheets: Sheet[] }) {
             </tr>
           </thead>
           <tbody>
-            {list.slice(page * 100, page * 100 + 100).map(({ row, y }) => (
+            {list.slice(page * pageSize, (page + 1) * pageSize).map(({ y }) => (
               <tr key={y}>
                 <th>{y + 1}</th>
                 {cols.map((x) => {
-                  const pair = q ? undefined : sheet.span?.get(y + ',' + x);
-                  return pair?.[0] === 0 ? null : (
+                  const cell = pageCell(sheet.rows, sheet.span, y, x, !!q);
+                  return !cell ? null : (
                     <td
                       key={x}
-                      rowSpan={pair?.[0]}
-                      colSpan={pair?.[1]}
-                      title="双击复制"
-                      onDoubleClick={() => void navigator.clipboard.writeText(row[x] || '')}
+                      rowSpan={cell.rowSpan}
+                      colSpan={cell.colSpan}
+                      title={tr('files.doubleClickToCopy')}
+                      onDoubleClick={() => void navigator.clipboard.writeText(cell.value)}
                     >
-                      {row[x]}
+                      {cell.value}
                     </td>
                   );
                 })}
@@ -300,7 +299,7 @@ export function Contents({ d, p }: { d: PreviewData; p: string }) {
     try {
       if (ext === 'docx') return <article>{word(d.parts!)}</article>;
       if (ext === 'xlsx') return <Grid sheets={workbook(d.parts!)} />;
-      if (ext === 'zip') return <pre>{d.entries?.join('\n') || '空目录'}</pre>;
+      if (ext === 'zip') return <pre>{d.entries?.join('\n') || tr('files.emptyFolder')}</pre>;
       if (!raw && ['csv', 'tsv'].includes(ext)) {
         const rows = parse(text, {
           delimiter: ext === 'csv' ? ',' : '\t',
@@ -309,12 +308,12 @@ export function Contents({ d, p }: { d: PreviewData; p: string }) {
           to: 10001,
         }) as string[][];
         if (rows.length > 10000 || rows.some((row) => row.length > 256))
-          return <p>表格超过 10000 行或 256 列，请切换源码。</p>;
+          return <p>{tr('files.over10000RowsOr256Columns')}</p>;
         return <Grid sheets={[{ name: ext.toUpperCase(), rows }]} />;
       }
       return <Code value={formatted || text} ext={ext} />;
     } catch (e) {
-      return <p>预览失败 · {String(e)}</p>;
+      return <p>{tr('files.previewFailed')} {String(e)}</p>;
     }
   }, [d, ext, text, raw, formatted]);
   return (
@@ -333,7 +332,7 @@ export function Contents({ d, p }: { d: PreviewData; p: string }) {
               {x}
             </button>
           ))}
-          {['csv', 'tsv'].includes(ext) && <button onClick={() => toggle(!raw)}>{raw ? '表格' : '源码'}</button>}
+          {['csv', 'tsv'].includes(ext) && <button onClick={() => toggle(!raw)}>{raw ? tr('files.table') : tr('files.source')}</button>}
           {['json', 'sql'].includes(ext) && (
             <button
               onClick={async () => {
@@ -351,11 +350,11 @@ export function Contents({ d, p }: { d: PreviewData; p: string }) {
                 }
               }}
             >
-              {formatted ? '原文' : '格式化预览'}
+              {formatted ? tr('files.original') : tr('files.formattedPreview')}
             </button>
           )}
-          <button onClick={() => void navigator.clipboard.writeText(formatted || text)}>复制全部</button>
-          {error}
+          <button onClick={() => void navigator.clipboard.writeText(formatted || text)}>{tr('files.copyAll')}</button>
+          {uiMessage(error)}
         </div>
       )}
       {content}

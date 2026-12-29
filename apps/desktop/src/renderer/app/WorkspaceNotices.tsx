@@ -1,3 +1,4 @@
+import { tr, uiMessage } from '../../i18n/index.ts';
 import { platform as hostPlatform } from '../../platform/index.ts';
 import { Bell, X } from 'lucide-react';
 import type { DraftStateModel } from '../features/editor/useDraftState.ts';
@@ -46,41 +47,41 @@ export function WorkspaceNotices({ session, actions, routes, documents }: Props)
     <>
       {message && !createAs && !fileAction && !gitHistory && !gitConflict && !closePrompt && (
         <div className="banner error" role="alert">
-          <span>{message}</span>
-          <button className="icon-button" aria-label="关闭提示" onClick={() => setMessage('')}>
+          <span>{uiMessage(message)}</span>
+          <button className="icon-button" aria-label={tr('common.dismiss')} onClick={() => setMessage('')}>
             <X size={16} />
           </button>
         </div>
       )}
       {!later && saveOptions.prompt && (recovery.items.length > 0 || recovery.damaged > 0 || recovery.notice) && (
-        <aside className="draft-banner" aria-label="草稿恢复提示">
+        <aside className="draft-banner" aria-label={tr('common.draftRecovery')}>
           <span>
             {recovery.items.length
-              ? '发现 ' + recovery.items.length + ' 条未处理草稿'
-              : recovery.notice || '部分草稿无法读取'}
+              ? tr('common.found') + ' ' + recovery.items.length + ' ' + tr('common.pendingDrafts')
+              : recovery.notice || tr('common.someDraftsCouldNotBeRead')}
           </span>
           <button className="button" disabled={busy} onClick={manageDrafts}>
-            查看草稿
+            {tr('common.reviewDrafts')}
           </button>
           <button className="button" onClick={() => deferRecovery(true)}>
-            稍后处理
+            {tr('common.later')}
           </button>
         </aside>
       )}
       {reminderSummary && (
-        <aside className="task-reminder-banner" aria-label="到期任务提醒">
+        <aside className="task-reminder-banner" aria-label={tr('common.dueTaskReminders')}>
           <span className="task-reminder-title">
             <Bell size={16} aria-hidden="true" />
-            <span role="status">任务到期提醒</span>
+            <span role="status">{tr('common.taskReminder')}</span>
           </span>
           {reminderSummary.dueToday > 0 && (
             <button type="button" className="button" disabled={busy} onClick={() => openTasks('今天到期')}>
-              今天到期（{reminderSummary.dueToday}）
+              {tr('common.dueToday2')}{reminderSummary.dueToday}）
             </button>
           )}
           {reminderSummary.overdue > 0 && (
             <button type="button" className="button" disabled={busy} onClick={() => openTasks('已逾期')}>
-              已逾期（{reminderSummary.overdue}）
+              {tr('common.overdue2')}{reminderSummary.overdue}）
             </button>
           )}
           <button
@@ -93,12 +94,12 @@ export function WorkspaceNotices({ session, actions, routes, documents }: Props)
               })
             }
           >
-            延后 15 分钟
+            {tr('common.snooze15Min')}
           </button>
           <button
             type="button"
             className="icon-button task-reminder-dismiss"
-            aria-label="关闭到期提醒"
+            aria-label={tr('common.dismissReminder')}
             disabled={busy}
             onClick={dismissTaskReminder}
           >

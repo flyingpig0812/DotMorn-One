@@ -25,6 +25,6 @@ export function command(e: KeyboardEvent, tasks: boolean) {
   if (!value) return;
   const keys = bindings();
   return commands.find(
-    ([id, , scope]) => keys[id] === value && (scope === '全局' || scope === (tasks ? '任务' : '笔记')),
+    ([id, , scope]) => keys[id] === value && (scope === 'global' || scope === (tasks ? 'task' : 'note')),
   )?.[0];
 }

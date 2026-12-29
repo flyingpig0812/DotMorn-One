@@ -1,3 +1,4 @@
+import { tr, uiLabel } from '../../../i18n/index.ts';
 import { platform as hostPlatform } from '../../../platform/index.ts';
 import { bufferedMedia, loadMedia } from '../../../platform/media.ts';
 import { useEffect, useState } from 'react';
@@ -15,6 +16,7 @@ import {
   type Options,
 } from '../../../shared/attachment-formats.ts';
 import { readLocal } from '../../lib/local.ts';
+import type { LocationRef } from '../../../shared/library.ts';
 import { Choice } from '../../ui/Choice.tsx';
 import { FileText, FileArchive, FileCode, FileSpreadsheet, FileAudio, FileVideo, Image, File } from 'lucide-react';
 import './attachments.css';
@@ -24,6 +26,11 @@ export const settings = (root: string): Options => ({
   ...readLocal('attachments:' + root, defaults),
 });
 export const encoded = (p: string) => p.split('/').map(encodeURIComponent).join('/');
+export function referenceLabel({ file, card, line }: LocationRef) {
+  if (card) return file + ' · ' + tr('files.referenceCard', { card });
+  if (line != null) return file + ' · ' + tr('files.referenceLine', { line });
+  return file;
+}
 export function FileIcon({ path }: { path: string }) {
   const k = group(path) || 'other',
     Icon = {
@@ -58,37 +65,37 @@ export function AssetPrefs({ o, set }: { o: Options; set: (o: Options) => void }
   return (
     <>
       <label>
-        统一附件目录
+        {tr('files.sharedAttachmentFolder')}
         <input className="dt-input" value={o.folder} onChange={(e) => set({ ...o, folder: e.target.value })} />
       </label>
-      <p>填写库内相对路径，如 Resources/Files。已有文件保留原位。附件管理页直接添加时使用此目录。</p>
+      <p>{tr('files.useAVaultRelativePathSuchAs')}</p>
       {(['single', 'total', 'count'] as const).map((k) => {
         const title = { single: '单个附件上限', total: '单次总大小', count: '单次文件数' }[k];
         return (
           <div key={k} className="att-row">
-            {title}
+            {uiLabel(title)}
             <Choice
-              title={title}
+              title={uiLabel(title)}
               value={String(o[k])}
-              options={Object.fromEntries(limits[k].map((x) => [x, x + (k === 'count' ? ' 个' : ' MiB')]))}
+              options={Object.fromEntries(limits[k].map((x) => [x, k === 'count' ? tr('interfaceText.itemCount', { count: x }) : x + ' MiB']))}
               change={(x) => set({ ...o, [k]: +x })}
             />
           </div>
         );
       })}
       <div className="att-row">
-        同名文件
+        {tr('files.fileNameConflicts')}
         <Choice
-          title="同名文件"
+          title={tr('files.fileNameConflicts')}
           value={o.collision}
           change={(collision) => set({ ...o, collision })}
           options={{ rename: '自动重命名', ask: '询问', skip: '跳过' }}
         />
       </div>
       <div className="att-row">
-        同类型重复内容
+        {tr('files.sameTypeAndContent')}
         <Choice
-          title="重复内容"
+          title={tr('files.duplicateContent')}
           value={o.duplicate}
           change={(duplicate) => set({ ...o, duplicate })}
           options={{ ask: '检测并询问', reuse: '复用已有文件', copy: '不检测，保留副本' }}
@@ -107,7 +114,7 @@ export function AssetPrefs({ o, set }: { o: Options; set: (o: Options) => void }
         confirm: '外部打开前确认',
       }).map(([k, title]) => (
         <label key={k}>
-          {title}
+          {uiLabel(title)}
           <input
             type="checkbox"
             checked={!!o[k as keyof Options]}
@@ -115,7 +122,7 @@ export function AssetPrefs({ o, set }: { o: Options; set: (o: Options) => void }
           />
         </label>
       ))}
-      <p>大文件本地保存上限独立于预览、同步和导出限制。脚本、HTML、SVG 和宏工作簿禁止直接启动。</p>
+      <p>{tr('files.localStorageHasSeparateLimitsFromPreview')}</p>
     </>
   );
 }
@@ -123,7 +130,15 @@ export async function sendFiles(root: string, note: string, files: File[]) {
   const o = settings(root),
     items = files.map(({ name, size }) => ({ name, size })),
     bad = errors(items, o);
-  if (bad.length) throw Error(bad.join('\n'));
+  if (bad.length) throw Error(bad.map((reason) => {
+    const unsupported = reason.match(/^(.*) 文件名或格式不支持$/);
+    const oversized = reason.match(/^(.*) 超出单文件限制 (\d+) MiB$/);
+    if (unsupported) return unsupported[1] + ' · ' + tr('files.unsupportedFileNameOrFormat');
+    if (oversized) return oversized[1] + ' · ' + tr('files.fileExceedsSizeLimit') + ' ' + oversized[2] + ' MiB';
+    if (reason.startsWith('总大小超过 ')) return tr('files.totalSizeExceeds') + ' ' + o.total + ' MiB';
+    if (reason.startsWith('一次可添加 ')) return tr('files.filesPerBatch1To') + ' ' + o.count;
+    return uiLabel(reason);
+  }).join('\n'));
   const api = hostPlatform.desktop,
     id = await api.beginAssets(root, note, items, note ? readLocal('asset:' + root, 'Assets') : 'Assets', o);
   const ui = document.createElement('dialog'),
@@ -134,7 +149,7 @@ export async function sendFiles(root: string, note: string, files: File[]) {
   bar.max = items.reduce((n, x) => n + x.size, 0) || 1;
   bar.value = 0;
   let aborted = false;
-  cancel.textContent = '取消导入';
+  cancel.textContent = tr('files.cancelImport');
   cancel.onclick = () => {
     aborted = true;
   };
@@ -157,7 +172,7 @@ export async function sendFiles(root: string, note: string, files: File[]) {
       }
     }
     if (aborted) throw Error('已取消导入');
-    label.textContent = '正在核对并保存附件…';
+    label.textContent = tr('files.checkingAndSavingAttachments');
     cancel.disabled = true;
     return await api.finishAssets(id);
   } finally {
@@ -167,7 +182,7 @@ export async function sendFiles(root: string, note: string, files: File[]) {
 }
 export function external(root: string, p: string) {
   if (restricted(p)) return Promise.reject(Error('此文件只允许预览或定位'));
-  if (settings(root).confirm && !window.confirm('使用系统默认程序打开 ' + p + '？')) return Promise.resolve();
+  if (settings(root).confirm && !window.confirm(tr('files.openWithDefaultApp') + ' ' + p + '？')) return Promise.resolve();
   return hostPlatform.attachments.openAttachment('root.md', encoded(p));
 }
 export function Player({ url, video, size }: { url: string; video: boolean; size: number }) {
@@ -198,16 +213,16 @@ export function Player({ url, video, size }: { url: string; video: boolean; size
       if (blobURL) URL.revokeObjectURL(blobURL);
     };
   }, [url, buffered, large, deferred]);
-  if (large) return <small>此媒体超过 96 MiB，请使用外部播放器打开。</small>;
+  if (large) return <small>{tr('files.thisFileExceeds96MibUseAn')}</small>;
   if (deferred)
     return (
       <button type="button" onClick={() => request(url)}>
-        加载{video ? '视频' : '音频'} · {bytes(size)}
+        {tr('files.load')}{video ? tr('files.video') : tr('files.audio')} · {bytes(size)}
       </button>
     );
-  if (buffered && error === url) return <small>媒体读取失败，请重新打开附件。</small>;
+  if (buffered && error === url) return <small>{tr('files.couldNotReadMediaReopenTheAttachment')}</small>;
   const src = buffered ? (source?.url === url ? source.src : undefined) : url;
-  if (!src) return <small>正在加载媒体…</small>;
+  if (!src) return <small>{tr('files.loadingMedia')}</small>;
   return (
     <span className="att-player">
       <Tag
@@ -219,7 +234,7 @@ export function Player({ url, video, size }: { url: string; video: boolean; size
           e.currentTarget.nextElementSibling?.removeAttribute('hidden');
         }}
       />
-      <small hidden>当前编码无法播放，请尝试外部打开。</small>
+      <small hidden>{tr('files.unsupportedCodecTryAnExternalPlayer')}</small>
       {[-10, 10, 0].map((n) => (
         <button
           type="button"
@@ -233,7 +248,7 @@ export function Player({ url, video, size }: { url: string; video: boolean; size
             }
           }}
         >
-          {n ? n + ' 秒' : rate + '×'}
+          {n ? n + ' ' + tr('files.seconds') : rate + '×'}
         </button>
       ))}
     </span>
@@ -309,7 +324,7 @@ export function Embedded({
           {o.cards && (
             <small>
               {o.type && extension(path).toUpperCase()} {o.size && data && bytes(data.size)}
-              {wiki && !actual ? ' · 请核对路径或重名文件' : ''}
+              {wiki && !actual ? ' ' + tr('files.checkPathsAndDuplicateNames') : ''}
             </small>
           )}
         </span>

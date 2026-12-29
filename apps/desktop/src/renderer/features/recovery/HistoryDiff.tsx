@@ -1,3 +1,4 @@
+import { tr } from '../../../i18n/index.ts';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowUp, ArrowDown } from 'lucide-react';
 import { compareLines, type DiffLine } from '../../../shared/line-diff.ts';
@@ -57,17 +58,17 @@ export function HistoryDiff({
     const target = region.querySelector('[data-hunk="' + active + '"]');
     target?.scrollIntoView({ block: 'center' });
   }, [active, only, count]);
-  if (history === null) return <p className="history-summary">仅显示文件摘要。请单独选择文本文件查看逐行差异。</p>;
+  if (history === null) return <p className="history-summary">{tr('backup.showingSummariesOnlySelectATextFile')}</p>;
   if (!rows)
     return (
       <div className="history-summary">
-        文件较大，已停止逐行比较。可恢复为副本后查看全文。
+        {tr('backup.fileTooLargeForLineComparisonRestore')}
         <details>
-          <summary>查看前 4000 个字符</summary>
+          <summary>{tr('backup.viewFirst4000Characters')}</summary>
           <p>{left}</p>
           <pre>{history.slice(0, 4000)}</pre>
           <p>{right}</p>
-          <pre>{current?.slice(0, 4000) ?? '当前文件不存在'}</pre>
+          <pre>{current?.slice(0, 4000) ?? tr('backup.currentFileMissing')}</pre>
         </details>
       </div>
     );
@@ -77,15 +78,15 @@ export function HistoryDiff({
         <div className="diff-tools">
           <label>
             <input type="checkbox" disabled={!count} checked={only} onChange={(e) => filter(e.target.checked)} />
-            只看差异
+            {tr('backup.changesOnly')}
           </label>
           <span role="status">
-            {count ? active + ' / ' + count + ' 处变更' : data.changed ? '文件字节不同' : '无差异'}
+            {count ? active + ' / ' + count + ' ' + tr('backup.changes') : data.changed ? tr('backup.fileBytesDiffer') : tr('backup.noDifferences')}
           </span>
           <button
             className="icon-button"
-            title="上一个差异"
-            aria-label="上一个差异"
+            title={tr('backup.previousChange')}
+            aria-label={tr('backup.previousChange')}
             disabled={!count}
             onClick={() => select(active === 1 ? count : active - 1)}
           >
@@ -93,8 +94,8 @@ export function HistoryDiff({
           </button>
           <button
             className="icon-button"
-            title="下一个差异"
-            aria-label="下一个差异"
+            title={tr('backup.nextChange')}
+            aria-label={tr('backup.nextChange')}
             disabled={!count}
             onClick={() => select(active === count ? 1 : active + 1)}
           >
@@ -105,9 +106,9 @@ export function HistoryDiff({
           <strong>{left}</strong>
           <strong>{right}</strong>
         </div>
-        <div className="diff-legend">− 删除　+ 新增　相邻的 − 和 + 表示修改</div>
+        <div className="diff-legend">{tr('backup.deletedAddedAdjacentAndIndicateAnEdit')}</div>
       </div>
-      {current === null && <p>当前文件不存在</p>}
+      {current === null && <p>{tr('backup.currentFileMissing')}</p>}
       {rows.map((r, i) =>
         !only || r.group ? <Row row={r} key={i} active={!!r.group && r.group === active} /> : null,
       )}

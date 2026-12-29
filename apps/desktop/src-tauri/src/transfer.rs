@@ -25,9 +25,9 @@ fn choose(w: &WebviewWindow, import: bool) -> Result<Option<PathBuf>> {
     files::folder(
         w,
         if import {
-            "选择复制来源，现有笔记库可直接打开"
+            crate::i18n::text("importPath")
         } else {
-            "选择独立的输出目录，将创建新文件夹"
+            crate::i18n::text("exportPath")
         },
     )
 }

@@ -17,7 +17,7 @@
 .job-settings summary{cursor:pointer}
 .job-settings .rule-line{display:flex;align-items:center;justify-content:space-between;gap:6px;margin:10px 0;flex-wrap:wrap}
 .job-settings .rule-line input{flex:1;min-width:100px}
-.file-context-menu[aria-label="最近笔记库"]{width:min(324px,92vw);max-height:min(420px,85vh);padding:6px}
+.file-context-menu[data-kind="recent"]{width:min(324px,92vw);max-height:min(420px,85vh);padding:6px}
 .library-caption,.recent-row small,.library-current small{display:block;color:var(--muted);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .library-current span{min-width:0;flex:1;text-align:left;overflow:hidden;text-overflow:ellipsis}
 .library-current{background:var(--accent-soft)!important}

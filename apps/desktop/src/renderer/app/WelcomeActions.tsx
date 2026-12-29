@@ -1,3 +1,4 @@
+import { tr } from '../../i18n/index.ts';
 import {
   ArrowUpRight,
   FilePlus2,
@@ -42,10 +43,10 @@ export function WelcomeActions({ session, actions, documents }: Props) {
       <div className="welcome-mark">
         <img src="./dotmorn-one.svg" alt="DotMorn One" />
       </div>
-      <h1>{workspace ? '新标签页' : '打开你的笔记库'}</h1>
+      <h1>{workspace ? tr('common.newTab') : tr('common.openYourVault')}</h1>
       {!workspace && (
         <p className="brand-line">
-          DotMorn One · 连接知识，付诸行动。<small>笔记保存在你选择的本地文件夹。</small>
+          {tr('common.dotmornOneConnectKnowledgeWithAction')}<small>{tr('common.yourNotesStayInALocalFolder')}</small>
         </p>
       )}
       <div className="welcome-actions">
@@ -56,7 +57,7 @@ export function WelcomeActions({ session, actions, documents }: Props) {
           onClick={() => (workspace ? showCreate('new') : chooseVault())}
         >
           {workspace ? <FilePlus2 size={17} /> : <FolderOpen size={17} />}
-          {workspace ? (notes.length ? '新建笔记' : '新建第一篇笔记') : '选择文件夹'}
+          {workspace ? (notes.length ? tr('navigation.newNote') : tr('common.createYourFirstNote')) : tr('common.chooseFolder')}
           {workspace ? <kbd>Ctrl+N</kbd> : <ArrowUpRight size={15} />}
         </button>
         {!workspace && !newLibrary && cloneURL === undefined && (
@@ -67,7 +68,7 @@ export function WelcomeActions({ session, actions, documents }: Props) {
               onClick={() => nameLibrary({ name: '我的笔记', sample: false })}
             >
               <FolderPlus size={16} />
-              创建笔记库
+              {tr('common.createVault')}
             </button>
             <button
               className="button"
@@ -75,7 +76,7 @@ export function WelcomeActions({ session, actions, documents }: Props) {
               onClick={() => nameLibrary({ name: 'DotMorn One 示例', sample: true })}
             >
               <LibraryBig size={16} />
-              创建示例笔记库
+              {tr('common.createSampleVault')}
             </button>
             <button
               className="button"
@@ -84,7 +85,7 @@ export function WelcomeActions({ session, actions, documents }: Props) {
               onClick={() => selectRemote(!remoteStart)}
             >
               <FolderOpen size={16} />
-              从远程打开
+              {tr('common.openRemoteVault')}
             </button>
             {remoteStart && (
               <>
@@ -93,11 +94,11 @@ export function WelcomeActions({ session, actions, documents }: Props) {
                   disabled={busy}
                   onClick={() => chooseVault(undefined, undefined, undefined, true)}
                 >
-                  选择本地目录并设置同步
+                  {tr('common.selectALocalFolderAndConfigureSync')}
                 </button>
-                <small>WebDAV / S3 建议选择空文件夹，连接后先预览。</small>
+                <small>{tr('common.forWebdavOrS3ChooseAnEmpty')}</small>
                 <button className="button" disabled={busy} onClick={() => setCloneURL('')}>
-                  <GitBranch size={16} />从 Git 仓库克隆
+                  <GitBranch size={16} />{tr('common.cloneAGitRepository')}
                 </button>
               </>
             )}
@@ -117,19 +118,19 @@ export function WelcomeActions({ session, actions, documents }: Props) {
               type="password"
               autoComplete="off"
               className="field"
-              aria-label="克隆仓库地址"
-              placeholder="SSH 或 HTTPS 仓库地址"
+              aria-label={tr('common.repositoryUrl')}
+              placeholder={tr('common.sshOrHttpsUrl')}
               autoFocus
               value={cloneURL}
               onChange={(e) => setCloneURL(e.target.value)}
             />
-            <small>使用本机 Git 认证，地址中请勿填写凭据。</small>
+            <small>{tr('common.useLocalGitAuthenticationKeepCredentialsOut')}</small>
             <button type="submit" className="button" disabled={busy || !cloneURL.trim()}>
               <GitBranch size={16} />
-              克隆到空目录
+              {tr('common.cloneToAnEmptyFolder')}
             </button>
             <button type="button" className="button" disabled={busy} onClick={() => setCloneURL(undefined)}>
-              取消
+              {tr('common.cancel')}
             </button>
           </form>
         )}
@@ -142,7 +143,7 @@ export function WelcomeActions({ session, actions, documents }: Props) {
           >
             <input
               className="field"
-              aria-label="新笔记库名称"
+              aria-label={tr('common.newVaultName')}
               autoFocus
               maxLength={100}
               value={newLibrary.name}
@@ -150,28 +151,28 @@ export function WelcomeActions({ session, actions, documents }: Props) {
             />
             <button className="button" type="submit" disabled={busy || !newLibrary.name.trim()}>
               <FolderPlus size={16} />
-              选择位置并创建{newLibrary.sample ? '示例库' : '笔记库'}
+              {tr('common.chooseLocationAndCreate')}{newLibrary.sample ? tr('common.sampleVault') : tr('common.vault')}
             </button>
             <button className="button" type="button" disabled={busy} onClick={() => nameLibrary(undefined)}>
-              取消
+              {tr('common.cancel')}
             </button>
           </form>
         )}
         {workspace && (
           <button type="button" className="button" disabled={busy} onClick={() => setSearchTag('')}>
             <Search size={16} />
-            打开笔记<kbd>Ctrl+O</kbd>
+            {tr('common.openNote')}<kbd>Ctrl+O</kbd>
           </button>
         )}
         {workspace && (
           <button type="button" className="button" disabled={busy} onClick={() => showCreate('canvas')}>
-            新建白板
+            {tr('common.newCanvas')}
           </button>
         )}
         {workspace && (
           <button type="button" className="button" disabled={busy} onClick={() => showCreate('base')}>
             <TableProperties size={16} />
-            新建数据库
+            {tr('common.newBase')}
           </button>
         )}
       </div>

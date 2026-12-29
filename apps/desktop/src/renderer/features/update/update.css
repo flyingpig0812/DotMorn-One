@@ -19,6 +19,6 @@
 .du-close{position:absolute;right:12px;top:12px}
 .dt-updates pre,.du-dialog pre{white-space:pre-wrap;font:inherit;max-height:25vh;overflow:auto}
 .dt-updates progress{width:100%;accent-color:var(--accent)}
-.dt-update-dot .rail-button[aria-label="设置"]::after{content:"";height:7px;width:7px;border-radius:50%;background:var(--accent)}
+.dt-update-dot .rail-button[data-settings]::after{content:"";height:7px;width:7px;border-radius:50%;background:var(--accent)}
 
 .du-notes{max-height:25vh;overflow:auto}.du-line{flex-wrap:wrap}.du-notes h1,.du-notes h2,.du-notes h3{font-size:1.05em}.du-notes pre{white-space:pre-wrap}.dt-about details input[aria-label=SHA-256]{max-width:100%}

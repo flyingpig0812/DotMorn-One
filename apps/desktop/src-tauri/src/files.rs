@@ -55,7 +55,7 @@ pub fn file(window: &WebviewWindow, d: &str, r: &Request) -> Result<V> {
         }
         #[cfg(desktop)]
         ("work", "cloneVault") => {
-            let Some(base) = folder(window, "选择独立空目录克隆笔记库")? else {
+            let Some(base) = folder(window, crate::i18n::text("cloneVault"))? else {
                 return Ok(V::Null);
             };
             engine.clone_vault(&base, r.string(0)?)
@@ -65,9 +65,9 @@ pub fn file(window: &WebviewWindow, d: &str, r: &Request) -> Result<V> {
             let Some(base) = folder(
                 window,
                 if first.is_null() {
-                    "打开笔记库"
+                    crate::i18n::text("openVault")
                 } else {
-                    "选择新笔记库的上级目录"
+                    crate::i18n::text("newVault")
                 },
             )?
             else {
@@ -106,7 +106,7 @@ pub fn file(window: &WebviewWindow, d: &str, r: &Request) -> Result<V> {
                     .find(|path| {
                         confirm(
                             window,
-                            format!("检测到多个任务收件箱。是否选择 {path} 作为写入位置？"),
+                            crate::i18n::text("inboxChoice").replace("{{path}}", &path.to_string()),
                         )
                     })
                     .context("未选择收件箱")?;
@@ -153,7 +153,7 @@ pub fn file(window: &WebviewWindow, d: &str, r: &Request) -> Result<V> {
         ("work", "backups") if r.value(1)["kind"] == "choose" => {
             let session = engine.session()?;
             session.authorize(r.string(0)?)?;
-            if let Some(dir) = folder(window, "选择笔记库外的备份位置")? {
+            if let Some(dir) = folder(window, crate::i18n::text("backupPath"))? {
                 let _guard = session.writing()?;
                 session.vault.choose_backup(&dir)?;
             }

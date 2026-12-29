@@ -1,3 +1,5 @@
+import {displayLocale} from '../../../i18n/format.ts';
+import { tr, uiLabel, uiMessage } from '../../../i18n/index.ts';
 import { useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { FileText, Folder, LayoutDashboard, Paperclip, TableProperties, Trash2, Undo2, X } from 'lucide-react';
 import type { Entry } from '../../../shared/contracts.ts';
@@ -41,7 +43,7 @@ const titles = {
 
 // 同一路径的记录可能在一秒内多次入站，只在时间无法区分时补充精度。
 function trashTimes(items: TrashItem[]) {
-  const labels = items.map((item) => new Date(item.deletedAt).toLocaleString('zh-CN'));
+  const labels = items.map((item) => new Date(item.deletedAt).toLocaleString(displayLocale()));
   const groups = new Map<string, number[]>();
   items.forEach((item, index) => {
     const key = item.path + '\0' + labels[index];
@@ -138,12 +140,12 @@ export function FileActions({ action, busy, error, close, choose, createFolder, 
         }}
       >
         <div className="file-action-heading">
-          <h2 id="file-action-title">{titles[action.kind]}</h2>
+          <h2 id="file-action-title">{uiLabel(titles[action.kind])}</h2>
           <button
             type="button"
             ref={closeButton}
             className="icon-button"
-            aria-label="关闭文件操作"
+            aria-label={tr('files.closeFileActions')}
             onClick={close}
             disabled={busy}
             autoFocus={action.kind === 'trash' || action.kind === 'preview'}
@@ -153,8 +155,8 @@ export function FileActions({ action, busy, error, close, choose, createFolder, 
         </div>
         {action.kind === 'folder' && (
           <>
-            <p className="file-action-path">{action.parent || '笔记库根目录'}</p>
-            <label htmlFor="file-action-name">名称</label>
+            <p className="file-action-path">{action.parent || tr('files.vaultRoot')}</p>
+            <label htmlFor="file-action-name">{tr('files.name')}</label>
             <input
               id="file-action-name"
               autoFocus
@@ -172,22 +174,22 @@ export function FileActions({ action, busy, error, close, choose, createFolder, 
               {action.preview.from} → {action.preview.to}
             </p>
             <div className="file-action-scroll">
-              <h3>{action.preview.changes.length ? '将更新以下文件' : '无需更新引用'}</h3>
+              <h3>{action.preview.changes.length ? tr('files.filesToUpdate') : tr('files.noLinksNeedUpdating')}</h3>
               <ul>
                 {action.preview.changes.map(({ path, count }) => (
                   <li key={path}>
-                    {path} · {count} 处
+                    {path} · {count} {tr('editor.matches')}
                   </li>
                 ))}
               </ul>
               {!!action.preview.warnings.length && (
                 <>
-                  <h3>需要手动检查的引用</h3>
+                  <h3>{tr('files.linksRequiringReview')}</h3>
                   <ul>
                     {action.preview.warnings.map(({ path, line, message }, i) => (
                       <li key={i}>
                         {path}
-                        {line ? ' · 第 ' + line + ' 行' : ''} · {message}
+                        {line ? ' ' + tr('common.line') + ' ' + line + ' ' + tr('common.line2') : ''} · {uiMessage(message)}
                       </li>
                     ))}
                   </ul>
@@ -205,7 +207,7 @@ export function FileActions({ action, busy, error, close, choose, createFolder, 
                 return (
                   <li key={item.id} className={confirming ? 'confirming' : undefined}>
                     <div className="trash-info">
-                      <Icon size={17} role="img" aria-label={label} />
+                      <Icon size={17} role="img" aria-label={uiLabel(label)} />
                       <div>
                         <strong>{item.path}</strong>
                         <small>{times[index]}</small>
@@ -215,8 +217,8 @@ export function FileActions({ action, busy, error, close, choose, createFolder, 
                       <>
                         <p id="trash-warning" role="alert">
                           {item.folder
-                            ? '将永久删除此文件夹及其中的所有内容，无法通过回收站恢复。'
-                            : '将永久删除此文件，无法通过回收站恢复。'}
+                            ? tr('files.permanentlyDeleteThisFolderAndEverythingInside')
+                            : tr('files.permanentlyDeleteThisFileYouCannotRestore')}
                         </p>
                         <div className="trash-actions">
                           <button
@@ -225,7 +227,7 @@ export function FileActions({ action, busy, error, close, choose, createFolder, 
                             disabled={busy}
                             onClick={cancelDelete}
                           >
-                            取消
+                            {tr('common.cancel')}
                           </button>
                           <button
                             type="button"
@@ -237,7 +239,7 @@ export function FileActions({ action, busy, error, close, choose, createFolder, 
                             }}
                           >
                             <Trash2 size={15} />
-                            {busy ? '正在删除…' : '确认彻底删除'}
+                            {busy ? tr('files.deleting') : tr('files.confirmPermanentDeletion')}
                           </button>
                         </div>
                       </>
@@ -250,7 +252,7 @@ export function FileActions({ action, busy, error, close, choose, createFolder, 
                           onClick={() => choose({ kind: 'restore', item })}
                         >
                           <Undo2 size={15} />
-                          恢复
+                          {tr('files.restore')}
                         </button>
                         <button
                           type="button"
@@ -262,7 +264,7 @@ export function FileActions({ action, busy, error, close, choose, createFolder, 
                           }}
                         >
                           <Trash2 size={15} />
-                          彻底删除
+                          {tr('files.deletePermanently')}
                         </button>
                       </div>
                     )}
@@ -271,39 +273,39 @@ export function FileActions({ action, busy, error, close, choose, createFolder, 
               })}
             </ul>
           ) : (
-            <p>暂无已删除文件。</p>
+            <p>{tr('files.trashIsEmpty')}</p>
           ))}
         {action.kind === 'restore' && (
           <>
             <p className="file-action-path">{action.item.path}</p>
-            <label htmlFor="restore-path">备用位置（可选）</label>
+            <label htmlFor="restore-path">{tr('files.alternatePathOptional')}</label>
             <input
               id="restore-path"
               autoFocus
               value={value}
               disabled={busy}
-              placeholder="留空恢复到原路径"
+              placeholder={tr('files.leaveBlankToRestoreTheOriginalPath')}
               onChange={(event) => setValue(event.target.value)}
             />
-            <p className="file-action-hint">原路径被占用时，可输入库内的完整相对路径。</p>
+            <p className="file-action-hint">{tr('files.ifTheOriginalPathIsInUse')}</p>
           </>
         )}
         {error && (
           <p className="modal-error" role="alert">
-            {error}
+            {uiMessage(error)}
           </p>
         )}
         {action.kind !== 'trash' && (
           <div className="modal-actions">
             <button type="button" className="button" onClick={close} disabled={busy}>
-              取消
+              {tr('common.cancel')}
             </button>
             <button
               type="submit"
               className="button primary"
               disabled={busy || (action.kind === 'folder' && !value.trim())}
             >
-              {submitLabel}
+              {uiLabel(submitLabel)}
             </button>
           </div>
         )}

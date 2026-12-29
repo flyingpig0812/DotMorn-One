@@ -1,3 +1,4 @@
+import { tr } from '../../../i18n/index.ts';
 import { Suspense, type ComponentProps } from 'react';
 import { loadFeature } from '../../lib/lazy-load.ts';
 
@@ -17,7 +18,7 @@ export function Editor(props: ComponentProps<Runtime['Editor']>) {
       fallback={
         props.hidden ? null : (
           <div className="editor-loading" role="status">
-            正在打开笔记…
+            {tr('editor.openingNote')}
           </div>
         )
       }

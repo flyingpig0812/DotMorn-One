@@ -1,3 +1,4 @@
+import { uiLabel } from '../../i18n/index.ts';
 import { useRef, useState, useEffect } from 'react';
 import { ChevronDown, Check } from 'lucide-react';
 export function Choice({
@@ -56,7 +57,7 @@ export function Choice({
         aria-expanded={open}
         onClick={() => toggle(!open)}
       >
-        {options[value]}
+        {uiLabel(options[value])}
         <ChevronDown size={15} />
       </button>
       {open && (
@@ -73,7 +74,7 @@ export function Choice({
                 ref.current?.querySelector('button')?.focus();
               }}
             >
-              {label}
+              {uiLabel(label)}
               {value === k && <Check size={15} />}
             </button>
           ))}

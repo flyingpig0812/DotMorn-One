@@ -28,10 +28,10 @@
 .file-context-menu hr { border: 0; border-top: 1px solid var(--line); margin: 4px 5px; }
 .file-folder-menu { width: max-content; min-width: 178px; max-width: min(320px, 43vw); max-height: min(360px, calc(100vh - 52px)); }
 .file-folder-menu span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-.file-context-menu[aria-label="标签操作"]{width:238px}
+.file-context-menu[data-kind="tab"]{width:238px}
 .file-context-menu.tab-recent-menu{max-height:calc(100vh - 52px);min-width:196px}
 .tab-recent-menu button{white-space:nowrap}
-.file-context-menu[aria-label="标签操作"] button:disabled{color:var(--muted);opacity:.6}
+.file-context-menu[data-kind="tab"] button:disabled{color:var(--muted);opacity:.6}
 .file-context-menu kbd{white-space:nowrap}
 .file-trash-hint { margin: 4px 9px 6px; overflow-wrap: anywhere; }
 .file-rename [role="alert"], .file-context-menu [role="alert"] {

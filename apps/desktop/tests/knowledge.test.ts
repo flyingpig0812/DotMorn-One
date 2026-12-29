@@ -7,7 +7,18 @@ import { Vault } from './reference/main/vault.ts';
 import { KnowledgeIndex } from './reference/main/knowledge-index.ts';
 import { fixBrokenLinks, scanBrokenLinks } from './reference/main/references.ts';
 import { extractKnowledge } from '../src/shared/markdown-knowledge.ts';
-import { expandTemplate, wikiResolver } from '../src/shared/knowledge.ts';
+import { expandTemplate, searchFolderPrefix, searchText, wikiResolver } from '../src/shared/knowledge.ts';
+
+test('目录前缀兼容 Windows 分隔符、全角英文字母和末尾斜杠，排除同名前缀的兄弟目录', () => {
+  for (const input of ['A/二级', ' A/二级/ ', 'a\\二级', 'Ａ\\二级\\']) {
+    const prefix = searchFolderPrefix(input);
+    for (const ext of ['md', 'base', 'canvas', 'csv']) {
+      assert.ok(searchText('A/二级/子/测试.' + ext).startsWith(prefix));
+      assert.ok(!searchText('A/二级旧/测试.' + ext).startsWith(prefix));
+    }
+  }
+  assert.equal(searchFolderPrefix(' / '), '');
+});
 
 test('链接和标签忽略代码、标准链接文本和转义符号', () => {
   const markdown = [

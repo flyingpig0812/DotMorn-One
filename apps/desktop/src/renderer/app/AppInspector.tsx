@@ -1,3 +1,4 @@
+import { tr } from '../../i18n/index.ts';
 import { loadFeature as lazy } from '../lib/lazy-load.ts';
 import { Suspense } from 'react';
 import { ListTree } from 'lucide-react';
@@ -46,23 +47,23 @@ export function AppInspector({ actions, session, documents, routes }: Props) {
   const { draft } = draftStatePort;
   return (
     <>
-      <aside className="outline" aria-label="笔记大纲" hidden={!inspector}>
+      <aside className="outline" aria-label={tr('common.noteOutline')} hidden={!inspector}>
         {inspector && resizeSidebar('right')}
         <div className="outline-scroll">
           <div className="inspector-tabs segmented">
             <button type="button" aria-pressed={rightView === 'outline'} onClick={() => setRightView('outline')}>
               <ListTree size={15} />
-              大纲
+              {tr('common.outline')}
             </button>
             <button
               type="button"
               aria-pressed={rightView === 'backlinks'}
               onClick={() => setRightView('backlinks')}
             >
-              反向链接
+              {tr('common.backlinks')}
             </button>
             <button type="button" aria-pressed={rightView === 'out'} onClick={() => setRightView('out')}>
-              出链
+              {tr('common.outgoingLinks')}
             </button>
           </div>
           {rightView === 'out' && focusedNote ? (
@@ -97,7 +98,7 @@ export function AppInspector({ actions, session, documents, routes }: Props) {
                   </Suspense>
                 )
               ) : (
-                <p className="side-empty">打开笔记后可查看标题。</p>
+                <p className="side-empty">{tr('common.openANoteToSeeItsHeadings')}</p>
               )}
             </>
           ) : focusedNote && !isCanvas(focusedNote.path) ? (
@@ -108,7 +109,7 @@ export function AppInspector({ actions, session, documents, routes }: Props) {
               }}
             />
           ) : (
-            <p className="side-empty">打开笔记后可查看反向链接。</p>
+            <p className="side-empty">{tr('common.openANoteToSeeBacklinks')}</p>
           )}
         </div>
       </aside>

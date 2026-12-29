@@ -1,3 +1,4 @@
+import { tr, uiLabel, uiMessage } from '../../../i18n/index.ts';
 import { platform as hostPlatform } from '../../../platform/index.ts';
 import { useState } from 'react';
 import { validateNetwork, type NetworkSettings, type RouteTest } from '../../../shared/network.ts';
@@ -44,9 +45,9 @@ export function NetworkPanel({
   }
   return (
     <>
-      <p>应用于本机所有笔记库的软件更新、WebDAV、S3 和 Git HTTP(S) 同步。保存后对新连接生效。</p>
+      <p>{tr('sync.appliesToUpdatesWebdavS3AndGit')}</p>
       <fieldset className="close-choice" disabled={busy}>
-        <legend>连接方式</legend>
+        <legend>{tr('sync.connection')}</legend>
         {modes.map(([mode, title, hint]) => (
           <label key={mode}>
             <input
@@ -56,17 +57,17 @@ export function NetworkPanel({
               onChange={() => edit({ mode })}
             />
             <span>
-              {title}
-              <small>{hint}</small>
+              {uiLabel(title)}
+              <small>{uiLabel(hint)}</small>
             </span>
           </label>
         ))}
         {value.mode === 'custom' && (
           <label>
-            代理地址
+            {tr('sync.proxyUrl')}
             <input
               style={{ flex: 1, minWidth: 0 }}
-              aria-label="代理地址"
+              aria-label={tr('sync.proxyUrl')}
               placeholder="http://127.0.0.1:7890"
               value={value.proxy}
               maxLength={512}
@@ -77,7 +78,7 @@ export function NetworkPanel({
       </fieldset>
       {value.mode !== 'direct' && (
         <label>
-          本机和局域网地址不使用代理
+          {tr('sync.bypassProxyForLocalAndLanAddresses')}
           <input
             type="checkbox"
             disabled={busy}
@@ -86,19 +87,19 @@ export function NetworkPanel({
           />
         </label>
       )}
-      <h3>更新连接测试</h3>
-      <p>按当前选择访问 GitHub 发布信息和下载地址。测试不会保存设置或安装更新。</p>
+      <h3>{tr('sync.testUpdateConnection')}</h3>
+      <p>{tr('sync.checkGithubReleasesAndDownloadsWithThe')}</p>
       <button className="button" disabled={busy} onClick={test}>
-        {busy ? '正在测试…' : '测试连接'}
+        {busy ? tr('sync.testing') : tr('sync.testConnection')}
       </button>
       <div aria-live="polite">
-        {error && <p role="alert">{error}</p>}
+        {error && <p role="alert">{uiMessage(error)}</p>}
         {results.map((r) => (
           <p key={r.route}>
             <strong>
-              {r.route} · {r.ok ? '可用' : '失败'}
+              {uiLabel(r.route)} · {r.ok ? tr('sync.available') : tr('editor.failure')}
             </strong>
-            （{r.ms} ms）　{r.detail}
+            （{r.ms} ms）　{uiMessage(r.detail)}
           </p>
         ))}
       </div>

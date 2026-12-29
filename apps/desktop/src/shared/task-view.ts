@@ -3,6 +3,15 @@ import { searchText } from './knowledge.ts';
 
 // 逻辑筛选与文件名解耦，避免把同名普通笔记误归为收件箱。
 export const inboxSource = 'inbox';
+
+// Keep the user's preferred day across short months, e.g. Jan 31 → Feb 28 → Mar 31.
+export function calendarDate(month: string, offset: number, preferredDay: number) {
+  const [year, number] = month.split('-').map(Number);
+  const last = new Date(Date.UTC(year, number + offset, 0));
+  last.setUTCDate(Math.min(last.getUTCDate(), Math.max(1, preferredDay)));
+  return last.toISOString().slice(0, 10);
+}
+
 export const taskFilters = ['未完成', '今天到期', '已逾期', '已完成', '全部'] as const;
 export type TaskView = {
   filter: typeof taskFilters[number];

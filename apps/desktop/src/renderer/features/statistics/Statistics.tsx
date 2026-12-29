@@ -1,3 +1,4 @@
+import { tr, uiLabel, uiMessage } from '../../../i18n/index.ts';
 import { platform as hostPlatform } from '../../../platform/index.ts';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
@@ -92,7 +93,7 @@ export default function Statistics({ root, today, tasks, busy, indexing, create,
   const groups = data?.groups ?? [],
     rest = !expand && groups.length > 5;
   const display = rest
-    ? [...groups.slice(0, 5), { project: '其他', count: sum(groups.slice(5).map((p) => p.count)) }]
+    ? [...groups.slice(0, 5), { project: uiLabel('其他'), count: sum(groups.slice(5).map((p) => p.count)) }]
     : groups;
   const year = Number(today.slice(0, 4));
   const cards = [
@@ -102,7 +103,7 @@ export default function Statistics({ root, today, tasks, busy, indexing, create,
       n: m.streak,
       unit: '天',
       help: map.get(today)
-        ? '今天已完成 ' + map.get(today) + ' 项'
+        ? tr('interfaceText.todayDone', { count: map.get(today) ?? 0 })
         : m.streak
           ? '今天完成一项，延续连续记录'
           : '今天完成一项，开始新的记录',
@@ -112,7 +113,7 @@ export default function Statistics({ root, today, tasks, busy, indexing, create,
       label: '最佳连续',
       n: m.best,
       unit: '天',
-      help: m.best ? shift(m.bestEnd, 1 - m.best) + ' 至 ' + m.bestEnd : '按每天至少完成一项计算',
+      help: m.best ? shift(m.bestEnd, 1 - m.best) + ' ' + tr('statistics.to') + ' ' + m.bestEnd : '按每天至少完成一项计算',
     },
     {
       icon: CircleCheck,
@@ -124,57 +125,56 @@ export default function Statistics({ root, today, tasks, busy, indexing, create,
           ? '与前 7 天持平'
           : '暂无完成记录'
         : !m.previous
-          ? '新增 ' + delta + ' 项'
-          : '较前 7 天' +
-            (delta > 0 ? '增长 ' : '下降 ') +
-            Number(((Math.abs(delta) * 100) / m.previous).toFixed(1)) +
-            '%',
+          ? tr('interfaceText.changeNew', { count: delta })
+          : tr(delta > 0 ? 'interfaceText.changeUp' : 'interfaceText.changeDown', {
+              rate: Number(((Math.abs(delta) * 100) / m.previous).toFixed(1)),
+            }),
     },
   ];
   return (
     <div className="st-page">
       <div className="st-row st-heading">
         <div>
-          <button onClick={back} title="返回任务清单">
-            ‹ 任务清单
+          <button onClick={back} title={tr('statistics.backToTasks')}>
+            {tr('statistics.tasks')}
           </button>
-          　习惯与趋势<h1>统计</h1>
-          <span>记录自己的节奏，持续一点点进步。</span>
+          　{tr('statistics.habitsTrends')}<h1>{tr('statistics.statistics')}</h1>
+          <span>{tr('statistics.trackYourRhythmAndMakeSteadyProgress')}</span>
         </div>
         <button className="button primary" disabled={busy} onClick={create}>
           <Plus size={16} />
-          新增任务
+          {tr('statistics.addTask')}
         </button>
       </div>
       <div className="st-filters">
         <select
-          aria-label="统计项目"
+          aria-label={tr('statistics.projectFilter')}
           value={filter.project}
           onChange={(e) => set({ ...filter, project: e.target.value })}
         >
-          <option value="">全部项目</option>
+          <option value="">{tr('statistics.allProjects')}</option>
           {data?.projects.map((p) => (
             <option key={p}>{p}</option>
           ))}
-          <option value="@none">未分配项目</option>
+          <option value="@none">{tr('statistics.unassignedProjects')}</option>
         </select>
         <select
-          aria-label="任务来源筛选"
+          aria-label={tr('statistics.filterTaskSource')}
           value={filter.source}
           onChange={(e) => set({ ...filter, source: e.target.value })}
         >
-          <option value="">全部来源</option>
-          <option value="inbox">手动任务</option>
-          <option value="note">笔记任务</option>
+          <option value="">{tr('statistics.allSources')}</option>
+          <option value="inbox">{tr('statistics.manualTasks')}</option>
+          <option value="note">{tr('statistics.noteTasks')}</option>
         </select>
         <select
-          aria-label="任务类型"
+          aria-label={tr('statistics.taskType')}
           value={filter.repeat}
           onChange={(e) => set({ ...filter, repeat: e.target.value })}
         >
-          <option value="">全部类型</option>
-          <option value="yes">重复任务</option>
-          <option value="no">普通任务</option>
+          <option value="">{tr('files.allTypes')}</option>
+          <option value="yes">{tr('statistics.recurringTasks')}</option>
+          <option value="no">{tr('statistics.oneTimeTasks')}</option>
         </select>
         <button
           onClick={() => {
@@ -183,25 +183,25 @@ export default function Statistics({ root, today, tasks, busy, indexing, create,
             more(false);
           }}
         >
-          重置筛选
+          {tr('knowledge.resetFilters')}
         </button>
       </div>
-      {indexing && <span>笔记库索引中，统计可能暂不完整。</span>}
+      {indexing && <span>{tr('statistics.indexingTheVaultStatisticsMayBeIncomplete')}</span>}
       {failed ? (
         <div role="alert">
-          统计暂不可用。
+          {tr('statistics.statisticsUnavailable')}
           <button className="button" onClick={() => again(retry + 1)}>
-            重试
+            {tr('background.retry')}
           </button>
         </div>
       ) : !data ? (
         <div className="st-card st-blank" role="status">
-          正在加载统计数据…
+          {tr('statistics.loadingStatistics')}
         </div>
       ) : (
         <>
-          {data.warning && <span role="alert">有完成记录尚未核对，统计可能不完整。</span>}
-          {!data.days.length && Object.values(filter).some(Boolean) && <span>当前筛选条件下暂无完成记录。</span>}
+          {data.warning && <span role="alert">{tr('statistics.someCompletionsNeedReviewStatisticsMayBe')}</span>}
+          {!data.days.length && Object.values(filter).some(Boolean) && <span>{tr('statistics.noCompletionsMatchTheseFilters')}</span>}
           <div className="st-cards">
             {cards.map(({ icon: Icon, label, n, unit, help }) => (
               <section key={label} className="st-card st-kpi">
@@ -209,11 +209,11 @@ export default function Statistics({ root, today, tasks, busy, indexing, create,
                   <Icon size={19} />
                 </b>
                 <div>
-                  {label}
+                  {uiLabel(label)}
                   <div>
-                    <strong>{n}</strong> {unit}
+                    <strong>{n}</strong> {tr(unit === '天' ? 'native.day' : 'interfaceText.taskUnit', {count: n})}
                   </div>
-                  <small>{help}</small>
+                  <small>{uiMessage(help)}</small>
                 </div>
               </section>
             ))}
@@ -221,18 +221,18 @@ export default function Statistics({ root, today, tasks, busy, indexing, create,
           <section className="st-card">
             <div className="st-row">
               <div>
-                <small>周度对比</small>
-                <h3>最近 7 天 vs 前 7 天</h3>
+                <small>{tr('statistics.weeklyComparison')}</small>
+                <h3>{tr('statistics.last7DaysVsPrevious7Days')}</h3>
               </div>
               <span>
                 {delta > 0 ? '+' : ''}
-                {delta} 项
+                {tr('common.items', {count: delta})}
               </span>
             </div>
             <div className="st-compare">
               {[m.previous, m.recent].map((n, i) => (
                 <div key={i}>
-                  {i ? '最近' : '前'} 7 天<strong>{n}</strong>
+                  {i ? tr('statistics.last') : tr('statistics.previous')} {tr('statistics.item7Days')}<strong>{n}</strong>
                   <div className="st-bar">
                     <i style={{ width: (n * 100) / Math.max(1, m.previous, m.recent) + '%' }} />
                   </div>
@@ -243,25 +243,25 @@ export default function Statistics({ root, today, tasks, busy, indexing, create,
           <section className="st-card">
             <div className="st-row">
               <div>
-                <small>完成趋势</small>
+                <small>{tr('statistics.completionTrend')}</small>
                 <h3>
-                  {start} 至 {end}
+                  {start} {tr('statistics.to')} {end}
                 </h3>
               </div>
-              <span>共 {total} 项</span>
-              <select aria-label="趋势周期" value={range} onChange={(e) => choose(e.target.value)}>
+              <span>{tr('database.total2')} {tr('common.items', {count: total})}</span>
+              <select aria-label={tr('statistics.trendPeriod')} value={range} onChange={(e) => choose(e.target.value)}>
                 {['7', '30', '90'].map((d) => (
                   <option key={d} value={d}>
-                    过去 {d} 天
+                    {tr('statistics.past')} {d} {tr('backup.days')}
                   </option>
                 ))}
-                <option value="12m">近 12 个月</option>
+                <option value="12m">{tr('statistics.last12Months')}</option>
                 {Array.from({ length: Math.max(1, year - Number(data.first.slice(0, 4) || year) + 1) }, (_, i) => (
                   <option key={i} value={year - i}>
-                    {year - i} 年
+                    {tr('interfaceText.calendarYear', {year: year - i})}
                   </option>
                 ))}
-                <option value="custom">自定义日期</option>
+                <option value="custom">{tr('statistics.customDates')}</option>
               </select>
             </div>
             {range === 'custom' && (
@@ -269,7 +269,7 @@ export default function Statistics({ root, today, tasks, busy, indexing, create,
                 {custom.map((v, i) => (
                   <input
                     key={i}
-                    aria-label={i ? '结束日期' : '开始日期'}
+                    aria-label={i ? tr('statistics.endDate') : tr('statistics.startDate')}
                     type="date"
                     min="1900-01-01"
                     max={today}
@@ -280,7 +280,7 @@ export default function Statistics({ root, today, tasks, busy, indexing, create,
               </div>
             )}
             {invalid ? (
-              <p>请选择有效的日期范围，结束日期不能晚于今天。</p>
+              <p>{tr('statistics.chooseAValidRangeEndingNoLater')}</p>
             ) : (
               <>
                 <Trend
@@ -294,8 +294,8 @@ export default function Statistics({ root, today, tasks, busy, indexing, create,
                 />
                 {!!total && (
                   <small>
-                    日均 {(total / length).toFixed(1)} 项　 ·　 单日最高 {Math.max(...values)} 项　 ·　 活跃{' '}
-                    {values.length} 天
+                    {tr('statistics.dailyAverage')} {(total / length).toFixed(1)} {tr('statistics.tasksDailyPeak')} {Math.max(...values)} {tr('statistics.tasksActive')}{' '}
+                    {values.length} {tr('backup.days')}
                   </small>
                 )}
               </>
@@ -305,9 +305,9 @@ export default function Statistics({ root, today, tasks, busy, indexing, create,
           {!invalid && (
             <div className="st-bottom">
               <section className="st-card">
-                <small>项目统计 · {total} 项</small>
-                <h3>按完成时的项目</h3>
-                {!total && <p>完成任务后，这里会显示项目分布。</p>}
+                <small>{tr('statistics.projectStatistics')} {tr('common.items', {count: total})}</small>
+                <h3>{tr('statistics.projectAtCompletion')}</h3>
+                {!total && <p>{tr('statistics.completeTasksToSeeTheBreakdownBy')}</p>}
                 {display.map(({ project, count }, i) => (
                   <button
                     className="st-group"
@@ -316,32 +316,32 @@ export default function Statistics({ root, today, tasks, busy, indexing, create,
                       rest && i === 5 ? more(true) : set({ ...filter, project: project || '@none' })
                     }
                   >
-                    <span>{project || '未分配'}</span>
+                    <span>{project || tr('statistics.unassigned')}</span>
                     <span className="st-bar">
                       <i style={{ width: (100 * count) / total + '%' }} />
                     </span>
-                    {count} 项 · {((100 * count) / total).toFixed(1)}%
+                    {count} {tr('statistics.tasks2')} {((100 * count) / total).toFixed(1)}%
                   </button>
                 ))}
                 {groups.length > 5 && (
-                  <button onClick={() => more(!expand)}>{expand ? '收起' : '展开全部'}</button>
+                  <button onClick={() => more(!expand)}>{expand ? tr('knowledge.collapse') : tr('statistics.expandAll')}</button>
                 )}
               </section>
               <section className="st-card">
-                <small>完成质量</small>
-                <h3>按时完成率　{timed ? (((early + on) / timed) * 100).toFixed(1) + '%' : '—'}</h3>
+                <small>{tr('statistics.completionQuality')}</small>
+                <h3>{tr('statistics.onTimeRate')}　{timed ? (((early + on) / timed) * 100).toFixed(1) + '%' : '—'}</h3>
                 {['提前完成', '当天完成', '逾期完成', '无截止日期', '当前逾期（实时）'].map((s, i) => (
                   <div className="st-line" key={s}>
-                    {s}
-                    <strong>{[early, on, late, none, data.overdue][i]} 项</strong>
+                    {uiLabel(s)}
+                    <strong>{tr('common.items', {count: [early, on, late, none, data.overdue][i]})}</strong>
                   </div>
                 ))}
               </section>
             </div>
           )}
           <small>
-            仅统计有实际完成时间的任务。{data.missing ? '另有 ' + data.missing + ' 项缺少完成日期。' : ''}
-            完成记录含标题与来源，保存在本机，清理任务和索引后仍保留。
+            {tr('statistics.onlyTasksWithAnActualCompletionDate')}{data.missing ? tr('backup.another') + ' ' + data.missing + ' ' + tr('statistics.tasksMissingCompletionDates') : ''}
+            {' '}{tr('statistics.completionHistoryIncludesTitlesAndSourcesIt')}
           </small>
           {day && (
             <div
@@ -350,12 +350,12 @@ export default function Statistics({ root, today, tasks, busy, indexing, create,
                 if (e.target === e.currentTarget) pick('');
               }}
             >
-              <aside aria-label="完成明细">
+              <aside aria-label={tr('statistics.completionDetails')}>
                 <div className="st-row">
                   <h3>
-                    {day} · {map.get(day) ?? 0} 项
+                    {day} · {tr('common.items', {count: map.get(day) ?? 0})}
                   </h3>
-                  <button aria-label="关闭明细" ref={close} onClick={() => pick('')}>
+                  <button aria-label={tr('statistics.closeDetails')} ref={close} onClick={() => pick('')}>
                     <X size={18} />
                   </button>
                 </div>
@@ -381,27 +381,27 @@ export default function Statistics({ root, today, tasks, busy, indexing, create,
                           {t.title} {original && <ArrowUpRight size={14} />}
                         </strong>
                         <small>
-                          {t.project || '未分配'}　
+                          {t.project || tr('statistics.unassigned')}　
                           {t.at
                             ? new Date(t.at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
-                            : '仅日期'}
+                            : tr('statistics.datesOnly')}
                         </small>
-                        <small>{original?.path ?? '原任务已清理或来源不可用'}</small>
+                        <small>{original?.path ?? tr('statistics.originalTaskRemovedOrSourceUnavailable')}</small>
                       </button>
                     );
                   })}
-                {!map.get(day) && <p>当日没有完成记录。</p>}
+                {!map.get(day) && <p>{tr('statistics.noCompletionsOnThisDate')}</p>}
                 <div className="st-row">
-                  {skip > 0 && <button onClick={() => page(skip - 50)}>上一页</button>}
-                  {skip + 50 < (map.get(day) ?? 0) && <button onClick={() => page(skip + 50)}>下一页</button>}
+                  {skip > 0 && <button onClick={() => page(skip - 50)}>{tr('files.previousPage')}</button>}
+                  {skip + 50 < (map.get(day) ?? 0) && <button onClick={() => page(skip + 50)}>{tr('files.nextPage')}</button>}
                 </div>
                 <div className="st-row">
                   <button onClick={() => selectDay(shift(day, -1))}>
                     <ChevronLeft size={15} />
-                    前一天
+                    {tr('statistics.previousDay')}
                   </button>
                   <button disabled={day >= today} onClick={() => selectDay(shift(day, 1))}>
-                    后一天
+                    {tr('statistics.nextDay')}
                     <ChevronRight size={15} />
                   </button>
                 </div>

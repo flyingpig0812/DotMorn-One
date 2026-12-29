@@ -1,3 +1,5 @@
+import {displayLocale} from '../../../i18n/format.ts';
+import { tr, uiMessage } from '../../../i18n/index.ts';
 import { platform as hostPlatform } from '../../../platform/index.ts';
 import { SidebarGrip } from '../../ui/SidebarGrip.tsx';
 import { useEffect, useMemo } from 'react';
@@ -178,18 +180,18 @@ export function useLayout(
                 : s.blocked
                   ? '同步待处理'
                   : s.last
-                    ? '上次同步 ' + new Date(s.last).toLocaleString()
+                    ? tr('sync.lastSync') + ' ' + new Date(s.last).toLocaleString(displayLocale())
                     : '尚未同步';
     void hostPlatform.shell.trayStatus({
       root: workspace?.root || '',
-      caption,
+      caption: uiMessage(caption),
       canSync: active && !c.paused && !s.busy,
       conflict: !!s.hasConflict,
       font: css.getPropertyValue('--note-font'),
       accent: css.getPropertyValue('--accent'),
       scale: Math.max(0.88, Math.min(1.25, (parseFloat(css.getPropertyValue('--note-font-size')) || 15) / 15)),
     });
-  }, [workspace?.root, sync.state, theme, settings, index]);
+  }, [workspace?.root, sync.state, theme, settings, index, displayLocale()]);
   const sidebarStyle = {
     '--left-choice': sideSize(widths.left),
     '--right-choice': sideSize(widths.right),

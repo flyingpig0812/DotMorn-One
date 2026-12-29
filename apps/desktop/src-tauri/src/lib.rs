@@ -1,6 +1,7 @@
 #[cfg(any(windows, target_os = "linux"))]
 mod associations;
 mod files;
+mod i18n;
 #[cfg(windows)]
 mod login;
 #[cfg(windows)]
@@ -61,6 +62,12 @@ fn native(window: &WebviewWindow, domain: &str, r: &Request) -> anyhow::Result<V
         }
     }
     match (domain, r.op.as_str()) {
+        #[cfg(desktop)]
+        ("appearance", "locale") => {
+            i18n::select(r.string(0)?)?;
+            desktop::refresh_locale(app)?;
+            Ok(V::Null)
+        }
         #[cfg(desktop)]
         ("mcp", "manage") => mcp::manage(window, &engine, r.value(0)),
         #[cfg(mobile)]

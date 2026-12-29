@@ -41,6 +41,42 @@ fn query(j: &Jobs, q: &str) -> Result<V> {
         true,
     )
 }
+#[test]
+fn directory_sort_orders_by_path_before_limiting_results() -> Result<()> {
+    let t = tempfile::tempdir()?;
+    let r = root(t.path())?;
+    let e = engine(t.path())?;
+    fs::create_dir_all(r.join("A/二级"))?;
+    fs::create_dir(r.join("Z"))?;
+    fs::write(r.join("A/二级/报告.md"), "正文仅有唯一关键词")?;
+    fs::write(r.join("Z/唯一关键词.md"), "标题优先")?;
+    e.open(&r)?;
+    let jobs = e.session()?.jobs.clone();
+    done(&jobs)?;
+    let first = |dir: &str, sort: &str| -> Result<V> {
+        let result = jobs.query(
+            &[
+                json!("唯一关键词"),
+                json!(""),
+                json!("全部"),
+                json!(dir),
+                json!(1),
+                json!(sort),
+            ],
+            true,
+        )?;
+        Ok(result["items"][0]["path"].clone())
+    };
+    assert_eq!(first("", "相关性")?, "Z/唯一关键词.md");
+    for sort in ["目录", "路径", "名称"] {
+        assert_eq!(first("", sort)?, "A/二级/报告.md");
+    }
+    for dir in ["A/二级", " a/二级/ ", "Ａ\\二级", "a\\二级\\"] {
+        assert_eq!(first(dir, "目录")?, "A/二级/报告.md");
+    }
+    Ok(())
+}
+
 fn root(tmp: &Path) -> Result<std::path::PathBuf> {
     let root = tmp.join("测试 🚀");
     fs::create_dir(&root)?;

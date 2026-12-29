@@ -74,6 +74,7 @@ struct Report {
     conflict: bool,
 }
 struct Handles {
+    labels: Vec<(&'static str, MenuItem<Wry>)>,
     today: MenuItem<Wry>,
     overdue: MenuItem<Wry>,
     sync: MenuItem<Wry>,
@@ -106,6 +107,9 @@ pub use startup::low_memory;
 use startup::*;
 pub use startup::{prepare, quiet_launch};
 pub use tray::tray;
+pub(super) fn refresh_locale(app: &AppHandle) -> Result<()> {
+    tray::refresh(app)
+}
 use tray::*;
 use window::*;
 pub use window::{active_main_window, event, restore};
@@ -122,12 +126,7 @@ pub(super) fn activate(app: &AppHandle, cmd: &str) {
             }
             let confirm = lock(&d.prefs).confirm;
             tauri::async_runtime::spawn_blocking(move || {
-                if !confirm
-                    || files::confirm(
-                        &w,
-                        "确定完全退出 DotMorn One？退出后将停止后台提醒和同步。".into(),
-                    )
-                {
+                if !confirm || files::confirm(&w, crate::i18n::text("quitPrompt").into()) {
                     let _ = w.emit_to("main", "window:request-close", Vec::<V>::new());
                 }
                 w.state::<Desktop>()

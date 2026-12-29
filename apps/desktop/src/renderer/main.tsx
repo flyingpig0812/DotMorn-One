@@ -1,3 +1,4 @@
+import { initLanguage } from '../i18n/index.ts';
 import { flushSync } from 'react-dom';
 import { createRoot } from 'react-dom/client';
 
@@ -23,7 +24,16 @@ async function start() {
     createRoot(document.getElementById('root')!).render(<Mobile initialTheme={boot.theme} />);
     return;
   }
-  const [{ App }, { platform }] = await Promise.all([import('./App.tsx'), services]);
+  const [{ App }, { platform }] = await Promise.all([import('./App.tsx'), services, initLanguage()]);
+  // Let the editor and attachment manager handle file drops first. Elsewhere
+  // a dropped file must not navigate the webview away from an open draft.
+  const preventFileNavigation = (event: DragEvent) => {
+    if (event.defaultPrevented || !event.dataTransfer?.types.includes('Files')) return;
+    event.preventDefault();
+    if (event.type === 'dragover') event.dataTransfer.dropEffect = 'none';
+  };
+  window.addEventListener('dragover', preventFileNavigation);
+  window.addEventListener('drop', preventFileNavigation);
   performance.mark('dotmorn:workbench');
   const initialTheme = boot?.theme ?? (await platform.shell.getTheme().catch(() => 'dark' as const));
   if (!boot) applyTheme(initialTheme);

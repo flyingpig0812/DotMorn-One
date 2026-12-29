@@ -1,3 +1,4 @@
+import { tr } from '../../../i18n/index.ts';
 import { platform as hostPlatform } from '../../../platform/index.ts';
 import { jump, type Stop, type Route } from '../../../shared/locations.ts';
 import { useEffect, useMemo } from 'react';
@@ -69,12 +70,12 @@ export function useNavigation(
     const whole = origin?.state.doc.lineAt(origin.state.selection.main.from).text ?? line;
     if (
       /^\s*(?:[-*+]|\d+\.) \[[ xX]\]/.test(whole) &&
-      !confirm('这段内容已是笔记待办。是否另外复制为独立任务？取消后保留原任务。')
+      !confirm(tr('navigation.thisSelectionIsAlreadyANoteTask'))
     ) {
       origin?.focus();
       return;
     }
-    const link = confirm('在任务末尾附上来源笔记双链？') ? ' [[' + source.path.slice(0, -3) + ']]' : '';
+    const link = confirm(tr('navigation.appendAWikiLinkToTheSource')) ? ' [[' + source.path.slice(0, -3) + ']]' : '';
     const value = line.replace(/^[-*+] \[[ xX]\]\s*/, '') + link;
     if (value.length > 500) {
       setMessage('任务限 500 字，请缩短选区。');

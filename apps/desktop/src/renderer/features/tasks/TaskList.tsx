@@ -1,3 +1,4 @@
+import { tr, uiLabel } from '../../../i18n/index.ts';
 import { TaskPages } from './TaskPages.tsx';
 import { identity } from '../../../shared/task-context.ts';
 import { TaskViews } from './TaskViews.tsx';
@@ -68,7 +69,7 @@ export function TaskList({
     <>
       {failed && !records ? (
         <div className="task-empty">
-          <p role="alert">无法读取任务列表。</p>
+          <p role="alert">{tr('tasks.unableToLoadTasks')}</p>
           <button
             className="button"
             onClick={() => {
@@ -77,11 +78,11 @@ export function TaskList({
               setRetry((old) => old + 1);
             }}
           >
-            重试
+            {tr('background.retry')}
           </button>
         </div>
       ) : !records ? (
-        <p className="task-empty">正在读取任务列表…</p>
+        <p className="task-empty">{tr('tasks.loadingTasks')}</p>
       ) : kind === '看板' || kind === '月历' ? (
         <TaskViews
           context={context}
@@ -106,20 +107,20 @@ export function TaskList({
           {canReorder && !inboxTasks.length ? (
             <>
               <Inbox size={30} aria-hidden="true" />
-              <p>收件箱还是空的</p>
+              <p>{tr('tasks.yourInboxIsEmpty')}</p>
               <button className="button" type="button" disabled={busy || saving} onClick={startCreate}>
-                <Plus size={15} /> 新建第一个任务
+                <Plus size={15} /> {tr('tasks.createYourFirstTask')}
               </button>
             </>
           ) : source === 'notes' && !sources.length ? (
             <>
               <FileText size={30} aria-hidden="true" />
               <p>
-                在笔记中输入 <code>- [ ] 待办内容</code>，保存后会显示在这里。
+                {tr('tasks.inANoteEnter')} <code>{tr('tasks.taskDescription2')}</code>{tr('tasks.saveTheNoteToSeeItHere')}
               </p>
             </>
           ) : (
-            <p>没有符合当前筛选条件的任务。</p>
+            <p>{tr('tasks.noTasksMatchYourFilters')}</p>
           )}
         </div>
       ) : (
@@ -154,7 +155,7 @@ export function TaskList({
                   {batch && (
                     <input
                       type="checkbox"
-                      aria-label={'选择 ' + task.text}
+                      aria-label={tr('database.select') + ' ' + task.text}
                       checked={selected.includes(id)}
                       onChange={(e) =>
                         select(e.target.checked ? [...selected, id] : selected.filter((v) => v !== id))
@@ -164,7 +165,7 @@ export function TaskList({
                   {canReorder && task.inbox && (
                     <span
                       className="task-drag-handle"
-                      title="拖动排序"
+                      title={tr('tasks.dragToReorder')}
                       aria-hidden="true"
                       draggable={!busy && !saving}
                       onDragStart={(event) => startDrag(event, task)}
@@ -180,49 +181,49 @@ export function TaskList({
                     aria-label={
                       task.text +
                       '，' +
-                      (task.inbox && !multipleInboxes ? '任务收件箱' : task.path) +
-                      '第 ' +
+                      (task.inbox && !multipleInboxes ? tr('tasks.taskInbox') : task.path) +
+                      tr('files.no') + ' ' +
                       task.line +
-                      ' 行'
+                      ' ' + tr('common.line2')
                     }
                     onChange={(event) => change(task, event.target.checked)}
                   />
                   <div className="task-detail">
-                    {parent && !results.includes(parent) && <small>父任务 · {parent.text}</small>}
+                    {parent && !results.includes(parent) && <small>{tr('tasks.parent')} {parent.text}</small>}
                     <div className="task-text">{task.text}</div>
                     <div className="task-writeback">
                       <small title={task.path}>
-                        {task.inbox ? '独立任务' : '笔记待办'} · 写回 {task.path} 第 {task.line} 行
+                        {task.inbox ? tr('tasks.standaloneTask') : tr('tasks.noteTasks')} {tr('tasks.writeBackTo')} {task.path} {tr('files.no')} {task.line} {tr('common.line2')}
                       </small>
                       <button
                         className="button"
-                        title="仅保存在本机，不修改截止日期"
+                        title={tr('tasks.storedLocallyDueDateUnchanged')}
                         onClick={() => {
                           const key = keys.get(task)!;
                           updatePlan(plan.includes(key) ? plan.filter((p) => p !== key) : [...plan, key]);
                         }}
                       >
-                        {plan.includes(keys.get(task)!) ? '移出今天计划' : '加入今天计划'}
+                        {plan.includes(keys.get(task)!) ? tr('tasks.removeFromToday') : tr('tasks.addToToday')}
                       </button>
                     </div>
                     {children.length > 0 && (
                       <small>
-                        子任务 {children.filter((t) => t.completed).length} / {children.length}
+                        {tr('tasks.subtask')} {children.filter((t) => t.completed).length} / {children.length}
                       </small>
                     )}
                     {(task.dueDate || task.priority || task.project || task.recurrence) && (
                       <div className="task-meta">
                         {task.dueDate && (
                           <span className={task.dueDate < today && !task.completed ? 'overdue' : ''}>
-                            到期 {task.dueDate}
+                            {tr('tasks.due')} {task.dueDate}
                           </span>
                         )}
-                        {task.priority && <span>优先级 {priorityLabels[task.priority]}</span>}
-                        {task.project && <span>项目 {task.project}</span>}
+                        {task.priority && <span>{tr('tasks.priority')} {uiLabel(priorityLabels[task.priority])}</span>}
+                        {task.project && <span>{tr('tasks.project')} {task.project}</span>}
                         {task.recurrence && (
                           <span>
-                            {repeatLabels[task.recurrence.frequency]}重复
-                            {task.recurrence.generated && ' · 已生成下次'}
+                            {tr('interfaceText.taskRecurrence', {period: uiLabel(repeatLabels[task.recurrence.frequency])})}
+                            {task.recurrence.generated && ' ' + tr('tasks.nextCreated')}
                           </span>
                         )}
                       </div>
@@ -240,18 +241,18 @@ export function TaskList({
                         <FileText size={13} aria-hidden="true" />
                       )}
                       <span>
-                        {task.inbox && !multipleInboxes ? '任务收件箱' : task.path} · 第 {task.line} 行
+                        {task.inbox && !multipleInboxes ? tr('tasks.taskInbox') : task.path} {tr('common.line')} {task.line} {tr('common.line2')}
                       </span>
                       <ArrowUpRight size={13} aria-hidden="true" />
                     </button>
                   </div>
                   {task.inbox ? (
-                    <div className="task-row-actions" aria-label="收件箱任务操作">
+                    <div className="task-row-actions" aria-label={tr('tasks.inboxTaskActions')}>
                       {task.parent === undefined && !task.recurrence && (
                         <button
                           className="icon-button"
-                          title="添加子任务"
-                          aria-label={'添加子任务 ' + task.text}
+                          title={tr('tasks.addSubtask')}
+                          aria-label={tr('tasks.addSubtask') + ' ' + task.text}
                           onClick={() => {
                             startCreate();
                             setDraft({
@@ -268,8 +269,8 @@ export function TaskList({
                           <button
                             className="icon-button"
                             type="button"
-                            title="上移任务"
-                            aria-label={'上移 ' + task.text}
+                            title={tr('tasks.moveTaskUp')}
+                            aria-label={tr('database.moveUp') + ' ' + task.text}
                             disabled={busy || saving || inboxIndex <= 0}
                             onClick={() => void moveTask(task, { direction: 'up' })}
                           >
@@ -278,8 +279,8 @@ export function TaskList({
                           <button
                             className="icon-button"
                             type="button"
-                            title="下移任务"
-                            aria-label={'下移 ' + task.text}
+                            title={tr('tasks.moveTaskDown')}
+                            aria-label={tr('database.moveDown') + ' ' + task.text}
                             disabled={busy || saving || inboxIndex < 0 || inboxIndex >= siblingCount - 1}
                             onClick={() => void moveTask(task, { direction: 'down' })}
                           >
@@ -290,8 +291,8 @@ export function TaskList({
                       <button
                         className="icon-button"
                         type="button"
-                        title="编辑任务"
-                        aria-label={'编辑 ' + task.text}
+                        title={tr('tasks.editTask')}
+                        aria-label={tr('tasks.edit') + ' ' + task.text}
                         disabled={busy || saving}
                         onClick={() => startEdit(task)}
                       >
@@ -300,8 +301,8 @@ export function TaskList({
                       <button
                         className="icon-button task-delete"
                         type="button"
-                        title="删除任务"
-                        aria-label={'删除 ' + task.text}
+                        title={tr('tasks.deleteTask')}
+                        aria-label={tr('backup.deleted') + ' ' + task.text}
                         disabled={busy || saving}
                         onClick={() => void deleteTask(task)}
                       >
@@ -310,12 +311,12 @@ export function TaskList({
                     </div>
                   ) : (
                     canEditNoteTask && (
-                      <div className="task-row-actions" aria-label="笔记任务操作">
+                      <div className="task-row-actions" aria-label={tr('tasks.noteTaskActions')}>
                         <button
                           className="icon-button"
                           type="button"
-                          title="编辑笔记任务（保留原文位置）"
-                          aria-label={'编辑 ' + task.text}
+                          title={tr('tasks.editNoteTaskInPlace')}
+                          aria-label={tr('tasks.edit') + ' ' + task.text}
                           disabled={busy || saving}
                           onClick={() => startEdit(task)}
                         >
@@ -336,7 +337,7 @@ export function TaskList({
                 setLimit(limit + pageSize);
               }}
             >
-              加载更多（已显示 {limit} 项，共 {results.length} 项）
+              {tr('tasks.loadMoreShowing')} {limit} {tr('tasks.of')} {results.length} {tr('tasks.items')}
             </button>
           )}
         </div>

@@ -1,3 +1,4 @@
+import { tr } from '../../../i18n/index.ts';
 export function inspectImage(image: HTMLImageElement) {
   const owner = image.ownerDocument,
     dialog = owner.createElement('dialog'),
@@ -77,7 +78,7 @@ export async function compressChoice(file: File, owner: Document) {
     const d = owner.createElement('dialog');
     d.className = 'dt-compress';
     const title = owner.createElement('h3');
-    title.textContent = '选择粘贴的图片';
+    title.textContent = tr('files.chooseAPastedImage');
     d.append(title);
     for (const [text, value] of [
       ['原图 ' + before, file],

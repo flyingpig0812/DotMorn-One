@@ -1,3 +1,4 @@
+import { tr, uiMessage } from '../../../i18n/index.ts';
 import { platform as hostPlatform } from '../../../platform/index.ts';
 import { useEffect, useState, useRef } from 'react';
 import mermaid from 'mermaid';
@@ -51,8 +52,8 @@ export default function Diagram({ source }: { source: string }) {
   }
   return (
     <div className="dt-diagram" ref={host}>
-      <button onClick={() => toggle(!raw)}>{raw ? '图形' : '源码'}</button>
-      <button onClick={() => void hostPlatform.shell.copyCode(source)}>复制源码</button>
+      <button onClick={() => toggle(!raw)}>{raw ? tr('editor.diagram') : tr('files.source')}</button>
+      <button onClick={() => void hostPlatform.shell.copyCode(source)}>{tr('editor.copySource')}</button>
       {svg && (
         <>
           <a href={svg} download="diagram.svg">
@@ -63,13 +64,13 @@ export default function Diagram({ source }: { source: string }) {
           </button>
         </>
       )}
-      {error && <p role="alert">{error}</p>}
+      {error && <p role="alert">{uiMessage(error)}</p>}
       {raw || error ? (
         <pre>{source}</pre>
       ) : svg ? (
-        <img alt="Mermaid 图表" src={svg} onDoubleClick={(e) => e.currentTarget.classList.toggle('large')} />
+        <img alt={tr('editor.mermaidDiagram')} src={svg} onDoubleClick={(e) => e.currentTarget.classList.toggle('large')} />
       ) : (
-        <small>正在绘图…</small>
+        <small>{tr('editor.renderingDiagram')}</small>
       )}
     </div>
   );

@@ -111,6 +111,12 @@ MS工作室/
 
 **找回误操作**　用本地历史找回旧内容，从回收站恢复误删的文件。首次同步前，建议在「设置 → 本地历史与备份」中选一个库外目录，做一次完整备份。
 
+## 显示语言
+
+Windows 和 Linux 桌面端内置 **简体中文、繁體中文和 English**。按 `Ctrl+,` 打开「设置 → 外观与主题 → 显示语言」，选择语言即可预览。点击「保存设置」保留选择，按 `Esc` 取消。可离线切换，笔记、任务和文件名保持原文。
+
+**[v0.15.0 更新说明](docs/releases/v0.15.0.md)** · 支持直接拖放文件到附件管理，改进 Excel 日期和合并单元格预览，导入任务 CSV 时可调整列顺序。
+
 ## 下载与安装
 
 **[下载最新正式版](https://github.com/flyingpig0812/DotMorn-One/releases/latest)** · [所有发行包](https://github.com/flyingpig0812/DotMorn-One/releases) · [更新记录](CHANGELOG.md)
@@ -139,7 +145,7 @@ MS工作室/
 
 ## 本地构建
 
-准备 Git、Node.js 24、npm、稳定版 Rust 和对应系统的 Tauri 构建依赖。Windows 需要 Visual Studio C++ 工具链和 WebView2，打包需 PowerShell 7。Linux 依赖见[双平台构建流程](.github/workflows/native.yml)。
+准备 Git、Node.js 24、npm、稳定版 Rust 和对应系统的 Tauri 构建依赖。Windows 需要 Visual Studio C++ 工具链和 WebView2，打包需 PowerShell 7。Linux 依赖见[双平台构建流程](.github/workflows/release.yml)。
 
 ```sh
 git clone https://github.com/flyingpig0812/DotMorn-One.git
@@ -151,6 +157,8 @@ npm run dev
 在仓库根目录运行 `npm run typecheck`、`npm test` 和 `npm run test:native` 检查前端与 Rust 工作区。`npm run package` 按当前桌面系统打包。自行构建时默认不嵌入正式更新公钥，请从官方发行页手动更新。
 
 ## 参与贡献
+
+补充或校对界面翻译时，请参阅[翻译维护指南](docs/development/internationalization.md)。
 
 <p>
   <a href="https://github.com/flyingpig0812/DotMorn-One"><img alt="Stars" src="https://img.shields.io/github/stars/flyingpig0812/DotMorn-One"></a>

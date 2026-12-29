@@ -1,3 +1,4 @@
+import { tr, uiLabel, uiMessage } from '../../../i18n/index.ts';
 import { platform as hostPlatform } from '../../../platform/index.ts';
 import { useEffect, useState } from 'react';
 import { ArrowUpRight, Check, Link2Off, RefreshCw, Wrench } from 'lucide-react';
@@ -89,13 +90,13 @@ export function BrokenLinksPanel({
   const fixableCount = [...selected].filter((id) => !!choices[id]).length;
 
   return (
-    <section className="properties-view broken-links-view" aria-label="断链检查">
+    <section className="properties-view broken-links-view" aria-label={tr('knowledge.brokenLinks')}>
       <header className="properties-header">
         <div>
           <Link2Off size={21} />
-          <h1>断链检查与修复</h1>
+          <h1>{tr('knowledge.checkAndRepairLinks')}</h1>
         </div>
-        <span>扫描外部重命名或移动导致的失效链接</span>
+        <span>{tr('knowledge.findBrokenLinksCausedByExternalMoves')}</span>
       </header>
       <div className="property-view-toolbar">
         <button
@@ -105,7 +106,7 @@ export function BrokenLinksPanel({
           onClick={() => void runScan()}
         >
           <RefreshCw size={14} />
-          重新扫描
+          {tr('background.rescan')}
         </button>
         <button
           type="button"
@@ -114,38 +115,38 @@ export function BrokenLinksPanel({
           onClick={() => void applyFixes()}
         >
           <Wrench size={14} />
-          修复已选 ({fixableCount})
+          {tr('knowledge.repairSelected')}{fixableCount})
         </button>
         {scan && (
           <span className="property-view-unsaved" role="status">
-            发现 {scan.items.length} 处断链
+            {tr('common.found')} {scan.items.length} {tr('knowledge.brokenLinks2')}
           </span>
         )}
       </div>
       {notice && (
         <p className="property-edit-notice" role="status">
-          {notice}
+          {uiMessage(notice)}
         </p>
       )}
-      {loading && <p className="base-notice">正在扫描全库引用…</p>}
+      {loading && <p className="base-notice">{tr('knowledge.scanningVaultLinks')}</p>}
       {!loading && scan && !scan.items.length && (
         <p className="base-notice">
-          <Check size={16} /> 当前笔记库未发现断链。
+          <Check size={16} /> {tr('knowledge.noBrokenLinksFound')}
         </p>
       )}
       {!loading && scan && scan.items.length > 0 && (
         <div className="properties-scroll base-scroll">
-          <table aria-label="断链列表">
+          <table aria-label={tr('knowledge.brokenLinks3')}>
             <thead>
               <tr>
                 <th scope="col" className="base-select-cell">
-                  选
+                  {tr('knowledge.select')}
                 </th>
-                <th scope="col">来源文件</th>
-                <th scope="col">类型</th>
-                <th scope="col">失效目标</th>
-                <th scope="col">原因</th>
-                <th scope="col">候选修复目标</th>
+                <th scope="col">{tr('knowledge.sourceFile')}</th>
+                <th scope="col">{tr('knowledge.type')}</th>
+                <th scope="col">{tr('knowledge.missingTarget')}</th>
+                <th scope="col">{tr('knowledge.reason')}</th>
+                <th scope="col">{tr('knowledge.suggestedTarget')}</th>
               </tr>
             </thead>
             <tbody>
@@ -156,7 +157,7 @@ export function BrokenLinksPanel({
                     <td className="base-select-cell">
                       <input
                         type="checkbox"
-                        aria-label={'修复 ' + item.rawTarget}
+                        aria-label={tr('knowledge.repair') + ' ' + item.rawTarget}
                         disabled={!canFix || fixing || busy}
                         checked={selected.has(item.id)}
                         onChange={(event) =>
@@ -177,20 +178,20 @@ export function BrokenLinksPanel({
                       >
                         <span>
                           {item.path}
-                          {item.line ? ` · 第 ${item.line} 行` : ''}
+                          {item.line ? tr('interfaceText.line', { line: item.line }) : ''}
                         </span>
                         <ArrowUpRight size={14} aria-hidden="true" />
                       </button>
                     </td>
-                    <td>{kindLabels[item.kind]}</td>
+                    <td>{uiLabel(kindLabels[item.kind])}</td>
                     <td>
                       <code>{item.rawTarget}</code>
                     </td>
-                    <td>{item.reason}</td>
+                    <td>{uiMessage(item.reason)}</td>
                     <td>
                       {canFix ? (
                         <select
-                          aria-label={'候选目标 ' + item.rawTarget}
+                          aria-label={tr('knowledge.candidates') + ' ' + item.rawTarget}
                           value={choices[item.id] ?? item.candidates[0]}
                           disabled={fixing || busy}
                           onChange={(event) => setChoices((prev) => ({ ...prev, [item.id]: event.target.value }))}
@@ -202,7 +203,7 @@ export function BrokenLinksPanel({
                           ))}
                         </select>
                       ) : (
-                        <span className="base-group-empty">无自动候选，请手动检查</span>
+                        <span className="base-group-empty">{tr('knowledge.noSuggestionsCheckManually')}</span>
                       )}
                     </td>
                   </tr>

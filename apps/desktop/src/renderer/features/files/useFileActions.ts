@@ -2,6 +2,7 @@ import { platform as hostPlatform } from '../../../platform/index.ts';
 import { type Stop } from '../../../shared/locations.ts';
 import { type OpenPane } from '../tabs/PaneButtons.tsx';
 import { compressChoice } from '../attachments/image-tools.ts';
+import { attachmentLink } from '../attachments/attachment-link.ts';
 import type { EditorView } from 'codemirror';
 import { type CreateKind } from './TreeTools.tsx';
 import { readLocal, writeLocal } from '../../lib/local.ts';
@@ -338,8 +339,7 @@ export function useFileActions(
       if (editor.state.doc !== base || !editor.dom.isConnected)
         throw Error('附件已导入，原文已变化，请从附件管理核对');
       const links = attachments.map(
-        ({ path, label, image }) =>
-          (image ? '!' : '') + '[' + label.replace(/[[\]\\]/g, '\\$&') + '](' + path + ')',
+        ({ path, label, image }) => (image ? '!' : '') + attachmentLink(path, '', label),
       );
       const insert = editor.state.toText(links.join(editor.state.lineBreak));
       editor.dispatch({

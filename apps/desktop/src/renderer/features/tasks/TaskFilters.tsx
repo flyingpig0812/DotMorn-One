@@ -1,3 +1,4 @@
+import { tr, uiLabel } from '../../../i18n/index.ts';
 import { Search } from 'lucide-react';
 import { inboxSource } from '../../../shared/task-view.ts';
 import { taskFilters, type TaskView } from '../../../shared/task-view.ts';
@@ -24,7 +25,7 @@ export function TaskFilters({ taskRecordsModel, taskFiltersModel, taskDragModel,
           <input
             type="checkbox"
             role="switch"
-            aria-label="仅独立任务"
+            aria-label={tr('tasks.standaloneTasksOnly')}
             checked={onlyInbox}
             onChange={(e) => {
               restrict(e.target.checked);
@@ -32,7 +33,7 @@ export function TaskFilters({ taskRecordsModel, taskFiltersModel, taskDragModel,
               chooseView({ ...view, source: e.target.checked ? inboxSource : '' });
             }}
           />
-          仅独立任务
+          {tr('tasks.standaloneTasksOnly')}
         </label>
         <button
           className="button"
@@ -49,20 +50,20 @@ export function TaskFilters({ taskRecordsModel, taskFiltersModel, taskDragModel,
               });
           }}
         >
-          {planned ? '退出今天计划' : '计划今天做'}
+          {planned ? tr('tasks.exitTodaySPlan') : tr('tasks.planForToday')}
         </button>
-        <select className="dt-input" aria-label="任务排序" value={order} onChange={(e) => sort(e.target.value)}>
+        <select className="dt-input" aria-label={tr('tasks.sortTasks')} value={order} onChange={(e) => sort(e.target.value)}>
           {['默认', '日期', '优先级'].map((n) => (
-            <option key={n}>{n}</option>
+            <option key={n} value={n}>{uiLabel(n)}</option>
           ))}
         </select>
         <details>
-          <summary>个人筛选 · {saved.length}</summary>
+          <summary>{tr('tasks.savedFilter')} {saved.length}</summary>
           <div className="dt-row">
             <input
               className="dt-input"
               maxLength={30}
-              placeholder="筛选名称"
+              placeholder={tr('tasks.filterName')}
               value={label}
               onChange={(e) => typeLabel(e.target.value)}
             />
@@ -74,7 +75,7 @@ export function TaskFilters({ taskRecordsModel, taskFiltersModel, taskDragModel,
                 typeLabel('');
               }}
             >
-              保存筛选
+              {tr('tasks.saveFilter')}
             </button>
             {saved.map((t, i) => (
               <span key={i}>
@@ -91,7 +92,7 @@ export function TaskFilters({ taskRecordsModel, taskFiltersModel, taskDragModel,
                 </button>
                 <button
                   className="button"
-                  aria-label={'移除筛选 ' + t.name}
+                  aria-label={tr('tasks.removeFilter') + ' ' + t.name}
                   onClick={() => store(saved.filter((_, j) => j !== i))}
                 >
                   ×
@@ -101,8 +102,8 @@ export function TaskFilters({ taskRecordsModel, taskFiltersModel, taskDragModel,
           </div>
         </details>
       </div>
-      <div className="task-controls" aria-label="任务筛选">
-        <div className="task-status-filter segmented" role="group" aria-label="任务状态">
+      <div className="task-controls" aria-label={tr('tasks.taskFilters')}>
+        <div className="task-status-filter segmented" role="group" aria-label={tr('tasks.status')}>
           {taskFilters.map((option) => (
             <button
               key={option}
@@ -110,7 +111,7 @@ export function TaskFilters({ taskRecordsModel, taskFiltersModel, taskDragModel,
               aria-pressed={filter === option}
               onClick={() => chooseView({ ...view, filter: option })}
             >
-              {option}
+              {uiLabel(option)}
             </button>
           ))}
         </div>
@@ -118,9 +119,9 @@ export function TaskFilters({ taskRecordsModel, taskFiltersModel, taskDragModel,
           <Search size={16} aria-hidden="true" />
           <input
             type="search"
-            aria-label="搜索任务"
-            placeholder="搜索任务"
-            title="按任务内容或笔记路径搜索"
+            aria-label={tr('tasks.searchTasks')}
+            placeholder={tr('tasks.searchTasks')}
+            title={tr('tasks.searchTaskContentOrNotePaths')}
             maxLength={256}
             value={query}
             onChange={(event) => chooseView({ ...view, query: event.target.value })}
@@ -128,13 +129,13 @@ export function TaskFilters({ taskRecordsModel, taskFiltersModel, taskDragModel,
         </div>
         <select
           className="task-source"
-          aria-label="来源笔记"
+          aria-label={tr('database.sourceNote')}
           value={source}
           onChange={(event) => chooseView({ ...view, source: event.target.value })}
         >
-          <option value="">全部来源</option>
-          <option value={inboxSource}>任务收件箱</option>
-          {!onlyInbox && <option value="notes">笔记待办</option>}
+          <option value="">{tr('statistics.allSources')}</option>
+          <option value={inboxSource}>{tr('tasks.taskInbox')}</option>
+          {!onlyInbox && <option value="notes">{tr('tasks.noteTasks')}</option>}
           {source && source !== 'notes' && source !== inboxSource && !sources.includes(source) && (
             <option value={source}>{source}</option>
           )}
@@ -146,12 +147,12 @@ export function TaskFilters({ taskRecordsModel, taskFiltersModel, taskDragModel,
         </select>
         <select
           className="task-source"
-          aria-label="所属项目"
+          aria-label={tr('tasks.project2')}
           value={project}
           disabled={!projects.length && !project}
           onChange={(event) => chooseView({ ...view, project: event.target.value })}
         >
-          <option value="">全部项目</option>
+          <option value="">{tr('statistics.allProjects')}</option>
           {project && !projects.includes(project) && <option value={project}>{project}</option>}
           {projects.map((name) => (
             <option value={name} key={name}>
@@ -161,17 +162,17 @@ export function TaskFilters({ taskRecordsModel, taskFiltersModel, taskDragModel,
         </select>
         <select
           className="task-source"
-          aria-label="按优先级筛选"
+          aria-label={tr('tasks.filterByPriority')}
           value={priorityFilter}
           onChange={(event) => chooseView({ ...view, priority: event.target.value as TaskView['priority'] })}
         >
-          <option value="">全部优先级</option>
+          <option value="">{tr('tasks.allPriorities')}</option>
           {Object.entries(priorityLabels).map(([value, label]) => (
             <option key={value} value={value}>
-              {label}
+              {uiLabel(label)}
             </option>
           ))}
-          <option value="unset">未设置</option>
+          <option value="unset">{tr('database.unset')}</option>
         </select>
       </div>
     </>

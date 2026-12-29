@@ -1,3 +1,4 @@
+import { tr } from '../../../i18n/index.ts';
 import type { WritingToolsModel } from './useWritingTools.ts';
 
 type Props = { writingToolsModel: WritingToolsModel };
@@ -48,13 +49,13 @@ export function FindPanel({ writingToolsModel }: Props) {
         >
           <input
             ref={box}
-            aria-label={mode === 'line' ? '跳转行号' : '文内查找'}
-            placeholder={mode === 'line' ? '输入行号' : '查找 · \\n 匹配换行'}
+            aria-label={mode === 'line' ? tr('editor.goToLine') : tr('editor.findInNote')}
+            placeholder={mode === 'line' ? tr('editor.lineNumber') : tr('editor.findUseNForALineBreak')}
             value={opts.query}
             onChange={(e) => set({ ...opts, query: e.target.value })}
           />
           {mode === 'line' ? (
-            <button onClick={enter}>跳转</button>
+            <button onClick={enter}>{tr('editor.go')}</button>
           ) : (
             <>
               {(
@@ -73,15 +74,15 @@ export function FindPanel({ writingToolsModel }: Props) {
                 aria-pressed={scoped}
                 onClick={() => scope(!scoped)}
               >
-                仅选区
+                {tr('editor.selectionOnly')}
               </button>
               <span>
                 {pos + 1} / {hits.length}
               </span>
-              <button disabled={!hits.length} aria-label="上一个匹配" onClick={() => goto(pos - 1)}>
+              <button disabled={!hits.length} aria-label={tr('editor.previousMatch')} onClick={() => goto(pos - 1)}>
                 ↑
               </button>
-              <button disabled={!hits.length} aria-label="下一个匹配" onClick={() => goto(pos + 1)}>
+              <button disabled={!hits.length} aria-label={tr('editor.nextMatch')} onClick={() => goto(pos + 1)}>
                 ↓
               </button>
               <button
@@ -89,7 +90,7 @@ export function FindPanel({ writingToolsModel }: Props) {
                 aria-pressed={mode === 'replace'}
                 onClick={() => show(mode === 'replace' ? 'find' : 'replace')}
               >
-                替换
+                {tr('editor.replace')}
               </button>
               {busy && (
                 <button
@@ -98,30 +99,30 @@ export function FindPanel({ writingToolsModel }: Props) {
                     say('已停止');
                   }}
                 >
-                  停止
+                  {tr('editor.stop')}
                 </button>
               )}
               {mode === 'replace' && (
                 <>
                   <input
-                    aria-label="替换为"
-                    placeholder="替换为"
+                    aria-label={tr('editor.replaceWith')}
+                    placeholder={tr('editor.replaceWith')}
                     value={opts.replacement}
                     onChange={(e) => set({ ...opts, replacement: e.target.value })}
                   />
                   <button disabled={disabled || !hits.length} onClick={() => replace(false)}>
-                    替换当前
+                    {tr('editor.replaceCurrent')}
                   </button>
                   <button disabled={disabled || !hits.length} onClick={() => replace(true)}>
-                    {ask ? '确认替换 ' + hits.length + ' 处' : '全部替换'}
+                    {ask ? tr('editor.confirmReplacement') + ' ' + hits.length + ' ' + tr('editor.matches') : tr('editor.replaceAll')}
                   </button>
-                  {ask && <button onClick={() => confirm(false)}>取消</button>}
+                  {ask && <button onClick={() => confirm(false)}>{tr('common.cancel')}</button>}
                 </>
               )}
             </>
           )}
           {tip && <span role="status">{tip}</span>}
-          <button aria-label="关闭文内查找" onClick={close}>
+          <button aria-label={tr('editor.closeFindBar')} onClick={close}>
             ×
           </button>
         </div>

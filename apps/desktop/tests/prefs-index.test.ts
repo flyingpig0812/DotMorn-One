@@ -38,7 +38,10 @@ test('偏好严格清单、版本和按键范围', () => {
     query: '私人搜索',
   };
   const normalized = preferenceFile(example);
-  assert.deepEqual(normalized.layout.rail, ['白板']);
+  assert.deepEqual(normalized.layout.rail, ['canvas']);
+  assert.deepEqual(normalized.layout.omit, ['bold']);
+  assert.deepEqual(cleanLayout({rail: ['今天的日记','daily','canvas','toString']}).rail, ['daily','canvas']);
+  assert.deepEqual(cleanLayout({tools:['italic','加粗']}).tools.slice(0,2), ['italic','bold']);
   assert.doesNotMatch(JSON.stringify(normalized), /本机路径|私人搜索|无效项/);
   assert.throws(() => preferenceFile({ ...example, version: 2 }));
   assert.throws(() => preferenceFile({ ...example, keys: { find: 'Ctrl+P' } }), /冲突/);
@@ -49,11 +52,11 @@ test('偏好严格清单、版本和按键范围', () => {
 });
 test('今日笔记兼容旧版隐藏偏好和导入文件，保留其他导航项并去重', () => {
   const old = { rail: ['今天的日记', '白板'] };
-  assert.deepEqual(cleanLayout(old).rail, ['今日笔记', '白板']);
+  assert.deepEqual(cleanLayout(old).rail, ['daily', 'canvas']);
   assert.deepEqual(old.rail, ['今天的日记', '白板']);
   const layout = { rail: [...old.rail, '今日笔记', '未知'] };
   const normalized = preferenceFile({ version: 1, theme: 'light', keys: {}, layout });
-  assert.deepEqual(normalized.layout.rail, ['今日笔记', '白板']);
+  assert.deepEqual(normalized.layout.rail, ['daily', 'canvas']);
   assert.deepEqual(cleanLayout(initialLayout).rail, []);
 });
 test('短时写入、改名、删除、白板改动后索引等于新建索引', async (t) => {

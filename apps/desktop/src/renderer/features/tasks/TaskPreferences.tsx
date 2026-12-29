@@ -1,10 +1,19 @@
+import { tr, uiLabel, uiMessage } from '../../../i18n/index.ts';
 import { Download } from 'lucide-react';
-import { type TaskCenterProps } from './taskModel.ts';
+import { priorityLabels, type TaskCenterProps } from './taskModel.ts';
 import type { TaskRemindersModel } from './useTaskReminders.ts';
 import type { TaskTransferModel } from './useTaskTransfer.ts';
 import type { TaskFiltersModel } from './useTaskFilters.ts';
 import type { TaskRecordsModel } from './useTaskRecords.ts';
 import type { TaskFormModel } from './useTaskForm.ts';
+
+function importError(error: string) {
+  const match = /^第 (\d+) 行 · (?:第 (\d+) 列 · )?(.+)$/u.exec(error);
+  if (!match) return uiMessage(error);
+  const [, line, column, message] = match;
+  const issue = uiLabel(message);
+  return tr('tasks.importLine', { line, issue: column ? tr('tasks.importColumn', { column, issue }) : issue });
+}
 
 type Props = {
   taskRemindersModel: TaskRemindersModel;
@@ -55,7 +64,7 @@ export function TaskPreferences({
       {quickAddDraft && (
         <form
           className="task-reminder-settings"
-          aria-label="全局快录快捷键"
+          aria-label={tr('tasks.globalQuickEntryShortcut')}
           onSubmit={(event) => {
             event.preventDefault();
             void saveQuickAdd();
@@ -68,10 +77,10 @@ export function TaskPreferences({
               disabled={busy || savingShortcut}
               onChange={(event) => setQuickAddDraft({ ...quickAddDraft, enabled: event.target.checked })}
             />
-            {quickAddState?.backend === 'wayland' ? '向系统申请全局快速录入快捷键' : '启用全局快速录入快捷键'}
+            {quickAddState?.backend === 'wayland' ? tr('tasks.requestASystemWideQuickEntryShortcut') : tr('tasks.enableGlobalShortcut')}
           </label>
           <label className="task-reminder-field">
-            快捷键
+            {tr('settings.keyboardShortcuts')}
             <input
               type="text"
               disabled={busy || savingShortcut}
@@ -82,26 +91,26 @@ export function TaskPreferences({
             />
           </label>
           <button className="button" type="submit" disabled={busy || savingShortcut}>
-            保存快捷键
+            {tr('tasks.saveShortcut')}
           </button>
           {quickAddState && (
             <p role="status">
               {quickAddState.pending
-                ? '等待桌面授权，快捷键尚未启用。'
+                ? tr('tasks.waitingForDesktopPermissionShortcutInactive')
                 : quickAddState.active
-                  ? `已启用 · ${quickAddState.trigger || quickAddState.settings.accelerator}`
-                  : '全局快捷键未启用。'}
+                  ? tr('interfaceText.enabledShortcut', { trigger: quickAddState.trigger || quickAddState.settings.accelerator || '—' })
+                  : tr('tasks.globalShortcutDisabled')}
             </p>
           )}
-          {quickAddState?.error && <p role="alert">{quickAddState.error}</p>}
-          <p>默认关闭；注册成功后，在任意窗口按快捷键可唤起 DotMorn One 并打开新建任务。</p>
+          {quickAddState?.error && <p role="alert">{uiMessage(quickAddState.error)}</p>}
+          <p>{tr('tasks.offByDefaultAfterRegistrationUseThis')}</p>
         </form>
       )}
 
       {ioOpen && (
-        <section className="task-reminder-settings" aria-label="任务导入导出">
+        <section className="task-reminder-settings" aria-label={tr('tasks.importExportTasks')}>
           <div className="base-editor-row">
-            <strong>导出当前筛选结果（{results.length} 条）：</strong>
+            <strong>{tr('tasks.exportFilteredResults')}{results.length} {tr('tasks.items2')}</strong>
             <button
               type="button"
               className="button"
@@ -123,11 +132,11 @@ export function TaskPreferences({
             </button>
           </div>
           <label className="task-form-field">
-            <span>批量导入到任务收件箱（支持 Markdown 待办、JSON 数组、CSV 或纯文本行）</span>
+            <span>{tr('tasks.importIntoInboxMarkdownTasksJsonArrays')}</span>
             <textarea
               rows={4}
               value={importText}
-              placeholder={'- [ ] 核对发布清单 📅 2026-12-20 ⏫ #项目/DotMorn-One'}
+              placeholder={tr('tasks.reviewReleaseChecklist20261220')}
               onChange={(event) => {
                 setImportText(event.target.value);
                 setImportPreview(null);
@@ -142,26 +151,28 @@ export function TaskPreferences({
               disabled={!importText.trim() || saving}
               onClick={previewImport}
             >
-              预览导入
+              {tr('tasks.previewImport')}
             </button>
             {report && (
               <div role="status" className="task-inspect">
                 <b>
-                  共 {report.count} 条 · {report.errors.length} 个问题 · 重复候选 {report.duplicates.length} 条
+                  {tr('database.total2')} {report.count} {tr('tasks.entries')} {report.errors.length} {tr('tasks.issuesPossibleDuplicates')} {report.duplicates.length} {tr('database.rows')}
                 </b>
                 {!!report.duplicates.length && (
-                  <p>可能重复的行（确认后仍将导入） · {report.duplicates.join('、')}</p>
+                  <p>{tr('tasks.potentialDuplicatesIncludedIfConfirmed')} {report.duplicates.join('、')}</p>
                 )}
                 {report.errors.map((err, i) => (
-                  <div key={i}>{err}</div>
+                  <div key={i}>{importError(err)}</div>
                 ))}
                 {!report.errors.length &&
                   report.entries.map((t, i) => (
                     <div key={i}>
-                      {i + 1}. {t.text}　{t.dueDate} {t.project}
+                      {i + 1}. {[t.text, t.dueDate, t.priority && uiLabel(priorityLabels[t.priority]), t.project,
+                        t.completed ? tr('background.completed') : tr('tasks.incomplete'), t.completedDate]
+                        .filter(Boolean).join(' · ')}
                     </div>
                   ))}
-                {saving && <progress aria-label="正在校验并写入任务" />}
+                {saving && <progress aria-label={tr('tasks.validatingAndSavingTasks')} />}
               </div>
             )}
             {importPreview && (
@@ -171,7 +182,7 @@ export function TaskPreferences({
                 disabled={!importPreview.length || saving}
                 onClick={() => void confirmImport()}
               >
-                确认导入 {importPreview.length} 条
+                {tr('tasks.confirmImport')} {importPreview.length} {tr('database.rows')}
               </button>
             )}
           </div>
@@ -182,7 +193,7 @@ export function TaskPreferences({
         <form
           id="task-reminder-settings"
           className="task-reminder-settings"
-          aria-label="到期提醒设置"
+          aria-label={tr('tasks.dueReminderSettings')}
           onSubmit={(event) => {
             event.preventDefault();
             void saveReminder();
@@ -195,10 +206,10 @@ export function TaskPreferences({
               disabled={busy}
               onChange={(event) => setReminderDraft({ ...reminderDraft, enabled: event.target.checked })}
             />
-            启用到期提醒
+            {tr('tasks.enableDueReminders')}
           </label>
           <label className="task-reminder-field">
-            每日提醒时间
+            {tr('tasks.dailyReminderTime')}
             <input
               type="time"
               required
@@ -208,9 +219,9 @@ export function TaskPreferences({
             />
           </label>
           <button className="button" type="submit" disabled={busy || notificationBusy}>
-            保存提醒设置
+            {tr('tasks.saveReminderSettings')}
           </button>
-          <p>按本机时间，在 DotMorn One 中显示当前笔记库的到期和逾期任务。</p>
+          <p>{tr('tasks.showDueAndOverdueTasksForThis')}</p>
           <label className="task-reminder-field">
             <input
               type="checkbox"
@@ -222,7 +233,7 @@ export function TaskPreferences({
                 setReminderDraft({ ...reminderDraft, systemNotification: event.target.checked })
               }
             />
-            同时发送 Windows 通知
+            {tr('tasks.alsoSendWindowsNotifications')}
           </label>
           {notificationStatus && notificationStatus !== 'unsupported' && (
             <button
@@ -231,7 +242,7 @@ export function TaskPreferences({
               disabled={busy || notificationBusy}
               onClick={() => void windowsNotificationAction('configure')}
             >
-              创建或更新通知快捷方式
+              {tr('tasks.createOrUpdateNotificationShortcut')}
             </button>
           )}
           {notificationStatus === 'ready' && (
@@ -241,12 +252,12 @@ export function TaskPreferences({
               disabled={busy || notificationBusy}
               onClick={() => void windowsNotificationAction('test')}
             >
-              发送测试通知
+              {tr('tasks.sendTestNotification')}
             </button>
           )}
-          {notificationStatus === 'needsShortcut' && <p>请先配置当前便携版的开始菜单快捷方式。</p>}
-          {notificationStatus === 'unsupported' && <p>请在支持系统通知的 Windows 便携版中使用。</p>}
-          {notificationMessage && <p role="status">{notificationMessage}</p>}
+          {notificationStatus === 'needsShortcut' && <p>{tr('tasks.setUpTheStartMenuShortcutFor')}</p>}
+          {notificationStatus === 'unsupported' && <p>{tr('tasks.useAWindowsPortableBuildWithNotification')}</p>}
+          {notificationMessage && <p role="status">{uiMessage(notificationMessage)}</p>}
         </form>
       )}
     </>

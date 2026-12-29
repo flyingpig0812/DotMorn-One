@@ -1,3 +1,4 @@
+import {displayLocale} from '../../../i18n/format.ts';
 import { platform as hostPlatform } from '../../../platform/index.ts';
 import { writeLocal } from '../../lib/local.ts';
 import type { GitAction, WorkTab } from '../../../shared/workbench.ts';
@@ -70,14 +71,14 @@ export function useGitActions(
         setGitState(state);
         const notice = state.syncMessage || '操作完成。';
         if (action === 'sync')
-          writeLocal('last-sync:' + workspaceRef.current?.root, new Date().toLocaleString() + ' · ' + notice);
+          writeLocal('last-sync:' + workspaceRef.current?.root, new Date().toLocaleString(displayLocale()) + ' · ' + notice);
         setGitNotice(notice);
       } catch (error) {
         setGitNotice(describe(error));
         if (action === 'sync')
           writeLocal(
             'last-sync:' + workspaceRef.current?.root,
-            new Date().toLocaleString() + ' · ' + describe(error),
+            new Date().toLocaleString(displayLocale()) + ' · ' + describe(error),
           );
         setGitState(await hostPlatform.sync.gitState().catch(() => null));
       }

@@ -1,3 +1,4 @@
+import { tr, uiLabel, uiMessage } from '../../../i18n/index.ts';
 import { X } from 'lucide-react';
 import type { TaskPriority, TaskRepeat } from '../../../shared/contracts.ts';
 import { priorityLabels, repeatLabels, type TaskCenterProps } from './taskModel.ts';
@@ -53,16 +54,16 @@ export function TaskForm({ taskFormModel, props, taskRecordsModel, taskFiltersMo
               <h2 id="task-dialog-title">
                 {form.kind === 'edit'
                   ? form.task.inbox
-                    ? '编辑任务'
-                    : '编辑笔记任务'
+                    ? tr('tasks.editTask')
+                    : tr('tasks.editNoteTask')
                   : draft.parentTask
-                    ? '添加子任务'
-                    : '新建任务'}
+                    ? tr('tasks.addSubtask')
+                    : tr('tasks.newTask')}
               </h2>
               <button
                 className="icon-button"
                 type="button"
-                aria-label="关闭"
+                aria-label={tr('files.close')}
                 disabled={saving || busy}
                 onClick={closeForm}
               >
@@ -72,11 +73,11 @@ export function TaskForm({ taskFormModel, props, taskRecordsModel, taskFiltersMo
             <label className="task-form-field">
               {awaitingFocus && (
                 <span role="status" data-quick-add-focus="">
-                  窗口尚未获得焦点，点击输入框继续录入。
+                  {tr('tasks.windowIsNotFocusedClickTheField')}
                 </span>
               )}
               <span>
-                任务内容 <b aria-hidden="true">*</b>
+                {tr('tasks.taskDescription')} <b aria-hidden="true">*</b>
               </span>
               <input
                 ref={textInput}
@@ -84,7 +85,7 @@ export function TaskForm({ taskFormModel, props, taskRecordsModel, taskFiltersMo
                 maxLength={500}
                 value={draft.text}
                 readOnly={saving || busy}
-                placeholder="输入任务内容，按 Enter 保存"
+                placeholder={tr('tasks.enterATaskAndPressEnterTo')}
                 onChange={(event) => setDraft((old) => ({ ...old, text: event.target.value }))}
                 onKeyDown={(event) => {
                   if (event.key === 'Escape') {
@@ -96,7 +97,7 @@ export function TaskForm({ taskFormModel, props, taskRecordsModel, taskFiltersMo
             </label>
             {form.kind === 'new' && (
               <div className="task-quick-hint">
-                <small>例如　准备上线 2027-06-01 #发布 !高</small>
+                <small>{tr('tasks.eGPrepareLaunch20270601')}</small>
                 {quick && (
                   <button
                     className="button"
@@ -107,10 +108,10 @@ export function TaskForm({ taskFormModel, props, taskRecordsModel, taskFiltersMo
                       setMoreOptions(true);
                     }}
                   >
-                    应用识别 · {quick.dueDate} {quick.project} {quick.priority && priorityLabels[quick.priority]}
+                    {tr('tasks.applySuggestions')} {quick.dueDate} {quick.project} {quick.priority && uiLabel(priorityLabels[quick.priority])}
                   </button>
                 )}
-                {!quick && /\d{1,2}[/月]\d{1,2}/.test(draft.text) && <small>日期不明确，保留原文</small>}
+                {!quick && /\d{1,2}[/月]\d{1,2}/.test(draft.text) && <small>{tr('tasks.ambiguousDateKeepingOriginalText')}</small>}
                 {previous && (
                   <button
                     type="button"
@@ -120,7 +121,7 @@ export function TaskForm({ taskFormModel, props, taskRecordsModel, taskFiltersMo
                       undo(undefined);
                     }}
                   >
-                    撤回识别
+                    {tr('tasks.undoSuggestions')}
                   </button>
                 )}
               </div>
@@ -132,12 +133,12 @@ export function TaskForm({ taskFormModel, props, taskRecordsModel, taskFiltersMo
               disabled={saving || busy}
               onClick={() => setMoreOptions((old) => !old)}
             >
-              {moreOptions ? '收起选项　⌃' : '更多选项　⌄'}
+              {moreOptions ? tr('tasks.fewerOptions') : tr('tasks.moreOptions')}
             </button>
             {moreOptions && (
               <div className="task-form-options">
                 <label className="task-form-field">
-                  <span>截止日期</span>
+                  <span>{tr('tasks.dueDate')}</span>
                   <input
                     type="date"
                     value={draft.dueDate ?? ''}
@@ -146,9 +147,9 @@ export function TaskForm({ taskFormModel, props, taskRecordsModel, taskFiltersMo
                   />
                 </label>
                 <label className="task-form-field">
-                  <span>重复频率</span>
+                  <span>{tr('tasks.repeatFrequency')}</span>
                   <select
-                    aria-label="重复频率"
+                    aria-label={tr('tasks.repeatFrequency')}
                     value={draft.repeat ?? ''}
                     disabled={
                       saving ||
@@ -163,19 +164,19 @@ export function TaskForm({ taskFormModel, props, taskRecordsModel, taskFiltersMo
                       setDraft((old) => ({ ...old, repeat: (event.target.value || null) as TaskRepeat | null }))
                     }
                   >
-                    <option value="">不重复</option>
+                    <option value="">{tr('tasks.never')}</option>
                     {Object.entries(repeatLabels).map(([value, label]) => (
                       <option key={value} value={value}>
-                        {label}
+                        {uiLabel(label)}
                       </option>
                     ))}
                   </select>
                   {form.kind === 'edit' && form.task.recurrence?.generated && (
-                    <span>请在下次任务中调整重复规则。</span>
+                    <span>{tr('tasks.adjustTheRecurrenceOnTheNextTask')}</span>
                   )}
                 </label>
                 <label className="task-form-field">
-                  <span>优先级</span>
+                  <span>{tr('tasks.priority')}</span>
                   <select
                     value={draft.priority ?? ''}
                     disabled={saving || busy}
@@ -186,22 +187,22 @@ export function TaskForm({ taskFormModel, props, taskRecordsModel, taskFiltersMo
                       }))
                     }
                   >
-                    <option value="">未设置</option>
+                    <option value="">{tr('database.unset')}</option>
                     {Object.entries(priorityLabels).map(([value, label]) => (
                       <option key={value} value={value}>
-                        {label}
+                        {uiLabel(label)}
                       </option>
                     ))}
                   </select>
                 </label>
                 <label className="task-form-field">
-                  <span>项目</span>
+                  <span>{tr('tasks.project')}</span>
                   <input
                     type="text"
                     maxLength={80}
                     value={draft.project ?? ''}
                     readOnly={saving || busy}
-                    placeholder="输入项目标记"
+                    placeholder={tr('tasks.enterAProjectTag')}
                     onChange={(event) => setDraft((old) => ({ ...old, project: event.target.value || null }))}
                   />
                 </label>
@@ -209,22 +210,22 @@ export function TaskForm({ taskFormModel, props, taskRecordsModel, taskFiltersMo
             )}
             <p className="task-dialog-note">
               {form.kind === 'edit' && !form.task.inbox
-                ? `原位保存到 ${form.task.path} 第 ${form.task.line} 行，保留原有缩进与列表符号`
-                : '保存到任务收件箱 Markdown · 同步方式由当前笔记库设置决定'}
+                ? tr('interfaceText.noteTaskLocation', { path: form.task.path, line: form.task.line })
+                : tr('tasks.savedToTheMarkdownInboxSyncFollows')}
             </p>
             {notice && (
               <p className="task-dialog-error" role="alert">
-                {notice}
+                {uiMessage(notice)}
               </p>
             )}
             {!notice && !saving && form.kind === 'new' && form.continued && (
               <p className="task-dialog-note" role="status">
-                已保存，可以继续录入。
+                {tr('tasks.savedAddAnotherTask')}
               </p>
             )}
             <footer className="task-dialog-footer">
               <button className="button" type="button" disabled={saving || busy} onClick={closeForm}>
-                取消
+                {tr('common.cancel')}
               </button>
               {form.kind === 'new' && (
                 <button
@@ -233,11 +234,11 @@ export function TaskForm({ taskFormModel, props, taskRecordsModel, taskFiltersMo
                   disabled={saving || busy}
                   onClick={() => void saveForm(true)}
                 >
-                  保存并继续
+                  {tr('tasks.saveAndContinue')}
                 </button>
               )}
               <button className="button task-create" type="submit" disabled={saving || busy}>
-                {saving ? '正在保存…' : '保存任务'}
+                {saving ? tr('settings.saving') : tr('tasks.saveTask')}
               </button>
             </footer>
           </form>

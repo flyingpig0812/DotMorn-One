@@ -1,3 +1,4 @@
+import { tr, uiLabel } from '../../../i18n/index.ts';
 import { FileClock } from 'lucide-react';
 import { intervals, type SaveSettings } from '../../../shared/drafts.ts';
 
@@ -18,12 +19,12 @@ export function SavePreferences({
     return (
       <label>
         <span>
-          {title}
-          <small>{help}</small>
+          {uiLabel(title)}
+          <small>{uiLabel(help)}</small>
         </span>
         <input
           type="checkbox"
-          aria-label={title}
+          aria-label={uiLabel(title)}
           checked={value[key]}
           onChange={(e) => onChange({ ...value, [key]: e.target.checked })}
         />
@@ -34,16 +35,16 @@ export function SavePreferences({
     <div className="save-prefs">
       {toggle('automatic', '自动保存', '停止输入后写入笔记或白板。Ctrl+S 可立即保存。')}
       <label>
-        自动保存间隔
+        {tr('backup.autosaveInterval')}
         <select
-          aria-label="自动保存间隔"
+          aria-label={tr('backup.autosaveInterval')}
           disabled={!value.automatic}
           value={value.seconds}
           onChange={(e) => onChange({ ...value, seconds: Number(e.target.value) as SaveSettings['seconds'] })}
         >
           {intervals.map((n) => (
             <option key={n} value={n}>
-              {n} 秒
+              {tr('interfaceText.seconds', {count: n})}
             </option>
           ))}
         </select>
@@ -53,11 +54,11 @@ export function SavePreferences({
       {toggle('showStatus', '显示保存状态', '在底部显示保存进度。写入失败和冲突始终提示。')}
       <div className="save-manage">
         <span>
-          未恢复草稿<small>{available ? '当前笔记库 · ' + count + ' 条' : '请先打开笔记库'}</small>
+          {tr('backup.unrecoveredDrafts')}<small>{available ? tr('backup.currentVault') + ' ' + count + ' ' + tr('database.rows') : tr('background.openAVaultFirst')}</small>
         </span>
         <button className="button" disabled={!available} onClick={manage}>
           <FileClock size={15} />
-          管理草稿
+          {tr('backup.manageDrafts')}
         </button>
       </div>
     </div>

@@ -1,8 +1,11 @@
+import {weekday} from '../../../i18n/format.ts';
+import { tr, uiLabel, uiMessage } from '../../../i18n/index.ts';
 import { TaskPages } from './TaskPages.tsx';
 import { platform as hostPlatform } from '../../../platform/index.ts';
 import { useEffect, useRef, useState } from 'react';
 import type { TaskItem, BatchTaskOp, BatchTaskResult } from '../../../shared/contracts.ts';
 import { nextTaskDate } from '../../../shared/task-recurrence.ts';
+import { calendarDate } from '../../../shared/task-view.ts';
 import { useLocal } from '../../lib/local.ts';
 
 import { identity, type taskContext } from '../../../shared/task-context.ts';
@@ -71,14 +74,14 @@ export function BatchBar({
     <div className="batch-controls">
       <div className="inline-fields">
         <button className="button" onClick={() => select(visible.map(identity))}>
-          全选可见
+          {tr('tasks.selectVisible')}
         </button>
         <span>
-          {items.length} 项 · {new Set(items.map((t) => t.path)).size} 文件
+          {items.length} {tr('statistics.tasks2')} {new Set(items.map((t) => t.path)).size} {tr('tasks.file')}
         </span>
         <select
           className="field"
-          aria-label="批量操作"
+          aria-label={tr('tasks.bulkActions2')}
           value={op.field}
           onChange={(e) =>
             action({
@@ -89,14 +92,14 @@ export function BatchBar({
         >
           {operations.map(([k, n]) => (
             <option key={k} value={k}>
-              {n}
+              {uiLabel(n)}
             </option>
           ))}
         </select>
         {op.field === 'completed' || op.field === 'priority' ? (
           <select
             className="field"
-            aria-label="目标值"
+            aria-label={tr('tasks.targetValue')}
             value={op.value}
             onChange={(e) => action({ ...op, value: e.target.value })}
           >
@@ -113,7 +116,7 @@ export function BatchBar({
                 ]
             ).map(([v, s]) => (
               <option key={v} value={v}>
-                {s}
+                {uiLabel(s)}
               </option>
             ))}
           </select>
@@ -122,30 +125,30 @@ export function BatchBar({
             <input
               className="field"
               type={op.field === 'dueDate' ? 'date' : 'text'}
-              placeholder="留空清除"
+              placeholder={tr('tasks.leaveBlankToClear')}
               value={op.value}
               onChange={(e) => action({ ...op, value: e.target.value })}
             />
           )
         )}
         <button className="button" disabled={disabled || waiting || !items.length} onClick={() => void send()}>
-          预览差异
+          {tr('tasks.previewDiff')}
         </button>
       </div>
-      {err && <p role="alert">{err}</p>}
+      {err && <p role="alert">{uiMessage(err)}</p>}
       {plan && (
         <div className="modal-layer">
-          <section className="modal prefs" role="dialog" aria-modal="true" aria-label="任务变更预览">
+          <section className="modal prefs" role="dialog" aria-modal="true" aria-label={tr('tasks.previewTaskChanges')}>
             <strong>
-              变更预览 · {items.length} 项 · {plan.remaining.length} 个文件
+              {tr('tasks.previewChanges')} {items.length} {tr('statistics.tasks2')} {plan.remaining.length} {tr('background.files')}
             </strong>
             <pre className="template-preview">{plan.preview.join('\n\n')}</pre>
             <div className="modal-actions">
               <button className="button" disabled={waiting} onClick={() => review(undefined)}>
-                取消
+                {tr('common.cancel')}
               </button>
               <button className="button primary" disabled={waiting || disabled} onClick={() => void send(true)}>
-                确认{op.field === 'delete' ? '删除' : '应用'}
+                {tr('common.confirm')}{op.field === 'delete' ? tr('backup.deleted') : tr('tasks.apply')}
               </button>
             </div>
           </section>
@@ -182,15 +185,22 @@ export function TaskViews({
   create: (date: string) => void;
   finish: (m: string) => Promise<void>;
 }) {
-  const [day, choose] = useState(today),
+  const [day, setDay] = useState(today),
     [month, show] = useState(today.slice(0, 7));
+  const preferredDay = useRef(Number(today.slice(-2)));
   const [byProject, group] = useLocal('board:' + root, false);
   const drag = useRef<TaskItem | null>(null);
   const [year, m] = month.split('-').map(Number);
   const iso = (date: Date) => date.toLocaleDateString('sv-SE');
   const date = (d: number) => iso(new Date(year, m - 1, d, 12));
+  function choose(value: string) {
+    preferredDay.current = value ? Number(value.slice(-2)) : 1;
+    setDay(value);
+  }
   function turn(delta: number) {
-    show(iso(new Date(year, m - 1 + delta, 1, 12)).slice(0, 7));
+    const selected = calendarDate(month, delta, preferredDay.current);
+    show(selected.slice(0, 7));
+    setDay(selected);
   }
   function target(field: 'dueDate' | 'project' | 'completed', value: string) {
     return {
@@ -212,7 +222,7 @@ export function TaskViews({
             return;
           }
           const next = nextTaskDate(value, today, { ...t.recurrence, anchorDay: +value.slice(-2) });
-          if (!confirm('改期至 ' + value + '，按新日期计算的下一次为 ' + (next ?? '超出范围') + '。继续？'))
+          if (!confirm(tr('tasks.rescheduleTo') + ' ' + value + tr('tasks.nextOccurrence') + ' ' + (next ?? tr('tasks.outOfRange')) + tr('tasks.continue')))
             return;
         }
         try {
@@ -252,35 +262,35 @@ export function TaskViews({
           {t.text}
         </label>
         {parent && (
-          <small className="card-parent" title={parent.path + ' · 第 ' + parent.line + ' 行'}>
-            父任务 · {parent.text}
+          <small className="card-parent" title={parent.path + ' ' + tr('common.line') + ' ' + parent.line + ' ' + tr('common.line2')}>
+            {tr('tasks.parent')} {parent.text}
           </small>
         )}
         {children.length > 0 && (
           <small>
-            子任务 {progress} / {children.length}{' '}
-            <progress max={children.length} value={progress} aria-label="子任务进度" />
+            {tr('tasks.subtask')} {progress} / {children.length}{' '}
+            <progress max={children.length} value={progress} aria-label={tr('tasks.subtaskProgress')} />
           </small>
         )}
         {(t.dueDate || t.priority || t.project) && (
           <div className="card-chips">
             {t.dueDate && <span className={t.dueDate < today && !t.completed ? 'overdue' : ''}>{t.dueDate}</span>}
             {t.priority && (
-              <span data-priority={t.priority}>优先级{{ high: '高', medium: '中', low: '低' }[t.priority]}</span>
+              <span data-priority={t.priority}>{tr('tasks.priority')}{{ high: '高', medium: '中', low: '低' }[t.priority]}</span>
             )}
             {t.project && <span title={t.project}>{t.project}</span>}
           </div>
         )}
         <div className="card-actions">
-          <button title={t.path + ' · 第 ' + t.line + ' 行'} onClick={() => open(t)}>
-            查看来源
+          <button title={t.path + ' ' + tr('common.line') + ' ' + t.line + ' ' + tr('common.line2')} onClick={() => open(t)}>
+            {tr('tasks.viewSource')}
           </button>
           {t.editable !== false ? (
             <button disabled={disabled} onClick={() => edit(t)}>
-              编辑
+              {tr('tasks.edit')}
             </button>
           ) : (
-            <small>格式复杂，请在来源编辑</small>
+            <small>{tr('tasks.complexFormatEditInSource')}</small>
           )}
         </div>
       </article>
@@ -298,12 +308,12 @@ export function TaskViews({
       <div className="board-wrap">
         <select
           className="field"
-          aria-label="看板分组"
+          aria-label={tr('tasks.boardGrouping')}
           value={byProject ? 'project' : 'status'}
           onChange={(e) => group(e.target.value === 'project')}
         >
-          <option value="status">按状态</option>
-          <option value="project">按项目</option>
+          <option value="status">{tr('tasks.byStatus')}</option>
+          <option value="project">{tr('tasks.byProject')}</option>
         </select>
         <div className="task-board">
           {(byProject ? ['', ...projects] : ['no', 'yes']).map((key) => {
@@ -315,12 +325,12 @@ export function TaskViews({
                 {...target(byProject ? 'project' : 'completed', key)}
               >
                 <strong>
-                  {byProject ? key || '未设置项目' : key === 'yes' ? '已完成' : '未完成'} · {rows.length}
+                  {byProject ? key || tr('tasks.noProject') : key === 'yes' ? tr('background.completed') : tr('tasks.incomplete')} · {rows.length}
                 </strong>
                 {rows.length ? (
                   <TaskPages items={rows}>{card}</TaskPages>
                 ) : (
-                  <div className="drop-hint">拖动任务到这里</div>
+                  <div className="drop-hint">{tr('tasks.dropTasksHere')}</div>
                 )}
               </section>
             );
@@ -342,7 +352,7 @@ export function TaskViews({
       <div className="inline-fields">
         <strong>{month}</strong>
         <button className="button" onClick={() => turn(-1)}>
-          上月
+          {tr('tasks.previousMonth')}
         </button>
         <button
           className="button"
@@ -351,18 +361,18 @@ export function TaskViews({
             choose(today);
           }}
         >
-          今天
+          {tr('tasks.today')}
         </button>
         <button className="button" onClick={() => turn(1)}>
-          下月
+          {tr('tasks.nextMonth')}
         </button>
         <button className="button" {...target('dueDate', '')} onClick={() => choose('')}>
-          未排期 · {groups.get('')?.length ?? 0}
+          {tr('tasks.unscheduled')} {groups.get('')?.length ?? 0}
         </button>
       </div>
       <div className="month-grid">
-        {[...'一二三四五六日'].map((v) => (
-          <small key={v}>周{v}</small>
+        {[1, 2, 3, 4, 5, 6, 0].map((v) => (
+          <small key={v}>{weekday(v)}</small>
         ))}
         {Array.from({ length: 42 }, (_, i) => {
           const d = date(i - first + 1),
@@ -374,7 +384,7 @@ export function TaskViews({
               {...target('dueDate', d)}
             >
               <button aria-label={d} onClick={() => choose(d)} onDoubleClick={() => create(d)}>
-                {+d.slice(-2)} {d === today ? '今天' : ''}
+                {+d.slice(-2)} {d === today ? tr('tasks.today') : ''}
                 {rows.length > 0 && <b>{rows.length}</b>}
               </button>
               {rows.slice(0, 2).map((t) => (
@@ -398,10 +408,10 @@ export function TaskViews({
       </div>
       <div className="inline-fields">
         <strong>
-          {day || '未排期'} · {groups.get(day)?.length ?? 0} 项
+          {day || tr('tasks.unscheduled2')} · {tr('common.items', {count: groups.get(day)?.length ?? 0})}
         </strong>
         <button className="button" onClick={() => create(day)}>
-          在此新建任务
+          {tr('tasks.newTaskHere')}
         </button>
       </div>
       <TaskPages items={groups.get(day) ?? []}>{card}</TaskPages>

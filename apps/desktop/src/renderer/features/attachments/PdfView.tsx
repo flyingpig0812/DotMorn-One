@@ -1,3 +1,4 @@
+import { tr, uiMessage } from '../../../i18n/index.ts';
 import { platform as hostPlatform } from '../../../platform/index.ts';
 import { useEffect, useRef, useState } from 'react';
 import { readLocal, writeLocal } from '../../lib/local.ts';
@@ -70,14 +71,14 @@ export default function PdfView({ root, path }: { root: string; path: string }) 
     <div className="dt-page">
       <div className="dt-row" style={{ position: 'sticky', top: 0, background: 'var(--paper)', padding: 5 }}>
         <button disabled={page <= 1} onClick={() => jump(page - 1)}>
-          上一页
+          {tr('files.previousPage')}
         </button>{' '}
         {page} / {pdf?.numPages ?? '…'}
         <button disabled={!pdf || page >= pdf.numPages} onClick={() => jump(page + 1)}>
-          下一页
+          {tr('files.nextPage')}
         </button>
-        <button onClick={() => scale(Math.max(0.4, zoom - 0.2))}>缩小</button>
-        {Math.round(zoom * 100)}%<button onClick={() => scale(Math.min(3, zoom + 0.2))}>放大</button>
+        <button onClick={() => scale(Math.max(0.4, zoom - 0.2))}>{tr('files.zoomOut')}</button>
+        {Math.round(zoom * 100)}%<button onClick={() => scale(Math.min(3, zoom + 0.2))}>{tr('files.zoomIn')}</button>
         <button
           onClick={() =>
             hostPlatform.desktop
@@ -85,11 +86,11 @@ export default function PdfView({ root, path }: { root: string; path: string }) 
               .catch((e) => fail(String(e)))
           }
         >
-          用系统阅读器打开
+          {tr('files.openInSystemReader')}
         </button>
       </div>
-      {err && <p className="dt-fail">{err}</p>}
-      <canvas aria-label="PDF 页面" ref={canvas} />
+      {err && <p className="dt-fail">{uiMessage(err)}</p>}
+      <canvas aria-label={tr('files.pdfPage')} ref={canvas} />
     </div>
   );
 }

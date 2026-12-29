@@ -1,3 +1,4 @@
+import { tr } from '../../../i18n/index.ts';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { Range } from '../editor/markdown.ts';
 import { useMarkdown } from '../editor/MarkdownSettings.tsx';
@@ -55,21 +56,21 @@ export function Toc({ items, jump }: { items: Range[]; jump?: (line: number) => 
     };
   }, [items, o.active]);
   return (
-    <nav className="dt-toc" ref={ref} aria-label="正文目录">
+    <nav className="dt-toc" ref={ref} aria-label={tr('knowledge.contents')}>
       <header>
-        <strong>{o.title || '目录'}</strong>
-        {o.fold && <button onClick={() => toggle(!closed)}>{closed ? '展开' : '收起'}</button>}
+        <strong>{o.title || tr('editor.tableOfContents')}</strong>
+        {o.fold && <button onClick={() => toggle(!closed)}>{closed ? tr('knowledge.expand') : tr('knowledge.collapse')}</button>}
       </header>
       {(!closed || !o.fold) &&
         (!rows.length ? (
-          <small>暂无符合范围的标题</small>
+          <small>{tr('knowledge.noHeadingsInThisRange')}</small>
         ) : (
           rows.map((h) =>
             h.hidden ? null : (
               <div key={h.line} style={{ paddingInlineStart: h.depth * 16 }}>
                 {o.fold && h.branch ? (
                   <button
-                    aria-label={'折叠或展开 ' + h.text}
+                    aria-label={tr('knowledge.toggleSection') + ' ' + h.text}
                     onClick={() =>
                       hide(hidden.includes(h.line) ? hidden.filter((n) => n !== h.line) : [...hidden, h.line])
                     }
@@ -92,7 +93,7 @@ export function Toc({ items, jump }: { items: Range[]; jump?: (line: number) => 
                   }}
                 >
                   {o.number ? h.number + ' ' : ''}
-                  {h.text || '无标题'}
+                  {h.text || tr('knowledge.untitled')}
                 </button>
               </div>
             ),

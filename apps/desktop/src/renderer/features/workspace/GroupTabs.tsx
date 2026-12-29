@@ -1,3 +1,4 @@
+import { tr, uiLabel } from '../../../i18n/index.ts';
 import { LocationActions } from './LocationActions.tsx';
 import { shortTitle } from '../../../shared/locations.ts';
 import { List, ChevronRight } from 'lucide-react';
@@ -10,12 +11,12 @@ import type { WorkTab } from '../../../shared/workbench.ts';
 import { FileText, LayoutGrid, Link2Off, Network, X, TableProperties } from 'lucide-react';
 
 function tabTitle(tab: WorkTab) {
-  if (tab.kind === 'home') return '新标签页';
-  if (tab.kind === 'graph') return '关系图谱';
-  if (tab.kind === 'tasks') return '任务清单';
-  if (tab.kind === 'properties') return '笔记属性';
-  if (tab.kind === 'broken-links') return '断链检查';
-  if (!('path' in tab)) return { assets: '附件管理', review: '知识库整理', share: '导入与导出' }[tab.kind];
+  if (tab.kind === 'home') return tr('common.newTab');
+  if (tab.kind === 'graph') return tr('graph.graphView');
+  if (tab.kind === 'tasks') return tr('navigation.tasks');
+  if (tab.kind === 'properties') return tr('database.properties');
+  if (tab.kind === 'broken-links') return tr('knowledge.brokenLinks');
+  if (!('path' in tab)) return { assets: tr('files.attachments'), review: tr('search.vaultMaintenance'), share: tr('editor.importExport') }[tab.kind];
   return tab.path
     .split('/')
     .at(-1)!
@@ -92,7 +93,7 @@ export function GroupTabs({
 
   return (
     <>
-      <div className="tab-strip" ref={strip} role="tablist" aria-label={pane ? '工作区标签页' : '编辑组标签页'}>
+      <div className="tab-strip" ref={strip} role="tablist" aria-label={pane ? tr('navigation.workspaceTabs') : tr('navigation.editorGroupTabs')}>
         {tabs
           .filter((tab) => tab.kind !== 'tasks')
           .map((tab) => {
@@ -152,7 +153,7 @@ export function GroupTabs({
                   <button
                     type="button"
                     className="icon-button"
-                    title="取消固定"
+                    title={tr('navigation.unpin')}
                     disabled={busy}
                     onClick={() => pin(tab)}
                   >
@@ -162,8 +163,8 @@ export function GroupTabs({
                   <button
                     type="button"
                     className="icon-button tab-close"
-                    title={'关闭 ' + tabTitle(tab)}
-                    aria-label={'关闭标签 ' + tabTitle(tab)}
+                    title={tr('files.close') + ' ' + tabTitle(tab)}
+                    aria-label={tr('navigation.closeTab') + ' ' + tabTitle(tab)}
                     disabled={busy}
                     onClick={() => close(tab)}
                   >
@@ -177,7 +178,7 @@ export function GroupTabs({
       <button
         type="button"
         className="icon-button"
-        title="已打开标签列表"
+        title={tr('navigation.openTabs')}
         aria-haspopup="dialog"
         aria-expanded={picker}
         disabled={busy}
@@ -190,7 +191,7 @@ export function GroupTabs({
       </button>
       {picker && (
         <dialog
-          aria-label="已打开标签列表"
+          aria-label={tr('navigation.openTabs')}
           aria-modal="true"
           className="dt-modal tab-picker"
           ref={dialog}
@@ -208,7 +209,7 @@ export function GroupTabs({
               className="dt-input"
               autoFocus
               type="search"
-              placeholder="搜索打开的标签"
+              placeholder={tr('navigation.searchOpenTabs')}
               value={query}
               onChange={(e) => filter(e.target.value)}
               onKeyDown={(e) => {
@@ -216,7 +217,7 @@ export function GroupTabs({
               }}
             />
             <button type="button" onClick={dismissPicker}>
-              关闭
+              {tr('files.close')}
             </button>
           </div>
           {results.map((t) => (
@@ -227,21 +228,21 @@ export function GroupTabs({
               aria-pressed={t.id === active}
               onClick={() => choose(t)}
             >
-              {t.pinned ? '固定 · ' : ''}
+              {t.pinned ? tr('navigation.pinned') + ' ' : ''}
               {'path' in t ? t.path : tabTitle(t)}
-              {(typeof dirty === 'boolean' ? t.id === active && dirty : dirty.has(t.id)) ? ' · 未保存' : ''}
-              {conflicts?.has(t.id) ? ' · 冲突' : ''}
+              {(typeof dirty === 'boolean' ? t.id === active && dirty : dirty.has(t.id)) ? ' ' + tr('navigation.unsaved') : ''}
+              {conflicts?.has(t.id) ? ' ' + tr('navigation.conflict') : ''}
             </button>
           ))}
         </dialog>
       )}
       {menu && (
-        <Popup owner={menu.owner} title="标签操作" x={menu.x} y={menu.y} dismiss={() => show(undefined)}>
+        <Popup kind="tab" owner={menu.owner} title={tr('navigation.tabActions')} x={menu.x} y={menu.y} dismiss={() => show(undefined)}>
           {'path' in menu.tab && <LocationActions path={menu.tab.path} />}
           {pane && menu.tab.kind === 'document' && <PaneButtons path={menu.tab.path} open={pane} />}
           {'path' in menu.tab && (
             <button role="menuitem" onClick={() => pin(menu.tab)}>
-              {menu.tab.pinned ? '取消固定' : '固定标签页'}
+              {menu.tab.pinned ? tr('navigation.unpin') : tr('navigation.pinTab')}
             </button>
           )}
           {(
@@ -258,7 +259,7 @@ export function GroupTabs({
               disabled={id === 'one' && menu.tab.pinned}
               onClick={() => close(menu.tab, id)}
             >
-              {label}
+              {uiLabel(label)}
             </button>
           ))}
           <hr />
@@ -306,12 +307,12 @@ function RecentMenu({ history }: { history: TabHistory }) {
     <>
       <button
         role="menuitem"
-        aria-label="恢复关闭的标签"
+        aria-label={tr('navigation.reopenClosedTab')}
         disabled={empty}
         onClick={() => history.reopen()}
         onFocus={() => setOpen(undefined)}
       >
-        恢复关闭的标签{shortcut && <kbd>{shortcut}</kbd>}
+        {tr('navigation.reopenClosedTab')}{shortcut && <kbd>{shortcut}</kbd>}
       </button>
       <div
         onPointerEnter={cancelHide}
@@ -347,7 +348,7 @@ function RecentMenu({ history }: { history: TabHistory }) {
             setOpen('focus');
           }}
         >
-          最近关闭的标签
+          {tr('navigation.recentlyClosedTabs')}
           <ChevronRight className="file-menu-arrow" />
         </button>
         {open && !empty && (
@@ -355,7 +356,7 @@ function RecentMenu({ history }: { history: TabHistory }) {
             className="file-context-menu file-folder-menu tab-recent-menu"
             ref={submenu}
             role="menu"
-            aria-label="最近关闭的标签"
+            aria-label={tr('navigation.recentlyClosedTabs')}
           >
             {rows.map((row) => (
               <button key={row.path} role="menuitem" title={row.path} onClick={() => history.reopen([row])}>
@@ -367,7 +368,7 @@ function RecentMenu({ history }: { history: TabHistory }) {
               <>
                 <hr />
                 <button role="menuitem" onClick={() => history.reopen(batch)}>
-                  恢复上次关闭的 {batch.length} 个标签
+                  {tr('navigation.reopenLast')} {batch.length} {tr('navigation.tabs')}
                 </button>
               </>
             )}

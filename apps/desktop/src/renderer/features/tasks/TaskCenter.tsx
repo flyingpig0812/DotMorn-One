@@ -1,3 +1,4 @@
+import { tr, uiLabel, uiMessage } from '../../../i18n/index.ts';
 import { lazy, Suspense } from 'react';
 import { ChartNoAxesCombined } from 'lucide-react';
 import { identity } from '../../../shared/task-context.ts';
@@ -63,7 +64,7 @@ export function TaskCenter(props: TaskCenterProps) {
   const { setIoOpen, ioOpen } = taskTransferModel;
   const { clearDone, finish } = taskActionsModel;
   return (
-    <section className={stats ? 'task-center st-host' : 'task-center'} aria-label="任务清单">
+    <section className={stats ? 'task-center st-host' : 'task-center'} aria-label={tr('navigation.tasks')}>
       {/* 侧栏、菜单和统计共用这一份任务快照，不额外读取笔记库。 */}
       {sidebarHost &&
         createPortal(
@@ -135,11 +136,11 @@ export function TaskCenter(props: TaskCenterProps) {
         )}
       {stats && failed && (
         <p role="alert">
-          任务列表读取失败。<button onClick={() => void reloadRecords()}>重试</button>
+          {tr('tasks.couldNotLoadTaskList')}<button onClick={() => void reloadRecords()}>{tr('background.retry')}</button>
         </p>
       )}
       {stats ? (
-        <Suspense fallback={<p>正在加载统计数据…</p>}>
+        <Suspense fallback={<p>{tr('statistics.loadingStatistics')}</p>}>
           <Statistics
             root={root}
             tasks={all}
@@ -157,25 +158,25 @@ export function TaskCenter(props: TaskCenterProps) {
             records &&
             createPortal(
               <>
-                <span>当前视图 {results.length} 项</span>
-                <span>未完成 {results.length - completed} 项</span>
-                <span>已完成 {completed} 项</span>
+                <span>{tr('tasks.currentView')} {tr('common.items', {count: results.length})}</span>
+                <span>{tr('tasks.incomplete')} {tr('common.items', {count: results.length - completed})}</span>
+                <span>{tr('background.completed')} {tr('common.items', {count: completed})}</span>
               </>,
               statsHost,
             )}
           <header className="task-header">
             <div className="task-title">
-              <h1 title={section === '项目' ? project : section}>
-                {planned ? '计划今天做' : section === '项目' ? project : section}
+              <h1 title={section === '项目' ? project : uiLabel(section)}>
+                {planned ? tr('tasks.planForToday') : section === '项目' ? project : uiLabel(section)}
               </h1>
               {records && (
                 <span className="task-result-count" aria-live="polite">
-                  {results.length} 项
+                  {tr('common.items', {count: results.length})}
                 </span>
               )}
             </div>
             <div className="task-header-actions">
-              <div className="segmented task-view-picker" role="group" aria-label="任务视图">
+              <div className="segmented task-view-picker" role="group" aria-label={tr('tasks.taskView')}>
                 {(
                   [
                     ['列表', List],
@@ -192,7 +193,7 @@ export function TaskCenter(props: TaskCenterProps) {
                     }}
                   >
                     <Icon size={14} aria-hidden="true" />
-                    {v}
+                    {uiLabel(v)}
                   </button>
                 ))}
               </div>
@@ -204,7 +205,7 @@ export function TaskCenter(props: TaskCenterProps) {
                     select([]);
                   }}
                 >
-                  {batch ? '退出多选' : '批量处理'}
+                  {batch ? tr('tasks.exitMultiSelect') : tr('tasks.bulkActions')}
                 </button>
               )}
               {source === inboxSource && (
@@ -212,10 +213,10 @@ export function TaskCenter(props: TaskCenterProps) {
                   className="button task-clear"
                   type="button"
                   disabled={busy || saving || multipleInboxes || !inboxCompleted.length}
-                  title={multipleInboxes ? '检测到两个收件箱，请按任务多选处理' : '只清理任务收件箱中的已完成任务'}
+                  title={multipleInboxes ? tr('tasks.twoInboxesDetectedUseMultiSelectTo') : tr('tasks.onlyClearCompletedTasksFromTheTask')}
                   onClick={() => void clearDone()}
                 >
-                  清理已完成
+                  {tr('tasks.clearCompleted')}
                 </button>
               )}
               <button
@@ -224,7 +225,7 @@ export function TaskCenter(props: TaskCenterProps) {
                 disabled={busy || saving}
                 onClick={startCreate}
               >
-                <Plus size={15} aria-hidden="true" /> 新建任务
+                <Plus size={15} aria-hidden="true" /> {tr('tasks.newTask')}
               </button>
             </div>
           </header>
@@ -253,18 +254,18 @@ export function TaskCenter(props: TaskCenterProps) {
               finish={finish}
             />
           )}
-          {index?.skipped ? <p className="task-hint">有 {index.skipped} 篇笔记暂时无法读取。</p> : null}
+          {index?.skipped ? <p className="task-hint">{tr('files.found')} {index.skipped} {tr('tasks.notesTemporarilyUnreadable')}</p> : null}
           {notice && (
             <p className="task-hint" role="status">
-              {notice}
+              {uiMessage(notice)}
             </p>
           )}
           {failed && records && (
             <p role="alert">
-              暂时无法刷新，保留上次任务。<button onClick={() => void reloadRecords()}>重试</button>
+              {tr('tasks.refreshUnavailableShowingPreviousTasks')}<button onClick={() => void reloadRecords()}>{tr('background.retry')}</button>
             </p>
           )}
-          {index?.indexing && <p role="status">索引尚未完成，任务列表可能不完整。</p>}
+          {index?.indexing && <p role="status">{tr('tasks.indexingInProgressSomeTasksMayBe')}</p>}
           <TaskList
             taskRecordsModel={taskRecordsModel}
             taskFiltersModel={taskFiltersModel}

@@ -108,7 +108,7 @@ pub fn request(w: &WebviewWindow, d: &str, r: &Request) -> Result<V> {
                 .dialog()
                 .file()
                 .set_parent(w)
-                .set_title("选择需要校验的安装包或 ZIP")
+                .set_title(crate::i18n::text("verifyPackage"))
                 .add_filter("DotMorn One", &["exe", "zip", "dmg", "deb", "AppImage"])
                 .blocking_pick_file()
             else {

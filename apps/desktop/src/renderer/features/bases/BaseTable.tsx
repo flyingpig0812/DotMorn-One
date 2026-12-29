@@ -1,3 +1,4 @@
+import { tr, uiLabel, uiMessage } from '../../../i18n/index.ts';
 import { Fragment, useState } from 'react';
 import { ArrowUpRight, ChevronDown, ChevronRight } from 'lucide-react';
 import type { BaseResult, BaseRow } from '../../../shared/bases.ts';
@@ -46,7 +47,7 @@ export function BaseTable({
           <td className="base-select-cell">
             <input
               type="checkbox"
-              aria-label={'选择 ' + row.title}
+              aria-label={tr('database.select') + ' ' + row.title}
               checked={selectedPaths.has(row.path)}
               disabled={busy}
               onChange={() => onToggleRow(row.path)}
@@ -58,8 +59,8 @@ export function BaseTable({
           const cellError = row.cellErrors?.[position];
           if (cellError) {
             return (
-              <td key={position} className="base-cell-error" title={cellError}>
-                ⚠ {cellError}
+              <td key={position} className="base-cell-error" title={uiMessage(cellError)}>
+                ⚠ {uiMessage(cellError)}
               </td>
             );
           }
@@ -68,7 +69,7 @@ export function BaseTable({
           return (
             <td
               key={position}
-              title={editor && readOnly ? (formula ? '公式列为只读' : '请在来源笔记中编辑此属性') : undefined}
+              title={editor && readOnly ? (formula ? tr('database.formulaColumnsAreReadOnly') : tr('database.editThisPropertyInTheSourceNote')) : undefined}
             >
               {editor && field && !readOnly ? (
                 <PropertyCell
@@ -76,7 +77,7 @@ export function BaseTable({
                   path={row.path}
                   field={field}
                   column={position}
-                  label={label}
+                  label={uiLabel(label)}
                   display={display}
                 />
               ) : value === null ? (
@@ -114,7 +115,7 @@ export function BaseTable({
         {result.columns.map((_column, position) => (
           <td key={position}>{summaries[position] ?? ''}</td>
         ))}
-        <td className="base-summary-label">{label}</td>
+        <td className="base-summary-label">{uiLabel(label)}</td>
       </tr>
     );
   }
@@ -131,14 +132,14 @@ export function BaseTable({
     .filter((group) => group.rows.length > 0);
 
   return (
-    <table aria-label="数据库结果">
+    <table aria-label={tr('database.baseResults')}>
       <thead>
         <tr>
           {selectable && (
             <th scope="col" className="base-select-cell">
               <input
                 type="checkbox"
-                aria-label="全选当前行"
+                aria-label={tr('database.selectAllRows')}
                 checked={allSelected}
                 disabled={busy || !shownRows.length}
                 onChange={(event) =>
@@ -156,7 +157,7 @@ export function BaseTable({
               {column.formula ? ' ƒ' : ''}
             </th>
           ))}
-          <th scope="col">来源笔记</th>
+          <th scope="col">{tr('database.sourceNote')}</th>
         </tr>
       </thead>
       <tbody>

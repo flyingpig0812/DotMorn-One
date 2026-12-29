@@ -2,6 +2,47 @@ import { parse } from 'csv-parse/browser/esm/sync';
 import type { TaskDraft, TaskImportEntry } from './contracts.ts';
 import { extractTasks } from './markdown-knowledge.ts';
 import { isTaskDate } from './task-recurrence.ts';
+
+// The optional source column from exports is informational. Imports always go to the inbox.
+const csvFields = new Map<string, string>();
+for (const [field, names] of Object.entries({
+  text: ['text', 'title', 'task', '任务', '任務', '内容', '內容', '任务内容', '任務內容', '标题', '標題'],
+  dueDate: ['duedate', '截止日期', '到期日期'],
+  priority: ['priority', '优先级', '優先級', '優先順序'],
+  project: ['project', '项目', '項目', '專案'],
+  completed: ['completed', '已完成', '完成状态', '完成狀態'],
+  completedDate: ['completeddate', 'completiondate', '完成日期'],
+  path: ['path', 'source', '来源', '來源'],
+})) {
+  for (const name of names) csvFields.set(name, field);
+}
+
+function csvField(name: string) {
+  return csvFields.get(name.trim().toLowerCase().replace(/[ _-]/g, ''));
+}
+
+function hasCsvHeader(src: string) {
+  const first = src.trimStart().split(/\r?\n|\r/, 1)[0];
+  const cells = first.split(',').map((name) => csvField(name.trim().replace(/^"|"$/g, '')));
+  return cells.length > 1 && (cells.includes('text') || cells.filter(Boolean).length > 1 || !!cells[0]);
+}
+
+function jsonTasks(src: string): unknown[] | undefined {
+  if (!/^\s*[\[{]/.test(src)) return;
+  let data;
+  try {
+    data = JSON.parse(src);
+  } catch (error) {
+    // A leading task label such as [紧急] is plain text. Never turn a broken
+    // object, quoted array or array of task records into lines in the inbox.
+    if (/^\s*\[(?!\s*[\[{"\]])[^\]\r\n,]+\]/u.test(src)) return;
+    throw error;
+  }
+  const tasks = Array.isArray(data) ? data : data?.tasks;
+  if (!Array.isArray(tasks)) throw Error('需要 JSON 任务数组');
+  return tasks;
+}
+
 export function parseTasks(raw: string, existing: string[] = []) {
   const src = raw.replace(/^\uFEFF/, '');
   const errors: string[] = [],
@@ -59,25 +100,42 @@ export function parseTasks(raw: string, existing: string[] = []) {
     } as TaskImportEntry);
   };
   if (src.length > 2 * 1024 ** 2) throw Error('导入内容超过 2 MiB');
-  if (/^\s*[\[{]/.test(src)) {
-    const data = JSON.parse(src);
-    const tasks = Array.isArray(data) ? data : data?.tasks;
-    if (!Array.isArray(tasks)) throw Error('需要 JSON 任务数组');
+  const tasks = jsonTasks(src);
+  if (tasks) {
     tasks.forEach((row: unknown, i: number) => add(row, i + 1));
-  } else if (/^\s*"?(?:text|title|任务|内容)"?\s*,/i.test(src)) {
+  } else if (!/^\s*\[/.test(src) && hasCsvHeader(src)) {
     const rows = parse(src.replace(/\r\n?/g, '\n'), {
       bom: true,
       info: true,
+      trim: true,
       skip_empty_lines: true,
       relax_column_count: true,
     }) as unknown as { record: string[]; info: { lines: number } }[];
-    const columns = rows.shift()?.record ?? [];
+    const header = rows.shift()!;
+    const columns = header.record.map(csvField);
+    const used = new Set<string>();
+    columns.forEach((field, i) => {
+      const at = '第 ' + header.info.lines + ' 行 · 第 ' + (i + 1) + ' 列 · ';
+      if (!field) errors.push(at + '无法识别的列名');
+      else if (used.has(field)) errors.push(at + '列名重复');
+      else used.add(field);
+    });
+    if (!used.has('text')) errors.push('第 ' + header.info.lines + ' 行 · 缺少任务内容列');
     for (const { record, info } of rows) {
       const line = info.lines - (record.join('').match(/\r\n|\n|\r/g)?.length ?? 0);
-      if (record.length !== columns.length || columns.length > 6)
-        errors.push('第 ' + line + ' 行 · 列数不一致');
-      const [text, dueDate, priority, project, completed] = record;
-      add({ text, dueDate, priority, project, completed }, line);
+      if (record.length !== columns.length) errors.push('第 ' + line + ' 行 · 列数不一致');
+      if (!used.has('text')) {
+        count++;
+        continue;
+      }
+      const row: Record<string, string> = {};
+      columns.forEach((field, i) => {
+        if (!field || field === 'path' || field in row) return;
+        const value = (record[i] ?? '').trim();
+        if (field === 'completedDate' && !value) return;
+        row[field] = field === 'completed' || field === 'priority' ? value.toLowerCase() : value;
+      });
+      add(row, line);
     }
   } else {
     const md = /^\s*[-*+] \[/m.test(src);

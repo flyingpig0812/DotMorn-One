@@ -1,3 +1,4 @@
+import { tr, uiMessage } from '../../../i18n/index.ts';
 import { platform as hostPlatform } from '../../../platform/index.ts';
 import { useEffect, useState } from 'react';
 import {
@@ -105,7 +106,7 @@ export function BaseView({
 
   async function runViewAction(action: BaseViewAction) {
     if (!result || tableLocked) return;
-    if (action.kind === 'delete' && !window.confirm(`确定要删除视图「${views[action.view]?.name ?? ''}」吗？`))
+    if (action.kind === 'delete' && !window.confirm(tr('interfaceText.deleteView', { name: views[action.view]?.name ?? '' })))
       return;
     setManaging(true);
     setActionNotice('');
@@ -209,7 +210,7 @@ export function BaseView({
   }
 
   return (
-    <section className="properties-view base-view" aria-label="数据库预览">
+    <section className="properties-view base-view" aria-label={tr('database.basePreview')}>
       <header className="properties-header">
         <div>
           <TableProperties size={21} />
@@ -220,7 +221,7 @@ export function BaseView({
       <div className="property-view-toolbar">
         {views.length > 0 && (
           <select
-            aria-label="数据库视图"
+            aria-label={tr('database.baseView')}
             value={result?.selected ?? view}
             disabled={!current || tableLocked}
             onChange={(event) => {
@@ -232,7 +233,7 @@ export function BaseView({
             {views.map((item, position) => (
               <option key={position} value={position}>
                 {item.name}
-                {item.type === 'table' || item.type === 'cards' ? '' : '（暂不支持）'}
+                {item.type === 'table' || item.type === 'cards' ? '' : tr('database.unsupported')}
               </option>
             ))}
           </select>
@@ -246,13 +247,13 @@ export function BaseView({
               onClick={() => setEditing(result.selected)}
             >
               <Settings2 size={14} />
-              配置视图
+              {tr('database.configureView')}
             </button>
             <button
               type="button"
               className="icon-button"
-              title="复制当前视图"
-              aria-label="复制当前视图"
+              title={tr('database.duplicateCurrentView')}
+              aria-label={tr('database.duplicateCurrentView')}
               disabled={tableLocked || views.length >= 50}
               onClick={() => void runViewAction({ kind: 'duplicate', view: result.selected })}
             >
@@ -261,8 +262,8 @@ export function BaseView({
             <button
               type="button"
               className="icon-button"
-              title="前移视图"
-              aria-label="前移视图"
+              title={tr('database.moveViewEarlier')}
+              aria-label={tr('database.moveViewEarlier')}
               disabled={tableLocked || result.selected === 0}
               onClick={() => void runViewAction({ kind: 'move', view: result.selected, direction: 'up' })}
             >
@@ -271,8 +272,8 @@ export function BaseView({
             <button
               type="button"
               className="icon-button"
-              title="后移视图"
-              aria-label="后移视图"
+              title={tr('database.moveViewLater')}
+              aria-label={tr('database.moveViewLater')}
               disabled={tableLocked || result.selected >= views.length - 1}
               onClick={() => void runViewAction({ kind: 'move', view: result.selected, direction: 'down' })}
             >
@@ -281,8 +282,8 @@ export function BaseView({
             <button
               type="button"
               className="icon-button"
-              title="删除当前视图"
-              aria-label="删除当前视图"
+              title={tr('database.deleteCurrentView')}
+              aria-label={tr('database.deleteCurrentView')}
               disabled={tableLocked || views.length <= 1}
               onClick={() => void runViewAction({ kind: 'delete', view: result.selected })}
             >
@@ -298,7 +299,7 @@ export function BaseView({
             onClick={() => setEditing(null)}
           >
             <Plus size={14} />
-            新增表格视图
+            {tr('database.newTableView')}
           </button>
         )}
         {result?.viewType === 'table' && editableColumns.length > 0 && (
@@ -313,7 +314,7 @@ export function BaseView({
             }}
           >
             <PencilLine size={14} />
-            {batchMode ? '退出批量' : '批量编辑'}
+            {batchMode ? tr('database.exitBulkEdit') : tr('database.bulkEdit')}
           </button>
         )}
         <button
@@ -323,17 +324,17 @@ export function BaseView({
           disabled={!current || tableLocked}
         >
           <RefreshCw size={14} />
-          重新读取
+          {tr('database.reload')}
         </button>
         {result && !error && (
           <span className="property-view-unsaved" role="status">
-            {result.rows.length} 条笔记{result.groups ? ` · ${result.groups.length} 组` : ''}
+            {result.rows.length} {tr('database.notes2')}{result.groups ? tr('interfaceText.groupCount', { count: result.groups.length }) : ''}
           </span>
         )}
       </div>
       {batchMode && result?.viewType === 'table' && (
         <div className="base-batch-bar">
-          <span>已选 {selectedPaths.size} 篇笔记</span>
+          <span>{tr('database.selected')} {selectedPaths.size} {tr('database.notes3')}</span>
           <button
             type="button"
             className="button primary"
@@ -341,7 +342,7 @@ export function BaseView({
             onClick={openBatchDialog}
           >
             <PencilLine size={14} />
-            批量修改属性
+            {tr('database.bulkEditProperties')}
           </button>
           <button
             type="button"
@@ -352,37 +353,37 @@ export function BaseView({
               setBatchMode(false);
             }}
           >
-            取消选择
+            {tr('database.clearSelection')}
           </button>
         </div>
       )}
       {actionNotice && (
         <p className="property-edit-notice" role="status">
-          {actionNotice}
+          {uiMessage(actionNotice)}
         </p>
       )}
       {cellEditor.notice && (
         <p className="property-edit-notice" role="status">
-          {cellEditor.notice}
+          {uiMessage(cellEditor.notice)}
         </p>
       )}
       {!current && (
         <p className="base-notice" role="status">
-          {ready ? '正在读取表格…' : '正在索引笔记…'}
+          {ready ? tr('database.loadingTable') : tr('database.indexingNotes')}
         </p>
       )}
       {error && (
         <p className="banner error base-notice" role="alert">
-          {error}
+          {uiMessage(error)}
         </p>
       )}
       {result && !error && !!index?.skipped && (
-        <p className="base-notice base-warnings">有 {index.skipped} 篇笔记暂未编入索引。</p>
+        <p className="base-notice base-warnings">{tr('files.found')} {index.skipped} {tr('database.notesAreNotIndexedYet')}</p>
       )}
       {result?.warnings.length ? (
         <ul className="base-notice base-warnings">
           {result.warnings.map((warning) => (
-            <li key={warning}>{warning}</li>
+            <li key={warning}>{uiMessage(warning)}</li>
           ))}
         </ul>
       ) : null}
@@ -426,20 +427,20 @@ export function BaseView({
                 className="button base-more"
                 onClick={() => setVisible((old) => old + pageSize)}
               >
-                加载更多
+                {tr('database.loadMore')}
               </button>
             )}
           </div>
         ) : (
-          <p className="base-notice">没有符合条件的笔记。</p>
+          <p className="base-notice">{tr('database.noMatchingNotes')}</p>
         ))}
 
       {batchOpen && result && (
-        <dialog open className="modal file-action-modal" aria-modal="true" aria-label="批量修改属性">
-          <h3>批量修改属性（已选 {selectedPaths.size} 篇）</h3>
+        <dialog open className="modal file-action-modal" aria-modal="true" aria-label={tr('database.bulkEditProperties')}>
+          <h3>{tr('database.bulkEditProperties2')} {selectedPaths.size} {tr('database.notesSelected')}</h3>
           <div className="base-editor-content">
             <div className="base-editor-row">
-              <label htmlFor="batch-field">目标字段</label>
+              <label htmlFor="batch-field">{tr('database.targetField')}</label>
               <select id="batch-field" value={batchField} onChange={(event) => setBatchField(event.target.value)}>
                 {editableColumns.map((col) => (
                   <option key={col.field} value={col.field}>
@@ -449,7 +450,7 @@ export function BaseView({
               </select>
             </div>
             <div className="base-editor-row">
-              <label htmlFor="batch-kind">值类型</label>
+              <label htmlFor="batch-kind">{tr('database.valueType')}</label>
               <select
                 id="batch-kind"
                 value={batchKind}
@@ -459,22 +460,22 @@ export function BaseView({
                   setBatchInput(next === 'boolean' ? 'true' : '');
                 }}
               >
-                <option value="string">文本</option>
-                <option value="number">数字</option>
-                <option value="boolean">是／否</option>
-                <option value="list">文本列表（逗号或换行分隔）</option>
+                <option value="string">{tr('database.text')}</option>
+                <option value="number">{tr('database.number')}</option>
+                <option value="boolean">{tr('database.yesNo')}</option>
+                <option value="list">{tr('database.textListCommasOrNewLines')}</option>
               </select>
             </div>
             <div className="base-editor-row">
-              <label htmlFor="batch-value">新值</label>
+              <label htmlFor="batch-value">{tr('database.newValue')}</label>
               {batchKind === 'boolean' ? (
                 <select
                   id="batch-value"
                   value={batchInput}
                   onChange={(event) => setBatchInput(event.target.value)}
                 >
-                  <option value="true">是</option>
-                  <option value="false">否</option>
+                  <option value="true">{tr('database.yes')}</option>
+                  <option value="false">{tr('database.no')}</option>
                 </select>
               ) : batchKind === 'list' ? (
                 <textarea
@@ -494,23 +495,23 @@ export function BaseView({
               )}
             </div>
             <div className="file-action-scroll">
-              <h4>受影响笔记</h4>
+              <h4>{tr('database.affectedNotes')}</h4>
               <ul>
                 {[...selectedPaths].slice(0, 30).map((item) => (
                   <li key={item}>{item}</li>
                 ))}
-                {selectedPaths.size > 30 && <li>…及其他 {selectedPaths.size - 30} 篇</li>}
+                {selectedPaths.size > 30 && <li>{tr('database.and')} {selectedPaths.size - 30} {tr('background.notes')}</li>}
               </ul>
             </div>
             {batchError && (
               <p role="alert" className="modal-error">
-                {batchError}
+                {uiMessage(batchError)}
               </p>
             )}
           </div>
           <div className="modal-actions">
             <button type="button" className="button" disabled={batchBusy} onClick={() => setBatchOpen(false)}>
-              取消
+              {tr('common.cancel')}
             </button>
             <button
               type="button"
@@ -518,7 +519,7 @@ export function BaseView({
               disabled={batchBusy}
               onClick={() => void submitBatchEdit()}
             >
-              确认写入
+              {tr('database.confirmChanges')}
             </button>
           </div>
         </dialog>

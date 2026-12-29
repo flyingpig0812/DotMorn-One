@@ -1,3 +1,4 @@
+import { tr, uiMessage } from '../../../i18n/index.ts';
 import { useState } from 'react';
 import { ArrowDown, ArrowUp, Search } from 'lucide-react';
 import {
@@ -56,12 +57,12 @@ export function PropertyViewControls({
     <>
       <div className="property-view-toolbar">
         <select
-          aria-label="属性视图"
+          aria-label={tr('database.propertyView')}
           value={saved?.activeId ?? ''}
           disabled={!saved || locked}
           onChange={(event) => void dispatch({ kind: 'select', id: event.target.value || null })}
         >
-          <option value="">默认视图</option>
+          <option value="">{tr('database.defaultView')}</option>
           {saved?.views.map((view) => (
             <option key={view.id} value={view.id}>
               {view.name}
@@ -74,7 +75,7 @@ export function PropertyViewControls({
           disabled={!saved || locked}
           onClick={() => setNameEditor({ kind: 'create', name: '' })}
         >
-          保存为新视图
+          {tr('database.saveAsNewView')}
         </button>
         {current && (
           <>
@@ -84,7 +85,7 @@ export function PropertyViewControls({
               disabled={locked || !dirty}
               onClick={() => void dispatch({ kind: 'update', id: current.id, settings })}
             >
-              更新当前视图
+              {tr('database.updateCurrentView')}
             </button>
             <button
               type="button"
@@ -92,27 +93,27 @@ export function PropertyViewControls({
               disabled={locked}
               onClick={() => setNameEditor({ kind: 'rename', name: current.name })}
             >
-              重命名视图
+              {tr('database.renameView')}
             </button>
             <button
               type="button"
               className="button"
               disabled={locked}
               onClick={() => {
-                if (window.confirm(`删除视图「${current.name}」？`))
+                if (window.confirm(tr('interfaceText.deleteView', { name: current.name })))
                   void dispatch({ kind: 'delete', id: current.id });
               }}
             >
-              删除视图
+              {tr('database.deleteView3')}
             </button>
           </>
         )}
-        {dirty && <span className="property-view-unsaved">未保存的视图调整</span>}
+        {dirty && <span className="property-view-unsaved">{tr('database.unsavedViewChanges')}</span>}
       </div>
       {nameEditor && (
         <form
           className="property-view-name-form"
-          aria-label={nameEditor.kind === 'create' ? '保存新视图' : '重命名视图'}
+          aria-label={nameEditor.kind === 'create' ? tr('database.saveNewView') : tr('database.renameView')}
           onSubmit={(event) => {
             event.preventDefault();
             void saveName();
@@ -122,7 +123,7 @@ export function PropertyViewControls({
           }}
         >
           <input
-            aria-label="视图名称"
+            aria-label={tr('database.viewName')}
             maxLength={60}
             required
             autoFocus
@@ -131,10 +132,10 @@ export function PropertyViewControls({
             onChange={(event) => setNameEditor({ ...nameEditor, name: event.target.value })}
           />
           <button type="submit" className="button" disabled={disabled || !nameEditor.name.trim()}>
-            保存视图
+            {tr('database.saveView')}
           </button>
           <button type="button" className="button" disabled={disabled} onClick={() => setNameEditor(null)}>
-            取消
+            {tr('common.cancel')}
           </button>
         </form>
       )}
@@ -143,8 +144,8 @@ export function PropertyViewControls({
           <Search size={16} />
           <input
             type="search"
-            aria-label="搜索属性"
-            placeholder="搜索标题、路径或属性值"
+            aria-label={tr('database.searchProperties')}
+            placeholder={tr('database.searchTitlesPathsOrPropertyValues')}
             disabled={locked}
             value={settings.query}
             maxLength={256}
@@ -152,37 +153,37 @@ export function PropertyViewControls({
           />
         </label>
         <select
-          aria-label="属性字段筛选"
+          aria-label={tr('database.filterByProperty')}
           value={settings.field}
           disabled={locked}
           onChange={(event) => change({ ...settings, field: event.target.value })}
         >
-          <option value="">全部字段</option>
+          <option value="">{tr('database.allFields')}</option>
           {options.map((name) => (
             <option key={name}>{name}</option>
           ))}
         </select>
         <select
-          aria-label="排序字段"
+          aria-label={tr('database.sortBy')}
           value={settings.sortField ?? ''}
           disabled={locked}
           onChange={(event) => change({ ...settings, sortField: event.target.value || null })}
         >
-          <option value="">按笔记名排序</option>
+          <option value="">{tr('database.sortByNoteName')}</option>
           {options.map((name) => (
             <option key={name} value={name}>
-              按 {name} 排序
+              {tr('database.by')} {name} {tr('database.sort')}
             </option>
           ))}
         </select>
         <select
-          aria-label="排序方向"
+          aria-label={tr('database.direction')}
           value={settings.descending ? 'desc' : 'asc'}
           disabled={locked}
           onChange={(event) => change({ ...settings, descending: event.target.value === 'desc' })}
         >
-          <option value="asc">升序</option>
-          <option value="desc">降序</option>
+          <option value="asc">{tr('database.ascending')}</option>
+          <option value="desc">{tr('database.descending')}</option>
         </select>
         <button
           type="button"
@@ -192,18 +193,18 @@ export function PropertyViewControls({
           disabled={locked}
           onClick={() => setShowColumns(!showColumns)}
         >
-          显示列
+          {tr('database.visibleColumns')}
         </button>
       </div>
       {showColumns && (
-        <div id="property-view-columns" className="property-view-columns" role="group" aria-label="显示列设置">
+        <div id="property-view-columns" className="property-view-columns" role="group" aria-label={tr('database.columnSettings')}>
           <button
             type="button"
             className="button"
             disabled={locked || settings.columns === null}
             onClick={() => change({ ...settings, columns: null })}
           >
-            恢复全部列
+            {tr('database.showAllColumns')}
           </button>
           <ul>
             {columnChoices.map((field) => {
@@ -227,8 +228,8 @@ export function PropertyViewControls({
                   <button
                     className="icon-button"
                     type="button"
-                    title={'上移 ' + field}
-                    aria-label={'上移 ' + field}
+                    title={tr('database.moveUp') + ' ' + field}
+                    aria-label={tr('database.moveUp') + ' ' + field}
                     disabled={locked || index <= 0}
                     onClick={() => moveColumn(field, -1)}
                   >
@@ -237,8 +238,8 @@ export function PropertyViewControls({
                   <button
                     className="icon-button"
                     type="button"
-                    title={'下移 ' + field}
-                    aria-label={'下移 ' + field}
+                    title={tr('database.moveDown') + ' ' + field}
+                    aria-label={tr('database.moveDown') + ' ' + field}
                     disabled={locked || index < 0 || index >= columns.length - 1}
                     onClick={() => moveColumn(field, 1)}
                   >

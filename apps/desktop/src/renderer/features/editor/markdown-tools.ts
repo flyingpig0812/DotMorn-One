@@ -1,3 +1,4 @@
+import { tr } from '../../../i18n/index.ts';
 import { platform as hostPlatform } from '../../../platform/index.ts';
 import { isolateHistory } from '@codemirror/commands';
 import { syntaxTree } from '@codemirror/language';
@@ -8,12 +9,12 @@ export const widthTag = /^<!-- mynode-width=(\d{1,5})(?: align=(left|center|righ
 export async function copyText(button: HTMLButtonElement, value: string) {
   try {
     await hostPlatform.shell.copyCode(value);
-    button.textContent = '已复制';
+    button.textContent = tr('editor.copied');
   } catch {
-    button.textContent = '复制失败';
+    button.textContent = tr('files.copyFailed');
   }
   setTimeout(() => {
-    button.textContent = '复制代码';
+    button.textContent = tr('editor.copyCode');
   }, 1400);
 }
 import type { TableAction } from './table-actions.ts';

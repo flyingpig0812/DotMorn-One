@@ -1,4 +1,5 @@
-import { controls, optionalRail } from '../../../../shared/preferences.ts';
+import { tr, uiLabel } from '../../../../i18n/index.ts';
+import { controls, optionalRail, toolNames, railNames } from '../../../../shared/preferences.ts';
 import type { SettingsDraftModel } from '../useSettingsDraft.ts';
 
 type Props = { settingsDraftModel: SettingsDraftModel };
@@ -8,8 +9,8 @@ export function ToolbarSection({ settingsDraftModel }: Props) {
     <>
       {
         <>
-          <h3>编辑工具条</h3>
-          <p>取消勾选后可从“更多编辑操作”使用。</p>
+          <h3>{tr('settings.editorToolbar')}</h3>
+          <p>{tr('settings.uncheckedToolsRemainAvailableUnderMoreEditing')}</p>
           {look.tools.map((n, i) => (
             <div className="pref-tool" key={n}>
               <label>
@@ -23,13 +24,13 @@ export function ToolbarSection({ settingsDraftModel }: Props) {
                     })
                   }
                 />
-                {n}
+                {uiLabel(toolNames[n])}
               </label>
               {[-1, 1].map((d) => (
                 <button
                   className="button"
                   key={d}
-                  aria-label={(d < 0 ? '上移' : '下移') + n}
+                  aria-label={uiLabel(d < 0 ? '上移' : '下移') + ' ' + uiLabel(toolNames[n])}
                   disabled={!look.tools[i + d]}
                   onClick={() => {
                     const tools = look.tools.slice();
@@ -43,11 +44,11 @@ export function ToolbarSection({ settingsDraftModel }: Props) {
               ))}
             </div>
           ))}
-          <h3>侧栏</h3>
-          <p>笔记、任务、设置和主题入口始终保留。</p>
+          <h3>{tr('settings.sidebar')}</h3>
+          <p>{tr('settings.notesTasksSettingsAndThemeAlwaysRemain')}</p>
           {optionalRail.map((n) => (
             <label key={n}>
-              {n}
+              {uiLabel(railNames[n])}
               <input
                 type="checkbox"
                 checked={!look.rail.includes(n)}
@@ -61,7 +62,7 @@ export function ToolbarSection({ settingsDraftModel }: Props) {
             </label>
           ))}
           <button className="button" onClick={() => choose({ ...look, tools: controls, omit: [], rail: [] })}>
-            恢复工具条与侧栏
+            {tr('settings.restoreToolbarSidebar')}
           </button>
         </>
       }

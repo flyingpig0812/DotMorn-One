@@ -111,6 +111,12 @@ MS工作室/
 
 **Recover your work.** Restore earlier content from local history or recover a deleted file from the trash. Before the first sync, make a full backup outside the vault under **Settings → Local history and backups**.
 
+## Display language
+
+Windows and Linux include **English, 简体中文 and 繁體中文**. Press `Ctrl+,` and go to **Settings → Appearance → Display Language**. Choose a language to preview it, then select **Save Settings** or press `Esc` to cancel. You can switch offline without changing your notes, tasks or file names.
+
+**[What’s new in v0.15.0](docs/releases/v0.15.0.md)** · Drop files into the attachment manager, preview Excel dates and merged cells, and import task CSVs with reordered columns.
+
 ## Download
 
 **[Get the latest release](https://github.com/flyingpig0812/DotMorn-One/releases/latest)** · [All releases](https://github.com/flyingpig0812/DotMorn-One/releases) · [Changelog](CHANGELOG.md)
@@ -125,7 +131,7 @@ MS工作室/
 
 - For an existing Markdown or Obsidian vault, try a copy first. Check links, tasks and attachments. Plugins, layouts and advanced views may behave differently.
 - On Electron v0.13.1 and earlier, quit the app and back up the entire vault before [migrating manually](docs/releases/v0.14.1.md). Users on v0.14.0 can update through v0.14.1.
-- Check for updates under **Settings → About & updates**. Linux users install or replace the verified file manually. Compare downloads against the release’s `SHA256SUMS.txt` with `Get-FileHash` or `sha256sum`. Ed25519 signatures authenticate update manifests. Windows executables do not carry an Authenticode signature.
+- Check for updates under **Settings → About & Updates**. Linux users install or replace the verified file manually. Compare downloads against the release’s `SHA256SUMS.txt` with `Get-FileHash` or `sha256sum`. Ed25519 signatures authenticate update manifests. Windows executables do not carry an Authenticode signature.
 
 </details>
 
@@ -139,7 +145,7 @@ The [React and TypeScript frontend](apps/desktop/src/renderer) uses CodeMirror 6
 
 ## Build from source
 
-Install Git, Node.js 24, npm, stable Rust and the Tauri prerequisites for your OS. Windows builds require the Visual Studio C++ toolchain and WebView2, with PowerShell 7 for packaging. See the [desktop workflow](.github/workflows/native.yml) for Linux dependencies.
+Install Git, Node.js 24, npm, stable Rust and the Tauri prerequisites for your OS. Windows builds require the Visual Studio C++ toolchain and WebView2, with PowerShell 7 for packaging. See the [desktop workflow](.github/workflows/release.yml) for Linux dependencies.
 
 ```sh
 git clone https://github.com/flyingpig0812/DotMorn-One.git
@@ -151,6 +157,8 @@ npm run dev
 From the repository root, run `npm run typecheck`, `npm test` and `npm run test:native` to check the frontend and Rust workspace. Use `npm run package` to package for the current desktop OS. Local builds omit the official update verification key by default. Download updates manually from the release page.
 
 ## Contributing
+
+See the [translation guide](docs/development/internationalization.md) for language files and checks.
 
 <p>
   <a href="https://github.com/flyingpig0812/DotMorn-One"><img alt="Stars" src="https://img.shields.io/github/stars/flyingpig0812/DotMorn-One"></a>

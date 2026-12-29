@@ -1,0 +1,20 @@
+{
+  "bothDirections": "双向",
+  "noTags": "无标签",
+  "incoming": "入链",
+  "graphView": "关系图谱",
+  "entireVault": "全库",
+  "currentNote": "当前笔记",
+  "linkDirection": "链路方向",
+  "graphDepth": "图谱深度",
+  "levels": "层",
+  "graphGroups": "图谱分组",
+  "legend": "图例",
+  "allGroups": "全部分组",
+  "reset": "还原",
+  "hideIsolatedNotes": "隐藏孤立笔记",
+  "noteGraph": "笔记关系画布",
+  "rightClickToFocus": "· 右键聚焦",
+  "loadingConnections": "正在读取关系…",
+  "upTo300Notes": "· 最多显示 300 篇"
+}

@@ -26,6 +26,13 @@ export function searchText(value: string) {
   return value.normalize('NFKC').toLowerCase();
 }
 
+// Match the note index's directory comparison. Include the final separator
+// so "A/Work" includes children, but never matches a sibling "A/Work2".
+export function searchFolderPrefix(directory: string) {
+  const key = searchText(directory.trim()).replaceAll('\\', '/').replace(/\/+$/, '');
+  return key ? key + '/' : '';
+}
+
 export function wikiResolver(notes: NoteChoice[]) {
   // Most files in a scan do not have a visible link. Only construct a
   // lookup table when a link actually requests one, once per note snapshot.

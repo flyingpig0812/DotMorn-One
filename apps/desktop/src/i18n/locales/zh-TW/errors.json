@@ -1,0 +1,4 @@
+{
+  "nameAlreadyInUseChooseAnother": "該名稱已存在，請使用另一個名稱。",
+  "cannotWriteFileCheckPermissionsAndWhether": "檔案暫時無法寫入，請檢查許可權或是否被其他程式佔用。"
+}

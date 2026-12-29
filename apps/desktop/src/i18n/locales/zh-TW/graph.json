@@ -1,0 +1,20 @@
+{
+  "bothDirections": "雙向",
+  "noTags": "無標籤",
+  "incoming": "入鏈",
+  "graphView": "關聯圖譜",
+  "entireVault": "全庫",
+  "currentNote": "當前筆記",
+  "linkDirection": "鏈路方向",
+  "graphDepth": "圖譜深度",
+  "levels": "層",
+  "graphGroups": "圖譜分組",
+  "legend": "圖例",
+  "allGroups": "全部分組",
+  "reset": "還原",
+  "hideIsolatedNotes": "隱藏孤立筆記",
+  "noteGraph": "筆記關係畫布",
+  "rightClickToFocus": "· 右鍵聚焦",
+  "loadingConnections": "正在讀取關係…",
+  "upTo300Notes": "· 最多顯示 300 篇"
+}

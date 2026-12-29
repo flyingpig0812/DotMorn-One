@@ -1,6 +1,15 @@
+import { tr, uiLabel } from '../../../../i18n/index.ts';
 import { downloadJson } from '../../../lib/download.ts';
-import { commands, preferenceFile } from '../../../../shared/preferences.ts';
+import { commands, preferenceFile, railNames, toolNames } from '../../../../shared/preferences.ts';
 import type { SettingsDraftModel } from '../useSettingsDraft.ts';
+
+function display(value: unknown) {
+  if (Array.isArray(value)) return value.map(id => uiLabel(toolNames[id] || railNames[id] || id)).join(', ');
+  if (typeof value === 'boolean') return uiLabel(value ? '启用' : '关闭');
+  if (value === 'light' || value === 'dark' || value === 'lavender')
+    return uiLabel({ light: '浅色', dark: '深色', lavender: '浅紫' }[value]);
+  return uiLabel(String(value));
+}
 
 type Props = { settingsDraftModel: SettingsDraftModel };
 export function MigrationSection({ settingsDraftModel }: Props) {
@@ -9,8 +18,8 @@ export function MigrationSection({ settingsDraftModel }: Props) {
     <>
       {
         <>
-          <h3>导入或导出本机偏好</h3>
-          <p>仅共享主题、宽度、密度、工具条、侧栏和快捷键。忽略未知字段，其他设备信息留在本机。</p>
+          <h3>{tr('settings.importOrExportLocalPreferences')}</h3>
+          <p>{tr('settings.sharesOnlyThemeWidthDensityToolbarSidebar')}</p>
           <button
             className="button"
             onClick={() => {
@@ -21,10 +30,10 @@ export function MigrationSection({ settingsDraftModel }: Props) {
               }
             }}
           >
-            导出偏好
+            {tr('settings.exportPreferences')}
           </button>
           <label>
-            导入偏好
+            {tr('settings.importPreferences')}
             <input
               type="file"
               accept=".json"
@@ -44,7 +53,7 @@ export function MigrationSection({ settingsDraftModel }: Props) {
           </label>
           {pending && (
             <>
-              <h3>待应用的变更</h3>
+              <h3>{tr('settings.pendingChanges')}</h3>
               {(
                 [
                   ['主题', palette, pending.theme],
@@ -60,7 +69,7 @@ export function MigrationSection({ settingsDraftModel }: Props) {
                 .filter(([, a, b]) => String(a) !== String(b))
                 .map(([n, a, b]) => (
                   <p key={String(n)}>
-                    {String(n)}　{String(a) || '空'} → {String(b) || '空'}
+                    {uiLabel(String(n))}　{display(a) || tr('settings.empty')} → {display(b) || tr('settings.empty')}
                   </p>
                 ))}
               <button
@@ -70,10 +79,10 @@ export function MigrationSection({ settingsDraftModel }: Props) {
                   choose(pending.layout);
                   bind(pending.keys);
                   preview(undefined);
-                  show('外观与主题');
+                  show('appearance');
                 }}
               >
-                载入预览，保存设置后生效
+                {tr('settings.previewChangesThenSaveToApply')}
               </button>
             </>
           )}

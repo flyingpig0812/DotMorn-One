@@ -1,24 +1,120 @@
 .dt-page.att-manager {
+  position: relative;
   display: flex;
   flex-direction: column;
-  padding-bottom: 16px;
-  overflow: hidden;
+  min-width: 0;
+  padding: 20px clamp(14px, 2.2vw, 34px) 16px;
+  overflow: auto;
+  container-type: inline-size;
 }
 .att-manager > .att-controls {
-  flex: 0 1 auto;
-  min-height: 0;
-  overflow: auto;
+  flex: none;
   overflow-wrap: anywhere;
 }
+.att-manager .att-header, .att-manager .att-types, .att-manager .att-extra {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.att-manager .att-header { margin-bottom: 16px; }
+.att-manager .att-header h2 { flex: 1 0 auto; margin: 0; }
+.att-manager .att-controls button, .att-manager .att-extra label {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 34px;
+}
+.att-manager .att-filters {
+  display: grid;
+  gap: 8px;
+  grid-template-columns: 1.5fr 1fr 1.1fr 1fr auto auto;
+}
+.att-manager .att-filters > *, .att-manager .att-extra input {
+  min-width: 0;
+  height: 34px;
+  border-radius: 6px;
+}
+.att-manager .att-filters select { width: 100%; }
+.att-manager .att-filters [aria-expanded=true] {
+  color: var(--accent);
+  border-color: currentColor;
+}
+.att-manager .att-extra, .att-manager .att-types { margin-top: 10px; }
+.att-manager .att-extra label { justify-content: start; flex-wrap: wrap; }
+.att-manager .att-extra input[type=number] { width: 80px; }
+.att-manager .att-types button {
+  font-size: 12px;
+  min-height: 26px;
+  padding: 3px 8px;
+}
+.att-manager .att-controls p { margin: 10px 0; }
+.att-manager .att-controls p[role=alert] { white-space: pre-line; }
+.att-manager .att-controls p[role=status] { color: var(--accent); }
 .att-manager > .dt-list {
-  flex: 1 0 min(120px, 40%);
+  flex: 1 0 min(132px, 42%);
+  min-width: 0;
   max-height: none;
   align-content: start;
 }
-.att-manager > .dt-list > button {
+.att-manager > .dt-list > button:not(.att-empty) {
   grid-column: 1 / -1;
   justify-self: start;
   margin-top: 8px;
+}
+.att-manager .att-empty, .att-manager .att-no-results, .att-manager .att-drop-hint {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  padding: 14px;
+  text-align: center;
+  width: 100%;
+  min-height: 130px;
+  height: min(220px, 100%);
+  color: var(--muted);
+}
+.att-manager .att-empty {
+  margin-top: 14px;
+  height: min(220px, calc(100% - 14px));
+  min-height: 112px;
+  background: color-mix(in srgb, var(--accent) 3%, transparent);
+  border: 1px dashed var(--control-line);
+  border-radius: 10px;
+}
+.att-manager .att-empty svg { color: var(--accent); }
+.att-manager .att-empty strong { font-size: 15px; color: var(--text); }
+.att-manager .att-empty:enabled:hover { border-color: var(--accent); }
+.att-manager .dt-list .dt-row strong { min-width: min(160px, 100%); }
+.att-manager .att-tiles .dt-row strong { flex-basis: calc(100% - 36px); }
+.att-manager .att-tiles .dt-row .dt-note { flex-basis: 100%; }
+.att-manager .att-tiles .dt-row .att-thumb { flex-basis: 100%; width: 100%; }
+.att-manager .att-tiles { grid-template-columns: repeat(auto-fill, minmax(min(245px, 100%), 1fr)); }
+.att-manager.is-dragging { outline: 2px dashed var(--accent); outline-offset: -6px; }
+.att-manager .att-drop-hint {
+  position: absolute;
+  inset: 6px;
+  width: auto;
+  height: auto;
+  z-index: 2;
+  pointer-events: none;
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--accent);
+  background: color-mix(in srgb, var(--paper) 92%, transparent);
+}
+@container (max-width: 900px) {
+  .att-manager .att-filters { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@container (max-width: 530px) {
+  .att-manager .att-filters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .att-manager .att-filters button { height: auto; }
+}
+@container (max-width: 330px) {
+  .att-manager .att-header h2 { flex-basis: 100%; }
+  .att-manager .att-filters { grid-template-columns: minmax(0, 1fr); }
 }
 .att-row,.att-card,.att-progress{display:flex;align-items:center;gap:12px;justify-content:space-between}
 .att-row{margin:10px 0;flex-wrap:wrap}

@@ -147,7 +147,11 @@ pub fn script(app: &App) -> (String, &'static str) {
         Some("lavender") => "lavender",
         _ => "dark",
     };
-    let data = json!({"theme":theme,"profile":"","os":app.try_state::<mobile::Phone>().map(|p|p.os).unwrap_or(std::env::consts::OS)});
+    // Only isolated automation profiles may override the host language.
+    let test_locale = std::env::var_os("DOTMORN_PROFILE")
+        .and_then(|_| std::env::var("DOTMORN_TEST_LOCALE").ok())
+        .filter(|s| matches!(s.as_str(), "zh-CN" | "zh-HK" | "en-US"));
+    let data = json!({"theme":theme,"profile":"","testLocale":test_locale,"os":app.try_state::<mobile::Phone>().map(|p|p.os).unwrap_or(std::env::consts::OS)});
     let script = format!("if (window.top===window) Object.defineProperty(window,'__DOTMORN_BOOT__',{{value:Object.freeze({data})}});");
     (script, theme)
 }

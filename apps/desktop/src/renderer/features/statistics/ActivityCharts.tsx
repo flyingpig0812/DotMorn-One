@@ -1,3 +1,6 @@
+import { tr, uiLabel } from '../../../i18n/index.ts';
+import {weekday, month as monthName} from '../../../i18n/format.ts';
+
 import { useState } from 'react';
 import { ChartColumn, ChartLine } from 'lucide-react';
 import { buckets, period, calendar, type Report } from '../../../shared/statistics.ts';
@@ -15,15 +18,15 @@ export function Trend({ points, pick }: { points: ReturnType<typeof buckets>; pi
   return (
     <>
       <div className="st-chart-switch">
-        <button title="折线图" aria-pressed={!bars} onClick={() => toggle(false)}>
+        <button title={tr('statistics.lineChart')} aria-pressed={!bars} onClick={() => toggle(false)}>
           <ChartLine size={16} />
         </button>
-        <button title="柱状图" aria-pressed={bars} onClick={() => toggle(true)}>
+        <button title={tr('statistics.barChart')} aria-pressed={bars} onClick={() => toggle(true)}>
           <ChartColumn size={16} />
         </button>
       </div>
       {!points.some((p) => p.count) ? (
-        <p className="st-blank">开始完成任务后，这里会显示每日变化。</p>
+        <p className="st-blank">{tr('statistics.completeTasksToSeeDailyChangesHere')}</p>
       ) : (
         <div className="st-plot" onMouseLeave={() => hover(-1)}>
           {[0, 1, 2, 3, 4].map((i) => (
@@ -71,7 +74,7 @@ export function Trend({ points, pick }: { points: ReturnType<typeof buckets>; pi
             <button
               key={p.day}
               style={{ left: (i * 100) / points.length + '%', width: 100 / points.length + '%' }}
-              aria-label={p.day + ' 至 ' + p.end + ' 完成 ' + p.count + ' 项'}
+              aria-label={p.day + ' ' + tr('statistics.to') + ' ' + p.end + ' ' + tr('statistics.done') + ' ' + p.count + ' ' + tr('editor.items')}
               onMouseEnter={() => hover(i)}
               onFocus={() => hover(i)}
               onBlur={() => hover(-1)}
@@ -83,7 +86,7 @@ export function Trend({ points, pick }: { points: ReturnType<typeof buckets>; pi
           {selected && (
             <div className="st-tip" style={{ left: 'clamp(78px,' + values[focus][0] / 10 + '%,100% - 78px)' }}>
               {short(selected.day)}
-              {selected.day !== selected.end ? ' – ' + short(selected.end) : ''} · {selected.count} 项
+              {selected.day !== selected.end ? ' – ' + short(selected.end) : ''} · {tr('common.items', {count: selected.count})}
             </div>
           )}
         </div>
@@ -116,22 +119,22 @@ export function Heatmap({
     <section className="st-card">
       <div className="st-row">
         <div>
-          <small>每日节奏</small>
-          <h3>{year === '12m' ? '过去 12 个月' : year + ' 年'}</h3>
+          <small>{tr('statistics.dailyActivity')}</small>
+          <h3>{year === '12m' ? tr('statistics.past12Months') : tr('interfaceText.calendarYear', {year})}</h3>
         </div>
-        <span>{sum(counts)} 条完成记录</span>
+        <span>{tr('interfaceText.completionCount', {count: sum(counts)})}</span>
         <select
-          aria-label="热力图年份"
+          aria-label={tr('statistics.heatmapYear')}
           value={year}
           onChange={(e) => {
             yearTo(e.target.value);
             hover('');
           }}
         >
-          <option value="12m">过去 12 个月</option>
+          <option value="12m">{tr('statistics.past12Months')}</option>
           {Array.from({ length: Math.max(1, current - Number(first.slice(0, 4) || current) + 1) }, (_, i) => (
             <option key={i} value={current - i}>
-              {current - i} 年
+              {tr('interfaceText.calendarYear', {year: current - i})}
             </option>
           ))}
         </select>
@@ -142,9 +145,9 @@ export function Heatmap({
           style={{ gridTemplateColumns: '22px repeat(' + width + ',1fr)' }}
           onMouseLeave={() => hover('')}
         >
-          {['一', '三', '五', '日'].map((d, i) => (
+          {[1, 3, 5, 0].map((d, i) => (
             <small key={d} style={{ gridColumn: 1, gridRow: 2 + i * 2 }}>
-              {d}
+              {weekday(d, 'narrow')}
             </small>
           ))}
           {dates.map((d, i) => {
@@ -155,12 +158,12 @@ export function Heatmap({
             const label =
               d +
               ' · ' +
-              (first && d >= first ? n + ' 项完成' : '暂无记录') +
+              (first && d >= first ? n + ' ' + uiLabel('项完成') : uiLabel('暂无记录')) +
               (breakdown[d] ? ' · ' + breakdown[d] : '');
             return d < start ? null : (
               <div key={d} style={{ display: 'contents' }}>
                 {d.endsWith('-01') && col <= width && (
-                  <small style={{ gridColumn: col, gridRow: 1 }}>{Number(d.slice(5, 7))}月</small>
+                  <small style={{ gridColumn: col, gridRow: 1 }}>{monthName(Number(d.slice(5, 7)) - 1)}</small>
                 )}
                 <button
                   style={{ gridColumn: col, gridRow: row }}
@@ -179,11 +182,11 @@ export function Heatmap({
         </div>
       </div>
       <div className="st-legend">
-        <span>{focus || '活跃 ' + counts.filter(Boolean).length + ' 天'}</span>少
+        <span>{focus || tr('interfaceText.activeDays', {count: counts.filter(Boolean).length})}</span>{tr('statistics.less')}
         {[0, 1, 2, 3, 4].map((i) => (
           <i key={i} data-level={i} />
         ))}
-        多
+        {tr('statistics.more')}
       </div>
     </section>
   );

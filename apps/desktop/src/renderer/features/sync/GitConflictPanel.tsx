@@ -1,3 +1,5 @@
+import {displayLocale} from '../../../i18n/format.ts';
+import { tr, uiLabel, uiMessage } from '../../../i18n/index.ts';
 import { attachmentType } from '../../../shared/file-management.ts';
 import { useState } from 'react';
 import { Check, GitMerge, X } from 'lucide-react';
@@ -33,10 +35,10 @@ export function GitConflictPanel({
       raw
     ) : (
       <>
-        {atob(raw).length.toLocaleString()} 字节
+        {atob(raw).length.toLocaleString(displayLocale())} {tr('sync.bytes')}
         {attachmentType(conflict.path) === 'image' && (
           <img
-            alt="冲突版本预览"
+            alt={tr('sync.conflictPreview')}
             style={{ maxWidth: '100%', maxHeight: 175 }}
             src={
               'data:image/' +
@@ -88,41 +90,41 @@ export function GitConflictPanel({
       >
         <div className="search-heading">
           <div>
-            <h2 id="git-conflict-title">解决 Git 冲突</h2>
+            <h2 id="git-conflict-title">{tr('sync.resolveGitConflicts')}</h2>
             <p className="file-action-path">
-              {labels[conflict.kind]} · {conflict.paths.join(' ↔ ')}
+              {uiLabel(labels[conflict.kind])} · {conflict.paths.join(' ↔ ')}
             </p>
           </div>
-          <button type="button" className="icon-button" aria-label="关闭冲突对比" onClick={close} disabled={busy}>
+          <button type="button" className="icon-button" aria-label={tr('sync.closeComparison')} onClick={close} disabled={busy}>
             <X size={17} />
           </button>
         </div>
         <p className="git-conflict-help">
-          比较共同基准、本机版和传入版。解决后会保留一个目标路径，并移除同组的其他冲突路径。
+          {tr('sync.compareTheCommonBaseLocalAndIncoming')}
         </p>
         <div className="git-conflict-versions">
           <section>
-            <h3>共同基准</h3>
+            <h3>{tr('sync.commonBase')}</h3>
             <pre>{version(conflict.base, '双方都新增了此笔记，没有共同基准。')}</pre>
           </section>
           <section>
-            <h3>本机版</h3>
+            <h3>{tr('sync.localVersion')}</h3>
             <pre>{version(conflict.ours, '本机版已删除此笔记。')}</pre>
             <button type="button" className="button" disabled={busy} onClick={() => chooseSide('ours')}>
-              {conflict.ours === null ? '采用本机删除' : '采用本机版'}
+              {conflict.ours === null ? tr('sync.acceptLocalDeletion') : tr('sync.useLocal')}
             </button>
           </section>
           <section>
-            <h3>传入版</h3>
+            <h3>{tr('sync.incomingVersion')}</h3>
             <pre>{version(conflict.theirs, '传入版已删除此笔记。')}</pre>
             <button type="button" className="button" disabled={busy} onClick={() => chooseSide('theirs')}>
-              {conflict.theirs === null ? '采用传入删除' : '采用传入版'}
+              {conflict.theirs === null ? tr('sync.acceptIncomingDeletion') : tr('sync.useIncoming')}
             </button>
           </section>
         </div>
         {choices.length > 1 && (
           <label className="git-conflict-target">
-            合并结果保存到
+            {tr('sync.saveMergeTo')}
             <select value={targetPath} onChange={(event) => choosePath(event.target.value)} disabled={busy}>
               {choices.map((item) => (
                 <option key={item} value={item}>
@@ -143,25 +145,25 @@ export function GitConflictPanel({
                   keep(e.target.checked);
                 }}
               />
-              保留双方
+              {tr('sync.keepBoth')}
             </label>
             {both && (
               <>
                 <input
                   className="field"
-                  aria-label="传入版新路径"
+                  aria-label={tr('sync.newIncomingPath')}
                   value={copy}
                   onChange={(e) => name(e.target.value)}
                 />
-                <small>现有引用仍指向原路径。传入副本需另行检查引用和暂存。</small>
+                <small>{tr('sync.existingLinksStillPointToTheOriginal')}</small>
               </>
             )}
           </div>
         )}
-        <label htmlFor="git-merge-result">合并结果</label>
+        <label htmlFor="git-merge-result">{tr('sync.mergeResult')}</label>
         {text === null && (
           <p className="git-conflict-delete-notice">
-            当前合并结果为删除。确认后会删除此冲突组中的所有路径并暂存删除记录。
+            {tr('sync.theMergeWillDeleteAllPathsIn')}
           </p>
         )}
         {conflict.binary ? (
@@ -172,19 +174,19 @@ export function GitConflictPanel({
             className="git-merge-result"
             spellCheck={false}
             value={text ?? ''}
-            placeholder={text === null ? '此笔记将被删除；输入内容可改为保留文件。' : ''}
+            placeholder={text === null ? tr('sync.thisNoteWillBeDeletedEnterContent') : ''}
             onChange={(event) => setText(event.target.value)}
             disabled={busy || both}
           />
         )}
         {error && (
           <p className="modal-error" role="alert">
-            {error}
+            {uiMessage(error)}
           </p>
         )}
         <div className="modal-actions">
           <button type="button" className="button" onClick={close} disabled={busy}>
-            取消
+            {tr('common.cancel')}
           </button>
           <button
             type="button"
@@ -193,7 +195,7 @@ export function GitConflictPanel({
             disabled={busy || (both && !copy.trim())}
           >
             {busy ? <GitMerge size={15} /> : <Check size={15} />}
-            {text === null ? '删除冲突组并暂存' : '保存并暂存冲突组'}
+            {text === null ? tr('sync.deleteGroupAndStage') : tr('sync.saveGroupAndStage')}
           </button>
         </div>
       </section>

@@ -1,3 +1,4 @@
+import { tr, uiLabel, uiMessage } from '../../../i18n/index.ts';
 import { platform as hostPlatform } from '../../../platform/index.ts';
 import { UpdateProgress } from '../update/UpdateDialog.tsx';
 import { preferences, type Preferences } from '../../../shared/scan-rules.ts';
@@ -36,9 +37,11 @@ function useJob(id: string) {
   return { job, act, cache, error };
 }
 function summary(j: Progress) {
-  if (j.state !== '进行中') return j.phase + ' · ' + j.state;
-  if (j.phase === '扫描目录') return '扫描目录 · 已发现 ' + j.found + ' 个文件';
-  return j.phase + ' ' + j.done + (j.phase === '建立索引' ? ' / ' + j.total : ' 个文件');
+  const phase = uiLabel(j.phase);
+  if (j.state !== '进行中') return phase + ' · ' + uiLabel(j.state);
+  if (j.phase === '扫描目录') return tr('interfaceText.scanning', { count: j.found });
+  if (j.phase === '建立索引') return phase + ' ' + j.done + ' / ' + j.total;
+  return tr('interfaceText.files', { phase, count: j.done });
 }
 function Details({ job: j, act }: { job: Progress; act: (a: Action) => void }) {
   const seconds = j.elapsed / 1000;
@@ -53,25 +56,25 @@ function Details({ job: j, act }: { job: Progress; act: (a: Action) => void }) {
       {active && <progress value={j.phase === '建立索引' ? j.done : undefined} max={j.total || 1} />}
       <small title={j.root}>{j.root}</small>
       <small>
-        已排除 {j.excluded} 个目录 · 复用 {j.reused} 篇
+        {tr('background.excluded')} {j.excluded} {tr('background.foldersReused')} {j.reused} {tr('background.notes')}
       </small>
       <small>
-        {j.found} 个文件 · {j.folders} 个目录 · {j.total} 篇笔记 · {seconds.toFixed(1)} 秒
+        {tr('interfaceText.fileCount', { count: j.found })} · {tr('interfaceText.folderCount', { count: j.folders })} · {tr('interfaceText.noteCount', { count: j.total })} · {seconds.toFixed(1)} {tr('files.seconds')}
       </small>
       {active && speed > 0 && j.done < j.total && (
         <small>
-          平均 {speed} 篇/秒 · 预计剩余 {Math.ceil((j.total - j.done) / speed)} 秒
+          {tr('background.average')} {speed} {tr('background.notesSRemaining')} {Math.ceil((j.total - j.done) / speed)} {tr('files.seconds')}
         </small>
       )}
       {j.current && <small title={j.current}>{j.current}</small>}
       {!!j.failures && (
         <details>
-          <summary>未处理 {j.failures} 项（最多显示 100 项）</summary>
+          <summary>{tr('background.pending')} {j.failures} {tr('background.itemsUpTo100Shown')}</summary>
           {j.errors.map((e, i) => (
-            <p key={i}>{e}</p>
+            <p key={i}>{uiMessage(e)}</p>
           ))}
           <button className="button" onClick={() => void hostPlatform.shell.copyCode(j.errors.join('\n'))}>
-            复制详情
+            {tr('background.copyDetails')}
           </button>
         </details>
       )}
@@ -83,8 +86,7 @@ function Details({ job: j, act }: { job: Progress; act: (a: Action) => void }) {
             : ['重试', '重建']
         ).map((a) => (
           <button key={a} className="button" onClick={() => act(a as Action)}>
-            {a}
-            {a === '检查' || a === '重建' ? '索引' : ''}
+            {a === '检查' ? tr('interfaceText.checkIndex') : a === '重建' ? tr('interfaceText.rebuildIndex') : uiLabel(a)}
           </button>
         ))}
       </div>
@@ -132,7 +134,7 @@ export function Background({ id }: { id: string }) {
   const tip = [
     j.root,
     summary(j),
-    '已排除 ' + j.excluded + ' 个目录 · ' + Math.floor(j.elapsed / 1000) + ' 秒',
+    tr('interfaceText.excluded', { count: j.excluded, seconds: Math.floor(j.elapsed / 1000) }),
   ].join('\n');
   return (
     <>
@@ -151,8 +153,8 @@ export function Background({ id }: { id: string }) {
       {(j.state === '进行中' || j.state === '已暂停') && (
         <button
           className="icon-button"
-          aria-label="停止当前后台任务"
-          title="停止当前后台任务"
+          aria-label={tr('background.stopCurrentJob')}
+          title={tr('background.stopCurrentJob')}
           onClick={() => void act('取消')}
         >
           <X size={13} />
@@ -160,21 +162,21 @@ export function Background({ id }: { id: string }) {
       )}
       {j.state === '已取消' && (
         <button className="button" onClick={() => void act('重试')}>
-          重新扫描
+          {tr('background.rescan')}
         </button>
       )}
       {open &&
         createPortal(
-          <div ref={panel} className="job-pop" role="region" aria-label="后台任务">
+          <div ref={panel} className="job-pop" role="region" aria-label={tr('background.backgroundJobs')}>
             <header>
-              <strong>后台任务</strong>
-              <button className="icon-button" aria-label="收起后台任务" onClick={() => show(false)}>
+              <strong>{tr('background.backgroundJobs')}</strong>
+              <button className="icon-button" aria-label={tr('background.collapseBackgroundJobs')} onClick={() => show(false)}>
                 <X size={16} />
               </button>
             </header>
             <Details job={j} act={act} />
             <UpdateProgress compact />
-            {error}
+            {uiMessage(error)}
           </div>,
           document.body,
         )}
@@ -204,8 +206,8 @@ export function IndexSettings({ draft, change }: { draft?: IndexDraft; change: (
         .then(load)
         .catch(() => say('读取索引设置失败'));
   }, [id]);
-  if (!job) return <p>{error || '请先打开笔记库'}</p>;
-  if (!loaded) return <p>{notice || '读取中…'}</p>;
+  if (!job) return <p>{uiMessage(error) || tr('background.openAVaultFirst')}</p>;
+  if (!loaded) return <p>{uiMessage(notice) || tr('background.reading')}</p>;
   const model = draft?.id === job.id ? draft : { id: job.id, value: loaded, visible };
   const p = model.value;
   const update = (patch: Partial<Preferences>) => change({ ...model, value: { ...p, ...patch } });
@@ -224,28 +226,28 @@ export function IndexSettings({ draft, change }: { draft?: IndexDraft; change: (
       <div className="index-card">
         <strong title={job.root}>{name}</strong>
         <span>
-          {job.storage} · {(job.bytes / 1048576).toFixed(2)} MB
+          {uiLabel(job.storage)} · {(job.bytes / 1048576).toFixed(2)} MB
         </span>
         <Details job={job} act={act} />
       </div>
       <label>
-        性能模式
+        {tr('background.performanceMode')}
         <select value={p.mode} onChange={(e) => update({ mode: e.target.value as Mode })}>
           {['节能', '均衡', '高性能'].map((m) => (
-            <option key={m}>{m}</option>
+            <option key={m} value={m}>{uiLabel(m)}</option>
           ))}
         </select>
       </label>
       <label>
-        持久化索引
+        {tr('background.persistentIndex')}
         <input type="checkbox" checked={p.persistent} onChange={(e) => update({ persistent: e.target.checked })} />
       </label>
       <label>
-        自动更新索引
+        {tr('background.updateIndexAutomatically')}
         <input type="checkbox" checked={p.automatic} onChange={(e) => update({ automatic: e.target.checked })} />
       </label>
       <label>
-        显示后台任务进度
+        {tr('background.showBackgroundProgress')}
         <input
           type="checkbox"
           checked={model.visible}
@@ -253,12 +255,12 @@ export function IndexSettings({ draft, change }: { draft?: IndexDraft; change: (
         />
       </label>
       <details>
-        <summary>扫描范围 · 管理排除规则</summary>
+        <summary>{tr('background.scanScopeExclusions')}</summary>
         <p>
-          隐藏目录、版本控制目录和应用数据目录始终排除。规则只影响浏览与检索，原始文件、同步和备份策略保持不变。
+          {tr('background.hiddenVersionControlAndAppDataFolders')}
         </p>
         <label>
-          忽略 node_modules、__pycache__
+          {tr('background.ignoreNodeModulesAndPycache')}
           <input
             type="checkbox"
             checked={p.dependencies}
@@ -266,7 +268,7 @@ export function IndexSettings({ draft, change }: { draft?: IndexDraft; change: (
           />
         </label>
         <label>
-          忽略编译及构建目录
+          {tr('background.ignoreBuildFolders')}
           <input type="checkbox" checked={p.build} onChange={(e) => update({ build: e.target.checked })} />
         </label>
         <small>bin、obj、dist、build、release、target、vendor、packages、coverage、logs、temp</small>
@@ -275,7 +277,7 @@ export function IndexSettings({ draft, change }: { draft?: IndexDraft; change: (
             <code>{r}</code>
             <button
               className="icon-button"
-              aria-label={'移除 ' + r}
+              aria-label={tr('background.remove') + ' ' + r}
               onClick={() => update({ custom: p.custom.filter((x) => x !== r) })}
             >
               <X size={14} />
@@ -285,7 +287,7 @@ export function IndexSettings({ draft, change }: { draft?: IndexDraft; change: (
         <div className="rule-line">
           <input
             className="field"
-            placeholder="例如 Projects/**/dist"
+            placeholder={tr('background.exampleProjectsDist')}
             value={rule}
             onChange={(e) => edit(e.target.value)}
             onKeyDown={(e) => {
@@ -296,18 +298,18 @@ export function IndexSettings({ draft, change }: { draft?: IndexDraft; change: (
             }}
           />
           <button className="button" disabled={!rule.trim()} onClick={add}>
-            添加规则
+            {tr('background.addRule')}
           </button>
         </div>
         <button className="button" onClick={() => update({ custom: [], dependencies: true, build: false })}>
-          恢复默认规则
+          {tr('background.restoreDefaultRules')}
         </button>
       </details>
       <details>
-        <summary>高级信息</summary>
+        <summary>{tr('background.advancedDetails')}</summary>
         {orphans.length > 0 && (
           <div>
-            不在最近列表中的索引（仅展示编号和占用）
+            {tr('background.indexesOutsideRecentIdAndSizeOnly')}
             {orphans.map((x) => (
               <p key={x.id}>
                 {x.id} · {(x.bytes / 1048576).toFixed(2)} MB
@@ -315,10 +317,10 @@ export function IndexSettings({ draft, change }: { draft?: IndexDraft; change: (
             ))}
           </div>
         )}
-        <p>索引位置（包含正文副本）</p>
+        <p>{tr('background.indexLocationIncludesCopiesOfNoteText')}</p>
         <code>{cache}</code>
         <p>
-          复用 {job.reused} 篇 · 已排除 {job.excluded} 个目录
+          {tr('background.reused')} {job.reused} {tr('background.notesExcluded')} {job.excluded} {tr('background.folders2')}
         </p>
         <div className="rule-line">
           <button
@@ -327,7 +329,7 @@ export function IndexSettings({ draft, change }: { draft?: IndexDraft; change: (
               void hostPlatform.workspace.libraryFolder(job.id, true).catch(() => say('索引目录不可用'))
             }
           >
-            打开索引目录
+            {tr('background.openIndexFolder')}
           </button>
           <button
             className="button"
@@ -337,16 +339,16 @@ export function IndexSettings({ draft, change }: { draft?: IndexDraft; change: (
               )
             }
           >
-            复制诊断信息
+            {tr('background.copyDiagnostics')}
           </button>
         </div>
       </details>
       {confirm ? (
         <div className="index-card">
-          仅清理「{name}」的本地索引，原始笔记、附件和备份均保留。本次切换为内存检索。
+          {tr('background.clearTheLocalIndexFor')}{name}{tr('background.onlyNotesAttachmentsAndBackupsStayIntact')}
           <div className="job-actions">
             <button className="button" onClick={() => ask(false)}>
-              取消清理
+              {tr('background.cancelCleanup')}
             </button>
             <button
               className="button"
@@ -360,16 +362,16 @@ export function IndexSettings({ draft, change }: { draft?: IndexDraft; change: (
                 }
               }}
             >
-              确认清理
+              {tr('background.confirmCleanup')}
             </button>
           </div>
         </div>
       ) : (
         <button className="button" onClick={() => ask(true)}>
-          清理索引缓存
+          {tr('background.clearIndexCache')}
         </button>
       )}
-      <p role="status">{notice || error}</p>
+      <p role="status">{uiMessage(notice) || uiMessage(error)}</p>
     </section>
   );
 }

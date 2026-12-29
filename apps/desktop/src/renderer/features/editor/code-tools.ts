@@ -1,3 +1,6 @@
+import { tr, uiLabel } from '../../../i18n/index.ts';
+import { displayLocale } from '../../../i18n/format.ts';
+
 import { isolateHistory } from '@codemirror/commands';
 import { writeLocal } from '../../lib/local.ts';
 import { jsonLayout } from '../../../shared/writing.ts';
@@ -120,13 +123,15 @@ class CopyCode extends WidgetType {
   constructor(readonly value: string) {
     super();
   }
+  private readonly locale = displayLocale();
   eq(other: CopyCode) {
+    if (other.locale !== this.locale) return false;
     return this.value === other.value;
   }
   toDOM() {
     const b = document.createElement('button');
     b.className = 'code-copy';
-    b.textContent = '复制代码';
+    b.textContent = tr('editor.copyCode');
     b.onmousedown = (e) => e.preventDefault();
     b.onclick = () => void copyText(b, this.value);
     return b;
@@ -172,7 +177,7 @@ function highlightVisible(view: EditorView, wrapped = new Map<number, boolean>()
   return Decoration.set(ranges, true);
 }
 
-export const codeTools = ViewPlugin.fromClass(
+export const codeTools = () => ViewPlugin.fromClass(
   class {
     declarations: DecorationSet;
     private readonly select: HTMLSelectElement;
@@ -211,7 +216,7 @@ export const codeTools = ViewPlugin.fromClass(
         return;
       }
       if (!/^\s*(?:\x60{3,}|~{3,})\s*$/.test(b.text) || from > to) {
-        this.msg.value = '请补全代码围栏';
+        this.msg.value = uiLabel('请补全代码围栏');
         return;
       }
       if (id === 'fold') {
@@ -230,7 +235,7 @@ export const codeTools = ViewPlugin.fromClass(
       const start = sel.empty ? from : sel.from,
         end = sel.empty ? to : sel.to;
       if (start < from || end > to || !/^\s*$/.test(a.text.slice(0, f.opening - a.from))) {
-        this.msg.value = '请选择完整的代码正文';
+        this.msg.value = uiLabel('请选择完整的代码正文');
         return;
       }
       const input = s.doc.sliceString(start, end);
@@ -238,7 +243,7 @@ export const codeTools = ViewPlugin.fromClass(
         this.job?.abort();
         const controller = (this.job = new AbortController());
         const language = f.info.toLowerCase();
-        this.msg.value = '正在排版…';
+        this.msg.value = uiLabel('正在排版…');
         const out =
           language === 'json'
             ? jsonLayout(input, id === 'compact')
@@ -260,7 +265,7 @@ export const codeTools = ViewPlugin.fromClass(
         this.msg.value = '';
         v.focus();
       } catch (e) {
-        this.msg.value = (e as Error).message;
+        this.msg.value = uiLabel((e as Error).message);
       }
     }
 
@@ -272,8 +277,8 @@ export const codeTools = ViewPlugin.fromClass(
       });
       this.select = document.createElement('select');
       this.select.className = 'editor-code-language';
-      this.select.setAttribute('aria-label', '代码语言');
-      this.select.title = '更改当前代码块的语言';
+      this.select.setAttribute('aria-label', tr('editor.codeLanguage'));
+      this.select.title = tr('editor.changeCodeBlockLanguage');
       this.select.hidden = true;
       this.custom = document.createElement('option');
       this.custom.value = 'custom:';
@@ -282,11 +287,11 @@ export const codeTools = ViewPlugin.fromClass(
       this.select.append(this.custom);
       for (const group of languageGroups) {
         const groupElement = document.createElement('optgroup');
-        groupElement.label = group.label;
+        groupElement.label = uiLabel(group.label);
         for (const language of group.options) {
           const option = document.createElement('option');
           option.value = language.value;
-          option.textContent = language.label;
+          option.textContent = uiLabel(language.label);
           groupElement.append(option);
         }
         this.select.append(groupElement);
@@ -299,8 +304,8 @@ export const codeTools = ViewPlugin.fromClass(
       this.bar.hidden = true;
       this.msg = owner.createElement('output');
       const more = owner.createElement('select');
-      more.ariaLabel = '更多代码操作';
-      more.append(new Option('更多', ''));
+      more.ariaLabel = tr('editor.moreCodeActions');
+      more.append(new Option(tr('editor.more'), ''));
       for (const [key, name] of [
         ['format', '格式化'],
         ['wrap', '折行'],
@@ -311,13 +316,13 @@ export const codeTools = ViewPlugin.fromClass(
       ]) {
         if (['format', 'wrap', 'fold', 'expand'].includes(key)) {
           const btn = owner.createElement('button');
-          btn.textContent = name;
+          btn.textContent = uiLabel(name);
           btn.dataset.op = key;
           btn.onmousedown = (e) => e.preventDefault();
           btn.onclick = () => void this.run(key);
           this.bar.append(btn);
         }
-        more.append(new Option(name, key));
+        more.append(new Option(uiLabel(name), key));
       }
       more.onchange = () => {
         void this.run(more.value);
@@ -366,7 +371,7 @@ export const codeTools = ViewPlugin.fromClass(
       if (this.fence) {
         const choice = languageOption(this.fence.info);
         this.custom.hidden = choice !== undefined;
-        this.custom.textContent = choice === undefined ? '自定义：' + this.fence.info : '';
+        this.custom.textContent = choice === undefined ? tr('interfaceText.customLanguage', { name: this.fence.info }) : '';
         this.select.value = choice ?? this.custom.value;
       }
       this.placeSelector();

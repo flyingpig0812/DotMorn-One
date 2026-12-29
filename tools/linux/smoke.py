@@ -95,6 +95,8 @@ def run(browser, folder, peer_port=None, provider=None, scenario=None, xdg_home=
                XDG_CACHE_HOME=str(folder / "cache"), XDG_CONFIG_HOME=str(folder / "config"))
     if xdg_home:
         env = dict(os.environ, TAURI_WEBVIEW_AUTOMATION="true")
+    # Existing interaction scripts target the Simplified Chinese UI on every CI host.
+    env.setdefault('DOTMORN_TEST_LOCALE', 'zh-CN')
     driver = subprocess.Popen(["WebKitWebDriver", "--port=" + str(port)], env=env)
     base = "http://127.0.0.1:" + str(port)
 
@@ -212,7 +214,7 @@ def run(browser, folder, peer_port=None, provider=None, scenario=None, xdg_home=
             until(lambda: execute("""const item=document.querySelector('[data-item="媒体预览.md"]');
                 if(!item)return false;item.click();return true"""))
             until(lambda: execute("return document.querySelector('.cm-content')?.innerText.includes('音频') || !!document.querySelector('audio')"))
-            execute("""if(!document.querySelector('audio'))document.querySelector('[title="阅读"]').click();""")
+            execute("""if(!document.querySelector('audio'))document.querySelector('[data-reading]').click();""")
             until(lambda: execute("""const a=document.querySelector('audio');
                 return !!(a&&(a.error||a.readyState>0));"""))
             audio=execute("""const a=document.querySelector('audio');
@@ -243,7 +245,7 @@ def run(browser, folder, peer_port=None, provider=None, scenario=None, xdg_home=
             resident = sum(int(Path(f"/proc/{pid}/statm").read_text().split()[1]) for pid in owned)
             print("GTK process count and summed RSS MiB (includes shared pages)", len(owned),
                   round(resident*os.sysconf("SC_PAGE_SIZE")/1048576, 2), flush=True)
-        execute("""setTimeout(()=>document.querySelector('[title="关闭窗口"]').click(),50)""")
+        execute("""setTimeout(()=>document.querySelector('[data-window-close], [title="关闭窗口"]').click(),50)""")
         def closed():
             try:
                 return not call("/window/handles")

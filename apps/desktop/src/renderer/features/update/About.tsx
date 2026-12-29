@@ -1,3 +1,4 @@
+import { tr, uiLabel, uiMessage } from '../../../i18n/index.ts';
 import { downloadJson } from '../../lib/download.ts';
 import { boot } from '../../../platform/boot.ts';
 import { rustNotices } from '../../../platform/profiles.ts';
@@ -39,11 +40,11 @@ export default function About({ dirty, network }: { dirty: boolean; network: () 
         )[info?.platform || ''] || info?.platform}{' '}
         {info?.arch === 'x86_64' ? 'x64' : info?.arch}
       </h3>
-      <p>本地 Markdown 笔记与任务管理。右键标签页可恢复最近关闭的文件，布局管理移至「设置 → 工作区布局」。</p>
+      <p>{tr('update.localMarkdownNotesAndTasksRightClick')}</p>
       {!boot || boot.os === 'windows' || boot.os === 'linux' ? (
         <UpdateProgress network={network} />
       ) : (
-        <p>请通过安装本应用的分发渠道获取当前平台的更新。</p>
+        <p>{tr('update.useTheOriginalDistributionChannelToUpdate')}</p>
       )}
       {info && (
         <>
@@ -57,50 +58,49 @@ export default function About({ dirty, network }: { dirty: boolean; network: () 
               }
             }}
           >
-            <summary>第三方组件许可</summary>
+            <summary>{tr('update.thirdPartyLicenses')}</summary>
             <pre
               tabIndex={0}
               style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere', maxHeight: '40vh', overflow: 'auto' }}
             >
-              {notices || '正在读取…'}
+              {notices || tr('database.reading')}
             </pre>
           </details>
           <details>
-            <summary>程序与配置位置</summary>
+            <summary>{tr('update.applicationAndProfileLocations')}</summary>
             <p>{info.program}</p>
-            <p>{info.profile}</p>
-            <p>笔记保存在你选择的库目录，切换或卸载前请单独备份。</p>
+            <p>{uiMessage(info.profile)}</p>
+            <p>{tr('update.notesLiveInYourVaultBackUp')}</p>
           </details>
-          <p>{info.upgrade}</p>
+          <p>{uiLabel(info.upgrade)}</p>
           <p className={dirty || info.pending ? 'warning' : ''}>
             {dirty || info.pending
-              ? '检测到未保存修改、恢复记录或写入工作，请先处理。'
-              : '当前检查未发现待处理草稿。'}
+              ? tr('update.unsavedChangesRecoveryEntriesOrWritesDetected')
+              : tr('update.noPendingDraftsFound')}
           </p>
           <p>
-            升级前保存并完全退出。备份库和配置，保留原程序路径。回退请使用旧程序和升级前的两个副本。旧版可能忽略新增设置。
+            {tr('update.saveAndQuitBeforeUpgradingBackUp')}
           </p>
           <details>
-            <summary>发布说明、许可与反馈</summary>
+            <summary>{tr('update.releaseNotesLicenseFeedback')}</summary>
             <p>
-              DotMorn One 自有代码采用 MIT 许可。第三方依赖遵循各自的许可，可展开上方的「第三方组件许可」查看。
+              {tr('update.dotmornOneIsLicensedUnderMitDependencies')}
             </p>
             <p>
-              反馈时请描述操作步骤、预期和实际结果。可导出仅含版本及运行环境的诊断文件。可在 GitHub Issues
-              提交反馈。
+              {tr('update.includeStepsExpectedAndActualResultsIn')}
             </p>
           </details>
           <button className="button" onClick={exportDiagnostics}>
-            导出反馈诊断
+            {tr('update.exportDiagnostics')}
           </button>
         </>
       )}
       <details>
-        <summary>高级选项 · 手动核对安装包或 ZIP</summary>
-        <p>请从独立可信渠道核对 SHA-256。内容一致仍需核实发布者。</p>
+        <summary>{tr('update.advancedVerifyAPackageOrZipManually')}</summary>
+        <p>{tr('update.checkSha256AgainstAnIndependentTrusted')}</p>
         <input
           aria-label="SHA-256"
-          placeholder="64 位 SHA-256"
+          placeholder={tr('update.item64CharacterSha256')}
           value={digest}
           onChange={(e) => setDigest(e.target.value.trim())}
         />
@@ -119,9 +119,9 @@ export default function About({ dirty, network }: { dirty: boolean; network: () 
             }
           }}
         >
-          选择并校验
+          {tr('update.selectAndVerify')}
         </button>
-        <p role="status">{message}</p>
+        <p role="status">{uiMessage(message)}</p>
       </details>
     </article>
   );

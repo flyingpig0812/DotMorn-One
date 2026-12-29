@@ -1,3 +1,4 @@
+import { tr } from '../../../i18n/index.ts';
 import { lazy, Suspense, useEffect, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { ArrowLeftRight, Combine } from 'lucide-react';
@@ -124,11 +125,11 @@ export function PaneLayout({
           tabHistory={tabHistory}
         />
         {!g.win && (
-          <button title="交换位置" onClick={() => p.set({ reverse: !layout.reverse })}>
+          <button title={tr('navigation.swapPositions')} onClick={() => p.set({ reverse: !layout.reverse })}>
             <ArrowLeftRight size={15} />
           </button>
         )}
-        <button title={g.win ? '移回主窗口' : '合并编辑组'} disabled={busy} onClick={() => close(g, true)}>
+        <button title={g.win ? tr('navigation.moveToMainWindow') : tr('navigation.mergeEditorGroups')} disabled={busy} onClick={() => close(g, true)}>
           <Combine size={15} />
         </button>
       </div>
@@ -137,7 +138,7 @@ export function PaneLayout({
       <section
         key={g.id}
         className={'work aux-group' + (g.win ? ' popped' : '')}
-        aria-label="第二编辑组"
+        aria-label={tr('navigation.secondEditorGroup')}
         onFocusCapture={() => p.focus(g.id)}
         onPointerDownCapture={() => p.focus(g.id)}
       >
@@ -158,14 +159,14 @@ export function PaneLayout({
         )}
         {!shared && (item.error || (item.manualOnly && dirty(item))) && (
           <div className={item.error ? 'banner error save-failure' : 'draft-banner'}>
-            <span>{item.error || '已载入修改，确认保存后才会写入原文件。'}</span>
+            <span>{item.error || tr('navigation.changesLoadedSaveToWriteThemTo')}</span>
             {item.conflict ? (
               <ConflictCompare file={path} text={text} root={layout.root} />
             ) : (
               item.error &&
               dirty(item) && (
                 <button className="button" disabled={busy} onClick={save}>
-                  重试保存
+                  {tr('editor.retrySave')}
                 </button>
               )
             )}
@@ -185,14 +186,14 @@ export function PaneLayout({
                 })
               }
             >
-              另存副本
+              {tr('editor.saveACopy')}
             </button>
             <button
               className="button"
               disabled={busy}
               onClick={() =>
                 run(async () => {
-                  if (dirty(item) && !confirm('放弃当前窗格草稿并重读磁盘？')) return;
+                  if (dirty(item) && !confirm(tr('navigation.discardThisPaneSDraftAndReload'))) return;
                   const n = await read(path);
                   p.auto.forget(item.key);
                   if (n) p.update(item, fresh(path, n));
@@ -200,7 +201,7 @@ export function PaneLayout({
                 })
               }
             >
-              重读磁盘
+              {tr('editor.reloadFromDisk')}
             </button>
           </div>
         )}
@@ -231,7 +232,7 @@ export function PaneLayout({
             />
           ) : shared ? (
             <div className="preview">
-              对照阅读 · 在主编辑组修改<pre>{mainText ?? text}</pre>
+              {tr('navigation.compareEditInMainGroup')}<pre>{mainText ?? text}</pre>
             </div>
           ) : (
             <>
@@ -252,7 +253,7 @@ export function PaneLayout({
                   jump={
                     !busy && p.focusId === g.id ? p.jump.forEditor(layout.root, g.id, item.key, path) : undefined
                   }
-                  tableKey={JSON.stringify([layout.root, path])}
+                  location={[layout.root, path]}
                   key={item.key}
                   initial={text}
                   selection={item.selection}
@@ -304,7 +305,7 @@ export function PaneLayout({
               retry={item.error && !item.conflict ? save : undefined}
             />
             <span>
-              {path} · {text.length} 字符
+              {path} · {text.length} {tr('common.characters')}
             </span>
           </footer>
         )}
@@ -319,7 +320,7 @@ export function PaneLayout({
     <div ref={host} className={'pane-layout' + (vertical ? ' stacked' : '') + (layout.reverse ? ' reversed' : '')}>
       {small && (
         <button className="button switch-pane" onClick={() => p.focus(second ? '' : 'split')}>
-          {second ? '主编辑组' : '第二编辑组'}
+          {second ? tr('navigation.mainEditorGroup') : tr('navigation.secondEditorGroup')}
         </button>
       )}
       <div

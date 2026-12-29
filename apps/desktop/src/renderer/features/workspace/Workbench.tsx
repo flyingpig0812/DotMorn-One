@@ -1,3 +1,4 @@
+import { tr, uiLabel } from '../../../i18n/index.ts';
 import { platform as hostPlatform } from '../../../platform/index.ts';
 import { Copy, Minus, Square } from 'lucide-react';
 import { type TabHistory } from '../../../shared/workspace-view.ts';
@@ -47,14 +48,14 @@ function WindowControls() {
     <div
       className="window-controls"
       role="group"
-      aria-label="窗口控制"
+      aria-label={tr('navigation.windowControls')}
       onMouseDown={(event) => event.preventDefault()}
     >
       <button
         type="button"
         className="icon-button"
-        title="最小化窗口"
-        aria-label="最小化窗口"
+        title={tr('navigation.minimizeWindow')}
+        aria-label={tr('navigation.minimizeWindow')}
         onClick={() => void controls.minimize()}
       >
         <Minus size={16} />
@@ -62,8 +63,8 @@ function WindowControls() {
       <button
         type="button"
         className="icon-button"
-        title={label}
-        aria-label={label}
+        title={uiLabel(label)}
+        aria-label={uiLabel(label)}
         onClick={() => void controls.toggleMaximize()}
       >
         {maximized ? <Copy size={14} /> : <Square size={13} />}
@@ -71,8 +72,9 @@ function WindowControls() {
       <button
         type="button"
         className="icon-button"
-        title="关闭窗口"
-        aria-label="关闭窗口"
+        data-window-close
+        title={tr('navigation.closeWindow')}
+        aria-label={tr('navigation.closeWindow')}
         onClick={() => void controls.close()}
       >
         <X size={16} />
@@ -139,8 +141,8 @@ export function WorkbenchBar({
           <button
             type="button"
             className="icon-button panel-toggle"
-            title={railLabel}
-            aria-label={railLabel}
+            title={uiLabel(railLabel)}
+            aria-label={uiLabel(railLabel)}
             aria-expanded={!collapsed}
             onClick={toggleRail}
           >
@@ -152,14 +154,14 @@ export function WorkbenchBar({
             <button
               type="button"
               className="icon-button panel-toggle"
-              title="切换左侧栏"
-              aria-label="切换左侧栏"
+              title={tr('navigation.toggleLeftSidebar')}
+              aria-label={tr('navigation.toggleLeftSidebar')}
               aria-pressed={panels.left}
               onClick={() => toggle('left')}
             >
               <PanelLeftClose size={16} />
             </button>
-            {taskMode ? <span>任务管理</span> : libraryTools}
+            {taskMode ? <span>{tr('navigation.manageTasks')}</span> : libraryTools}
           </div>
         )}
       </div>
@@ -167,7 +169,7 @@ export function WorkbenchBar({
         {taskMode ? (
           <div className="task-workspace-title">
             <ListChecks size={16} />
-            任务清单
+            {tr('navigation.tasks')}
           </div>
         ) : (
           <>
@@ -178,8 +180,8 @@ export function WorkbenchBar({
               <button
                 type="button"
                 className="icon-button add-tab"
-                title="新建标签页"
-                aria-label="新建标签页"
+                title={tr('navigation.newTab')}
+                aria-label={tr('navigation.newTab')}
                 disabled={busy}
                 onClick={add}
               >
@@ -194,8 +196,8 @@ export function WorkbenchBar({
         <button
           type="button"
           className="icon-button panel-toggle right-toggle"
-          title="切换右侧栏"
-          aria-label="切换右侧栏"
+          title={tr('navigation.toggleRightSidebar')}
+          aria-label={tr('navigation.toggleRightSidebar')}
           aria-pressed={panels.right}
           onClick={() => toggle('right')}
         >
@@ -225,53 +227,53 @@ export function LibraryTools({
   shortcuts: () => void;
 }) {
   return (
-    <div className="library-shortcuts" role="toolbar" aria-label="笔记库工具">
+    <div className="library-shortcuts" role="toolbar" aria-label={tr('navigation.vaultTools')}>
       <button
         type="button"
         className="icon-button"
-        title="文件"
-        aria-label="文件"
+        title={tr('tasks.file')}
+        aria-label={tr('tasks.file')}
         aria-pressed={selected === 'files'}
         disabled={!workspace || busy}
         onClick={openFiles}
       >
         <FolderOpen size={17} />
-        <span className="rail-label">文件</span>
+        <span className="rail-label">{tr('tasks.file')}</span>
       </button>
       <button
         type="button"
         className="icon-button"
-        title="搜索"
-        aria-label="搜索"
+        title={tr('navigation.search')}
+        aria-label={tr('navigation.search')}
         disabled={!workspace || busy}
         onClick={search}
       >
         <Search size={17} />
-        <span className="rail-label">搜索</span>
+        <span className="rail-label">{tr('navigation.search')}</span>
       </button>
       <button
         type="button"
         className="icon-button"
-        title="标签"
-        aria-label="标签"
+        title={tr('canvas.tags')}
+        aria-label={tr('canvas.tags')}
         aria-pressed={selected === 'tags'}
         disabled={!workspace || busy}
         onClick={tags}
       >
         <Hash size={17} />
-        <span className="rail-label">标签</span>
+        <span className="rail-label">{tr('canvas.tags')}</span>
       </button>
       <button
         type="button"
         className="icon-button"
-        title="快捷入口"
-        aria-label="快捷入口"
+        title={tr('knowledge.quickAccess')}
+        aria-label={tr('knowledge.quickAccess')}
         aria-pressed={selected === 'shortcuts'}
         disabled={!workspace || busy}
         onClick={shortcuts}
       >
         <Bookmark size={17} />
-        <span className="rail-label">快捷入口</span>
+        <span className="rail-label">{tr('knowledge.quickAccess')}</span>
       </button>
     </div>
   );

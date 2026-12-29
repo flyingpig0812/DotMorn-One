@@ -1,3 +1,4 @@
+import { tr, uiMessage } from '../../../i18n/index.ts';
 import type { TaskItem } from '../../../shared/contracts.ts';
 import { type TaskCenterProps } from './taskModel.ts';
 import type { TaskFormModel } from './useTaskForm.ts';
@@ -38,7 +39,7 @@ export function useTaskActions(
   async function deleteTask(task: TaskItem) {
     const count = childrenOf(task).length;
     if (
-      !window.confirm('删除收件箱任务“' + task.text + '”' + (count ? '及全部 ' + count + ' 项子任务' : '') + '？')
+      !window.confirm(tr('tasks.deleteInboxTask') + task.text + '”' + (count ? tr('tasks.andAll') + ' ' + count + ' ' + tr('tasks.subtasks') : '') + '？')
     )
       return;
     predict(task, null);
@@ -50,7 +51,7 @@ export function useTaskActions(
 
   async function clearDone() {
     if (multipleInboxes || !inboxRevision || !inboxCompleted.length) return;
-    if (!window.confirm(`将从任务收件箱移除 ${inboxCompleted.length} 项已完成任务。继续吗？`)) return;
+    if (!window.confirm(tr('interfaceText.removeCompleted', { count: inboxCompleted.length }))) return;
     const result = await clearCompleted(inboxRevision, inboxTasks[0].path);
     if (!result.ok) setNotice('收件箱已变化，请刷新任务列表后重试。');
     else setNotice(`已清理 ${result.removed} 项已完成任务。`);

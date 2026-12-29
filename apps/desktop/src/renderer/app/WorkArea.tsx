@@ -1,3 +1,4 @@
+import { tr } from '../../i18n/index.ts';
 import { platform as hostPlatform } from '../../platform/index.ts';
 import { PaneLayout } from '../features/tabs/Panes.tsx';
 import { loadFeature as lazy } from '../lib/lazy-load.ts';
@@ -94,11 +95,11 @@ export function WorkArea({ session, documents, actions, routes }: Workbench) {
       <main className="work">
         <WorkspaceNotices session={session} actions={actions} routes={routes} documents={documents} />
         {activeTab.kind === 'attachment' && workspace ? (
-          <Suspense fallback={<p>正在读取附件…</p>}>
+          <Suspense fallback={<p>{tr('common.readingAttachment')}</p>}>
             <AttachmentViewer key={workspace.root + activeTab.path} root={workspace.root} path={activeTab.path} />
           </Suspense>
         ) : activeTab.kind === 'pdf' && workspace ? (
-          <Suspense fallback={<p>正在打开 PDF…</p>}>
+          <Suspense fallback={<p>{tr('common.openingPdf')}</p>}>
             <PdfView key={activeTab.path} root={workspace.root} path={activeTab.path} />
           </Suspense>
         ) : activeTab.kind === 'share' && workspace ? (
@@ -138,11 +139,11 @@ export function WorkArea({ session, documents, actions, routes }: Workbench) {
             />
           </Suspense>
         ) : activeTab.kind === 'assets' && workspace ? (
-          <Suspense fallback={<p>正在读取附件…</p>}>
+          <Suspense fallback={<p>{tr('common.readingAttachment')}</p>}>
             <Assets root={workspace.root} open={openResource} />
           </Suspense>
         ) : activeTab.kind === 'properties' && workspace ? (
-          <Suspense fallback={<p className="base-notice">正在加载笔记属性…</p>}>
+          <Suspense fallback={<p className="base-notice">{tr('common.loadingNoteProperties')}</p>}>
             <PropertiesView
               key={workspace.root + ':properties'}
               root={workspace.root}
@@ -153,7 +154,7 @@ export function WorkArea({ session, documents, actions, routes }: Workbench) {
             />
           </Suspense>
         ) : activeTab.kind === 'base' && workspace ? (
-          <Suspense fallback={<p className="base-notice">正在加载数据库视图…</p>}>
+          <Suspense fallback={<p className="base-notice">{tr('common.loadingBaseView')}</p>}>
             <BaseView
               key={workspace.root + ':' + activeTab.path}
               root={workspace.root}
@@ -168,7 +169,7 @@ export function WorkArea({ session, documents, actions, routes }: Workbench) {
             />
           </Suspense>
         ) : activeTab.kind === 'broken-links' && workspace ? (
-          <Suspense fallback={<p className="base-notice">正在加载断链检查…</p>}>
+          <Suspense fallback={<p className="base-notice">{tr('common.checkingBrokenLinks')}</p>}>
             <BrokenLinksPanel
               key={workspace.root + ':broken-links'}
               root={workspace.root}
@@ -182,7 +183,7 @@ export function WorkArea({ session, documents, actions, routes }: Workbench) {
             />
           </Suspense>
         ) : activeTab.kind === 'tasks' && workspace ? (
-          <Suspense fallback={<p className="base-notice">正在加载任务中心…</p>}>
+          <Suspense fallback={<p className="base-notice">{tr('common.loadingTasks')}</p>}>
             <TaskCenter
               key={workspace.root}
               root={workspace.root}
@@ -223,7 +224,7 @@ export function WorkArea({ session, documents, actions, routes }: Workbench) {
             />
           </Suspense>
         ) : activeTab.kind === 'graph' ? (
-          <Suspense fallback={<p className="base-notice">正在加载关系图谱…</p>}>
+          <Suspense fallback={<p className="base-notice">{tr('common.loadingGraph')}</p>}>
             <GraphView key={activeTab.focus ?? 'all'} data={graph} focus={activeTab.focus} open={open} />
           </Suspense>
         ) : draft ? (

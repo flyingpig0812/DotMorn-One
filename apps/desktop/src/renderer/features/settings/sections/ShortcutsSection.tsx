@@ -1,4 +1,5 @@
-import { commands } from '../../../../shared/preferences.ts';
+import { tr, uiLabel } from '../../../../i18n/index.ts';
+import { commands, scopeNames } from '../../../../shared/preferences.ts';
 import { combo } from '../keyboard-shortcuts.ts';
 import type { SettingsDraftModel } from '../useSettingsDraft.ts';
 import type { SettingsSaveModel } from '../useSettingsSave.ts';
@@ -11,27 +12,27 @@ export function ShortcutsSection({ settingsDraftModel, settingsSaveModel }: Prop
     <>
       {
         <>
-          <p>选中按键框后按组合键。系统级快录在任务清单单独设置。</p>
+          <p>{tr('settings.selectAShortcutFieldAndPressA')}</p>
           <input
             type="search"
-            placeholder="搜索命令、作用域或按键"
+            placeholder={tr('settings.searchCommandsScopesOrKeys')}
             value={needle}
             onChange={(e) => search(e.target.value)}
           />
           {commands
-            .filter(([id, n, a]) => (n + a + keys[id]).toLowerCase().includes(needle.toLowerCase()))
+            .filter(([id, n, a]) => (uiLabel(n) + uiLabel(scopeNames[a]) + keys[id]).toLowerCase().includes(needle.toLowerCase()))
             .map(([id, name, area, def]) => (
               <div className="binding" key={id}>
                 <span>
-                  {name}
+                  {uiLabel(name)}
                   <small>
-                    {area} · 默认 {def}
+                    {uiLabel(scopeNames[area])} {tr('settings.default')} {def}
                   </small>
                 </span>
                 <input
                   readOnly
                   value={keys[id]}
-                  aria-label={name + '快捷键'}
+                  aria-label={uiLabel(name) + ' ' + uiLabel('快捷键')}
                   onKeyDown={(e) => {
                     if (e.key === 'Tab' || e.key === 'Escape' || e.nativeEvent.isComposing) return;
                     e.preventDefault();
@@ -41,10 +42,10 @@ export function ShortcutsSection({ settingsDraftModel, settingsSaveModel }: Prop
                   }}
                 />
                 <button className="button" onClick={() => assign(id, '', area)}>
-                  清除
+                  {tr('tasks.clear')}
                 </button>
                 <button className="button" onClick={() => assign(id, def, area)}>
-                  重置
+                  {tr('settings.reset2')}
                 </button>
               </div>
             ))}

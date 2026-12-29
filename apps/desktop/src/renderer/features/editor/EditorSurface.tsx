@@ -1,3 +1,4 @@
+import { tr } from '../../../i18n/index.ts';
 import { platform as hostPlatform } from '../../../platform/index.ts';
 import { ConflictCompare } from './SaveStatus.tsx';
 import { loadFeature as lazy } from '../../lib/lazy-load.ts';
@@ -87,11 +88,11 @@ export function EditorSurface({ routes, session, actions, documents }: Props) {
         }
       />
       {!inConflict && changed && (draft.manualOnly || saveState === 'error') && (
-        <aside className="draft-banner" aria-label="待处理修改">
+        <aside className="draft-banner" aria-label={tr('editor.pendingChanges')}>
           <span>
             {saveState === 'error'
-              ? '保存失败 · ' + saveError
-              : (draft.recovered ? '草稿' : '历史版本') + '已载入，确认保存后才会写入原文件。'}
+              ? tr('editor.saveFailed2') + ' ' + saveError
+              : (draft.recovered ? tr('editor.draft') : tr('editor.history')) + tr('editor.loadedTheOriginalFileChangesOnlyWhen')}
           </span>
           {saveState === 'error' && (
             <button
@@ -103,19 +104,19 @@ export function EditorSurface({ routes, session, actions, documents }: Props) {
                 })
               }
             >
-              重试保存
+              {tr('editor.retrySave')}
             </button>
           )}
           <button className="button" disabled={busy} onClick={() => showCreate('copy')}>
             <Copy size={14} />
-            另存副本
+            {tr('editor.saveACopy')}
           </button>
           <button
             className="button"
             disabled={busy}
             onClick={() =>
               void run(async () => {
-                if (!window.confirm('放弃当前未保存内容和对应的本地草稿，重新读取磁盘版本？')) return;
+                if (!window.confirm(tr('editor.discardUnsavedEditsAndTheLocalDraft'))) return;
                 const latest = await hostPlatform.vault.read(draft.path);
                 if (!latest) throw Error('找不到原文件，编辑内容已保留，请另存副本。');
                 auto.forget(String(draft.editorKey));
@@ -123,15 +124,15 @@ export function EditorSurface({ routes, session, actions, documents }: Props) {
               })
             }
           >
-            重读磁盘
+            {tr('editor.reloadFromDisk')}
           </button>
         </aside>
       )}
       {inConflict && (
         <div className="banner conflict" role="alert">
           <div>
-            <strong>{draft.conflict ? '磁盘上的笔记已修改' : '磁盘上的笔记已移动或删除'}</strong>
-            <p>编辑中的内容仍在。可以先另存副本，再查看磁盘版本。</p>
+            <strong>{draft.conflict ? tr('editor.noteChangedOnDisk') : tr('editor.noteMovedOrDeletedOnDisk')}</strong>
+            <p>{tr('editor.yourEditsAreIntactSaveACopy')}</p>
           </div>
           <div className="banner-actions">
             {draft.conflict && workspace && (
@@ -139,21 +140,21 @@ export function EditorSurface({ routes, session, actions, documents }: Props) {
             )}
             <button className="button" disabled={busy} onClick={() => showCreate('copy')}>
               <Copy size={15} />
-              另存副本
+              {tr('editor.saveACopy')}
             </button>
             {draft.conflict && (
               <button
                 className="button"
                 disabled={busy}
                 onClick={() => {
-                  if (!changed || window.confirm('放弃编辑器中的未保存内容，读取磁盘版本？')) {
+                  if (!changed || window.confirm(tr('editor.discardUnsavedEditsAndLoadTheDisk'))) {
                     auto.forget(String(draft.editorKey));
                     acceptNote(draft.path, draft.conflict!);
                     setMessage('');
                   }
                 }}
               >
-                读取磁盘版本
+                {tr('editor.loadDiskVersion')}
               </button>
             )}
           </div>
@@ -168,7 +169,7 @@ export function EditorSurface({ routes, session, actions, documents }: Props) {
         />
       )}
       {canvasActive ? (
-        <Suspense fallback={<p className="base-notice">正在加载白板…</p>}>
+        <Suspense fallback={<p className="base-notice">{tr('editor.loadingCanvas')}</p>}>
           <CanvasView
             focusId={cardFocus?.path === draft.path ? cardFocus.id : undefined}
             key={draft.editorKey}
@@ -228,7 +229,7 @@ export function EditorSurface({ routes, session, actions, documents }: Props) {
                 ? panes.jump.forEditor(workspace.root, '', String(draft.editorKey), draft.path)
                 : undefined
             }
-            tableKey={JSON.stringify([workspace?.root, draft.path])}
+            location={[workspace?.root, draft.path]}
             key={draft.editorKey}
             initial={draft.text}
             resume={draft.resume}
@@ -266,7 +267,7 @@ export function EditorSurface({ routes, session, actions, documents }: Props) {
           />
           {(mode === '分栏' || mode === '阅读') && (
             <div className="preview">
-              <Suspense fallback={<p className="side-empty">正在加载预览…</p>}>
+              <Suspense fallback={<p className="side-empty">{tr('editor.loadingPreview')}</p>}>
                 <Preview
                   desktop={desktop}
                   root={workspace?.root}

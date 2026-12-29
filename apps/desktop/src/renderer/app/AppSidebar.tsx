@@ -1,3 +1,4 @@
+import { tr } from '../../i18n/index.ts';
 import { Copy, FilePlus2, FolderOpen, LibraryBig, FolderPlus, Trash2 } from 'lucide-react';
 import { NewEntry, TreeOptions } from '../features/files/TreeTools.tsx';
 import { AttachmentToggle } from '../features/files/TreeAttachments.tsx';
@@ -63,7 +64,7 @@ export function AppSidebar({ actions, session, routes, documents }: Props) {
   const { chooseVault } = workspacePort;
   return (
     <>
-      <nav className="sidebar" aria-label={taskMode ? '任务分类' : '笔记'} hidden={!sidebar}>
+      <nav className="sidebar" aria-label={taskMode ? tr('common.taskCategories') : tr('navigation.notes')} hidden={!sidebar}>
         {sidebar && resizeSidebar('left')}
         {taskMode && <div className="task-sidebar" ref={setTaskSidebarHost} />}
         <div className="note-browser" hidden={taskMode}>
@@ -79,14 +80,14 @@ export function AppSidebar({ actions, session, routes, documents }: Props) {
           ) : (
             <>
               <div className="side-heading">
-                <span>{leftView === 'files' ? '笔记文件' : '标签筛选'}</span>
+                <span>{leftView === 'files' ? tr('common.files') : tr('common.filterTags')}</span>
                 {leftView === 'files' && (
                   <div className="file-heading-actions">
                     <button
                       type="button"
                       className="icon-button"
-                      title="新建笔记"
-                      aria-label="新建笔记"
+                      title={tr('navigation.newNote')}
+                      aria-label={tr('navigation.newNote')}
                       disabled={!workspace || busy}
                       onClick={() => showCreate('new')}
                     >
@@ -96,8 +97,8 @@ export function AppSidebar({ actions, session, routes, documents }: Props) {
                     <button
                       type="button"
                       className="icon-button"
-                      title="新建文件夹"
-                      aria-label="新建文件夹"
+                      title={tr('common.newFolder')}
+                      aria-label={tr('common.newFolder')}
                       disabled={!workspace || busy}
                       onClick={() => showCreate('folder')}
                     >
@@ -107,8 +108,8 @@ export function AppSidebar({ actions, session, routes, documents }: Props) {
                     <button
                       type="button"
                       className="icon-button"
-                      title="回收站"
-                      aria-label="回收站"
+                      title={tr('common.trash')}
+                      aria-label={tr('common.trash')}
                       disabled={!workspace || busy}
                       onClick={showTrash}
                     >
@@ -167,10 +168,10 @@ export function AppSidebar({ actions, session, routes, documents }: Props) {
                     }}
                   />
                 ) : (
-                  <p className="side-empty">打开一个文件夹以浏览笔记。</p>
+                  <p className="side-empty">{tr('common.openAFolderToBrowseNotes')}</p>
                 ))}
               <TagList tags={index?.tags ?? []} choose={setSearchTag} />
-              {leftView === 'tags' && !index?.tags.length && <p className="side-empty">暂无标签。</p>}
+              {leftView === 'tags' && !index?.tags.length && <p className="side-empty">{tr('common.noTagsYet')}</p>}
             </>
           )}
         </div>
@@ -184,14 +185,14 @@ export function AppSidebar({ actions, session, routes, documents }: Props) {
               title={workspace?.root}
               onClick={(e) => recentMenu({ x: e.clientX, y: e.clientY })}
             >
-              {workspace?.name ?? '笔记库'}
+              {workspace?.name ?? tr('common.vault')}
             </button>
           </div>
           {workspace && (
             <button
               className="icon-button"
-              title="模板管理"
-              aria-label="模板管理"
+              title={tr('common.manageTemplates')}
+              aria-label={tr('common.manageTemplates')}
               disabled={busy}
               onClick={() => libraryTemplates(true)}
             >
@@ -203,8 +204,8 @@ export function AppSidebar({ actions, session, routes, documents }: Props) {
             className="icon-button"
             disabled={busy}
             onClick={() => chooseVault()}
-            title={workspace ? '切换笔记库' : '打开笔记库'}
-            aria-label={workspace ? '切换笔记库' : '打开笔记库'}
+            title={workspace ? tr('common.switchVault') : tr('common.openVault')}
+            aria-label={workspace ? tr('common.switchVault') : tr('common.openVault')}
           >
             <FolderOpen size={17} />
           </button>

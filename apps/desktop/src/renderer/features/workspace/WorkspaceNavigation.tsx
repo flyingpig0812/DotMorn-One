@@ -1,4 +1,5 @@
-import { cleanLayout, dailyNoteLabel, initialLayout } from '../../../shared/preferences.ts';
+import { tr, uiLabel, uiMessage } from '../../../i18n/index.ts';
+import { actionId, railNames, cleanLayout, dailyNoteLabel, initialLayout } from '../../../shared/preferences.ts';
 import { useLocal } from '../../lib/local.ts';
 import { ScanSearch, FolderSync } from 'lucide-react';
 import { Paperclip } from 'lucide-react';
@@ -41,20 +42,22 @@ export function RailAction({
   expanded?: boolean;
 }) {
   const [pref] = useLocal('appearance', initialLayout);
-  if (cleanLayout(pref).rail.includes(label)) return null;
+  if (cleanLayout(pref).rail.includes(actionId(railNames, label))) return null;
   return (
     <button
       type="button"
       className="icon-button rail-button"
-      title={title}
-      aria-label={title}
+      data-settings={label === '设置' || undefined}
+      data-create={label === '新建任务' || label === '新建笔记' || undefined}
+      title={uiLabel(title)}
+      aria-label={uiLabel(title)}
       aria-pressed={selected}
       aria-expanded={expanded}
       disabled={disabled}
       onClick={onClick}
     >
       <Icon size={17} aria-hidden="true" />
-      <span className="rail-label">{label}</span>
+      <span className="rail-label">{uiLabel(label)}</span>
       {!!badge && (
         <span className="task-rail-badge" aria-hidden="true">
           {badge > 99 ? '99+' : badge}
@@ -113,7 +116,7 @@ export function WorkspaceNavigation({
 }) {
   const taskMode = active.kind === 'tasks';
   return (
-    <div className="tool-rail" role="toolbar" aria-label="工作台工具" aria-orientation="vertical">
+    <div className="tool-rail" role="toolbar" aria-label={tr('navigation.workbenchTools')} aria-orientation="vertical">
       <div className="rail-primary">
         <RailAction icon={LibraryBig} label="笔记" onClick={notes} selected={!taskMode} disabled={disabled} />
         <RailAction
@@ -122,7 +125,7 @@ export function WorkspaceNavigation({
           badge={activeTaskCount}
           onClick={tasks}
           selected={taskMode}
-          title={activeTaskCount ? `任务清单（全库 ${activeTaskCount} 项未完成）` : '任务清单'}
+          title={activeTaskCount ? tr('native.pendingTasks', {count: activeTaskCount}) : tr('navigation.tasks')}
           disabled={disabled}
         />
       </div>
@@ -131,7 +134,7 @@ export function WorkspaceNavigation({
           <RailAction
             icon={PanelLeftOpen}
             label={taskMode ? '任务分类' : '显示侧栏'}
-            title="切换左侧栏"
+            title={tr('navigation.toggleLeftSidebar')}
             selected={false}
             onClick={toggleSidebar}
           />
@@ -145,20 +148,20 @@ export function WorkspaceNavigation({
             <RailAction
               icon={CalendarDays}
               label={dailyNoteLabel}
-              title={'打开或创建' + dailyNoteLabel}
+              title={tr('interfaceText.daily')}
               onClick={today}
               disabled={disabled}
             />
             <RailAction
               icon={Network}
               label="关系图谱"
-              title="查看关系图谱"
+              title={tr('navigation.openGraphView')}
               selected={active.kind === 'graph'}
               onClick={graph}
               disabled={disabled}
             />
-            <RailAction icon={LayoutGrid} label="白板" title="新建白板" onClick={canvas} disabled={disabled} />
-            <RailAction icon={Table2} label="数据库" title="新建数据库" onClick={database} disabled={disabled} />
+            <RailAction icon={LayoutGrid} label="白板" title={tr('common.newCanvas')} onClick={canvas} disabled={disabled} />
+            <RailAction icon={Table2} label="数据库" title={tr('common.newBase')} onClick={database} disabled={disabled} />
             <RailAction
               icon={TableProperties}
               label="笔记属性"

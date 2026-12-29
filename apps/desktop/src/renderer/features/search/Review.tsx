@@ -1,3 +1,4 @@
+import { tr, uiLabel, uiMessage } from '../../../i18n/index.ts';
 import { platform as hostPlatform } from '../../../platform/index.ts';
 import { useEffect, useMemo, useState } from 'react';
 import type { GraphData } from '../../../shared/workbench.ts';
@@ -107,7 +108,7 @@ export default function Review({
   }
   return (
     <section className="dt-page">
-      <h2>知识库整理</h2>
+      <h2>{tr('search.vaultMaintenance')}</h2>
       <div className="dt-row">
         {['完全孤立', '无入链', '无出链', '内容相同', '同标题', '全库替换'].map((m) => (
           <button
@@ -119,22 +120,21 @@ export default function Review({
               compare(undefined);
             }}
           >
-            {m}
+            {uiLabel(m)}
           </button>
         ))}
-        <button onClick={links}>链接检查</button>
+        <button onClick={links}>{tr('search.checkLinks')}</button>
       </div>
       {mode === '全库替换' ? (
         <>
           <p className="dt-note">
-            仅匹配普通笔记的单行正文，区分大小写。跳过模板、代码、属性、链接、收件箱、待恢复草稿及其他窗格的文档。每批最多
-            100 个文件。
+            {tr('search.matchesSingleLinesInOrdinaryNotesCase')}
           </p>
           <div className="dt-row">
             <input
               className="dt-input"
-              aria-label="全库查找"
-              placeholder="查找文字"
+              aria-label={tr('search.findInVault')}
+              placeholder={tr('search.findText')}
               value={query}
               onChange={(e) => {
                 reset();
@@ -143,8 +143,8 @@ export default function Review({
             />
             <input
               className="dt-input"
-              aria-label="全库替换为"
-              placeholder="替换成"
+              aria-label={tr('search.replaceAcrossVault')}
+              placeholder={tr('search.replaceWith')}
               value={value}
               onChange={(e) => {
                 reset();
@@ -155,30 +155,30 @@ export default function Review({
               disabled={busy || !query.trim() || query === value}
               onClick={() => submit({ kind: 'preview', query, value })}
             >
-              预览变更
+              {tr('search.previewChanges')}
             </button>
             <button disabled={busy} onClick={() => submit({ kind: 'last' })}>
-              检查上次写入
+              {tr('search.checkLastWrite')}
             </button>
           </div>
           <label>
             <input type="checkbox" checked={enabled} onChange={(e) => enable(e.target.checked)} />
-            允许本库在确认后批量写入
+            {tr('search.allowConfirmedBulkEditsInThisVault')}
           </label>
           {last && (
             <p>
-              上次匹配的写入 {last.done.length} 个文件，后续有变化 {last.skipped.length} 个。
+              {tr('search.lastMatchingOperation')} {last.done.length} {tr('search.filesSubsequentlyChanged')} {last.skipped.length} {tr('search.items')}
               {last.skipped.join('、')}
               <button
                 disabled={busy || !enabled || !last.done.length || !!last.skipped.length}
                 onClick={() => {
                   if (
-                    confirm('将以下文件恢复至替换前的快照，恢复前会再次核对修订并备份。\n' + last.done.join('\n'))
+                    confirm(tr('search.restoreTheFollowingFilesToTheirPrevious') + ' ' + last.done.join('\n'))
                   )
                     submit({ kind: 'undo' });
                 }}
               >
-                恢复上次替换
+                {tr('search.undoLastReplacement')}
               </button>
             </p>
           )}
@@ -186,16 +186,16 @@ export default function Review({
             <>
               <div className="dt-row">
                 <strong>
-                  {data.rows.length} 个文件 · {data.rows.reduce((n, x) => n + x.count, 0)} 处
+                  {data.rows.length} {tr('background.files2')} {data.rows.reduce((n, x) => n + x.count, 0)} {tr('editor.matches')}
                 </strong>
                 <button
                   disabled={busy || !enabled || !picked.length || !!data.history || picked.length > 100}
                   onClick={() => {
                     if (
                       confirm(
-                        '将修改 ' +
+                        tr('search.changesWillAffect') + ' ' +
                           picked.length +
-                          ' 个文件。写入前创建历史快照，失败时停止。确认替换？\n' +
+                          ' ' + tr('search.filesASnapshotWillBeCreatedFirst') + ' ' +
                           picked.join('\n'),
                       )
                     )
@@ -209,12 +209,12 @@ export default function Review({
                       });
                   }}
                 >
-                  写入所选 {picked.length} 项
+                  {tr('search.applySelected')} {picked.length} {tr('editor.items')}
                 </button>
               </div>
               {!!data.skipped.length && (
                 <details>
-                  <summary>跳过 {data.skipped.length} 个文件</summary>
+                  <summary>{tr('files.skip')} {data.skipped.length} {tr('background.files')}</summary>
                   {data.skipped.join('、')}
                 </details>
               )}
@@ -229,8 +229,8 @@ export default function Review({
                         select(e.target.checked ? [...picked, r.path] : picked.filter((p) => p !== r.path))
                       }
                     />
-                    {r.path} · {r.count} 处{' '}
-                    {data.done.includes(r.path) ? '已完成' : data.history ? '待核对或未处理' : ''}
+                    {r.path} · {r.count} {tr('editor.matches')}{' '}
+                    {data.done.includes(r.path) ? tr('background.completed') : data.history ? tr('search.pendingReviewOrSkipped') : ''}
                   </label>
                   <pre>{r.preview.join('\n')}</pre>
                 </div>
@@ -242,10 +242,10 @@ export default function Review({
         <>
           <label>
             <input type="checkbox" checked={hide} onChange={(e) => toggle(e.target.checked)} />
-            排除日记与模板
+            {tr('search.excludeDailyNotesAndTemplates')}
           </label>
           <p className="dt-note">
-            {catalog ? candidates.length + ' 篇候选 · 仅检查，不自动合并或删除' : '正在检查引用与重复内容…'}
+            {catalog ? candidates.length + ' ' + tr('search.candidatesReviewOnlyNoAutomaticMergesOr') : tr('search.checkingLinksAndDuplicates')}
           </p>
           {diff && <pre>{diff}</pre>}
           {candidates.map((n) => (
@@ -256,7 +256,7 @@ export default function Review({
                 .slice(0, 3)
                 .map((other) => (
                   <button key={other} onClick={() => void details(n.path, other).catch((e) => say(e.message))}>
-                    比较 {other}
+                    {tr('backup.compare')} {other}
                   </button>
                 ))}
               <button
@@ -267,13 +267,13 @@ export default function Review({
                   )
                 }
               >
-                复制双链
+                {tr('search.copyWikiLink')}
               </button>
             </div>
           ))}
         </>
       )}
-      {err && <p role="status">{err}</p>}
+      {err && <p role="status">{uiMessage(err)}</p>}
     </section>
   );
 }

@@ -1,3 +1,6 @@
+import { tr, uiLabel } from '../../../i18n/index.ts';
+import { displayLocale } from '../../../i18n/format.ts';
+
 import { group as assetGroup, viewer } from '../../../shared/attachment-formats.ts';
 import { entityText } from './markdown-clipboard.ts';
 import { createElement } from 'react';
@@ -23,7 +26,9 @@ class AssetWidget extends WidgetType {
   ) {
     super();
   }
+  private readonly locale = displayLocale();
   eq(other: AssetWidget) {
+    if (other.locale !== this.locale) return false;
     return other.key === this.key && other.target === this.target && other.wiki === this.wiki;
   }
   toDOM(view: EditorView) {
@@ -79,7 +84,9 @@ class ImageWidget extends WidgetType {
   ) {
     super();
   }
+  private readonly locale = displayLocale();
   eq(other: ImageWidget) {
+    if (other.locale !== this.locale) return false;
     return (
       this.target === other.target && this.alt === other.alt && this.end === other.end && this.tag === other.tag
     );
@@ -87,7 +94,7 @@ class ImageWidget extends WidgetType {
   toDOM(view: EditorView) {
     const container = document.createElement('span');
     container.className = 'cm-live-image';
-    container.textContent = this.alt || '图片';
+    container.textContent = this.alt || uiLabel('图片');
     void this.load(this.target)
       .then((source) => {
         if (!source || !container.isConnected) return;
@@ -109,9 +116,9 @@ class ImageWidget extends WidgetType {
         if (width) image.style.width = width + 'px';
         const reset = document.createElement('button');
         const drag = document.createElement('button');
-        reset.textContent = '恢复原尺寸';
+        reset.textContent = tr('editor.resetSize');
         drag.textContent = '↘';
-        drag.title = '拖动调整图片宽度';
+        drag.title = tr('editor.dragToAdjustImageWidth');
         drag.className = 'image-grip';
         const commit = (tag: string) => {
           if (
@@ -129,17 +136,17 @@ class ImageWidget extends WidgetType {
         size.type = 'number';
         size.min = '16';
         size.max = '8192';
-        size.placeholder = '宽度';
-        size.ariaLabel = '图片宽度';
+        size.placeholder = tr('editor.width');
+        size.ariaLabel = uiLabel('图片宽度');
         size.value = width ? String(width) : '';
         const alignment = document.createElement('select');
-        alignment.ariaLabel = '图片对齐';
+        alignment.ariaLabel = tr('editor.imageAlignment');
         for (const [key, label] of [
           ['left', '左对齐'],
           ['center', '居中'],
           ['right', '右对齐'],
         ])
-          alignment.add(new Option(label, key));
+          alignment.add(new Option(uiLabel(label), key));
         alignment.value = align;
         const sized = (n: number) =>
           commit(
@@ -190,7 +197,9 @@ class TaskWidget extends WidgetType {
   ) {
     super();
   }
+  private readonly locale = displayLocale();
   eq(other: TaskWidget) {
+    if (other.locale !== this.locale) return false;
     return this.position === other.position && this.checked === other.checked;
   }
   toDOM(view: EditorView) {
@@ -198,7 +207,7 @@ class TaskWidget extends WidgetType {
     checkbox.type = 'checkbox';
     checkbox.className = 'cm-live-task';
     checkbox.checked = this.checked;
-    checkbox.setAttribute('aria-label', this.checked ? '取消完成任务' : '完成任务');
+    checkbox.setAttribute('aria-label', this.checked ? tr('editor.markIncomplete') : tr('editor.completeTask'));
     checkbox.addEventListener('pointerdown', (event) => event.stopPropagation());
     checkbox.addEventListener('mousedown', (event) => event.preventDefault());
     checkbox.addEventListener('change', () => {
@@ -265,7 +274,7 @@ function decorate(
     add(
       Decoration.mark({
         class: 'cm-live-link',
-        attributes: { 'data-note-link': target, 'data-link-kind': kind, title: '按住 Ctrl 单击打开链接' },
+        attributes: { 'data-note-link': target, 'data-link-kind': kind, title: tr('editor.ctrlClickToOpenLink') },
       }),
       from,
       to,

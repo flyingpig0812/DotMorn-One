@@ -1,3 +1,4 @@
+import { tr } from '../../i18n/index.ts';
 import { useRef } from 'react';
 import { sideWidths, type SideWidths } from '../../shared/workspace-view.ts';
 
@@ -21,8 +22,8 @@ export function SidebarGrip({
       role="separator"
       tabIndex={0}
       aria-orientation="vertical"
-      aria-label={side === 'left' ? '左侧栏宽度' : '右侧栏宽度'}
-      title="拖动调整侧栏宽度，双击恢复默认"
+      aria-label={side === 'left' ? tr('common.leftSidebarWidth') : tr('common.rightSidebarWidth')}
+      title={tr('common.dragToResizeTheSidebarDoubleClick')}
       className={'sidebar-grip ' + side}
       onDoubleClick={() => adjust(undefined)}
       onKeyDown={(e) => {

@@ -67,6 +67,49 @@ test('任务 CSV 按逻辑记录读取，错误带原始行号，支持去重提
   );
   assert.equal(quickFields({ text: '发布 1/2', dueDate: null, project: null, priority: null }), null);
 });
+
+test('任务 CSV 调序、缺少可选列、繁中和英文表头不会使字段错位', () => {
+  for (const source of [
+    '内容,截止日期,优先级,已完成,项目\n审核样例,2026-12-20,高,true,',
+    '\uFEFF"已完成",優先級,內容,來源,截止日期\r\n已完成,高,审核样例,外部.md,2026-12-20',
+    ' Due Date , Title , Priority , Completed , completedDate\n2026-12-20,审核样例,HIGH,TRUE,',
+  ]) {
+    const report = parseTasks(source);
+    assert.deepEqual(report.errors, []);
+    assert.deepEqual(report.entries, [
+      { text: '审核样例', dueDate: '2026-12-20', project: null, priority: 'high', completed: true },
+    ]);
+  }
+  assert.equal(parseTasks('项目,任务\n甲,完成').entries[0].project, '甲');
+  assert.equal(parseTasks('会议,讨论方案\n明天再看').entries[0].text, '会议,讨论方案');
+});
+
+test('任务 CSV 预览报告表头以及所有错误行，不允许重复、未知或缺少内容的列', () => {
+  const report = parseTasks('任务,Title,未知,截止日期\n甲,乙,,坏日期\n丙,丁\n戊,己,,2026-02-29');
+  assert.equal(report.count, 3);
+  assert.deepEqual(report.errors, [
+    '第 1 行 · 第 2 列 · 列名重复', '第 1 行 · 第 3 列 · 无法识别的列名',
+    '第 2 行 · 日期无效', '第 3 行 · 列数不一致', '第 4 行 · 日期无效',
+  ]);
+  const missing = parseTasks('priority,dueDate\nhigh,2027-01-01');
+  assert.deepEqual(missing.errors, ['第 1 行 · 缺少任务内容列']);
+  assert.deepEqual(missing.entries, []);
+});
+
+test('方括号任务标签保留原文，结构化 JSON 解析失败时不能降级成普通任务', () => {
+  const text = ['[紧急] 审核合同', '[P1] 待复核', '普通任务'];
+  const parsed = parseTasks('\uFEFF' + text.join('\r\n'));
+  assert.deepEqual(parsed.entries.map((t) => t.text), text);
+  assert.deepEqual(parsed.errors, []);
+  assert.equal(parseTasks('[1] 复核,项目').entries[0].text, '[1] 复核,项目');
+  assert.equal(parseTasks('[{"text":"正常 JSON"}]').entries[0].text, '正常 JSON');
+  assert.equal(parseTasks('{"tasks":[{"title":"任务"}]}').entries[0].text, '任务');
+  for (const invalid of ['[{"text":"缺失括号"}', '[ { "title": } ]', '{"tasks":[}', '["损坏",]']) {
+    assert.throws(() => parseTasks(invalid));
+  }
+  assert.ok(parseTasks('["不是任务记录"]').errors.length);
+  assert.equal(parseTasks('- [x] 已完成的 Markdown 任务').entries[0].completed, true);
+});
 test('延后跨进程持久，重复唤醒不重复提醒，完成后撤销提醒', async (t) => {
   const temp = await fs.mkdtemp(path.join(tmpdir(), 'dt-remind-'));
   t.after(() => fs.rm(temp, { recursive: true, force: true }));

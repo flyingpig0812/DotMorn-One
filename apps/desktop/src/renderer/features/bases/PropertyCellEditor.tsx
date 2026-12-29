@@ -1,3 +1,4 @@
+import { tr, uiLabel } from '../../../i18n/index.ts';
 import { errorMessage } from '../../../shared/errors.ts';
 import { platform as hostPlatform } from '../../../platform/index.ts';
 import { useState } from 'react';
@@ -174,8 +175,8 @@ export function PropertyCell({
         type="button"
         className="property-cell-value"
         disabled={locked || !!edit}
-        title={'双击或按 Enter 编辑 ' + label}
-        aria-label={display ? undefined : '补填 ' + label}
+        title={tr('database.doubleClickOrPressEnterToEdit') + ' ' + label}
+        aria-label={display ? undefined : tr('database.fillIn') + ' ' + label}
         onClick={(event) => {
           if (event.detail === 0) void beginEdit(path, field, column);
         }}
@@ -188,7 +189,7 @@ export function PropertyCell({
   return (
     <form
       className="property-cell-edit"
-      aria-label={'编辑属性 ' + label}
+      aria-label={tr('database.editProperty') + ' ' + label}
       onKeyDown={(event) => {
         if (event.key === 'Escape') {
           event.preventDefault();
@@ -202,22 +203,22 @@ export function PropertyCell({
     >
       {edit.canChooseKind && (
         <select
-          aria-label="属性类型"
+          aria-label={tr('database.propertyType')}
           disabled={locked || edit.conflict}
           value={edit.kind}
           onChange={(event) => changeKind(event.target.value as PropertyKind)}
         >
           {Object.entries(kindLabels).map(([kind, title]) => (
             <option key={kind} value={kind}>
-              {title}
+              {uiLabel(title)}
             </option>
           ))}
         </select>
       )}
       {edit.kind === 'list' ? (
         <textarea
-          aria-label="属性值"
-          placeholder="每行一项"
+          aria-label={tr('database.value')}
+          placeholder={tr('database.oneItemPerLine')}
           autoFocus
           disabled={locked}
           rows={3}
@@ -226,18 +227,18 @@ export function PropertyCell({
         />
       ) : edit.kind === 'boolean' ? (
         <select
-          aria-label="属性值"
+          aria-label={tr('database.value')}
           autoFocus
           disabled={locked}
           value={edit.input}
           onChange={(event) => changeInput(event.target.value)}
         >
-          <option value="true">是</option>
-          <option value="false">否</option>
+          <option value="true">{tr('database.yes')}</option>
+          <option value="false">{tr('database.no')}</option>
         </select>
       ) : (
         <input
-          aria-label="属性值"
+          aria-label={tr('database.value')}
           autoFocus
           disabled={locked}
           maxLength={4096}
@@ -249,14 +250,14 @@ export function PropertyCell({
       <div className="property-edit-actions">
         {edit.conflict && (
           <button type="button" className="button" disabled={locked} onClick={() => void refreshEdit()}>
-            读取最新属性
+            {tr('database.reloadProperties')}
           </button>
         )}
         <button type="submit" className="button" disabled={locked || edit.conflict}>
-          保存属性
+          {tr('database.saveProperties')}
         </button>
         <button type="button" className="button" disabled={locked} onClick={cancelEdit}>
-          取消编辑
+          {tr('database.cancelEditing')}
         </button>
       </div>
     </form>

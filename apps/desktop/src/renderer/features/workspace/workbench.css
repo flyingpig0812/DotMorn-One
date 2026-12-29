@@ -31,7 +31,7 @@
   display: flex; z-index: 21; -webkit-app-region: no-drag;
 }
 .window-controls .icon-button { flex: 1; -webkit-app-region: no-drag; }
-.window-controls .icon-button[aria-label="关闭窗口"]:hover { color: white; background: #c42b1c; }
+.window-controls .icon-button[data-window-close]:hover { color: white; background: #c42b1c; }
 .window-controls .icon-button:focus-visible { outline-offset: -3px; }
 /* 当前文件与标签共用分段选择器的选中颜色。 */
 .tab-strip {
@@ -120,6 +120,8 @@
 .file-scroll, .outline-list { scrollbar-width: thin; }
 .button, .icon-button { background: transparent; }
 .inspector-tabs { margin: 8px; }
+:lang(en).inspector-tabs, :lang(zh-TW).inspector-tabs { flex-wrap: wrap; }
+.outline-scroll .segmented.inspector-tabs button { width: auto; display: flex; min-width: max-content; }
 .inspector-tabs button, .diagram-tools .segmented button { display: flex; width: auto; gap: 5px; align-items: center; justify-content: center; padding-inline: 9px; }
 .inspector-tabs button { flex: 1; }
 .diagram-tools .segmented button { flex: none; white-space: nowrap; }

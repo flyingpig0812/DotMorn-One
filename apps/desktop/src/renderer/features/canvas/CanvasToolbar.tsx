@@ -1,3 +1,4 @@
+import { tr } from '../../../i18n/index.ts';
 import { ArrowDown, ArrowUp, ExternalLink, FileText, FolderClosed, Link2, Plus, Trash2 } from 'lucide-react';
 import { type CanvasEdge } from '../../../shared/workbench.ts';
 import { ZoomButtons } from '../diagrams/DiagramViewport.tsx';
@@ -32,10 +33,10 @@ export function CanvasToolbar({ props, canvasModel }: Props) {
       <div className="diagram-tools canvas-tools">
         <button className="button" disabled={disabled || board.nodes.length >= 500} onClick={() => add('text')}>
           <Plus size={15} />
-          文本卡
+          {tr('canvas.textCard')}
         </button>
-        <select aria-label="选择要添加的笔记" value={file} onChange={(event) => setFile(event.target.value)}>
-          <option value="">选择笔记</option>
+        <select aria-label={tr('canvas.chooseANoteToAdd')} value={file} onChange={(event) => setFile(event.target.value)}>
+          <option value="">{tr('canvas.selectNote')}</option>
           {notes.map((note) => (
             <option key={note.path} value={note.path}>
               {note.path}
@@ -43,8 +44,8 @@ export function CanvasToolbar({ props, canvasModel }: Props) {
           ))}
         </select>
         <input
-          aria-label="附件或文件路径"
-          placeholder="或输入库内文件路径"
+          aria-label={tr('canvas.attachmentOrFilePath')}
+          placeholder={tr('canvas.orEnterAPathInsideTheVault')}
           value={file}
           onChange={(event) => setFile(event.target.value)}
         />
@@ -54,10 +55,10 @@ export function CanvasToolbar({ props, canvasModel }: Props) {
           onClick={() => add('file')}
         >
           <FileText size={15} />
-          文件卡
+          {tr('canvas.fileCard')}
         </button>
         <input
-          aria-label="链接地址"
+          aria-label={tr('canvas.linkUrl')}
           placeholder="https://…"
           value={link}
           onChange={(event) => setLink(event.target.value)}
@@ -68,11 +69,11 @@ export function CanvasToolbar({ props, canvasModel }: Props) {
           onClick={() => add('link')}
         >
           <ExternalLink size={15} />
-          链接卡
+          {tr('canvas.linkCard')}
         </button>
         <button className="button" disabled={disabled || board.nodes.length >= 500} onClick={() => add('group')}>
           <FolderClosed size={15} />
-          分组卡
+          {tr('canvas.group')}
         </button>
         <button
           className="button"
@@ -81,29 +82,29 @@ export function CanvasToolbar({ props, canvasModel }: Props) {
           onClick={() => setConnect(connect ? null : selected)}
         >
           <Link2 size={15} />
-          {connect ? '取消连线' : '连线'}
+          {connect ? tr('canvas.cancelConnection') : tr('canvas.connect')}
         </button>
         {selectedNode && (
-          <div className="canvas-selection" aria-label="选中卡片属性">
+          <div className="canvas-selection" aria-label={tr('canvas.selectedCard')}>
             <label>
-              颜色{' '}
+              {tr('canvas.color')}{' '}
               <select
-                aria-label="卡片颜色"
+                aria-label={tr('canvas.cardColor')}
                 disabled={disabled}
                 value={selectedNode.color ?? ''}
                 onChange={(event) => mutateNode(selectedNode.id, { color: event.target.value || undefined })}
               >
-                <option value="">默认</option>
-                {selectedNode.color?.startsWith('#') && <option value={selectedNode.color}>自定义</option>}
+                <option value="">{tr('canvas.default')}</option>
+                {selectedNode.color?.startsWith('#') && <option value={selectedNode.color}>{tr('canvas.custom')}</option>}
                 {Object.entries(canvasPalette).map(([key, color]) => (
                   <option key={key} value={key} style={{ color }}>
-                    颜色 {key}
+                    {tr('canvas.color')} {key}
                   </option>
                 ))}
               </select>
               <input
                 type="color"
-                aria-label="自定义卡片颜色"
+                aria-label={tr('canvas.customCardColor')}
                 disabled={disabled}
                 value={selectedNode.color?.startsWith('#') ? selectedNode.color : '#ffffff'}
                 onChange={(event) => mutateNode(selectedNode.id, { color: event.target.value })}
@@ -111,8 +112,8 @@ export function CanvasToolbar({ props, canvasModel }: Props) {
             </label>
             <button
               className="icon-button"
-              aria-label="置于底层"
-              title="置于底层"
+              aria-label={tr('canvas.sendToBack')}
+              title={tr('canvas.sendToBack')}
               disabled={disabled || board.nodes[0]?.id === selectedNode.id}
               onClick={() => reorder('back')}
             >
@@ -120,8 +121,8 @@ export function CanvasToolbar({ props, canvasModel }: Props) {
             </button>
             <button
               className="icon-button"
-              aria-label="置于顶层"
-              title="置于顶层"
+              aria-label={tr('canvas.bringToFront')}
+              title={tr('canvas.bringToFront')}
               disabled={disabled || board.nodes.at(-1)?.id === selectedNode.id}
               onClick={() => reorder('front')}
             >
@@ -129,10 +130,10 @@ export function CanvasToolbar({ props, canvasModel }: Props) {
             </button>
             {selectedNode.type === 'file' && (
               <label>
-                子路径{' '}
+                {tr('canvas.subpath')}{' '}
                 <input
-                  aria-label="文件子路径"
-                  placeholder="#标题或块"
+                  aria-label={tr('canvas.fileSubpath')}
+                  placeholder={tr('canvas.headingOrBlock')}
                   disabled={disabled}
                   value={selectedNode.subpath ?? ''}
                   onChange={(event) => mutateNode(selectedNode.id, { subpath: event.target.value || undefined })}
@@ -142,18 +143,18 @@ export function CanvasToolbar({ props, canvasModel }: Props) {
             {selectedNode.type === 'group' && (
               <>
                 <label>
-                  标题{' '}
+                  {tr('canvas.heading')}{' '}
                   <input
-                    aria-label="分组标题"
+                    aria-label={tr('canvas.groupTitle')}
                     disabled={disabled}
                     value={selectedNode.label ?? ''}
                     onChange={(event) => mutateNode(selectedNode.id, { label: event.target.value || undefined })}
                   />
                 </label>
                 <label>
-                  背景图{' '}
+                  {tr('canvas.backgroundImage')}{' '}
                   <input
-                    aria-label="分组背景图"
+                    aria-label={tr('canvas.groupBackground')}
                     disabled={disabled}
                     value={selectedNode.background ?? ''}
                     onChange={(event) =>
@@ -162,9 +163,9 @@ export function CanvasToolbar({ props, canvasModel }: Props) {
                   />
                 </label>
                 <label>
-                  背景样式{' '}
+                  {tr('canvas.backgroundStyle')}{' '}
                   <select
-                    aria-label="分组背景样式"
+                    aria-label={tr('canvas.groupBackgroundStyle')}
                     disabled={disabled}
                     value={selectedNode.backgroundStyle ?? 'cover'}
                     onChange={(event) =>
@@ -173,9 +174,9 @@ export function CanvasToolbar({ props, canvasModel }: Props) {
                       })
                     }
                   >
-                    <option value="cover">填满</option>
-                    <option value="ratio">保持比例</option>
-                    <option value="repeat">平铺</option>
+                    <option value="cover">{tr('canvas.fill')}</option>
+                    <option value="ratio">{tr('canvas.keepAspectRatio')}</option>
+                    <option value="repeat">{tr('canvas.tile')}</option>
                   </select>
                 </label>
               </>
@@ -183,44 +184,44 @@ export function CanvasToolbar({ props, canvasModel }: Props) {
           </div>
         )}
         {selectedEdge && (
-          <div className="canvas-selection" aria-label="选中连线属性">
+          <div className="canvas-selection" aria-label={tr('canvas.selectedConnection')}>
             <label>
-              颜色{' '}
+              {tr('canvas.color')}{' '}
               <select
-                aria-label="连线颜色"
+                aria-label={tr('canvas.connectionColor')}
                 disabled={disabled}
                 value={selectedEdge.color ?? ''}
                 onChange={(event) => mutateEdge(selectedEdge.id, { color: event.target.value || undefined })}
               >
-                <option value="">默认</option>
-                {selectedEdge.color?.startsWith('#') && <option value={selectedEdge.color}>自定义</option>}
+                <option value="">{tr('canvas.default')}</option>
+                {selectedEdge.color?.startsWith('#') && <option value={selectedEdge.color}>{tr('canvas.custom')}</option>}
                 {Object.entries(canvasPalette).map(([key, color]) => (
                   <option key={key} value={key} style={{ color }}>
-                    颜色 {key}
+                    {tr('canvas.color')} {key}
                   </option>
                 ))}
               </select>
               <input
                 type="color"
-                aria-label="自定义连线颜色"
+                aria-label={tr('canvas.customConnectionColor')}
                 disabled={disabled}
                 value={selectedEdge.color?.startsWith('#') ? selectedEdge.color : '#ffffff'}
                 onChange={(event) => mutateEdge(selectedEdge.id, { color: event.target.value })}
               />
             </label>
             <label>
-              标签{' '}
+              {tr('canvas.tags')}{' '}
               <input
-                aria-label="连线标签"
+                aria-label={tr('canvas.connectionLabel')}
                 disabled={disabled}
                 value={selectedEdge.label ?? ''}
                 onChange={(event) => mutateEdge(selectedEdge.id, { label: event.target.value || undefined })}
               />
             </label>
             <label>
-              起点{' '}
+              {tr('canvas.start')}{' '}
               <select
-                aria-label="连线起点"
+                aria-label={tr('canvas.connectionStart')}
                 disabled={disabled}
                 value={selectedEdge.fromSide ?? 'right'}
                 onChange={(event) =>
@@ -235,9 +236,9 @@ export function CanvasToolbar({ props, canvasModel }: Props) {
               </select>
             </label>
             <label>
-              终点{' '}
+              {tr('canvas.end')}{' '}
               <select
-                aria-label="连线终点"
+                aria-label={tr('canvas.connectionEnd')}
                 disabled={disabled}
                 value={selectedEdge.toSide ?? 'left'}
                 onChange={(event) =>
@@ -252,39 +253,39 @@ export function CanvasToolbar({ props, canvasModel }: Props) {
               </select>
             </label>
             <label>
-              起点箭头{' '}
+              {tr('canvas.startArrow')}{' '}
               <select
-                aria-label="连线起点箭头"
+                aria-label={tr('canvas.connectionStartArrow')}
                 disabled={disabled}
                 value={selectedEdge.fromEnd ?? 'none'}
                 onChange={(event) =>
                   mutateEdge(selectedEdge.id, { fromEnd: event.target.value as CanvasEdge['fromEnd'] })
                 }
               >
-                <option value="none">无</option>
-                <option value="arrow">箭头</option>
+                <option value="none">{tr('canvas.none')}</option>
+                <option value="arrow">{tr('canvas.arrow')}</option>
               </select>
             </label>
             <label>
-              终点箭头{' '}
+              {tr('canvas.endArrow')}{' '}
               <select
-                aria-label="连线终点箭头"
+                aria-label={tr('canvas.connectionEndArrow')}
                 disabled={disabled}
                 value={selectedEdge.toEnd ?? 'arrow'}
                 onChange={(event) =>
                   mutateEdge(selectedEdge.id, { toEnd: event.target.value as CanvasEdge['toEnd'] })
                 }
               >
-                <option value="none">无</option>
-                <option value="arrow">箭头</option>
+                <option value="none">{tr('canvas.none')}</option>
+                <option value="arrow">{tr('canvas.arrow')}</option>
               </select>
             </label>
           </div>
         )}
         <button
           className="icon-button"
-          title={selectedEdge ? '删除选中连线' : '删除选中卡片'}
-          aria-label={selectedEdge ? '删除选中连线' : '删除选中卡片'}
+          title={selectedEdge ? tr('canvas.deleteSelectedConnection') : tr('canvas.deleteSelectedCard')}
+          aria-label={selectedEdge ? tr('canvas.deleteSelectedConnection') : tr('canvas.deleteSelectedCard')}
           disabled={disabled || (!selected && !selectedEdge)}
           onClick={() => {
             if (selectedEdge) {

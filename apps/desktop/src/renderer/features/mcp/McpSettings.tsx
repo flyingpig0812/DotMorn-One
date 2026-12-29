@@ -1,3 +1,5 @@
+import {displayLocale} from '../../../i18n/format.ts';
+import { tr, uiLabel, uiMessage } from '../../../i18n/index.ts';
 import { Plug, ShieldCheck, History, Monitor, RefreshCw, ChevronDown } from 'lucide-react';
 import { grants, presets, type Client, type Grant, type Policy, type Action } from '../../../shared/mcp.ts';
 import './mcp.css';
@@ -31,7 +33,7 @@ export default function McpSettings(props: McpSettingsProps) {
     result,
     status,
   } = mcpConnectionModel;
-  if (!state) return <p>{message || '正在读取 MCP 设置…'}</p>;
+  if (!state) return <p>{uiMessage(message) || tr('mcp.readingMcpSettings')}</p>;
   const current = state.policy;
   const p = draft ?? current;
   const update = (changes: Partial<Policy>) => {
@@ -58,8 +60,8 @@ export default function McpSettings(props: McpSettingsProps) {
       const ok = results.filter((row) => row.status === '等待重载').length;
       const unchanged = results
         .filter((row) => row.status !== '等待重载')
-        .map((row) => row.name + ' · ' + row.status);
-      const done = ok ? ok + ' 个客户端已' + labels[plan.action] + '，请重启或重载客户端。' : '';
+        .map((row) => row.name + ' · ' + uiLabel(row.status));
+      const done = ok ? tr('interfaceText.mcpChanged', {action: uiLabel(labels[plan.action]), count: ok}) : '';
       show(done + unchanged.join('，'));
       await detect();
       pick([]);
@@ -67,7 +69,7 @@ export default function McpSettings(props: McpSettingsProps) {
   const logs = state.logs?.filter(
     (l) =>
       (!result || l.result === result) &&
-      [l.client, l.tool, l.target, l.time, new Date(l.time).toLocaleString()]
+      [l.client, l.tool, l.target, l.time, new Date(l.time).toLocaleString(displayLocale())]
         .join(' ')
         .toLowerCase()
         .includes(filter.toLowerCase()),
@@ -77,10 +79,10 @@ export default function McpSettings(props: McpSettingsProps) {
     <section className="mcp">
       <div className="mcp-head">
         <h3>
-          <Plug size={17} /> MCP 与 AI 工具
+          <Plug size={17} /> {tr('mcp.mcpAiTools')}
         </h3>
         <label>
-          启用服务
+          {tr('mcp.enableService')}
           <input
             type="checkbox"
             checked={p.enabled}
@@ -92,27 +94,27 @@ export default function McpSettings(props: McpSettingsProps) {
       <div className="mcp-card">
         <div className="mcp-row">
           <b className={active ? 'connected' : ''}>
-            ● {!current.enabled ? '已禁用' : active ? '已连接' : state.ready ? '已启用 · 等待连接' : '组件待修复'}
+            ● {!current.enabled ? tr('mcp.disabled') : active ? tr('mcp.connected') : state.ready ? tr('mcp.enabledWaitingForConnection') : tr('mcp.repairNeeded')}
           </b>
-          <small>本机 STDIO</small>
+          <small>{tr('mcp.localStdio')}</small>
           <button
             className="button"
             disabled={busy || !current.enabled}
             onClick={() => act(async () => show((await request({ op: 'test' })).message!))}
           >
-            测试服务
+            {tr('mcp.testService')}
           </button>
         </div>
         {active && <p>{state.sessions?.join(' · ')}</p>}
-        <p>授权库　{p.root || root || '请先打开笔记库'}</p>
+        <p>{tr('mcp.authorizedVault')}　{p.root || root || tr('background.openAVaultFirst')}</p>
         {p.enabled && p.root !== root && root && (
           <button className="button" onClick={() => update({ root, rights: presets.read, allow: [], deny: [] })}>
-            改为授权当前库（只读）
+            {tr('mcp.useCurrentVaultReadOnly')}
           </button>
         )}
         {draft && (
           <div className="mcp-row">
-            <small>权限修改尚未保存</small>
+            <small>{tr('mcp.unsavedPermissionChanges')}</small>
             <button
               className="button"
               onClick={() => {
@@ -120,7 +122,7 @@ export default function McpSettings(props: McpSettingsProps) {
                 bump((n) => n + 1);
               }}
             >
-              撤销
+              {tr('editor.undo')}
             </button>
             <button
               className="button primary"
@@ -134,13 +136,13 @@ export default function McpSettings(props: McpSettingsProps) {
                 })
               }
             >
-              应用 MCP 设置
+              {tr('mcp.applyMcpSettings')}
             </button>
           </div>
         )}
       </div>
       <p className="pref-help">
-        首次启用默认只读。AI 客户端可能将读取的内容发送给模型服务。应用 MCP 设置和确认配置会立即生效。
+        {tr('mcp.readOnlyByDefaultAiClientsMay')}
       </p>
       <div className="mcp-tabs">
         {[Monitor, ShieldCheck, History].map((Icon, i) => (
@@ -154,17 +156,17 @@ export default function McpSettings(props: McpSettingsProps) {
             }}
           >
             <Icon size={14} />
-            {['客户端', '访问权限', '调用记录'][i]}
+            {[tr('mcp.clients2'), tr('mcp.permissions'), tr('mcp.activityLog')][i]}
           </button>
         ))}
       </div>
-      {message && <p role="status">{message}</p>}
+      {message && <p role="status">{uiMessage(message)}</p>}
       {tab === 0 ? (
         <>
           <div className="mcp-row">
             <button className="button" disabled={busy} onClick={() => act(detect)}>
               <RefreshCw size={13} />
-              {rows.length ? '重新检测' : '检测客户端'}
+              {rows.length ? tr('mcp.recheck') : tr('mcp.detectClients')}
             </button>
             {rows.length > 0 && (
               <>
@@ -173,39 +175,38 @@ export default function McpSettings(props: McpSettingsProps) {
                   disabled={busy}
                   onClick={() => pick(rows.filter((r) => r.status === '未配置').map((r) => r.name))}
                 >
-                  全选未配置
+                  {tr('mcp.selectAllUnconfigured')}
                 </button>
                 <button
                   className="button primary"
                   disabled={!selected.length || busy || !current.enabled || !!draft}
                   onClick={() => prepare('install', selected)}
                 >
-                  批量配置 {selected.length || ''}
+                  {tr('mcp.configureSelected')} {selected.length || ''}
                 </button>
               </>
             )}
           </div>
           {!rows.length && (
             <p>
-              支持 Codex、Claude Code、Cursor、VS Code、Claude Desktop 和 Gemini
-              CLI。检测只读取默认用户配置，不会自动改写文件。
+              {tr('mcp.supportsCodexClaudeCodeCursorVsCode')}
             </p>
           )}
           {plan ? (
             <section className="mcp-card">
               <b>
-                确认{labels[plan.action]} · {plan.rows.filter((r) => r.token).length} 项
+                {tr('common.confirm')} {uiLabel(labels[plan.action])} · {plan.rows.filter((r) => r.token).length} {tr('editor.items')}
               </b>
               <p>
                 {plan.action === 'restore'
-                  ? '恢复上一次操作前的文件。原先不存在的文件会移除。'
-                  : '仅处理 dotmorn-one 或已有的 dottask 节点，写入前在本机加密备份。'}{' '}
-                无法安全处理的项目会跳过。
+                  ? tr('mcp.restoreFilesToTheirPreviousStateNewly')
+                  : tr('mcp.onlyDotmornOneOrExistingDottaskEntries')}{' '}
+                {tr('mcp.unsafeChangesAreSkipped')}
               </p>
               {plan.rows.map((r) => (
                 <div key={r.name}>
                   <strong>
-                    {r.name} · {r.status}
+                    {r.name} · {uiLabel(r.status)}
                   </strong>
                   <p>{r.file}</p>
                   {r.token && plan.action !== 'restore' && <pre>{r.snippet}</pre>}
@@ -213,14 +214,14 @@ export default function McpSettings(props: McpSettingsProps) {
               ))}
               <div className="mcp-row">
                 <button className="button" onClick={() => preview(undefined)}>
-                  返回
+                  {tr('mcp.back')}
                 </button>
                 <button
                   className="button primary"
                   disabled={busy || !plan.rows.some((r) => r.token)}
                   onClick={apply}
                 >
-                  确认{labels[plan.action]}
+                  {tr('common.confirm')} {uiLabel(labels[plan.action])}
                 </button>
               </div>
             </section>
@@ -238,17 +239,17 @@ export default function McpSettings(props: McpSettingsProps) {
                     />
                     {r.name}
                   </label>
-                  <small>{r.status}</small>
+                  <small>{uiLabel(r.status)}</small>
                   <button
                     className="button"
                     disabled={busy || !current.enabled || !!draft}
                     onClick={() => prepare('install', [r.name])}
                   >
-                    {r.status === '已配置' ? '检查配置' : '一键配置'}
+                    {r.status === '已配置' ? tr('mcp.checkConfiguration') : tr('mcp.configure2')}
                   </button>
                   <button
                     className="icon-button"
-                    aria-label={'管理 ' + r.name}
+                    aria-label={tr('mcp.manage') + ' ' + r.name}
                     aria-expanded={expanded === r.name}
                     onClick={() => open(expanded === r.name ? undefined : r.name)}
                   >
@@ -271,7 +272,7 @@ export default function McpSettings(props: McpSettingsProps) {
                           })
                         }
                       >
-                        修复服务
+                        {tr('mcp.repairService')}
                       </button>
                       <button
                         className="button"
@@ -282,7 +283,7 @@ export default function McpSettings(props: McpSettingsProps) {
                           })
                         }
                       >
-                        复制配置
+                        {tr('mcp.copyConfiguration')}
                       </button>
                       <button
                         className="button"
@@ -292,21 +293,21 @@ export default function McpSettings(props: McpSettingsProps) {
                           })
                         }
                       >
-                        打开目录
+                        {tr('mcp.openFolder')}
                       </button>
                       <button
                         className="button"
                         disabled={!r.backup || busy}
                         onClick={() => prepare('restore', [r.name])}
                       >
-                        恢复备份
+                        {tr('mcp.restoreBackup')}
                       </button>
                       <button
                         className="button"
                         disabled={r.status !== '已配置' || busy}
                         onClick={() => prepare('remove', [r.name])}
                       >
-                        移除配置
+                        {tr('mcp.removeConfiguration')}
                       </button>
                     </div>
                   </>
@@ -315,20 +316,19 @@ export default function McpSettings(props: McpSettingsProps) {
             ))
           )}
           <p className="pref-help">
-            未检测到时可展开复制 JSON
-            片段。已配置仅表示文件匹配，实际会话显示在上方。切换电脑或配置损坏时，请先测试服务再重新配置。
+            {tr('mcp.expandToCopyAJsonSnippetIf')}
           </p>
         </>
       ) : tab === 1 ? (
         <>
           <div className="mcp-row">
             <button className="button" onClick={() => update({ rights: presets.read })}>
-              只读模式
+              {tr('mcp.readOnlyMode')}
             </button>
             <button className="button" onClick={() => update({ rights: presets.assistant })}>
-              日常助手模式
+              {tr('mcp.dailyAssistantMode')}
             </button>
-            <small>勾选可自定义权限</small>
+            <small>{tr('mcp.selectToCustomizePermissions')}</small>
           </div>
           <div className="mcp-rights">
             {(Object.keys(grants) as Grant[]).map((k) => (
@@ -340,14 +340,14 @@ export default function McpSettings(props: McpSettingsProps) {
                     update({ rights: e.target.checked ? [...p.rights, k] : p.rights.filter((v) => v !== k) })
                   }
                 />
-                {grants[k]}
+                {uiLabel(grants[k])}
               </label>
             ))}
           </div>
-          <p>每行一个库内相对路径，使用 / 分隔。允许列表留空表示全库，排除优先。任务权限同样受目录限制。</p>
+          <p>{tr('mcp.oneVaultRelativePathPerLineSeparated')}</p>
           {(['allow', 'deny'] as const).map((k) => (
             <label key={k}>
-              {k === 'allow' ? '允许目录' : '排除目录'}
+              {k === 'allow' ? tr('mcp.allowedFolders') : tr('mcp.excludedFolders')}
               <textarea
                 rows={3}
                 key={p.root + k + reset}
@@ -361,30 +361,30 @@ export default function McpSettings(props: McpSettingsProps) {
         <>
           <div className="mcp-row">
             <input
-              placeholder="筛选工具、客户端、路径或日期"
+              placeholder={tr('mcp.filterByToolClientPathOrDate')}
               value={filter}
               onChange={(e) => search(e.target.value)}
             />
-            <select aria-label="调用结果" value={result} onChange={(e) => status(e.target.value)}>
+            <select aria-label={tr('mcp.result')} value={result} onChange={(e) => status(e.target.value)}>
               {['', '成功', '冲突', '拒绝', '失败'].map((s) => (
                 <option key={s} value={s}>
-                  {s || '全部结果'}
+                  {s || tr('mcp.allResults')}
                 </option>
               ))}
             </select>
           </div>
-          <p className="pref-help">本机最近 500 次调用 · 客户端名称由对方上报 · 每 5 秒刷新</p>
-          {!logs?.length && <p>暂无匹配的调用记录</p>}
+          <p className="pref-help">{tr('mcp.last500LocalCallsClientNamesAre')}</p>
+          {!logs?.length && <p>{tr('mcp.noMatchingCalls')}</p>}
           {logs?.map((l, i) => (
             <div className="mcp-client" key={i}>
               <div className="mcp-row">
                 <b>{l.tool}</b>
                 <small>
-                  {l.result} · {l.ms} ms
+                  {uiLabel(l.result)} · {l.ms} ms
                 </small>
               </div>
               <small>
-                {new Date(l.time).toLocaleString()} · {l.client} {l.target}
+                {new Date(l.time).toLocaleString(displayLocale())} · {l.client} {l.target}
               </small>
             </div>
           ))}

@@ -1,3 +1,4 @@
+import { tr, uiMessage } from '../../../i18n/index.ts';
 import { useState } from 'react';
 import { readLocal, writeLocal } from '../../lib/local.ts';
 import type { WorkspaceSession } from '../../../shared/workbench.ts';
@@ -35,7 +36,7 @@ export function Sessions({
     warn('');
   }
   return (
-    <section aria-label="已保存的布局">
+    <section aria-label={tr('navigation.savedLayouts')}>
       <form
         className="saved-layout-row"
         onSubmit={(e) => {
@@ -51,39 +52,39 @@ export function Sessions({
       >
         <input
           maxLength={40}
-          aria-label="布局名称"
-          placeholder="布局名称"
+          aria-label={tr('navigation.layoutName')}
+          placeholder={tr('navigation.layoutName')}
           value={name}
           onChange={(e) => type(e.target.value)}
         />
         <button className="button" disabled={!name.trim()}>
-          保存当前布局
+          {tr('navigation.saveCurrentLayout')}
         </button>
       </form>
       {error && (
         <p className="modal-error" role="alert">
-          {error}
+          {uiMessage(error)}
         </p>
       )}
-      <p className="pref-help">布局按笔记库单独保存。切换布局会关闭设置，请先保存其他设置。</p>
+      <p className="pref-help">{tr('navigation.layoutsAreStoredPerVaultSwitchingCloses')}</p>
       {layouts.map((l) => (
         <div className="saved-layout-row" key={l.name}>
           <strong>
             {l.name}
             <small>
-              {l.session.tabs.length} 个主标签 · {l.panes.groups.length} 个编辑组
+              {l.session.tabs.length} {tr('navigation.mainTabs')} {l.panes.groups.length} {tr('navigation.editorGroups')}
             </small>
           </strong>
-          <button className="button" type="button" aria-label={'切换到 ' + l.name} onClick={() => load(l)}>
-            切换
+          <button className="button" type="button" aria-label={tr('navigation.switchTo') + ' ' + l.name} onClick={() => load(l)}>
+            {tr('navigation.switch')}
           </button>
           <button
             className="button"
             type="button"
-            aria-label={'移除布局 ' + l.name}
+            aria-label={tr('navigation.removeLayout') + ' ' + l.name}
             onClick={() => store(layouts.filter((t) => t !== l))}
           >
-            移除
+            {tr('background.remove')}
           </button>
         </div>
       ))}

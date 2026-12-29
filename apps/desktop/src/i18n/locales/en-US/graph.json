@@ -1,0 +1,20 @@
+{
+  "bothDirections": "Both directions",
+  "noTags": "No tags",
+  "incoming": "Incoming",
+  "graphView": "Graph View",
+  "entireVault": "Entire vault",
+  "currentNote": "Current note",
+  "linkDirection": "Link direction",
+  "graphDepth": "Graph depth",
+  "levels": "levels",
+  "graphGroups": "Graph groups",
+  "legend": "Legend",
+  "allGroups": "All groups",
+  "reset": "Reset",
+  "hideIsolatedNotes": "Hide isolated notes",
+  "noteGraph": "Note graph",
+  "rightClickToFocus": "· Right-click to focus",
+  "loadingConnections": "Loading connections…",
+  "upTo300Notes": "· Up to 300 notes"
+}

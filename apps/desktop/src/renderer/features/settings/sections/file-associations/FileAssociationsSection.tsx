@@ -1,3 +1,4 @@
+import { tr, uiLabel, uiMessage } from '../../../../../i18n/index.ts';
 import { useState } from 'react';
 import { ExternalLink, RefreshCw, CheckCircle2 } from 'lucide-react';
 import { ConfirmDialog } from '../../../../ui/ConfirmDialog.tsx';
@@ -31,34 +32,34 @@ function AssociationItem({
   choose: () => void;
 }) {
   const { ext, state, isDefault, detected, defaultApp } = entry;
-  const current = isDefault ? 'DotMorn One' : !detected ? '检测失败' : defaultApp || '未设置';
+  const current = isDefault ? 'DotMorn One' : !detected ? uiLabel('检测失败') : defaultApp || uiLabel('未设置');
   const label = associationLabel(entry);
   return (
     <li>
       <img src={icons[ext]} width="36" height="36" alt="" />
       <div className="assoc-info">
-        <strong>{typeNames[ext]}</strong> <code>.{ext}</code>
-        <div title={current}>默认应用　{current}</div>
+        <strong>{uiLabel(typeNames[ext])}</strong> <code>.{ext}</code>
+        <div title={current}>{tr('settings.defaultApp')}　{current}</div>
       </div>
       <div className="assoc-end">
         {state === 'registered' && !isDefault && !disabled ? (
           <button
             className="button"
-            aria-label={typeNames[ext] + (windows ? '前往设置' : '设为默认')}
+            aria-label={uiLabel(typeNames[ext]) + ' ' + (windows ? tr('settings.openSettings') : tr('settings.setAsDefault'))}
             onClick={choose}
           >
             {windows ? (
               <>
-                前往设置 <ExternalLink size={13} />
+                {tr('settings.openSettings')} <ExternalLink size={13} />
               </>
             ) : (
-              '设为默认'
+              tr('settings.setAsDefault')
             )}
           </button>
         ) : (
           <span className={isDefault && state === 'registered' ? 'assoc-ok' : 'assoc-note'}>
             {isDefault && state === 'registered' && <CheckCircle2 size={15} />}
-            {label}
+            {uiLabel(label)}
           </span>
         )}
       </div>
@@ -84,20 +85,20 @@ export default function FileAssociationsSection() {
   return (
     <div className="file-associations" aria-busy={busy}>
       <div className="assoc-top">
-        <p>选择双击文件时使用的应用。注册只会添加打开方式。</p>
+        <p>{tr('settings.chooseWhichAppOpensFilesOnDouble')}</p>
         <button className="button" disabled={busy} onClick={() => void run()}>
           <RefreshCw size={14} />
-          重新检测
+          {tr('mcp.recheck')}
         </button>
       </div>
       {status && (
         <>
           <div className="assoc-system">
             <div className="assoc-top">
-              <strong>系统集成 · {editionNames[status.edition]}</strong>
-              <span className={summary === '已注册' ? 'assoc-ok' : 'assoc-note'}>{summary}</span>
+              <strong>{tr('settings.systemIntegration')} {uiLabel(editionNames[status.edition])}</strong>
+              <span className={summary === '已注册' ? 'assoc-ok' : 'assoc-note'}>{uiLabel(summary ?? '')}</span>
             </div>
-            <p>{status.message}</p>
+            <p>{uiMessage(status.message)}</p>
             <div className="assoc-actions">
               {status.canRegister && (
                 <button
@@ -113,7 +114,7 @@ export default function FileAssociationsSection() {
                     })
                   }
                 >
-                  {missing ? '注册打开方式' : '修复文件关联'}
+                  {missing ? tr('settings.registerFileTypes') : tr('settings.repairAssociations')}
                 </button>
               )}
               {status.canRemove && (
@@ -128,12 +129,12 @@ export default function FileAssociationsSection() {
                     })
                   }
                 >
-                  撤销注册
+                  {tr('settings.unregister')}
                 </button>
               )}
             </div>
           </div>
-          <h3>默认打开方式</h3>
+          <h3>{tr('settings.defaultApps')}</h3>
           <ul>
             {status.entries.map((entry) => (
               <AssociationItem
@@ -147,19 +148,19 @@ export default function FileAssociationsSection() {
           </ul>
           {windows && status.edition !== 'dev' && (
             <button className="button" disabled={busy} onClick={() => void run('settings')}>
-              打开系统默认应用设置 <ExternalLink size={14} />
+              {tr('settings.openSystemDefaultApps')} <ExternalLink size={14} />
             </button>
           )}
           <p className="assoc-tip">
-            系统操作确认后立即生效，取消或重置偏好不会撤销。
+            {tr('settings.confirmedSystemChangesApplyImmediatelyAndCannot')}
             {windows
-              ? '请在 Windows 设置中完成选择，返回后自动检测。'
-              : '文件图标与名称由桌面环境和图标主题决定。'}
+              ? tr('settings.selectADefaultAppInWindowsSettings')
+              : tr('settings.fileIconsAndLabelsDependOnThe')}
           </p>
         </>
       )}
-      <div role="status">{busy ? '正在检查系统关联…' : message}</div>
-      {error && <p role="alert">{error}</p>}
+      <div role="status">{busy ? tr('settings.checkingFileAssociations') : uiMessage(message)}</div>
+      {error && <p role="alert">{uiMessage(error)}</p>}
       {pending && (
         <ConfirmDialog
           cancel={() => setPending(undefined)}
@@ -168,7 +169,7 @@ export default function FileAssociationsSection() {
             void run(pending.action, pending.ext);
           }}
         >
-          {pending.description}
+          {uiMessage(pending.description)}
         </ConfirmDialog>
       )}
     </div>

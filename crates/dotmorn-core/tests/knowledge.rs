@@ -167,6 +167,60 @@ fn catalog_repair_move_in_markdown_and_canvas() -> Result<()> {
     Ok(())
 }
 #[test]
+fn used_markdown_definitions_are_repaired_and_moved_once() -> Result<()> {
+    let x = Sample::new()?;
+    let v = &x.v;
+    v.mkdirs("Assets")?;
+    v.mkdirs("Notes")?;
+    fs::write(v.resolve("Assets/a b.txt")?, b"attachment")?;
+    v.create("old.md", "target")?;
+    let original = concat!(
+        "# 示例\r\n\r\n[文档][A] ![附件][a] [nested][] [nested] [bad]\r\n\r\n",
+        "[a]: <Assets/a b.txt> \"说明\"\r\n",
+        "[nested]: old.md#section 'old.md'\r\n",
+        "[bad]: missing.md?mode=read#part\r\n",
+        "[unused]: absent.md\r\n\r\n",
+        "~~~\r\n[hidden][other]\r\n[other]: code.md\r\n~~~\r\n",
+    );
+    v.create("index.md", original)?;
+    let catalog = x.call("files:catalog", json!([x.root, true]))?;
+    for (path, line) in [("Assets/a b.txt", 5), ("old.md", 6)] {
+        let row = catalog["files"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|r| r["path"] == path)
+            .unwrap();
+        assert_eq!(row["refs"], json!([{"file":"index.md", "line":line}]));
+    }
+    let scan = x.call("files:scan-broken-links", json!([x.root]))?;
+    assert_eq!(scan["items"].as_array().unwrap().len(), 1, "{scan}");
+    let issue = &scan["items"][0];
+    assert_eq!(issue["rawTarget"], "missing.md?mode=read#part");
+    let repair = x.call(
+        "files:fix-broken-links",
+        json!([x.root,scan["fingerprint"],[{"id":issue["id"],"target":"old.md"}]]),
+    )?;
+    assert_eq!(repair["fixed"], 1);
+    let moved = v.preview_move(vault::files::Move {
+        from: "old.md".into(),
+        folder: "Notes".into(),
+        name: "new".into(),
+    })?;
+    let token = moved.preview["token"].as_str().unwrap().to_owned();
+    v.apply_move(moved, &token)?;
+    let expected = original
+        .replace("old.md#", "Notes/new.md#")
+        .replace("missing.md?", "Notes/new.md?");
+    assert_eq!(v.required("index.md")?.text, expected);
+    assert_eq!(
+        x.call("files:scan-broken-links", json!([x.root]))?["items"],
+        json!([])
+    );
+    Ok(())
+}
+
+#[test]
 fn replace_preview_cas_and_undo_do_not_touch_code_or_yaml() -> Result<()> {
     let x = Sample::new()?;
     let v = &x.v;

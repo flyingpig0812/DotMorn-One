@@ -1,3 +1,4 @@
+import { tr } from '../../i18n/index.ts';
 import { UpdateBar } from '../features/update/UpdateDialog.tsx';
 import { Background } from '../features/background/Background.tsx';
 import { SyncStatus } from '../features/sync/use-vault-sync.tsx';
@@ -45,21 +46,21 @@ export function AppStatus({ session, documents, actions }: Workbench) {
       {!taskMode && panes.layout.groups.some((g) => g.pages.some((p) => p.conflict || p.error)) && (
         <button
           className="locate-failed"
-          title="定位未能保存的窗格"
+          title={tr('common.locateThePaneThatFailedToSave')}
           onClick={() => {
             const target = panes.current.current.groups.flatMap((g) => g.pages).find((p) => p.conflict || p.error);
             if (target) panes.locate(target.path);
           }}
         >
-          定位异常窗格
+          {tr('common.locateProblemPane')}
         </button>
       )}
       {!taskMode && focusedNote && (
         <span>
           {focusedNote.path}
           <span className="status-separator">·</span>
-          {wordCount !== null && (statsText === reportText ? wordCount + ' 字词 · ' : '统计中 · ')}
-          {focusedNote.text.length} 字符
+          {wordCount !== null && (statsText === reportText ? wordCount + ' ' + tr('common.words') + ' ' : tr('common.counting') + ' ')}
+          {focusedNote.text.length} {tr('common.characters')}
         </span>
       )}
       {workspace && <SyncStatus sync={sync} />}

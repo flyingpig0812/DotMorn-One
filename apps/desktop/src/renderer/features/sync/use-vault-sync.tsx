@@ -1,3 +1,5 @@
+import {displayLocale} from '../../../i18n/format.ts';
+import { tr, uiLabel, uiMessage } from '../../../i18n/index.ts';
 import { platform as hostPlatform } from '../../../platform/index.ts';
 import { useEffect, useRef, useState } from 'react';
 import { Cloud, CloudAlert, CloudOff, FolderSync, RefreshCw } from 'lucide-react';
@@ -130,17 +132,17 @@ export function useVaultSync(
     if (!root) return true;
     const running = pending.current;
     if (running) {
-      if (!window.confirm('同步正在进行。确定将等待完成，取消将返回应用。')) return false;
+      if (!window.confirm(tr('sync.syncInProgressConfirmToWaitOr'))) return false;
       const result = await running;
       if (result.error || result.plan)
-        return window.confirm('同步仍有待处理项。保留本地文件并退出，下次打开后继续？');
+        return window.confirm(tr('sync.pendingSyncItemsKeepLocalFilesQuit'));
       return true;
     }
     const c = ref.current.config;
     if (!activeMode(c.provider) || !c.auto || c.paused || !c.onExit) return true;
     const result = await request({ kind: 'auto', trigger: '退出' });
     return (
-      !(result.error || result.plan) || window.confirm('退出同步未完成。保留本地文件并退出，下次打开后继续？')
+      !(result.error || result.plan) || window.confirm(tr('sync.syncDidNotFinishKeepLocalFiles'))
     );
   };
   return { state, request, open, beforeExit };
@@ -191,7 +193,7 @@ export function SyncStatus({ sync }: { sync: VaultSync }) {
           : s.blocked || s.error
             ? '同步待处理'
             : s.last
-              ? '上次同步 ' + new Date(s.last).toLocaleTimeString()
+              ? tr('sync.lastSync') + ' ' + new Date(s.last).toLocaleTimeString(displayLocale())
               : '尚未同步';
   const go = (page: SyncPage) => {
     toggle(false);
@@ -201,26 +203,26 @@ export function SyncStatus({ sync }: { sync: VaultSync }) {
     <div className="sync-status" ref={box}>
       <button
         className="sync-toggle"
-        aria-label="同步状态"
-        title={caption}
+        aria-label={tr('sync.syncStatus')}
+        title={uiMessage(caption)}
         aria-expanded={show}
         onClick={() => toggle(!show)}
       >
         <Icon size={14} />
-        {caption}
+        {uiMessage(caption)}
       </button>
       {show && (
-        <section className="sync-actions" aria-label="同步操作">
-          <strong>{providers[c.provider]}</strong>
+        <section className="sync-actions" aria-label={tr('sync.syncActions')}>
+          <strong>{uiLabel(providers[c.provider])}</strong>
           <p>
             {external
-              ? 'DotMorn One 只检测本地文件变化，传输进度请查看外部客户端。'
-              : s.progress || s.message || caption}
+              ? tr('sync.dotmornOneMonitorsLocalChangesCheckTransfer')
+              : uiMessage(s.progress) || uiMessage(s.message) || uiMessage(caption)}
           </p>
           {!external && (
             <>
               {s.busy ? (
-                <button onClick={() => void request({ kind: 'stop' })}>停止同步</button>
+                <button onClick={() => void request({ kind: 'stop' })}>{tr('sync.stopSync')}</button>
               ) : (
                 <button
                   disabled={c.paused}
@@ -230,17 +232,17 @@ export function SyncStatus({ sync }: { sync: VaultSync }) {
                     if (r.plan || r.error) open('同步');
                   }}
                 >
-                  立即同步
+                  {tr('sync.syncNow')}
                 </button>
               )}
               <button disabled={s.busy} onClick={() => void request({ kind: c.paused ? 'resume' : 'pause' })}>
-                {c.paused ? '继续同步' : '暂停同步'}
+                {c.paused ? tr('sync.resumeSync') : tr('sync.pauseSync')}
               </button>
-              <button onClick={() => go('记录')}>同步记录</button>
-              <button onClick={() => go('冲突')}>查看冲突</button>
+              <button onClick={() => go('记录')}>{tr('sync.syncHistory')}</button>
+              <button onClick={() => go('冲突')}>{tr('sync.viewConflicts')}</button>
             </>
           )}
-          <button onClick={() => go('同步')}>同步设置</button>
+          <button onClick={() => go('同步')}>{tr('sync.syncSettings')}</button>
         </section>
       )}
     </div>

@@ -1,6 +1,6 @@
 //! Markdown coordinates are byte ranges internally; UI offsets are always UTF-16.
 use super::*;
-use pulldown_cmark::{Event, Options, Parser, Tag};
+use pulldown_cmark::{Event, LinkType, Options, Parser, Tag};
 use regex::Regex;
 use std::{borrow::Cow, collections::HashSet, sync::LazyLock};
 use unicode_normalization::UnicodeNormalization;
@@ -123,31 +123,68 @@ pub fn file_references(text: &str) -> Vec<Reference> {
     let visible = mask(text);
     let mut buf = visible.as_bytes().to_vec();
     let mut refs = vec![];
-    for (ev, range) in Parser::new_ext(&visible, Options::ENABLE_TABLES).into_offset_iter() {
+    let mut events = Parser::new_ext(&visible, Options::ENABLE_TABLES).into_offset_iter();
+    let mut definitions = HashSet::new();
+    while let Some((ev, range)) = events.next() {
         match ev {
             Event::Code(_)
             | Event::InlineHtml(_)
             | Event::Html(_)
             | Event::Start(Tag::CodeBlock(_)) => blank(&mut buf[range]),
-            Event::Start(Tag::Link { dest_url, .. } | Tag::Image { dest_url, .. }) => {
-                let raw = &visible[range.clone()];
+            Event::Start(
+                Tag::Link {
+                    link_type,
+                    dest_url,
+                    id,
+                    ..
+                }
+                | Tag::Image {
+                    link_type,
+                    dest_url,
+                    id,
+                    ..
+                },
+            ) => {
+                blank(&mut buf[range.clone()]);
                 let href = dest_url.as_ref();
-                if let Some(start) = raw
-                    .rfind("](")
-                    .and_then(|i| raw[i + 2..].find(href).map(|j| i + j + 2))
-                {
-                    let from = range.start + start;
-                    if !href.is_empty() && !href.starts_with(['#', '?', '/']) && !href.contains(':')
-                    {
-                        refs.push(Reference {
-                            target: href.to_owned(),
-                            line: 0,
-                            span: from..from + href.len(),
-                            wiki: false,
+                if href.is_empty() || href.starts_with(['#', '?', '/']) || href.contains(':') {
+                    continue;
+                }
+                let from = match link_type {
+                    LinkType::Inline => {
+                        let raw = &visible[range.clone()];
+                        raw.rfind("](")
+                            .and_then(|i| raw[i + 2..].find(href).map(|j| range.start + i + j + 2))
+                    }
+                    LinkType::Reference | LinkType::Collapsed | LinkType::Shortcut => {
+                        // All uses share a single editable destination. Never rewrite the
+                        // label, an unused definition, or the same byte range twice.
+                        let Some(def) = events.reference_definitions().get(&id) else {
+                            continue;
+                        };
+                        if !definitions.insert(def.span.start) {
+                            continue;
+                        }
+                        blank(&mut buf[def.span.clone()]);
+                        let raw = &visible[def.span.clone()];
+                        raw.split_once("]:").and_then(|(_, rest)| {
+                            let value = rest.trim_start();
+                            let value = value.strip_prefix('<').unwrap_or(value);
+                            value
+                                .starts_with(href)
+                                .then_some(def.span.end - value.len())
                         })
                     }
+                    _ => None,
+                };
+                if let Some(from) = from {
+                    refs.push(Reference {
+                        target: href.to_owned(),
+                        line: 0,
+                        span: from..from + href.len(),
+                        wiki: false,
+                    });
                 }
-                blank(&mut buf[range])
             }
             _ => {}
         }

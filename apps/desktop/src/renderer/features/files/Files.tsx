@@ -1,3 +1,4 @@
+import { tr, uiMessage } from '../../../i18n/index.ts';
 import { platform as hostPlatform } from '../../../platform/index.ts';
 import { treeRows, topLevelPicks } from '../../../shared/tree-window.ts';
 import { useTreeWindow } from './useTreeWindow.ts';
@@ -226,8 +227,8 @@ export function FileTree(props: Props) {
           className="dt-input"
           type="search"
           value={q}
-          placeholder="筛选文件…"
-          aria-label="筛选文件"
+          placeholder={tr('files.filterFiles')}
+          aria-label={tr('files.filterFiles2')}
           onChange={(e) => {
             filter(e.target.value);
             if (!e.target.value) reveal(active);
@@ -243,17 +244,17 @@ export function FileTree(props: Props) {
       </div>
       {!!picked.length && (
         <div className="tree-batch">
-          <b>已选 {picked.length} 项</b>
-          <button onClick={() => void hostPlatform.shell.copyCode(picked.join('\n'))}>复制路径</button>
+          <b>{tr('database.selected')} {picked.length} {tr('editor.items')}</b>
+          <button onClick={() => void hostPlatform.shell.copyCode(picked.join('\n'))}>{tr('files.copyPath')}</button>
           <button onClick={() => props.starMany?.(picked.filter((p) => /\.(md|canvas|base)$/i.test(p)))}>
-            收藏文档
+            {tr('files.bookmarkedDocuments')}
           </button>
-          <button onClick={() => preview('')}>移动预览</button>
-          <button onClick={() => pick([])}>取消</button>
+          <button onClick={() => preview('')}>{tr('files.movePreview')}</button>
+          <button onClick={() => pick([])}>{tr('common.cancel')}</button>
           {dest !== null && (
             <>
               <select className="dt-input" value={dest} onChange={(e) => preview(e.target.value)}>
-                <option value="">根目录</option>
+                <option value="">{tr('files.root')}</option>
                 {all
                   .filter((e) => e.children)
                   .map((e) => (
@@ -267,16 +268,16 @@ export function FileTree(props: Props) {
                   <p key={p}>
                     {p} → {target}　
                     {under(dest, p)
-                      ? '不能移入自身'
+                      ? tr('files.cannotMoveIntoItself')
                       : all.some((f) => f.path.toLowerCase() === target.toLowerCase()) ||
                           picked.filter((f) => f.split('/').at(-1)!.toLowerCase() === name.toLowerCase()).length >
                             1
-                        ? '目标重名'
-                        : '可移动'}
+                        ? tr('files.nameConflict')
+                        : tr('files.readyToMove')}
                   </p>
                 );
               })}
-              <small>仅作预览，文件保持原位</small>
+              <small>{tr('files.previewOnlyFilesStayInPlace')}</small>
             </>
           )}
         </div>
@@ -284,7 +285,7 @@ export function FileTree(props: Props) {
       {!creating?.parent && creating?.node}
       {!filtered.length && !creating && (
         <p className="side-empty">
-          {entries.length ? '当前没有可见的笔记，可通过回形针显示附件。' : '这里还没有笔记或白板。'}
+          {entries.length ? tr('files.noVisibleNotesUseThePaperclipTo') : tr('files.noNotesOrCanvasesYet')}
         </p>
       )}
       {point && (
@@ -297,7 +298,7 @@ export function FileTree(props: Props) {
         />
       )}
       <Rows {...props} entries={flat} reveal={revealTarget?.path} state={state} />
-      {over !== null && <div className="drop-root-label">移动到笔记库根目录</div>}
+      {over !== null && <div className="drop-root-label">{tr('files.moveToVaultRoot')}</div>}
     </div>
   );
 }
@@ -394,7 +395,7 @@ function Rows({ entries, reveal, state, ...props }: RowsProps) {
                 <div className="file-rename-row" style={{ paddingLeft }}>
                   <Icon size={15} />
                   <input
-                    aria-label="重命名"
+                    aria-label={tr('files.rename')}
                     autoFocus
                     defaultValue={leaf}
                     readOnly={busy}
@@ -423,7 +424,7 @@ function Rows({ entries, reveal, state, ...props }: RowsProps) {
                     }}
                   />
                 </div>
-                {error && <p role="alert">{error}</p>}
+                {error && <p role="alert">{uiMessage(error)}</p>}
               </div>
             ) : (
               <div
@@ -482,10 +483,10 @@ function Rows({ entries, reveal, state, ...props }: RowsProps) {
                 <button
                   type="button"
                   className="icon-button file-entry-menu"
-                  aria-label={'文件操作：' + entry.path}
+                  aria-label={tr('files.fileActions2') + entry.path}
                   aria-haspopup="menu"
                   aria-expanded={menuOpen}
-                  title="文件操作"
+                  title={tr('files.fileActions')}
                   onClick={(event) => showMenu(event.currentTarget)}
                 >
                   <Ellipsis size={15} />

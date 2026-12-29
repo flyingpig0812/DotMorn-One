@@ -1,3 +1,4 @@
+import {saveLanguage} from '../../../i18n/index.ts';
 import { platform as hostPlatform } from '../../../platform/index.ts';
 import { writeLocal } from '../../lib/local.ts';
 import { applyTheme } from './theme.ts';
@@ -67,7 +68,7 @@ export function useSettingsSave(settingsDraftModel: SettingsDraftModel, props: S
         validateNetwork(network);
       } catch (e) {
         error((e as Error).message);
-        show('网络与代理');
+        show('network');
         return;
       }
     }
@@ -77,12 +78,12 @@ export function useSettingsSave(settingsDraftModel: SettingsDraftModel, props: S
         assetOpts.folder.split('/').some((p) => !p || p.startsWith('.') || /[\\:*?"<>|]|[. ]$/.test(p)))
     ) {
       error('请检查附件目录及大小限制');
-      show('附件管理');
+      show('attachments');
       return;
     }
     if (!v.font.trim() || !v.mono.trim() || v.size < 11 || v.size > 32 || v.height < 1 || v.height > 3) {
       error('请检查字体、字号和行高');
-      show('编辑器设置');
+      show('editor');
       return;
     }
     if (mcpDraft) {
@@ -91,7 +92,7 @@ export function useSettingsSave(settingsDraftModel: SettingsDraftModel, props: S
         editMcp(undefined);
       } catch (e) {
         error((e as Error).message);
-        show('MCP 与 AI 工具');
+        show('mcp');
         return;
       }
     }
@@ -116,7 +117,7 @@ export function useSettingsSave(settingsDraftModel: SettingsDraftModel, props: S
           await hostPlatform.shell.setTray(tray);
         } catch (e) {
           error(String(e));
-          show('启动与退出');
+          show('startup');
           return;
         }
       }
@@ -130,6 +131,7 @@ export function useSettingsSave(settingsDraftModel: SettingsDraftModel, props: S
       if (!writeLocal('appearance', look)) throw Error();
       try {
         await saveTheme(actual);
+        await saveLanguage();
       } catch (e) {
         writeLocal('appearance', base);
         throw e;

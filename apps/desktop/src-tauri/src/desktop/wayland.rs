@@ -287,7 +287,7 @@ impl Portal {
         let args = PropMap::from([
             (
                 "description".into(),
-                text("DotMorn One 快速录入任务".into()),
+                text(crate::i18n::text("quickTask").into()),
             ),
             ("preferred_trigger".into(), text(key)),
         ]);

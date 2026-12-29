@@ -1,3 +1,5 @@
+import {displayLocale} from '../../../i18n/format.ts';
+import { tr, uiLabel, uiMessage } from '../../../i18n/index.ts';
 import { platform as hostPlatform } from '../../../platform/index.ts';
 import { useEffect, useState } from 'react';
 import { attachmentType } from '../../../shared/file-management.ts';
@@ -73,11 +75,11 @@ export function Recent({
       }}
     >
       <ArrowLeft size={15} />
-      返回
+      {tr('mcp.back')}
     </button>
   );
   return (
-    <Popup title="最近笔记库" x={x} y={y - 430} dismiss={dismiss}>
+    <Popup kind="recent" title={tr('navigation.recentVaults')} x={x} y={y - 430} dismiss={dismiss}>
       {mode === 'new' ? (
         <>
           {back}
@@ -93,12 +95,12 @@ export function Recent({
           >
             <input
               className="field"
-              aria-label="新笔记库名称"
+              aria-label={tr('common.newVaultName')}
               value={name}
               onChange={(e) => edit(e.target.value)}
             />
             <button disabled={!name.trim()} onClick={(e) => e.stopPropagation()}>
-              选择位置并创建
+              {tr('common.chooseLocationAndCreate')}
             </button>
           </form>
         </>
@@ -116,48 +118,48 @@ export function Recent({
             }}
           >
             <FolderOpen size={15} />
-            在资源管理器中打开
+            {tr('navigation.openInFileManager')}
           </button>
           <button role="menuitem" onClick={() => void hostPlatform.shell.copyCode(current.root)}>
             <Copy size={15} />
-            复制目录路径
+            {tr('navigation.copyFolderPath')}
           </button>
           <hr />
           <button role="menuitem" disabled={active} onClick={() => act('检查')}>
             <RefreshCw size={15} />
-            重新扫描目录
+            {tr('navigation.rescanFolder')}
           </button>
           {active && (
             <>
               <button role="menuitem" onClick={() => act(job.state === '已暂停' ? '继续' : '暂停')}>
                 {job.state === '已暂停' ? <Play size={15} /> : <Pause size={15} />}
-                {job.state === '已暂停' ? '继续' : '暂停'}后台任务
+                {job.state === '已暂停' ? tr('background.resume') : tr('background.pause')}{tr('background.backgroundJobs')}
               </button>
               <button role="menuitem" onClick={() => act('取消')}>
                 <Square size={15} />
-                停止后台任务
+                {tr('navigation.stopBackgroundJobs')}
               </button>
             </>
           )}
           <button role="menuitem" onClick={settings}>
             <Settings2 size={15} />
-            索引与性能设置
+            {tr('navigation.indexingPerformance')}
           </button>
           <hr />
           <button role="menuitem" onClick={() => close(false)}>
             <LogOut size={15} />
-            关闭笔记库
+            {tr('navigation.closeVault')}
           </button>
-          <button role="menuitem" className="danger" title="保留原始文件" onClick={() => close(true)}>
+          <button role="menuitem" className="danger" title={tr('navigation.keepOriginalFiles')} onClick={() => close(true)}>
             <X size={15} />
-            关闭并从列表移除
+            {tr('navigation.closeAndRemoveFromList')}
           </button>
         </>
       ) : (
         <>
           <button role="menuitem" onClick={() => choose()}>
             <FolderOpen size={15} />
-            打开本地文件夹
+            {tr('navigation.openLocalFolder')}
           </button>
           <button
             role="menuitem"
@@ -167,17 +169,17 @@ export function Recent({
             }}
           >
             <FolderPlus size={15} />
-            新建笔记库
+            {tr('navigation.newVault')}
           </button>
           {current && (
             <>
               <hr />
-              <small className="library-caption">当前笔记库</small>
+              <small className="library-caption">{tr('settings.currentVault')}</small>
               <button
                 className="library-current"
                 title={current.root}
                 role="menuitem"
-                aria-label="当前笔记库操作"
+                aria-label={tr('navigation.currentVaultActions')}
                 onContextMenu={(e) => {
                   e.preventDefault();
                   change('more');
@@ -193,7 +195,7 @@ export function Recent({
                   <small>{current.root}</small>
                   {job && (
                     <small>
-                      {job.phase} · {job.state} · {job.found.toLocaleString()} 个文件
+                      {uiLabel(job.phase)} · {uiLabel(job.state)} · {job.found.toLocaleString(displayLocale())} {tr('background.files')}
                     </small>
                   )}
                 </span>
@@ -202,7 +204,7 @@ export function Recent({
             </>
           )}
           <hr />
-          <small className="library-caption">最近笔记库</small>
+          <small className="library-caption">{tr('navigation.recentVaults')}</small>
           {list
             .filter((r) => r !== current?.root)
             .map((root) => (
@@ -214,12 +216,12 @@ export function Recent({
                   onClick={() => choose(root)}
                 >
                   {root.split(/[\\/]/).pop() || root}
-                  {missing.includes(root) ? ' · 不可用' : ''}
+                  {missing.includes(root) ? ' ' + tr('navigation.unavailable') : ''}
                   <small>{root}</small>
                 </button>
                 <button
-                  aria-label="从列表移除"
-                  title="从列表移除"
+                  aria-label={tr('navigation.removeFromList')}
+                  title={tr('navigation.removeFromList')}
                   onClick={(e) => {
                     e.stopPropagation();
                     void hostPlatform.workspace
@@ -232,19 +234,19 @@ export function Recent({
                 </button>
               </div>
             ))}
-          {!list.some((r) => r !== current?.root) && <small className="library-caption">暂无其他笔记库</small>}
+          {!list.some((r) => r !== current?.root) && <small className="library-caption">{tr('navigation.noOtherVaults')}</small>}
           {current && (
             <>
               <hr />
               <button role="menuitem" onClick={() => close(false)}>
                 <LogOut size={15} />
-                关闭当前笔记库
+                {tr('navigation.closeCurrentVault')}
               </button>
             </>
           )}
         </>
       )}
-      {error && <small role="alert">{error}</small>}
+      {error && <small role="alert">{uiMessage(error)}</small>}
     </Popup>
   );
 }
@@ -319,22 +321,22 @@ export function Outgoing({
           <section className="outgoing-group" key={key}>
             <button
               className="knowledge-row"
-              title={matches.map((m) => m.path).join('\n') || label}
+              title={matches.map((m) => m.path).join('\n') || uiLabel(label)}
               onClick={() =>
                 matches.length === 1 ? open(matches[0].path) : matches.length ? choose(matches) : repair()
               }
             >
-              <span>{label}</span>
-              <small>{matches.length === 1 ? '打开' : matches.length ? '同名 · 选择' : '缺失 · 检查'}</small>
+              <span>{uiLabel(label)}</span>
+              <small>{matches.length === 1 ? tr('files.open') : matches.length ? tr('navigation.sameNameSelect') : tr('navigation.missingCheck')}</small>
             </button>
             <details>
-              <summary>{refs.length} 处引用</summary>
+              <summary>{refs.length} {tr('navigation.references')}</summary>
               {refs.map((l) => {
                 const nth = (lines.get(l.line) ?? 0) + 1;
                 lines.set(l.line, nth);
                 return (
                   <button className="knowledge-row" key={l.from} onClick={() => jump(l.from, l.to)}>
-                    第 {l.line} 行 · 第 {nth} 处
+                    {tr('files.no')} {l.line} {tr('files.rowsPage')} {nth} {tr('editor.matches')}
                   </button>
                 );
               })}
@@ -342,9 +344,9 @@ export function Outgoing({
           </section>
         );
       })}
-      {!links.length && <p className="side-empty">当前笔记没有库内链接。</p>}
+      {!links.length && <p className="side-empty">{tr('navigation.noInternalLinksInThisNote')}</p>}
       <button className="button" onClick={repair}>
-        检查并修复断链
+        {tr('navigation.checkAndRepairBrokenLinks')}
       </button>
     </div>
   );
@@ -387,15 +389,15 @@ export function Templates({
   }, [picked]);
   const select = (label: string, value: string, change: (s: string) => void) => (
     <label>
-      {label}
-      <select aria-label={label} value={value} onChange={(e) => change(e.target.value)}>
-        <option value="">空白</option>
+      {uiLabel(label)}
+      <select aria-label={uiLabel(label)} value={value} onChange={(e) => change(e.target.value)}>
+        <option value="">{tr('navigation.blank')}</option>
         {list.map((v) => (
           <option key={v.path} value={v.path}>
             {v.path.slice(10)}
           </option>
         ))}
-        {value && !list.some((v) => v.path === value) && <option value={value}>模板已失效，请重新选择</option>}
+        {value && !list.some((v) => v.path === value) && <option value={value}>{tr('navigation.templateUnavailableChooseAnother')}</option>}
       </select>
     </label>
   );
@@ -405,32 +407,32 @@ export function Templates({
       <section
         className="modal prefs"
         role="dialog"
-        aria-label="模板管理"
+        aria-label={tr('common.manageTemplates')}
         aria-modal="true"
         onKeyDown={(e) => {
           if (e.key === 'Escape') close();
         }}
       >
         <header>
-          <strong>模板管理</strong>
+          <strong>{tr('common.manageTemplates')}</strong>
           <small>Templates/</small>
         </header>
         {select('新建笔记默认模板', normal, setNormal)}
         {select('日记默认模板', daily, setDaily)}
         {select('预览模板', picked, pick)}
-        <pre className="template-preview">{expanded || '模板支持 {{title}} 和 {{date}}'}</pre>
+        <pre className="template-preview">{expanded || tr('navigation.templatesSupportAnd')}</pre>
         <div className="modal-actions">
           <button className="button" onClick={create}>
-            新建模板
+            {tr('navigation.newTemplate')}
           </button>
           <button className="button" disabled={!picked} onClick={() => open(picked)}>
-            编辑模板
+            {tr('navigation.editTemplate')}
           </button>
           <button className="button" onClick={close}>
-            关闭
+            {tr('files.close')}
           </button>
           <button className="button primary" disabled={!body || !title} onClick={() => insert(expanded)}>
-            插入光标处
+            {tr('navigation.insertAtCursor')}
           </button>
         </div>
       </section>

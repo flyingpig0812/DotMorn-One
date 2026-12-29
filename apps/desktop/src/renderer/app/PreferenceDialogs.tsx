@@ -1,3 +1,4 @@
+import { tr, uiMessage } from '../../i18n/index.ts';
 import { platform as hostPlatform } from '../../platform/index.ts';
 import { Settings } from '../features/settings/Settings.tsx';
 import { loadFeature as lazy } from '../lib/lazy-load.ts';
@@ -49,7 +50,7 @@ export function PreferenceDialogs({
           startPage={syncPage}
           refreshGit={refreshGit}
           git={
-            <Suspense fallback={<p>正在加载 Git 面板…</p>}>
+            <Suspense fallback={<p>{tr('common.loadingGitPanel')}</p>}>
               <GitPanel
                 root={workspace?.root ?? ''}
                 clone={(url) => chooseVault(undefined, url)}
@@ -124,11 +125,11 @@ export function PreferenceDialogs({
       {closePrompt && (
         <div className="modal-layer">
           <section className="modal" role="dialog" aria-modal="true" aria-labelledby="close-title">
-            <h2 id="close-title">还有未保存的修改</h2>
-            <p>关闭前可以保存笔记，或继续编辑。</p>
+            <h2 id="close-title">{tr('common.unsavedChanges')}</h2>
+            <p>{tr('common.saveYourNotesBeforeClosingOrContinue')}</p>
             {message && (
               <p className="modal-error" role="alert">
-                {message}
+                {uiMessage(message)}
               </p>
             )}
             <div className="modal-actions">
@@ -139,10 +140,10 @@ export function PreferenceDialogs({
                   void run(() => allowCloseWithLayout(true));
                 }}
               >
-                放弃并关闭
+                {tr('common.discardAndClose')}
               </button>
               <button className="button" autoFocus disabled={busy} onClick={() => setClosePrompt(false)}>
-                继续编辑
+                {tr('common.keepEditing')}
               </button>
               <button
                 className="button primary"
@@ -153,7 +154,7 @@ export function PreferenceDialogs({
                   });
                 }}
               >
-                保存并关闭
+                {tr('common.saveAndClose')}
               </button>
             </div>
           </section>

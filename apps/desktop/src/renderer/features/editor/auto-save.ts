@@ -1,3 +1,4 @@
+import {displayLocale} from '../../../i18n/format.ts';
 import type { DraftApi, DraftKey, SaveSettings } from '../../../shared/drafts.ts';
 import { defaultSaves, saveReason } from '../../../shared/drafts.ts';
 
@@ -235,7 +236,7 @@ export class AutoSave {
     s.failed = false;
     s.lastWrite = Date.now();
     s.cacheAt = undefined;
-    s.lastSaved = new Date(s.lastWrite).toLocaleTimeString('zh-CN', { hour12: false });
+    s.lastSaved = new Date(s.lastWrite).toLocaleTimeString(displayLocale(), { hour12: false });
     this.remove(s);
   }
   forget(key: string) {

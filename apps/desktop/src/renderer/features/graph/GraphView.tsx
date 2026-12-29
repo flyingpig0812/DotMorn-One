@@ -1,3 +1,4 @@
+import { tr, uiLabel } from '../../../i18n/index.ts';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { type GraphData } from '../../../shared/workbench.ts';
 import { origin, type Point, useView, DiagramView, ZoomButtons } from '../diagrams/DiagramViewport.tsx';
@@ -80,38 +81,38 @@ export function GraphView({
   }, [focus, local, visible.radius]);
 
   return (
-    <section ref={graphHost} className="diagram" aria-label="关系图谱">
+    <section ref={graphHost} className="diagram" aria-label={tr('graph.graphView')}>
       <div className="diagram-tools">
-        <strong>关系图谱</strong>
+        <strong>{tr('graph.graphView')}</strong>
         <div className="segmented">
           <button type="button" aria-pressed={!local} onClick={() => setLocal(false)}>
-            全库
+            {tr('graph.entireVault')}
           </button>
           <button type="button" aria-pressed={local} disabled={!focus} onClick={() => setLocal(true)}>
-            当前笔记
+            {tr('graph.currentNote')}
           </button>
         </div>
         {local ? (
           <>
             <select
               className="dt-input"
-              aria-label="链路方向"
+              aria-label={tr('graph.linkDirection')}
               value={direction}
               onChange={(e) => dir(e.target.value)}
             >
               {['双向', '入链', '出链'].map((v) => (
-                <option key={v}>{v}</option>
+                <option key={v} value={v}>{uiLabel(v)}</option>
               ))}
             </select>
             <select
               className="dt-input"
-              aria-label="图谱深度"
+              aria-label={tr('graph.graphDepth')}
               value={depth}
               onChange={(e) => levels(+e.target.value)}
             >
               {[1, 2, 3, 4, 5].map((v) => (
                 <option key={v} value={v}>
-                  {v} 层
+                  {v} {tr('graph.levels')}
                 </option>
               ))}
             </select>
@@ -120,24 +121,24 @@ export function GraphView({
           <>
             <select
               className="dt-input"
-              aria-label="图谱分组"
+              aria-label={tr('graph.graphGroups')}
               value={by}
               onChange={(e) => {
                 group(e.target.value);
                 pickGroup('');
               }}
             >
-              <option>目录</option>
-              <option>标签</option>
+              <option value="目录">{tr('editor.tableOfContents')}</option>
+              <option value="标签">{tr('canvas.tags')}</option>
             </select>
             <select
               className="dt-input"
-              aria-label="图例"
+              aria-label={tr('graph.legend')}
               style={{ maxWidth: 124 }}
               value={filter}
               onChange={(e) => pickGroup(e.target.value)}
             >
-              <option value="">全部分组</option>
+              <option value="">{tr('graph.allGroups')}</option>
               {groups.map((k) => (
                 <option key={k} style={{ color: color(k) }}>
                   {k}
@@ -158,7 +159,7 @@ export function GraphView({
             setHideIsolated(false);
           }}
         >
-          还原
+          {tr('graph.reset')}
         </button>
         <label className="diagram-option">
           <input
@@ -166,11 +167,11 @@ export function GraphView({
             checked={hideIsolated}
             onChange={(event) => setHideIsolated(event.target.checked)}
           />
-          隐藏孤立笔记
+          {tr('graph.hideIsolatedNotes')}
         </label>
         <ZoomButtons view={view} />
       </div>
-      <DiagramView view={view} label="笔记关系画布">
+      <DiagramView view={view} label={tr('graph.noteGraph')}>
         <svg className="diagram-lines" width="1" height="1" aria-hidden="true">
           {visible.edges.map(({ from, to }) => {
             const a = visible.map.get(from)!;
@@ -205,7 +206,7 @@ export function GraphView({
                 setLocal(true);
                 pickGroup('');
               }}
-              title={item.path + ' · ' + category(item) + ' · 右键聚焦'}
+              title={item.path + ' · ' + category(item) + ' ' + tr('graph.rightClickToFocus')}
               data-no-pan
               onMouseEnter={() => setHighlight(item.path)}
               onMouseLeave={() => setHighlight(null)}
@@ -217,11 +218,11 @@ export function GraphView({
         })}
       </DiagramView>
       {!visible.selected.length && (
-        <p className="diagram-empty">{data ? '没有符合条件的笔记。' : '正在读取关系…'}</p>
+        <p className="diagram-empty">{data ? tr('database.noMatchingNotes') : tr('graph.loadingConnections')}</p>
       )}
       <div className="diagram-count">
-        {visible.selected.length} 篇笔记 · {visible.edges.length} 条连线
-        {visible.total > 300 && ' · 最多显示 300 篇'}
+        {visible.selected.length} {tr('background.notes2')} {visible.edges.length} {tr('canvas.connections')}
+        {visible.total > 300 && ' ' + tr('graph.upTo300Notes')}
       </div>
     </section>
   );

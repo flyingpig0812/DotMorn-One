@@ -1,3 +1,4 @@
+import { tr } from '../../../i18n/index.ts';
 import { format } from './editor-format.ts';
 import { selectedFence } from './code-tools.ts';
 import { Popup } from '../../ui/Popup.tsx';
@@ -13,28 +14,28 @@ export function WritingTools(props: WritingToolsProps) {
     <>
       <FindPanel writingToolsModel={writingToolsModel} />
       {loc && (
-        <Popup {...loc} title="编辑操作" owner={owner} dismiss={() => menu(undefined)}>
+        <Popup {...loc} title={tr('editor.editing2')} owner={owner} dismiss={() => menu(undefined)}>
           <button disabled={disabled} onClick={() => clipboard('cut')}>
-            剪切
+            {tr('editor.cut')}
           </button>
-          <button onClick={() => clipboard('copy')}>复制</button>
+          <button onClick={() => clipboard('copy')}>{tr('editor.copy')}</button>
           <button disabled={disabled} onClick={() => clipboard('paste')}>
-            粘贴
+            {tr('editor.paste')}
           </button>
           <button disabled={disabled} onClick={() => clipboard('plain')}>
-            粘贴为纯文本
+            {tr('editor.pasteAsPlainText')}
           </button>
           <button disabled={disabled} onClick={() => format(v, 'link')}>
-            插入链接
+            {tr('editor.insertLink')}
           </button>
           <button
             disabled={disabled || !selectedFence(v.state)}
             onClick={() => v.dom.dispatchEvent(new CustomEvent('code-action', { detail: 'format' }))}
           >
-            格式化代码
+            {tr('editor.formatCode')}
           </button>
-          <button onClick={() => open('find')}>文内查找</button>
-          <button onClick={focus}>切换专注写作</button>
+          <button onClick={() => open('find')}>{tr('editor.findInNote')}</button>
+          <button onClick={focus}>{tr('editor.toggleFocusMode')}</button>
           <hr />
           {Object.entries(commands).map(([name, fn]) => (
             <button

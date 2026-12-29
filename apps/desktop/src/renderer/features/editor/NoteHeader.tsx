@@ -1,3 +1,4 @@
+import { tr, uiLabel } from '../../../i18n/index.ts';
 import { LocationActions } from '../workspace/Workbench.tsx';
 import { useState } from 'react';
 import {
@@ -50,7 +51,7 @@ export function NoteHeader({
 }) {
   const [menu, show] = useState<{ x: number; y: number; owner: Document }>();
   const md = /\.md$/i.test(path),
-    label = favorite ? '取消收藏' : '添加到收藏';
+    label = favorite ? tr('editor.removeBookmark') : tr('editor.addBookmark');
   const segments = path.split('/'),
     name = segments.pop()!.replace(/\.(md|canvas)$/i, '');
   return (
@@ -66,14 +67,14 @@ export function NoteHeader({
         <FileText size={15} />
         {!!segments.length && <span className="note-path">{segments.join(' / ')} /</span>}
         <h1 title={path}>{name}</h1>
-        {dirty && <span className="dirty-dot" aria-label="未保存" />}
+        {dirty && <span className="dirty-dot" aria-label={tr('editor.unsaved')} />}
       </div>
       <div className="note-actions">
         <button
           type="button"
           className="icon-button note-star"
           title={label}
-          aria-label={favorite ? '取消收藏当前笔记' : '收藏当前笔记'}
+          aria-label={favorite ? tr('editor.removeCurrentBookmark') : tr('editor.bookmarkCurrentNote')}
           aria-pressed={favorite}
           disabled={busy}
           onClick={star}
@@ -81,13 +82,14 @@ export function NoteHeader({
           <Star size={17} />
         </button>
         {md && (
-          <div className="segmented" aria-label="显示模式">
+          <div className="segmented" aria-label={tr('editor.viewMode')}>
             {modes.map(([name, Icon]) => (
               <button
                 type="button"
                 key={name}
-                title={name}
-                aria-label={name}
+                title={uiLabel(name)}
+                aria-label={uiLabel(name)}
+                data-reading={name === '阅读' || undefined}
                 aria-pressed={mode === name}
                 onClick={() => change(name)}
               >
@@ -100,8 +102,8 @@ export function NoteHeader({
           <button
             type="button"
             className="icon-button note-history"
-            title="版本历史"
-            aria-label="版本历史"
+            title={tr('editor.versionHistory')}
+            aria-label={tr('editor.versionHistory')}
             disabled={busy}
             onClick={history}
           >
@@ -111,18 +113,18 @@ export function NoteHeader({
         <button
           type="button"
           className="button primary note-save"
-          aria-label="保存"
-          title="保存"
+          aria-label={tr('common.save')}
+          title={tr('common.save')}
           disabled={busy || !dirty || blocked}
           onClick={save}
         >
           <Save size={16} />
-          <span>保存</span>
+          <span>{tr('common.save')}</span>
         </button>
         <button
           className="icon-button note-more"
-          title="更多笔记操作"
-          aria-label="更多笔记操作"
+          title={tr('editor.moreNoteActions')}
+          aria-label={tr('editor.moreNoteActions')}
           aria-haspopup="menu"
           aria-expanded={!!menu}
           onClick={(e) => {
@@ -134,15 +136,15 @@ export function NoteHeader({
         </button>
       </div>
       {menu && (
-        <Popup {...menu} title="笔记操作" dismiss={() => show(undefined)}>
+        <Popup {...menu} title={tr('editor.noteActions')} dismiss={() => show(undefined)}>
           {md && fromSelection && (
             <button role="menuitem" disabled={busy} onClick={fromSelection}>
-              选区新建独立任务
+              {tr('editor.createTaskFromSelection')}
             </button>
           )}
           {md && share && (
             <button role="menuitem" disabled={busy} onClick={share}>
-              打印、复制与导出
+              {tr('editor.printCopyExport')}
             </button>
           )}
           <LocationActions path={path} />
@@ -154,19 +156,19 @@ export function NoteHeader({
             modes.map(([name, Icon]) => (
               <button role="menuitem" key={name} onClick={() => change(name)}>
                 <Icon />
-                {name}
+                {uiLabel(name)}
                 {mode === name && <Check />}
               </button>
             ))}
           {md && (
             <button role="menuitem" disabled={busy} onClick={history}>
               <History />
-              版本历史
+              {tr('editor.versionHistory')}
             </button>
           )}
           <button role="menuitem" disabled={busy || blocked || !dirty} onClick={save}>
             <Save />
-            保存
+            {tr('common.save')}
           </button>
         </Popup>
       )}

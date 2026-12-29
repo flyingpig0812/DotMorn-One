@@ -1,3 +1,4 @@
+import { tr, uiLabel } from '../../../i18n/index.ts';
 import { formatBytes } from '../../../shared/format.ts';
 import { useState } from 'react';
 import { isInboxPath } from '../../../shared/contracts.ts';
@@ -42,34 +43,34 @@ export function Review({
     confirmRisk(false);
   }
   return (
-    <div aria-label="变更预览">
+    <div aria-label={tr('sync.previewChanges')}>
       <h3>
-        {p.first ? '首次同步预览' : '变更预览'} · {p.changes.length} 项
+        {p.first ? tr('sync.firstSyncPreview') : tr('sync.previewChanges')} · {p.changes.length} {tr('editor.items')}
       </h3>
       <p>
         {Object.entries(actions)
           .map(([key, label]) => label + ' ' + p.changes.filter((i) => i.kind === key).length)
           .join('　')}
-        　未变化 {p.unchanged}　已排除 {p.ignored}
+        　{tr('sync.unchanged')} {p.unchanged}　{tr('background.excluded')} {p.ignored}
       </p>
       {!!p.oversize?.length && (
         <details>
-          <summary>超过 128 MiB，已跳过 {p.oversize.length} 个附件</summary>
+          <summary>{tr('sync.over128MibSkipped')} {p.oversize.length} {tr('files.attachments2')}</summary>
           {p.oversize.join('、')}
         </details>
       )}
       {high && (
-        <p className="risk">{p.empty ? '一端目录为空。' : '包含批量删除或删除冲突。'}请先核对目录和备份。</p>
+        <p className="risk">{p.empty ? tr('sync.oneFolderIsEmpty') : tr('sync.includesBulkDeletionsOrDeletionConflicts')}{tr('sync.checkFoldersAndBackupsFirst')}</p>
       )}
       {p.changes.length > 8 && (
         <input
-          aria-label="筛选变更"
+          aria-label={tr('sync.filterChanges')}
           value={needle}
           onChange={(e) => find(e.target.value)}
-          placeholder="按路径筛选"
+          placeholder={tr('sync.filterByPath')}
         />
       )}
-      {conflicts && !issues.length && <p>当前预览没有冲突。</p>}
+      {conflicts && !issues.length && <p>{tr('sync.noConflictsInThisPreview')}</p>}
       <div className="sync-list">
         {all.slice(0, visible).map((item) => {
           const name = item.path,
@@ -78,10 +79,10 @@ export function Review({
             data = view?.path === name ? view.data : undefined;
           return (
             <div className="sync-item" key={name}>
-              <strong>{actions[item.kind]}</strong>
+              <strong>{uiLabel(actions[item.kind])}</strong>
               <span>{name}</span>
               <small>{bytes(item.size)}</small>
-              {item.renamed && <p>可能已改名为 {item.renamed}</p>}
+              {item.renamed && <p>{tr('sync.possiblyRenamedTo')} {item.renamed}</p>}
               {conflict && (
                 <>
                   <div className="sync-buttons">
@@ -97,21 +98,21 @@ export function Review({
                         if (r.comparison) show({ path: name, data: r.comparison });
                       }}
                     >
-                      {data ? '收起对比' : '查看对比'}
+                      {data ? tr('sync.hideComparison') : tr('sync.compare')}
                     </button>
                     <button
                       className="button"
                       aria-pressed={value?.choice === 'local'}
                       onClick={() => choice(name, 'local')}
                     >
-                      {item.local ? '保留本地' : '删除远端'}
+                      {item.local ? tr('sync.keepLocal') : tr('sync.deleteRemote')}
                     </button>
                     <button
                       className="button"
                       aria-pressed={value?.choice === 'remote'}
                       onClick={() => choice(name, 'remote')}
                     >
-                      {item.remote ? '保留远端' : '删除本地'}
+                      {item.remote ? tr('sync.keepRemote') : tr('sync.deleteLocal')}
                     </button>
                     {item.local && item.remote && !isInboxPath(name) && (
                       <button
@@ -119,7 +120,7 @@ export function Review({
                         aria-pressed={value?.choice === 'both'}
                         onClick={() => choice(name, 'both')}
                       >
-                        两份都保留
+                        {tr('sync.keepBoth2')}
                       </button>
                     )}
                     {data?.text && (
@@ -128,7 +129,7 @@ export function Review({
                         aria-pressed={value?.choice === 'merge'}
                         onClick={() => choice(name, 'merge', value?.text ?? data.local ?? data.remote)}
                       >
-                        手动合并
+                        {tr('sync.mergeManually')}
                       </button>
                     )}
                   </div>
@@ -136,16 +137,16 @@ export function Review({
                     <>
                       {data.base !== undefined && (
                         <details>
-                          <summary>上次共同版本</summary>
+                          <summary>{tr('sync.lastCommonVersion')}</summary>
                           <pre>{data.base}</pre>
                         </details>
                       )}
                       <div className="sides">
                         {(['local', 'remote'] as const).map((side) => (
                           <div key={side}>
-                            <small>{side === 'local' ? '本地' : '远端'}</small>
+                            <small>{side === 'local' ? tr('sync.local') : tr('sync.remote')}</small>
                             {data[side] === undefined ? (
-                              '缺失或不支持预览'
+                              tr('sync.missingOrUnsupportedPreview')
                             ) : data.image ? (
                               <img src={data[side]} alt={side} />
                             ) : (
@@ -159,7 +160,7 @@ export function Review({
                   {value?.choice === 'merge' && (
                     <textarea
                       rows={6}
-                      aria-label="合并结果"
+                      aria-label={tr('sync.mergeResult')}
                       value={value.text}
                       onChange={(e) => choice(name, 'merge', e.target.value)}
                     />
@@ -171,19 +172,19 @@ export function Review({
         })}
         {all.length > visible && (
           <button className="button" onClick={() => more(visible + 80)}>
-            显示更多
+            {tr('sync.showMore')}
           </button>
         )}
       </div>
       {hasDelete && (
         <label>
-          已核对并允许本次删除
+          {tr('sync.iReviewedAndAllowTheseDeletions')}
           <input type="checkbox" checked={deletes} onChange={(e) => allow(e.target.checked)} />
         </label>
       )}
       {high && (
         <label>
-          已确认目标和备份，继续高风险操作
+          {tr('sync.iVerifiedTheDestinationAndBackupsContinue')}
           <input type="checkbox" checked={danger} onChange={(e) => confirmRisk(e.target.checked)} />
         </label>
       )}
@@ -193,14 +194,14 @@ export function Review({
           disabled={busy || !!unresolved || (hasDelete && !deletes) || (high && !danger) || conflicts}
           onClick={() => void run('apply', { id: p.id, decisions, approveDeletes: deletes, approveRisk: danger })}
         >
-          确认同步全部变更
+          {tr('sync.confirmAllChanges')}
         </button>
         <small>
           {unresolved
-            ? '还有 ' + unresolved + ' 个冲突'
+            ? tr('sync.remaining') + ' ' + unresolved + ' ' + tr('sync.conflicts')
             : conflicts
-              ? '请回到配置与预览核对完整清单。'
-              : '以全部预览项为准'}
+              ? tr('sync.returnToConfigurationPreviewToReviewThe')
+              : tr('sync.appliesToAllPreviewItems')}
         </small>
       </div>
     </div>

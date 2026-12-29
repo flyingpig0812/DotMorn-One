@@ -1,3 +1,5 @@
+import { tr, uiLabel } from '../../../i18n/index.ts';
+import {actionId, toolNames} from '../../../shared/preferences.ts';
 import { cleanLayout, initialLayout, controls } from '../../../shared/preferences.ts';
 import { useLocal } from '../../lib/local.ts';
 import { useLayoutEffect, useRef, useState } from 'react';
@@ -115,9 +117,9 @@ export function EditorToolbar({ disabled, act }: { disabled: boolean; act: (acti
   ];
   const configured = custom
     ? layout.tools
-        .map((t) => defaults.find((c) => c.label === t)!)
+        .map((t) => defaults.find((c) => c.label === toolNames[t])!)
         .filter(Boolean)
-        .sort((a, b) => Number(layout.omit.includes(a.label)) - Number(layout.omit.includes(b.label)))
+        .sort((a, b) => Number(layout.omit.includes(actionId(toolNames, a.label))) - Number(layout.omit.includes(actionId(toolNames, b.label))))
     : defaults;
   const visible = configured.length - layout.omit.length;
   const priority = [...configured.slice(0, visible), ...extras, ...configured.slice(visible)];
@@ -130,8 +132,8 @@ export function EditorToolbar({ disabled, act }: { disabled: boolean; act: (acti
         type="button"
         key={label}
         disabled={disabled}
-        aria-label={label}
-        title={label}
+        aria-label={uiLabel(label)}
+        title={uiLabel(label)}
         onMouseDown={(event) => event.preventDefault()}
         onClick={() => act(action)}
       >
@@ -140,14 +142,14 @@ export function EditorToolbar({ disabled, act }: { disabled: boolean; act: (acti
     );
   }
   return (
-    <div ref={bar} className="editor-toolbar" role="toolbar" aria-label="Markdown 编辑工具条">
+    <div ref={bar} className="editor-toolbar" role="toolbar" aria-label={tr('editor.markdownToolbar')}>
       <>
         <div className="format-group">{priority.slice(0, count).map(button)}</div>
         <button
           disabled={disabled}
           className="icon-button format-more"
-          title="更多编辑操作"
-          aria-label="更多编辑操作"
+          title={tr('editor.moreEditingActions')}
+          aria-label={tr('editor.moreEditingActions')}
           aria-haspopup="menu"
           aria-expanded={!!menu}
           onMouseDown={(e) => e.preventDefault()}
@@ -159,17 +161,17 @@ export function EditorToolbar({ disabled, act }: { disabled: boolean; act: (acti
           <Ellipsis size={16} />
         </button>
         {menu && (
-          <Popup {...menu} title="更多编辑操作" dismiss={() => show(undefined)}>
+          <Popup {...menu} title={tr('editor.moreEditingActions')} dismiss={() => show(undefined)}>
             {priority.slice(count).map(({ label, action, icon: Icon }) => (
               <button key={label} role="menuitem" onClick={() => act(action)}>
                 <Icon />
-                {label}
+                {uiLabel(label)}
               </button>
             ))}
             <hr />
             {[1, 2, 3, 4, 5, 6].map((heading) => (
               <button key={heading} role="menuitem" onClick={() => act({ heading })}>
-                H{heading} 标题
+                H{heading} {tr('canvas.heading')}
               </button>
             ))}
             <hr />

@@ -194,7 +194,7 @@ impl Catalog {
         let compare = |a: &Doc, x: u8, b: &Doc, y: u8| {
             (match order {
                 "修改时间" => b.modified.cmp(&a.modified),
-                "名称" | "路径" => std::cmp::Ordering::Equal,
+                "名称" | "路径" | "目录" => std::cmp::Ordering::Equal,
                 _ => x.cmp(&y),
             })
             .then_with(|| a.key.cmp(&b.key))

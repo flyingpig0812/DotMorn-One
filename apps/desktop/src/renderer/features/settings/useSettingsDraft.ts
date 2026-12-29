@@ -1,3 +1,5 @@
+import {cancelLanguage, previewLanguage, selectedLanguage, tr} from '../../../i18n/index.ts';
+import {preference} from '../../../i18n/detection.ts';
 import { platform as hostPlatform } from '../../../platform/index.ts';
 import type { SyncConfig, SyncKeys } from '../../../shared/sync.ts';
 import { type TrayOptions } from '../../../shared/tray.ts';
@@ -13,6 +15,18 @@ import { bindings } from './keyboard-shortcuts.ts';
 
 export function useSettingsDraft(props: SettingsProps) {
   const { root, initialNetwork, saveOptions, theme, initialIndex, startPage, sync } = props;
+  const [locale, setLocale] = useState(selectedLanguage);
+  function selectLocale(value: string) {
+    const next = preference(value, false);
+    setLocale(next);
+    void previewLanguage(next).catch(() => {
+      if (selectedLanguage() !== next) return;
+      void cancelLanguage();
+      setLocale(selectedLanguage());
+      error(tr('settings.loadError'));
+    });
+  }
+  useEffect(() => () => { void cancelLanguage(); }, []);
   const [reset, askReset] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [assetOpts, opts] = useState(() => assetSettings(root || ''));
@@ -20,7 +34,7 @@ export function useSettingsDraft(props: SettingsProps) {
   const [compress, compressSet] = useState(readLocal('compress:' + root, false));
   const [language, setLanguage] = useState(readLocal<string>('defaultCode', 'recent'));
   useEffect(() => {
-    if (initialNetwork) show('网络与代理');
+    if (initialNetwork) show('network');
   }, [initialNetwork]);
   const [network, setNetwork] = useState<NetworkSettings>();
   const [networkChanged, touchNetwork] = useState(false);
@@ -48,7 +62,7 @@ export function useSettingsDraft(props: SettingsProps) {
     [locate, loc] = useState(readLocal('locate:' + root, true));
   const [order, sort] = useState(readLocal('sort:' + root, 0)),
     [err, error] = useState(''),
-    [tab, show] = useState(initialIndex ? '索引与性能' : startPage ? '数据同步' : '外观与主题');
+    [tab, show] = useState(initialIndex ? 'index' : startPage ? 'sync' : 'appearance');
   const [indexDraft, changeIndex] = useState<import('../background/Background.tsx').IndexDraft>();
   const [form, edit] = useState<{ config: SyncConfig; keys: SyncKeys }>();
   const [mcpDraft, editMcp] = useState<import('../../../shared/mcp.ts').Policy>();
@@ -57,7 +71,7 @@ export function useSettingsDraft(props: SettingsProps) {
     const result = await sync.request({ kind: 'configure', ...form });
     if (result.error) {
       error(result.message);
-      show('数据同步');
+      show('sync');
       return false;
     }
     error('');
@@ -88,6 +102,8 @@ export function useSettingsDraft(props: SettingsProps) {
     arrange(look);
   }, [v, actual, look]);
   return {
+    locale,
+    selectLocale,
     initial,
     base,
     keys,

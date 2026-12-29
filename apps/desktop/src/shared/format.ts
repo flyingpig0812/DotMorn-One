@@ -1,3 +1,4 @@
+import {displayLocale} from '../i18n/format.ts';
 /** 保留各视图历史采用的精度和单位，避免更改既有文案。 */
 export function formatBytes(bytes: number, style: 'default' | 'backup' | 'draft' | 'update' = 'default') {
   const kb = bytes / 1024;
@@ -10,7 +11,7 @@ export function formatBytes(bytes: number, style: 'default' | 'backup' | 'draft'
 }
 
 export const localDateTime = (timestamp: number, empty: string, options?: Intl.DateTimeFormatOptions) =>
-  timestamp ? new Date(timestamp).toLocaleString('zh-CN', options) : empty;
+  timestamp ? new Date(timestamp).toLocaleString(displayLocale(), options) : empty;
 
 export const noteTitle = (path: string) =>
   path

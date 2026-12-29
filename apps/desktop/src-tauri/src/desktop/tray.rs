@@ -1,4 +1,5 @@
 use super::*;
+use crate::i18n::text;
 
 // GTK can create an invisible status item when the desktop shell has no
 // app-indicator extension. In that case the close button must still work.
@@ -29,28 +30,38 @@ pub(super) fn create(app: &AppHandle) -> Result<()> {
         return Ok(());
     }
     let menu = Menu::new(app)?;
-    let item = |id: &str, label: &str, enabled: bool| -> Result<MenuItem<Wry>> {
-        let it = MenuItem::with_id(app, format!("dotmorn-{id}"), label, enabled, None::<&str>)?;
+    let mut labels = Vec::new();
+    let mut item = |id: &'static str, enabled: bool| -> Result<MenuItem<Wry>> {
+        let it = MenuItem::with_id(
+            app,
+            format!("dotmorn-{id}"),
+            text(id),
+            enabled,
+            None::<&str>,
+        )?;
         menu.append(&it)?;
+        if !matches!(id, "caption" | "today" | "overdue" | "sync") {
+            labels.push((id, it.clone()));
+        }
         Ok(it)
     };
     let sep = || menu.append(&PredefinedMenuItem::separator(app)?);
-    item("open", "打开 DotMorn One", true)?;
-    let caption = item("caption", "本地笔记与任务", false)?;
+    item("open", true)?;
+    let caption = item("caption", false)?;
     sep()?;
-    let note = item("note", "新建笔记", false)?;
-    let task = item("task", "新建任务", false)?;
-    let daily = item("daily", "今日笔记", false)?;
-    let today = item("today", "今天到期", false)?;
-    let overdue = item("overdue", "已逾期", false)?;
+    let note = item("note", false)?;
+    let task = item("task", false)?;
+    let daily = item("daily", false)?;
+    let today = item("today", false)?;
+    let overdue = item("overdue", false)?;
     sep()?;
-    let sync = item("sync", "立即同步", false)?;
-    item("settings", "设置", true)?;
+    let sync = item("sync", false)?;
+    item("settings", true)?;
     if cfg!(windows) {
-        item("update", "软件更新", true)?;
+        item("update", true)?;
     }
     sep()?;
-    item("quit", "完全退出", true)?;
+    item("quit", true)?;
     let icon = app.default_window_icon().context("托盘图标不存在")?.clone();
     TrayIconBuilder::with_id(ID)
         .icon(icon)
@@ -76,6 +87,7 @@ pub(super) fn create(app: &AppHandle) -> Result<()> {
         })
         .build(app)?;
     *lock(&app.state::<Desktop>().handles) = Some(Arc::new(Handles {
+        labels,
         caption,
         sync,
         today: today.clone(),
@@ -94,6 +106,11 @@ pub(super) fn refresh(app: &AppHandle) -> Result<()> {
     let Some(items) = lock(&state.handles).clone() else {
         return Ok(());
     };
+    for (key, item) in &items.labels {
+        if item.text()? != text(key) {
+            item.set_text(text(key))?;
+        }
+    }
     let session = app
         .state::<Engine>()
         .session()
@@ -118,9 +135,9 @@ pub(super) fn refresh(app: &AppHandle) -> Result<()> {
         it.set_enabled(ready)?;
     }
     items.sync.set_text(if report.conflict {
-        "处理同步冲突"
+        text("conflict")
     } else {
-        "立即同步"
+        text("sync")
     })?;
     items.sync.set_enabled(ready && report.can_sync)?;
     let counts = if opt.counts {
@@ -128,7 +145,10 @@ pub(super) fn refresh(app: &AppHandle) -> Result<()> {
     } else {
         None
     };
-    for (item, title, n) in [(&items.today, "今天到期", 0), (&items.overdue, "已逾期", 1)] {
+    for (item, title, n) in [
+        (&items.today, text("today"), 0),
+        (&items.overdue, text("overdue"), 1),
+    ] {
         item.set_text(counts.map_or_else(|| title.into(), |c| format!("{title}  {}", c[n])))?;
     }
     Ok(())

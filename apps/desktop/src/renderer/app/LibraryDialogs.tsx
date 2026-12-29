@@ -1,3 +1,4 @@
+import { tr } from '../../i18n/index.ts';
 import { platform as hostPlatform } from '../../platform/index.ts';
 import { loadFeature as lazy } from '../lib/lazy-load.ts';
 import { Suspense } from 'react';
@@ -104,20 +105,20 @@ export function LibraryDialogs({
           <section
             className="modal prefs"
             role="dialog"
-            aria-label="任务来源"
+            aria-label={tr('common.taskSource')}
             aria-modal="true"
             onKeyDown={(e) => {
               if (e.key === 'Escape') sourceView(null);
             }}
           >
             <header>
-              <strong>任务来源 · 只读</strong>
+              <strong>{tr('common.taskSourceReadOnly')}</strong>
               <button className="icon-button" autoFocus onClick={() => sourceView(null)}>
                 <X size={16} />
               </button>
             </header>
             <small>
-              {origin.task.path} · 第 {origin.task.line} 行
+              {origin.task.path} {tr('common.line')} {origin.task.line} {tr('common.line2')}
             </small>
             <pre className="template-preview">
               {origin.text.split(/\r\n?|\n/).map((line, i) =>

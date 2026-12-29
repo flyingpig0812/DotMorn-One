@@ -1,3 +1,4 @@
+import { tr } from '../../../../i18n/index.ts';
 import { Choice } from '../../../ui/Choice.tsx';
 import { AssetPrefs } from '../../attachments/attachment-ui.tsx';
 import { type SettingsProps } from '../settingsModel.ts';
@@ -14,25 +15,25 @@ export function AttachmentSection({ props, settingsDraftModel }: Props) {
           {root && (
             <>
               <div className="att-row">
-                新附件目录
+                {tr('settings.newAttachmentLocation')}
                 <Choice
-                  title="新附件目录"
+                  title={tr('settings.newAttachmentLocation')}
                   value={assetRule}
                   change={rule}
                   options={{ Assets: '统一目录', here: '笔记所在目录', named: '同名子目录' }}
                 />
               </div>
               <p>
-                例如　
+                {tr('settings.example')}{' '}
                 {assetRule === 'Assets'
-                  ? assetOpts.folder + '/截图.png'
+                  ? assetOpts.folder + tr('settings.screenshotPng')
                   : assetRule === 'named'
-                    ? '日记/今天.assets/截图.png'
-                    : '日记/截图.png'}{' '}
-                · 已有附件保留原位
+                    ? tr('settings.dailyTodayAssetsScreenshotPng')
+                    : tr('settings.dailyScreenshotPng')}{' '}
+                {tr('settings.existingAttachmentsStayInPlace')}
               </p>
               <label>
-                粘贴前选择图片压缩
+                {tr('settings.chooseImageCompressionBeforePasting')}
                 <input type="checkbox" checked={compress} onChange={(e) => compressSet(e.target.checked)} />
               </label>
             </>
@@ -40,7 +41,7 @@ export function AttachmentSection({ props, settingsDraftModel }: Props) {
           <AssetPrefs o={assetOpts} set={opts} />
         </>
       ) : (
-        <p>请先打开笔记库</p>
+        <p>{tr('background.openAVaultFirst')}</p>
       )}
     </>
   );

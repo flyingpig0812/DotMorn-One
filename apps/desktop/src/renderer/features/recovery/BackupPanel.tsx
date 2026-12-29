@@ -1,3 +1,5 @@
+import {displayLocale} from '../../../i18n/format.ts';
+import { tr, uiMessage } from '../../../i18n/index.ts';
 import { formatBytes } from '../../../shared/format.ts';
 import { platform as hostPlatform } from '../../../platform/index.ts';
 import { useEffect, useState } from 'react';
@@ -64,7 +66,7 @@ export function BackupPanel({
     if (!diff) return;
     if (
       kind === 'restore' &&
-      !confirm('将按比较结果原位恢复 ' + diff.length + ' 个文件，先保留当前版本。确认恢复？')
+      !confirm(tr('backup.restoreInPlaceBasedOnComparison') + ' ' + diff.length + ' ' + tr('backup.filesCurrentVersionsWillBePreservedFirst'))
     )
       return;
     void act({
@@ -74,32 +76,32 @@ export function BackupPanel({
       check: Object.fromEntries(diff.map((c) => [c.path, c.revision])),
     });
   }
-  const stamp = (v: number) => (v ? new Date(v).toLocaleString() : '暂无');
+  const stamp = (v: number) => (v ? new Date(v).toLocaleString(displayLocale()) : '暂无');
   return (
     <div className="modal-layer">
       <section
         className="modal prefs history-panel"
         role="dialog"
         aria-modal="true"
-        aria-label="本地历史与备份"
+        aria-label={tr('backup.localHistoryBackup')}
         onKeyDown={(e) => {
           if (e.key === 'Escape' && !busy) close();
         }}
       >
         <header>
           <Archive size={17} />
-          <strong>本地历史与备份</strong>
+          <strong>{tr('backup.localHistoryBackup')}</strong>
           {git && (
             <button className="button" onClick={git}>
-              Git 版本历史
+              {tr('backup.gitHistory')}
             </button>
           )}
           {!filterPath && (
             <button className="button" disabled={busy} onClick={close}>
-              返回设置
+              {tr('backup.backToSettings')}
             </button>
           )}
-          <button className="icon-button" disabled={busy} aria-label="关闭历史" onClick={close}>
+          <button className="icon-button" disabled={busy} aria-label={tr('backup.closeHistory')} onClick={close}>
             <X size={16} />
           </button>
         </header>
@@ -107,13 +109,13 @@ export function BackupPanel({
           <>
             <div className="inline-fields">
               <button className="button" disabled={busy} onClick={() => act({ kind: 'choose' })}>
-                选择备份目录
+                {tr('backup.chooseBackupFolder')}
               </button>
               <span title={info.directory} className="workspace-name">
-                {info.directory || '尚未指定'}
+                {info.directory || tr('backup.notSet')}
               </span>
               <label>
-                自动备份
+                {tr('backup.automaticBackup')}
                 <input
                   type="checkbox"
                   checked={info.auto}
@@ -123,14 +125,14 @@ export function BackupPanel({
               </label>
               <select
                 className="field"
-                aria-label="备份频率"
+                aria-label={tr('backup.backupFrequency')}
                 disabled={busy}
                 value={info.days}
                 onChange={(e) => act({ kind: 'preferences', auto: info.auto, days: +e.target.value })}
               >
                 {[1, 3, 7].map((d) => (
                   <option key={d} value={d}>
-                    每 {d} 天
+                    {tr('backup.every')} {d} {tr('backup.days')}
                   </option>
                 ))}
               </select>
@@ -139,19 +141,19 @@ export function BackupPanel({
                 disabled={busy || !info.directory}
                 onClick={() => act({ kind: 'backup' })}
               >
-                立即备份
+                {tr('backup.backUpNow')}
               </button>
             </div>
             <small>
-              上次成功 {stamp(info.last)}　·　已记录 {info.list.length} 批　·　去重后 {size(info.usage)}
-              　·　完整备份始终保留最近一次
+              {tr('backup.lastSuccessfulBackup')} {stamp(info.last)}　{tr('backup.recorded')} {info.list.length} {tr('backup.batchesAfterDeduplication')} {size(info.usage)}
+              　{tr('backup.theLatestFullBackupIsAlwaysKept')}
             </small>
             <div className="inline-fields retention">
               <label>
-                历史保留　
+                {tr('backup.historyRetention')}　
                 <select
                   className="field"
-                  aria-label="历史保留期限"
+                  aria-label={tr('backup.retentionPeriod')}
                   value={preview?.retention ?? info.retention}
                   disabled={busy}
                   onChange={(e) =>
@@ -162,7 +164,7 @@ export function BackupPanel({
                 >
                   {retentionOptions.map((n) => (
                     <option key={n} value={n}>
-                      {n ? n + ' 天' : '永久保留'}
+                      {n ? n + ' ' + tr('backup.days') : tr('backup.keepForever')}
                     </option>
                   ))}
                 </select>
@@ -171,22 +173,22 @@ export function BackupPanel({
                 <>
                   <span role="status">
                     {preview.offline
-                      ? '部分记录无法读取，暂时无法估算。'
-                      : '预计到期 ' + preview.expired.length + ' 批，手动清理可释放 ' + size(preview.reclaim)}
+                      ? tr('backup.someEntriesCouldNotBeReadEstimate')
+                      : tr('backup.expiring') + ' ' + preview.expired.length + ' ' + tr('backup.batchesManualCleanupCanFree') + ' ' + size(preview.reclaim)}
                   </span>
                   <button
                     className="button"
                     disabled={busy}
                     onClick={() => act({ kind: 'retention', days: preview.retention })}
                   >
-                    应用期限
+                    {tr('backup.applyRetention')}
                   </button>
                   <button className="button" disabled={busy} onClick={() => previewRetention(undefined)}>
-                    取消调整
+                    {tr('backup.cancelChanges')}
                   </button>
                 </>
               ) : (
-                <small>仅标记到期，清理需再次确认。</small>
+                <small>{tr('backup.onlyMarksExpiredEntriesCleanupRequiresConfirmation')}</small>
               )}
             </div>
             {!!preview?.expired.length && (
@@ -195,7 +197,7 @@ export function BackupPanel({
                   .filter((r) => preview.expired.includes(r.id))
                   .map((r) => (
                     <div key={r.id}>
-                      {stamp(r.time)}　{r.reason} · {r.files.length} 个文件
+                      {stamp(r.time)}　{uiMessage(r.reason)} · {r.files.length} {tr('background.files')}
                     </div>
                   ))}
               </div>
@@ -206,7 +208,7 @@ export function BackupPanel({
             <div className="inline-fields">
               <input
                 className="field"
-                placeholder="按路径筛选记录"
+                placeholder={tr('backup.filterRecordsByPath')}
                 value={query}
                 onChange={(e) => filter(e.target.value)}
               />
@@ -216,9 +218,9 @@ export function BackupPanel({
                 onClick={() => {
                   if (
                     confirm(
-                      '清理以下 ' +
+                      tr('backup.clearThese') + ' ' +
                         info.expired.length +
-                        ' 批历史，预计释放 ' +
+                        ' ' + tr('backup.historyBatchesToFreeAbout') + ' ' +
                         size(info.reclaim) +
                         '？\n' +
                         info.list
@@ -230,10 +232,10 @@ export function BackupPanel({
                     void act({ kind: 'clear', ids: info.expired });
                 }}
               >
-                查看到期项（{info.expired.length}）
+                {tr('backup.viewExpired')}{info.expired.length}）
               </button>
               <button className="button" disabled={busy} onClick={() => act({ kind: 'list' })}>
-                刷新
+                {tr('backup.refresh')}
               </button>
             </div>
             <div className="history-grid">
@@ -254,7 +256,7 @@ export function BackupPanel({
                       }}
                     >
                       <span>
-                        {r.reason} · {r.files.length}
+                        {uiMessage(r.reason)} · {r.files.length}
                       </span>
                       <small>{stamp(r.time)}</small>
                     </button>
@@ -271,7 +273,7 @@ export function BackupPanel({
                         void act({ kind: 'compare', id, paths: record.files.map((f) => f.path) });
                       }}
                     >
-                      比较整批
+                      {tr('backup.compareBatch')}
                     </button>
                     {record.files
                       .filter((t) => !query || t.path.includes(query))
@@ -291,19 +293,19 @@ export function BackupPanel({
                         </button>
                       ))}
                     <details>
-                      <summary>已排除 {record.excluded.length} 项</summary>
+                      <summary>{tr('background.excluded')} {record.excluded.length} {tr('editor.items')}</summary>
                       {record.excluded.join('、')}
                     </details>
                   </>
                 ) : (
-                  <p>选择日期和变更批次</p>
+                  <p>{tr('backup.selectADateAndChangeBatch')}</p>
                 )}
               </div>
               <div>
                 {diff?.map((d) => (
                   <div key={d.path}>
                     <strong>
-                      {d.path} · {d.changed ? '有差异' : '相同'} · {size(d.bytes)}
+                      {d.path} · {d.changed ? tr('backup.changed') : tr('backup.identical')} · {size(d.bytes)}
                     </strong>
                     <HistoryDiff key={id + '-' + d.path + '-' + d.revision} data={d} />
                   </div>
@@ -313,7 +315,7 @@ export function BackupPanel({
             {diff && (
               <div className="modal-actions">
                 <button className="button" disabled={busy} onClick={() => restore('restore')}>
-                  原位恢复
+                  {tr('backup.restoreInPlace')}
                 </button>
                 {file && /\.md$/i.test(file) && diff[0]?.after != null && (
                   <button
@@ -328,11 +330,11 @@ export function BackupPanel({
                       }
                     }}
                   >
-                    载入草稿
+                    {tr('backup.loadDraft')}
                   </button>
                 )}
                 <button className="button primary" disabled={busy} onClick={() => restore('copy')}>
-                  恢复为副本
+                  {tr('backup.restoreAsCopy')}
                 </button>
               </div>
             )}
@@ -340,7 +342,7 @@ export function BackupPanel({
         )}
         {(busy || message) && (
           <p role="status" className="history-message">
-            {busy ? '正在处理…' : message}
+            {busy ? tr('editor.working') : uiMessage(message)}
           </p>
         )}
       </section>

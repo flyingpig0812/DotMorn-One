@@ -1,3 +1,4 @@
+import { uiLabel } from '../../../i18n/index.ts';
 export function LocationActions({ path }: { path: string }) {
   return (
     <>
@@ -13,7 +14,7 @@ export function LocationActions({ path }: { path: string }) {
           key={tool}
           onClick={() => window.dispatchEvent(new CustomEvent('dt-location', { detail: { path, tool } }))}
         >
-          {label}
+          {uiLabel(label)}
         </button>
       ))}
     </>

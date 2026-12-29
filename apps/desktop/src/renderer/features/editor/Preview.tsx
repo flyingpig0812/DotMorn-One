@@ -1,3 +1,4 @@
+import { tr, uiMessage } from '../../../i18n/index.ts';
 import { Embedded, settings as assetSettings } from '../attachments/attachment-ui.tsx';
 import { group as assetGroup, viewer } from '../../../shared/attachment-formats.ts';
 import { lazy, Suspense, useMemo } from 'react';
@@ -142,7 +143,7 @@ function VaultImage({
           loading="lazy"
         />
       ) : (
-        <span className="image-fallback">{source === undefined ? '正在读取图片…' : '图片不可用 ' + alt}</span>
+        <span className="image-fallback">{source === undefined ? tr('files.readingImage') : tr('editor.imageUnavailable') + ' ' + alt}</span>
       )}
     </span>
   );
@@ -192,25 +193,25 @@ function EmbeddedBase({
   }, [desktop, root, note, rawFile, viewName]);
 
   return (
-    <div className="embedded-base" aria-label={'内嵌数据库 ' + rawFile}>
+    <div className="embedded-base" aria-label={tr('editor.embeddedBase') + ' ' + rawFile}>
       <div className="embedded-base-header">
         <strong>
           {rawFile}
           {viewName ? ' · ' + viewName : ''}
         </strong>
         <button type="button" className="button" onClick={() => openNote(rawFile)}>
-          打开数据库
+          {tr('editor.openBase')}
         </button>
       </div>
       {error && (
         <p className="base-notice" role="alert">
-          {error}
+          {uiMessage(error)}
         </p>
       )}
-      {!error && !result && <p className="base-notice">正在读取数据库…</p>}
+      {!error && !result && <p className="base-notice">{tr('editor.readingBase')}</p>}
       {result?.error && (
         <p className="base-notice" role="alert">
-          {result.error}
+          {uiMessage(result.error)}
         </p>
       )}
       {result &&
@@ -224,7 +225,7 @@ function EmbeddedBase({
             )}
           </div>
         ) : (
-          <p className="base-notice">没有符合条件的笔记。</p>
+          <p className="base-notice">{tr('database.noMatchingNotes')}</p>
         ))}
     </div>
   );
@@ -336,7 +337,7 @@ export function Preview(props: PreviewProps) {
                     void copyText(e.currentTarget, code);
                   }}
                 >
-                  复制代码
+                  {tr('editor.copyCode')}
                 </button>
                 <pre>{children}</pre>
               </div>

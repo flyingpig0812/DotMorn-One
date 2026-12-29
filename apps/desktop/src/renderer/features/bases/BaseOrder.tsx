@@ -1,3 +1,4 @@
+import { tr, uiLabel, uiMessage } from '../../../i18n/index.ts';
 import { ArrowDown, ArrowUp, Plus, Trash2, X } from 'lucide-react';
 import type { BaseSummaryKind } from '../../../shared/bases.ts';
 import { summaryOptions, move } from './baseDraft.ts';
@@ -13,8 +14,8 @@ export function BaseOrder({ baseDraftModel, baseColumnsModel }: Props) {
   return (
     <>
       <fieldset disabled={pending || !!loaded.locked.order}>
-        <legend>显示列、别名与汇总</legend>
-        {loaded.locked.order && <p>{loaded.locked.order}</p>}
+        <legend>{tr('database.columnsAliasesAndSummaries')}</legend>
+        {loaded.locked.order && <p>{uiMessage(loaded.locked.order)}</p>}
         {draft.order.map((property, position) => {
           const item = options.find((entry) => entry.property === property);
           const label = item ? optionText(item) : property;
@@ -26,8 +27,8 @@ export function BaseOrder({ baseDraftModel, baseColumnsModel }: Props) {
               {item && (
                 <div className="base-editor-alias">
                   <input
-                    aria-label={label + '的列别名'}
-                    placeholder="列别名"
+                    aria-label={label + tr('database.columnAlias')}
+                    placeholder={tr('database.columnAlias2')}
                     maxLength={120}
                     value={currentAlias}
                     disabled={!item.aliasEditable}
@@ -42,9 +43,9 @@ export function BaseOrder({ baseDraftModel, baseColumnsModel }: Props) {
                       type="button"
                       className="icon-button"
                       title={
-                        item.usedBy.length ? '移除别名（影响视图：' + item.usedBy.join('、') + '）' : '移除列别名'
+                        item.usedBy.length ? tr('database.removeAliasAffectsViews') + item.usedBy.join('、') + '）' : tr('database.removeColumnAlias')
                       }
-                      aria-label={'移除列别名 ' + label}
+                      aria-label={tr('database.removeColumnAlias') + ' ' + label}
                       onClick={() => {
                         setAliases({ ...aliases, [property]: null });
                         setPreview(null);
@@ -53,12 +54,12 @@ export function BaseOrder({ baseDraftModel, baseColumnsModel }: Props) {
                       <Trash2 size={13} />
                     </button>
                   )}
-                  {item.usedBy.length > 0 && <small>共享视图 · {item.usedBy.join('、')}</small>}
+                  {item.usedBy.length > 0 && <small>{tr('database.sharedViews')} {item.usedBy.join('、')}</small>}
                 </div>
               )}
               {!loaded.locked.summaries && draft.type === 'table' && (
                 <select
-                  aria-label={label + '的汇总方式'}
+                  aria-label={label + tr('database.summaryMethod')}
                   value={draft.summaries[property] ?? ''}
                   onChange={(event) => {
                     const next = { ...draft.summaries };
@@ -70,7 +71,7 @@ export function BaseOrder({ baseDraftModel, baseColumnsModel }: Props) {
                 >
                   {summaryOptions.map(([val, text]) => (
                     <option key={val} value={val}>
-                      {text}
+                      {uiLabel(text)}
                     </option>
                   ))}
                 </select>
@@ -78,7 +79,7 @@ export function BaseOrder({ baseDraftModel, baseColumnsModel }: Props) {
               <button
                 type="button"
                 className="icon-button"
-                aria-label={'上移列 ' + label}
+                aria-label={tr('database.moveColumnUp') + ' ' + label}
                 disabled={position === 0}
                 onClick={() => update('order', move(draft.order, position, -1))}
               >
@@ -87,7 +88,7 @@ export function BaseOrder({ baseDraftModel, baseColumnsModel }: Props) {
               <button
                 type="button"
                 className="icon-button"
-                aria-label={'下移列 ' + label}
+                aria-label={tr('database.moveColumnDown') + ' ' + label}
                 disabled={position === draft.order.length - 1}
                 onClick={() => update('order', move(draft.order, position, 1))}
               >
@@ -96,7 +97,7 @@ export function BaseOrder({ baseDraftModel, baseColumnsModel }: Props) {
               <button
                 type="button"
                 className="icon-button"
-                aria-label={'移除列 ' + label}
+                aria-label={tr('database.removeColumn') + ' ' + label}
                 onClick={() =>
                   update(
                     'order',
@@ -111,7 +112,7 @@ export function BaseOrder({ baseDraftModel, baseColumnsModel }: Props) {
         })}
         <div className="base-editor-row">
           <select
-            aria-label="可添加的列"
+            aria-label={tr('database.availableColumns')}
             value={nextColumn}
             disabled={!nextColumn}
             onChange={(event) => setColumnToAdd(event.target.value)}
@@ -129,10 +130,10 @@ export function BaseOrder({ baseDraftModel, baseColumnsModel }: Props) {
             onClick={() => update('order', [...draft.order, nextColumn])}
           >
             <Plus size={14} />
-            添加列
+            {tr('database.addColumn')}
           </button>
         </div>
-        <p>列别名在此数据库的视图之间共享；移除共享别名会同时影响上述视图。</p>
+        <p>{tr('database.viewsInThisBaseShareColumnAliases')}</p>
       </fieldset>
     </>
   );

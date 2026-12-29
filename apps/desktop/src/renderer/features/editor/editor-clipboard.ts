@@ -5,6 +5,7 @@ import { isolateHistory } from '@codemirror/commands';
 import { markdownLanguage } from '@codemirror/lang-markdown';
 import { syntaxTree, syntaxTreeAvailable } from '@codemirror/language';
 import { copyRange, internalType, pasteText } from './markdown-clipboard.ts';
+import { pastedAttachmentLink } from '../attachments/attachment-link.ts';
 
 const forcePlain = new WeakMap<EditorView, number>();
 
@@ -22,7 +23,7 @@ export async function clipboardCommand(view: EditorView, action: 'cut' | 'copy' 
   }
 }
 
-export function editorClipboard(live: () => boolean) {
+export function editorClipboard(live: () => boolean, note: () => [string | undefined, string]) {
   function copy(event: ClipboardEvent, view: EditorView) {
     const { state } = view,
       data = event.clipboardData,
@@ -76,11 +77,12 @@ export function editorClipboard(live: () => boolean) {
       return false;
     },
     paste(event, view) {
-      const plain = live() || (forcePlain.get(view) ?? 0) > Date.now();
+      const plain = (forcePlain.get(view) ?? 0) > Date.now();
       forcePlain.delete(view);
       const data = event.clipboardData;
       if (!data || view.state.readOnly || data.files.length) return false;
-      const content = pasteText(data, plain).replace(/\r\n?/g, '\n');
+      const link = plain ? undefined : pastedAttachmentLink(data, ...note());
+      const content = (link ?? pasteText(data, plain || live())).replace(/\r\n?/g, '\n');
       event.preventDefault();
       const lines = content.split('\n'),
         { state } = view;

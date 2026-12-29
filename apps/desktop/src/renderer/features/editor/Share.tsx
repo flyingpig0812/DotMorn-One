@@ -1,3 +1,4 @@
+import { tr, uiLabel, uiMessage } from '../../../i18n/index.ts';
 import { useState } from 'react';
 import {
   printDefaults,
@@ -74,13 +75,13 @@ export default function Share({
   }
   return (
     <section className="dt-page">
-      <h2>导入与导出</h2>
-      <p>可直接打开已有笔记库。复制导入只写入新目录。导出排除托管收件箱、回收站、草稿、历史和隐藏文件。</p>
+      <h2>{tr('editor.importExport')}</h2>
+      <p>{tr('editor.openAnyExistingVaultDirectlyImportCreates')}</p>
       <fieldset className="dt-row" disabled={busy} onChange={reset}>
         <select
           value={format}
           className="dt-input"
-          aria-label="输出方式"
+          aria-label={tr('editor.output')}
           onChange={(e) => mode(e.target.value as Format)}
         >
           {Object.entries(formats).map(([k, n]) => (
@@ -90,8 +91,8 @@ export default function Share({
           ))}
         </select>
         {format !== 'import' && (
-          <select className="dt-input" aria-label="分享范围" value={scope} onChange={(e) => pick(e.target.value)}>
-            <option value="">{full ? '整个笔记库' : '请选择笔记'}</option>
+          <select className="dt-input" aria-label={tr('editor.shareScope')} value={scope} onChange={(e) => pick(e.target.value)}>
+            <option value="">{full ? tr('editor.entireVault') : tr('editor.chooseANote')}</option>
             {full &&
               folders.map((p) => (
                 <option key={p} value={p}>
@@ -106,13 +107,13 @@ export default function Share({
         {single && source?.selection && scope === source.path && (
           <label>
             <input type="checkbox" checked={selection} onChange={(e) => select(e.target.checked)} />
-            仅选区
+            {tr('editor.selectionOnly')}
           </label>
         )}
         {single && format !== 'plain' && (
           <>
             <select
-              aria-label="纸张"
+              aria-label={tr('editor.paperSize')}
               className="dt-input"
               value={paper.size}
               onChange={(e) => settings({ ...paper, size: e.target.value as 'A4' | 'Letter' })}
@@ -121,7 +122,7 @@ export default function Share({
               <option>Letter</option>
             </select>
             <label>
-              边距 mm{' '}
+              {tr('editor.marginsMm')}{' '}
               <input
                 style={{ width: 60 }}
                 type="number"
@@ -137,7 +138,7 @@ export default function Share({
                 checked={paper.wrap}
                 onChange={(e) => settings({ ...paper, wrap: e.target.checked })}
               />
-              代码换行
+              {tr('editor.wrapCode')}
             </label>
             {format === 'pdf' && (
               <label>
@@ -146,7 +147,7 @@ export default function Share({
                   checked={paper.pages}
                   onChange={(e) => settings({ ...paper, pages: e.target.checked })}
                 />
-                页码
+                {tr('editor.pageNumbers')}
               </label>
             )}
           </>
@@ -154,29 +155,29 @@ export default function Share({
       </fieldset>
       <div className="dt-row">
         <button disabled={busy || (single && !choices.includes(scope))} onClick={() => void start()}>
-          {busy ? '正在处理…' : '预检与预览'}
+          {busy ? tr('editor.working') : tr('editor.preflightPreview')}
         </button>
         {report?.token && (
           <button disabled={!included.length || busy} onClick={() => void start(true)}>
-            确认{formats[format]}
+            {tr('common.confirm')}{uiLabel(formats[format])}
           </button>
         )}
       </div>
-      {err && <p role="alert">{err}</p>}
+      {err && <p role="alert">{uiMessage(err)}</p>}
       {report && (
         <>
           <p role="status">
-            {report.message} {report.name}{' '}
+            {uiMessage(report.message)} {report.name}{' '}
             {report.ok
-              ? '写入 ' + report.ok.length + ' 项，失败 ' + report.failed?.length + ' 项'
-              : '选中 ' + included.length + ' 项'}{' '}
-            · 跳过 {report.rows.filter((x) => x.skip).length} 项
+              ? tr('editor.write') + ' ' + report.ok.length + ' ' + tr('editor.itemsFailed') + ' ' + report.failed?.length + ' ' + tr('editor.items')
+              : tr('editor.selected') + ' ' + included.length + ' ' + tr('editor.items')}{' '}
+            {tr('editor.skipped')} {report.rows.filter((x) => x.skip).length} {tr('editor.items')}
           </p>
           {report.failed?.map((t) => (
             <p key={t}>{t}</p>
           ))}
           {report.token && (
-            <p>提示只标位置，无法识别所有隐私信息。请核对附件与正文，确认后继续。打印分页以输出为准。</p>
+            <p>{tr('editor.hintsMayMissPrivateInformationReviewAttachments')}</p>
           )}
           <div className="share-list">
             {report.rows.map((r) => (
@@ -196,7 +197,7 @@ export default function Share({
               </div>
             ))}
           </div>
-          {report.html && <iframe className="share-paper" title="打印预览" sandbox="" srcDoc={report.html} />}
+          {report.html && <iframe className="share-paper" title={tr('editor.printPreview')} sandbox="" srcDoc={report.html} />}
         </>
       )}
     </section>

@@ -1,3 +1,4 @@
+import { tr } from '../../i18n/index.ts';
 import { loadFeature as lazy } from '../lib/lazy-load.ts';
 import { Suspense } from 'react';
 import { X } from 'lucide-react';
@@ -65,12 +66,12 @@ export function GitDialogs({ session, routes, actions }: Pick<Workbench, 'sessio
             }}
           >
             <div className="search-heading">
-              <h2 id="diff-title">Git 差异</h2>
+              <h2 id="diff-title">{tr('common.gitDiff')}</h2>
               <button
                 type="button"
                 autoFocus
                 className="icon-button"
-                aria-label="关闭差异"
+                aria-label={tr('common.closeDiff')}
                 onClick={() => setGitDiff(null)}
               >
                 <X size={17} />
@@ -86,7 +87,7 @@ export function GitDialogs({ session, routes, actions }: Pick<Workbench, 'sessio
                   void open(gitDiff.path);
                 }}
               >
-                打开文件
+                {tr('common.openFile')}
               </button>
             )}
           </section>

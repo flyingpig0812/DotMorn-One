@@ -1,3 +1,4 @@
+import { tr, uiLabel, uiMessage } from '../../../i18n/index.ts';
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import {
   Check,
@@ -79,19 +80,19 @@ export function NewEntry({
           value={name}
           disabled={busy}
           placeholder={title}
-          aria-label={kind === 'folder' ? '文件夹名称' : title.slice(2) + '名称'}
+          aria-label={kind === 'folder' ? tr('files.folderName') : title.slice(2) + tr('files.name')}
           onChange={(e) => change(e.target.value)}
         />
-        <button className="icon-button" aria-label="创建" disabled={!name.trim() || busy}>
+        <button className="icon-button" aria-label={tr('common.create')} disabled={!name.trim() || busy}>
           <Check size={15} />
         </button>
-        <button className="icon-button" type="button" aria-label="取消" disabled={busy} onClick={cancel}>
+        <button className="icon-button" type="button" aria-label={tr('common.cancel')} disabled={busy} onClick={cancel}>
           <X size={15} />
         </button>
       </div>
       {kind === 'new' && !!templates.length && (
-        <select aria-label="笔记模板" value={template} onChange={(e) => select(e.target.value)}>
-          <option value="">空白笔记</option>
+        <select aria-label={tr('common.noteTemplate')} value={template} onChange={(e) => select(e.target.value)}>
+          <option value="">{tr('common.blankNote')}</option>
           {templates.map((t) => (
             <option key={t} value={t}>
               {t.slice(10)}
@@ -99,7 +100,7 @@ export function NewEntry({
           ))}
         </select>
       )}
-      {error && <p role="alert">{error}</p>}
+      {error && <p role="alert">{uiMessage(error)}</p>}
     </form>
   );
 }
@@ -148,8 +149,8 @@ export function TreeOptions({
       {!point && (
         <button
           className="icon-button"
-          title="文件树选项"
-          aria-label="文件树选项"
+          title={tr('files.fileExplorerOptions')}
+          aria-label={tr('files.fileExplorerOptions')}
           onClick={(e) => {
             const r = e.currentTarget.getBoundingClientRect();
             show({ x: r.left, y: r.bottom });
@@ -161,7 +162,7 @@ export function TreeOptions({
       {at && (
         <Popup
           {...at}
-          title="文件树选项"
+          title={tr('files.fileExplorerOptions')}
           dismiss={() => {
             show(null);
             close?.();
@@ -170,21 +171,21 @@ export function TreeOptions({
           {kinds.map(([kind, label, Icon]) => (
             <button key={kind} role="menuitem" onClick={() => begin(kind, '')}>
               <Icon />
-              {label}
+              {uiLabel(label)}
             </button>
           ))}
           <hr />
           <button role="menuitem" onClick={() => window.dispatchEvent(new Event('reveal-note'))}>
             <LocateFixed />
-            定位当前笔记
+            {tr('files.revealCurrentNote')}
           </button>
           <button role="menuitem" onClick={() => foldTree(root, treeFolders(entries), '', false)}>
             <ChevronsUpDown />
-            全部展开
+            {tr('files.expandAll')}
           </button>
           <button role="menuitem" onClick={() => foldTree(root, treeFolders(entries), '', true)}>
             <ChevronsDownUp />
-            全部折叠
+            {tr('files.collapseAll')}
           </button>
           <hr />
           <AttachmentMenu root={root} />
@@ -192,7 +193,7 @@ export function TreeOptions({
           {treeSorts.map((label, i) => (
             <button role="menuitemradio" aria-checked={sort === i} key={i} onClick={() => setSort(i)}>
               <Check style={{ visibility: sort === i ? 'visible' : 'hidden' }} />
-              {label}
+              {uiLabel(label)}
             </button>
           ))}
         </Popup>

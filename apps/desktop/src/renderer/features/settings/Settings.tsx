@@ -1,7 +1,9 @@
+import { tr, uiLabel, uiMessage } from '../../../i18n/index.ts';
 import { loadFeature } from '../../lib/lazy-load.ts';
 const About = loadFeature(() => import('../update/About.tsx'));
 import { ConfirmDialog } from '../../ui/ConfirmDialog.tsx';
-import { SettingsNavigation } from './SettingsNavigation.tsx';
+
+import { pageNames, SettingsNavigation } from './SettingsNavigation.tsx';
 import { IndexSettings } from '../background/Background.tsx';
 import { MarkdownSettings } from '../editor/MarkdownSettings.tsx';
 import { Suspense, lazy } from 'react';
@@ -74,7 +76,7 @@ export function Settings(props: SettingsProps) {
         inert={submitting}
         aria-busy={submitting}
         role="dialog"
-        aria-label="设置"
+        aria-label={tr('settings.title')}
         aria-modal="true"
         onKeyDown={(e) => {
           e.stopPropagation();
@@ -83,8 +85,8 @@ export function Settings(props: SettingsProps) {
       >
         <header>
           <Settings2 size={19} />
-          <strong>设置</strong>
-          <button className="icon-button" aria-label="关闭设置" onClick={cancel}>
+          <strong>{tr('settings.title')}</strong>
+          <button className="icon-button" aria-label={tr('settings.closeSettings')} onClick={cancel}>
             <X size={16} />
           </button>
         </header>
@@ -101,11 +103,11 @@ export function Settings(props: SettingsProps) {
                 : undefined
             }
           />
-          <div key={tab} className="pref-content" role="region" aria-label={tab}>
-            <h2>{tab}</h2>
-            {tab === '文件关联' ? (
-              <Suspense fallback={<p>正在读取文件关联…</p>}><FileAssociations /></Suspense>
-            ) : tab === '网络与代理' ? (
+          <div key={tab} className="pref-content" role="region" aria-label={uiLabel(pageNames[tab])}>
+            <h2>{uiLabel(pageNames[tab])}</h2>
+            {tab === 'associations' ? (
+              <Suspense fallback={<p>{tr('settings.readingFileAssociations')}</p>}><FileAssociations /></Suspense>
+            ) : tab === 'network' ? (
               network ? (
                 <NetworkPanel
                   value={network}
@@ -116,40 +118,40 @@ export function Settings(props: SettingsProps) {
                   }}
                 />
               ) : (
-                <p>正在读取网络配置…</p>
+                <p>{tr('settings.readingNetworkSettings')}</p>
               )
-            ) : tab === '附件管理' ? (
+            ) : tab === 'attachments' ? (
               <>
                 <AttachmentSection props={props} settingsDraftModel={settingsDraftModel} />
               </>
-            ) : tab === 'Markdown' ? (
+            ) : tab === 'markdown' ? (
               <>
                 <label>
-                  新建代码块
+                  {tr('settings.newCodeBlocks')}
                   <select value={language} onChange={(e) => setLanguage(e.target.value)}>
-                    <option value="recent">记住上次选择</option>
+                    <option value="recent">{tr('settings.rememberLastChoice')}</option>
                     {languageGroups
                       .flatMap((g) => g.options)
                       .map((l) => (
                         <option key={l.value} value={l.value}>
-                          {l.label}
+                          {uiLabel(l.label)}
                         </option>
                       ))}
                   </select>
                 </label>
                 <MarkdownSettings />
               </>
-            ) : tab === '启动与退出' ? (
+            ) : tab === 'startup' ? (
               <>
                 <StartupSection settingsDraftModel={settingsDraftModel} />
               </>
-            ) : tab === 'MCP 与 AI 工具' ? (
-              <Suspense fallback={<p>正在读取 MCP 配置…</p>}>
+            ) : tab === 'mcp' ? (
+              <Suspense fallback={<p>{tr('settings.readingMcpConfiguration')}</p>}>
                 <McpSettings root={root} draft={mcpDraft} edit={editMcp} />
               </Suspense>
-            ) : tab === '数据同步' ? (
+            ) : tab === 'sync' ? (
               root ? (
-                <Suspense fallback={<p>正在读取同步设置…</p>}>
+                <Suspense fallback={<p>{tr('settings.readingSyncSettings')}</p>}>
                   <SyncSettings
                     sync={sync}
                     git={git}
@@ -161,23 +163,23 @@ export function Settings(props: SettingsProps) {
                   />
                 </Suspense>
               ) : (
-                <p>请先打开要设置同步的笔记库。</p>
+                <p>{tr('settings.openTheVaultYouWantToSync')}</p>
               )
-            ) : tab === '关于与更新' ? (
-              <Suspense fallback={<p>正在读取版本信息…</p>}>
-                <About dirty={dirty} network={() => show('网络与代理')} />
+            ) : tab === 'about' ? (
+              <Suspense fallback={<p>{tr('settings.readingVersionInformation')}</p>}>
+                <About dirty={dirty} network={() => show('network')} />
               </Suspense>
-            ) : tab === '工具条与侧栏' ? (
+            ) : tab === 'toolbar' ? (
               <>
                 <ToolbarSection settingsDraftModel={settingsDraftModel} />
               </>
-            ) : tab === '索引与性能' ? (
+            ) : tab === 'index' ? (
               <IndexSettings draft={indexDraft} change={changeIndex} />
-            ) : tab === '偏好迁移' ? (
+            ) : tab === 'migration' ? (
               <>
                 <MigrationSection settingsDraftModel={settingsDraftModel} />
               </>
-            ) : tab === '保存与恢复' ? (
+            ) : tab === 'save' ? (
               <SavePreferences
                 value={saving}
                 onChange={setSaving}
@@ -185,9 +187,20 @@ export function Settings(props: SettingsProps) {
                 manage={manage}
                 available={!!root}
               />
-            ) : tab === '外观与主题' ? (
+            ) : tab === 'appearance' ? (
               <>
-                <h3>颜色主题</h3>
+                <h3>{tr("settings.displayLanguage")}</h3>
+                <label>
+                  {tr("settings.language")}
+                  <select value={settingsDraftModel.locale} onChange={(e) => settingsDraftModel.selectLocale(e.target.value)}>
+                    <option value="system">{tr("settings.systemDefault")}</option>
+                    <option value="zh-CN" lang="zh-CN">简体中文</option>
+                    <option value="zh-TW" lang="zh-TW">繁體中文</option>
+                    <option value="en-US" lang="en-US">English</option>
+                  </select>
+                </label>
+                <p className="pref-help">{tr("settings.languageHint")}</p>
+                <h3>{tr("settings.theme")}</h3>
                 <ThemeCards
                   value={look.system ? 'system' : palette}
                   select={(id) => {
@@ -196,7 +209,7 @@ export function Settings(props: SettingsProps) {
                   }}
                 />
                 <label>
-                  紧凑界面
+                  {tr('settings.compactLayout')}
                   <input
                     type="checkbox"
                     checked={look.dense}
@@ -204,11 +217,11 @@ export function Settings(props: SettingsProps) {
                   />
                 </label>
               </>
-            ) : tab === '编辑器设置' ? (
+            ) : tab === 'editor' ? (
               <>
                 <EditorSection settingsDraftModel={settingsDraftModel} />
               </>
-            ) : tab === '工作区布局' ? (
+            ) : tab === 'layout' ? (
               <>
                 <WorkspaceSection
                   settingsDraftModel={settingsDraftModel}
@@ -216,25 +229,25 @@ export function Settings(props: SettingsProps) {
                   settingsSaveModel={settingsSaveModel}
                 />
               </>
-            ) : tab === '快捷键' ? (
+            ) : tab === 'shortcuts' ? (
               <>
                 <ShortcutsSection settingsDraftModel={settingsDraftModel} settingsSaveModel={settingsSaveModel} />
               </>
             ) : (
               <>
-                <h3>当前笔记库</h3>
-                <p>{root || '请先打开笔记库'}</p>
+                <h3>{tr('settings.currentVault')}</h3>
+                <p>{root || tr('background.openAVaultFirst')}</p>
 
                 <label>
-                  自动定位当前笔记
+                  {tr('settings.revealActiveNoteAutomatically')}
                   <input type="checkbox" checked={locate} onChange={(e) => loc(e.target.checked)} />
                 </label>
                 <label>
-                  默认排序
+                  {tr('settings.defaultSort')}
                   <select value={order} onChange={(e) => sort(+e.target.value)}>
                     {treeSorts.map((name, i) => (
                       <option key={i} value={i}>
-                        {name}
+                        {uiLabel(name)}
                       </option>
                     ))}
                   </select>
@@ -243,10 +256,10 @@ export function Settings(props: SettingsProps) {
             )}
           </div>
         </div>
-        {err && <p className="modal-error">{err}</p>}
+        {err && <p className="modal-error">{uiMessage(err)}</p>}
         <div className="modal-actions">
           <button className="button" onClick={() => askReset(true)}>
-            恢复默认设置
+            {tr('settings.reset')}
           </button>
           {reset && (
             <ConfirmDialog
@@ -256,6 +269,7 @@ export function Settings(props: SettingsProps) {
                 setSaving(defaultSaves);
                 setRestore(defaultRestore);
                 choose(initialLayout);
+                settingsDraftModel.selectLocale('system');
                 change(defaults);
                 color('dark');
                 loc(true);
@@ -264,14 +278,14 @@ export function Settings(props: SettingsProps) {
                 error('');
               }}
             >
-              恢复本机外观、编辑、保存、快捷键以及当前库排序和定位设置？笔记、历史与收藏均保留。
+              {tr('settings.resetAppearanceLanguageEditingSavingShortcutsAnd')}
             </ConfirmDialog>
           )}
           <button className="button" onClick={cancel}>
-            取消
+            {tr('common.cancel')}
           </button>
           <button className="button primary" onClick={save}>
-            {submitting ? '正在保存…' : '保存设置'}
+            {submitting ? tr('settings.saving') : tr('settings.save')}
           </button>
         </div>
       </section>

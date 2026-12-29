@@ -37,7 +37,7 @@ async function launch(test,prepare,temp,entry=process.argv[2],args=[]){
   await prepare({profile,root,temp});}
   const started=performance.now();
   child=spawn(exe,args,{windowsHide:true,stdio:['ignore','inherit','inherit'],env:{...process.env,
-    DOTMORN_PROFILE:profile,DOTMORN_TEST_PICKER:'1',WEBVIEW2_USER_DATA_FOLDER:path.join(temp,'webview'),
+    DOTMORN_PROFILE:profile,DOTMORN_TEST_LOCALE:process.env.DOTMORN_TEST_LOCALE ?? 'zh-CN',DOTMORN_TEST_PICKER:'1',WEBVIEW2_USER_DATA_FOLDER:path.join(temp,'webview'),
     WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS:'--remote-debugging-address=127.0.0.1 --remote-debugging-port='+debug}});
   child.on('error',e=>errors.push(e.message));
   // WebView2 can advertise a temporary about:blank target before the desktop
@@ -92,7 +92,7 @@ async function launch(test,prepare,temp,entry=process.argv[2],args=[]){
   assert.deepEqual(errors,[]);
   if(!p.isClosed()){
     if(process.env.DOTMORN_TEST_MOBILE)await p.evaluate(()=>window.__TAURI_INTERNALS__.invoke('allow_close')).catch(()=>{});
-    else await p.getByTitle('关闭窗口',{exact:true}).first().click().catch(()=>{});
+    else await p.locator('[data-window-close], [title="关闭窗口"]').first().click().catch(()=>{});
     for(let i=0;i<36&&child.exitCode===null;i++)await pause(150);
   }
   assert.equal(child.exitCode,0,'窗口未正常退出');

@@ -1,3 +1,4 @@
+import { tr } from '../../../../i18n/index.ts';
 import { platform as hostPlatform } from '../../../../platform/index.ts';
 import { type SettingsProps } from '../settingsModel.ts';
 import type { SettingsDraftModel } from '../useSettingsDraft.ts';
@@ -16,9 +17,9 @@ export function WorkspaceSection({ settingsDraftModel, props, settingsSaveModel 
     <>
       {
         <>
-          <h3>启动时恢复</h3>
+          <h3>{tr('settings.restoreAtStartup')}</h3>
           <label>
-            启动时恢复上次打开的标签
+            {tr('settings.reopenPreviousTabsOnStartup')}
             <input
               type="checkbox"
               checked={restore.tabs}
@@ -26,14 +27,14 @@ export function WorkspaceSection({ settingsDraftModel, props, settingsSaveModel 
             />
           </label>
           <label>
-            记住侧栏宽度和分屏状态
+            {tr('settings.rememberSidebarWidthsAndSplitPanes')}
             <input
               type="checkbox"
               checked={restore.layout}
               onChange={(e) => setRestore({ ...restore, layout: e.target.checked })}
             />
           </label>
-          <p className="pref-help">拖动侧栏边缘调整宽度，双击恢复默认宽度。分屏中的笔记随标签一起恢复。</p>
+          <p className="pref-help">{tr('settings.dragSidebarEdgesToResizeDoubleClick')}</p>
           <div className="pref-actions">
             <button
               type="button"
@@ -42,7 +43,7 @@ export function WorkspaceSection({ settingsDraftModel, props, settingsSaveModel 
               aria-expanded={showLayouts}
               onClick={() => toggleLayouts(!showLayouts)}
             >
-              管理已保存的布局
+              {tr('settings.manageSavedLayouts')}
             </button>
             <button
               type="button"
@@ -56,7 +57,7 @@ export function WorkspaceSection({ settingsDraftModel, props, settingsSaveModel 
                 }
               }}
             >
-              重置窗口位置
+              {tr('settings.resetWindowPosition')}
             </button>
           </div>
           {showLayouts && root && layouts(cancel)}

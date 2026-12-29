@@ -1,3 +1,4 @@
+import { tr } from '../../i18n/index.ts';
 import { useRef, useEffect, type ReactNode } from 'react';
 export function ConfirmDialog({
   children,
@@ -18,17 +19,17 @@ export function ConfirmDialog({
     <dialog
       className="pref-confirm"
       ref={ref}
-      aria-label="确认操作"
+      aria-label={tr('common.confirmAction')}
       onKeyDown={(e) => e.stopPropagation()}
       onCancel={cancel}
     >
       <p>{children}</p>
       <div className="modal-actions">
         <button className="button" onClick={cancel}>
-          取消
+          {tr('common.cancel')}
         </button>
         <button className="button primary" onClick={accept}>
-          确认
+          {tr('common.confirm')}
         </button>
       </div>
     </dialog>

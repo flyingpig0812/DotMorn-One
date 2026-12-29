@@ -1,3 +1,4 @@
+import { tr, uiMessage } from '../../../i18n/index.ts';
 import { platform as hostPlatform } from '../../../platform/index.ts';
 import { useEffect, useState } from 'react';
 import { ArrowUpRight, ChevronDown, ChevronRight } from 'lucide-react';
@@ -75,8 +76,8 @@ export function BaseCards({
               return (
                 <div key={position} className="base-card-field">
                   <dt title={column.property}>{column.label}</dt>
-                  <dd className={error ? 'base-cell-error' : undefined} title={error}>
-                    {error ? '⚠ ' + error : cellText(row.cells[position])}
+                  <dd className={error ? 'base-cell-error' : undefined} title={uiMessage(error)}>
+                    {error ? '⚠ ' + uiMessage(error) : cellText(row.cells[position])}
                   </dd>
                 </div>
               );
@@ -98,7 +99,7 @@ export function BaseCards({
 
   if (visibleGroups) {
     return (
-      <div className="base-cards-groups" aria-label="数据库卡片结果">
+      <div className="base-cards-groups" aria-label={tr('database.baseCards')}>
         {visibleGroups.map((group) => {
           const isCollapsed = !!collapsed[group.key];
           return (
@@ -126,7 +127,7 @@ export function BaseCards({
   }
 
   return (
-    <div className="base-cards-grid" aria-label="数据库卡片结果">
+    <div className="base-cards-grid" aria-label={tr('database.baseCards')}>
       {result.rows.slice(0, visible).map(renderCard)}
     </div>
   );

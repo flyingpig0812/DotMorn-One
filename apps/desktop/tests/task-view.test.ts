@@ -1,7 +1,16 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { taskInboxPath, type TaskItem } from '../src/shared/contracts.ts';
-import { canOrderInbox, filterTasks, inboxView, taskSection, taskView, type TaskView } from '../src/shared/task-view.ts';
+import { calendarDate, canOrderInbox, filterTasks, inboxView, taskSection, taskView, type TaskView } from '../src/shared/task-view.ts';
+
+test('任务月历跨年、短月和闰年保留首选日期，无日期时定位目标月第一天', () => {
+  assert.equal(calendarDate('2026-12', 1, 10), '2027-01-10');
+  assert.equal(calendarDate('2027-01', -1, 10), '2026-12-10');
+  assert.equal(calendarDate('2027-01', 1, 31), '2027-02-28');
+  assert.equal(calendarDate('2027-02', 1, 31), '2027-03-31');
+  assert.equal(calendarDate('2028-03', -1, 31), '2028-02-29');
+  assert.equal(calendarDate('2026-06', 1, 0), '2026-07-01');
+});
 
 const today = '2026-06-01';
 function record(path: string, data: Partial<TaskItem>): TaskItem {

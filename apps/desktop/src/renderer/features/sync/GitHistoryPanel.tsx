@@ -1,3 +1,5 @@
+import {displayLocale} from '../../../i18n/format.ts';
+import { tr, uiMessage } from '../../../i18n/index.ts';
 import { History, X } from 'lucide-react';
 import type { GitHistory, GitHistoryVersion } from '../../../shared/workbench.ts';
 
@@ -40,12 +42,12 @@ export function GitHistoryPanel({
         <div className="search-heading">
           <h2 id="git-history-title">
             <History size={18} />
-            版本历史
+            {tr('editor.versionHistory')}
           </h2>
           <button
             className="icon-button"
             type="button"
-            aria-label="关闭版本历史"
+            aria-label={tr('sync.closeVersionHistory')}
             onClick={close}
             disabled={busy}
             autoFocus
@@ -56,12 +58,12 @@ export function GitHistoryPanel({
         <p className="file-action-path">{file}</p>
         {error && (
           <p className="modal-error" role="alert">
-            {error}
+            {uiMessage(error)}
           </p>
         )}
         {history.entries.length ? (
           <div className="git-history-body">
-            <nav className="git-history-list" aria-label="提交记录">
+            <nav className="git-history-list" aria-label={tr('sync.commits')}>
               {history.entries.map((entry) => (
                 <button
                   type="button"
@@ -71,46 +73,46 @@ export function GitHistoryPanel({
                   disabled={busy}
                   onClick={() => compare(entry.commit)}
                 >
-                  <span>{entry.subject || '无提交说明'}</span>
+                  <span>{entry.subject || tr('sync.noCommitMessage')}</span>
                   <small>
                     <code>{entry.commit.slice(0, 8)}</code>
-                    <time dateTime={entry.date}>{new Date(entry.date).toLocaleString('zh-CN')}</time>
+                    <time dateTime={entry.date}>{new Date(entry.date).toLocaleString(displayLocale())}</time>
                   </small>
                 </button>
               ))}
-              {history.truncated && <p className="side-empty">已达到最近 100 条文件变更记录的显示上限。</p>}
+              {history.truncated && <p className="side-empty">{tr('sync.showingTheLatest100FileChanges')}</p>}
             </nav>
             <div className="git-history-detail">
               {!version ? (
-                <p className="side-empty">{busy ? '正在读取历史版本…' : '选择一条提交以比较正文。'}</p>
+                <p className="side-empty">{busy ? tr('sync.loadingHistory') : tr('sync.selectACommitToCompareText')}</p>
               ) : (
                 <>
                   {version.entry.path !== file && (
-                    <p className="file-action-path">提交中的路径 · {version.entry.path}</p>
+                    <p className="file-action-path">{tr('sync.pathAtCommit')} {version.entry.path}</p>
                   )}
                   <div className="git-history-compare">
-                    <section aria-label="历史版本">
+                    <section aria-label={tr('editor.history')}>
                       <h3>
-                        历史版本 <code>{version.entry.commit.slice(0, 8)}</code>
+                        {tr('editor.history')} <code>{version.entry.commit.slice(0, 8)}</code>
                       </h3>
-                      <pre tabIndex={0} aria-label="历史版本正文">
+                      <pre tabIndex={0} aria-label={tr('sync.historicalContent')}>
                         {version.text}
                       </pre>
                     </section>
-                    <section aria-label="磁盘中的当前版本">
-                      <h3>当前磁盘版本</h3>
-                      <pre tabIndex={0} aria-label="当前磁盘正文">
+                    <section aria-label={tr('sync.currentVersionOnDisk')}>
+                      <h3>{tr('sync.diskVersion')}</h3>
+                      <pre tabIndex={0} aria-label={tr('sync.currentContent')}>
                         {version.current.text}
                       </pre>
                     </section>
                   </div>
-                  {identical && <p className="side-empty">当前磁盘正文与该版本相同。</p>}
+                  {identical && <p className="side-empty">{tr('sync.currentContentMatchesThisVersion')}</p>}
                 </>
               )}
             </div>
           </div>
         ) : (
-          <p>此笔记在当前分支没有可读取的提交记录。</p>
+          <p>{tr('sync.noReadableCommitsForThisNoteOn')}</p>
         )}
         {blocked && (
           <p className="side-empty" role="status">
@@ -120,7 +122,7 @@ export function GitHistoryPanel({
         {version && (
           <div className="modal-actions">
             <button className="button" type="button" disabled={busy} onClick={() => compare(version.entry.commit)}>
-              重新比较
+              {tr('sync.compareAgain')}
             </button>
             <button
               className="button primary"
@@ -128,7 +130,7 @@ export function GitHistoryPanel({
               disabled={busy || !!blocked || identical}
               onClick={load}
             >
-              载入为草稿
+              {tr('sync.loadAsDraft')}
             </button>
           </div>
         )}

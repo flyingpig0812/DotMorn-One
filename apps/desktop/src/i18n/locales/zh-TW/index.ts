@@ -1,0 +1,23 @@
+import service from './service.json';
+import interfaceText from './interfaceText.json';
+import native from './native.json';
+import background from './background.json';
+import backup from './backup.json';
+import canvas from './canvas.json';
+import common from './common.json';
+import database from './database.json';
+import editor from './editor.json';
+import errors from './errors.json';
+import files from './files.json';
+import graph from './graph.json';
+import knowledge from './knowledge.json';
+import mcp from './mcp.json';
+import navigation from './navigation.json';
+import search from './search.json';
+import settings from './settings.json';
+import statistics from './statistics.json';
+import sync from './sync.json';
+import tasks from './tasks.json';
+import update from './update.json';
+
+export default { service, interfaceText, native, background, backup, canvas, common, database, editor, errors, files, graph, knowledge, mcp, navigation, search, settings, statistics, sync, tasks, update };

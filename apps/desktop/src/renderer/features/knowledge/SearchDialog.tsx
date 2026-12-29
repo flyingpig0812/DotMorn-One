@@ -1,6 +1,8 @@
+import { tr, uiLabel, uiMessage } from '../../../i18n/index.ts';
 import { platform as hostPlatform } from '../../../platform/index.ts';
 import { useLocal } from '../../lib/local.ts';
 import { attachmentType } from '../../../shared/file-management.ts';
+import { searchFolderPrefix, searchText } from '../../../shared/knowledge.ts';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { guardSearchEnter, navigationTrace } from '../workspace/navigation.ts';
 import {
@@ -68,6 +70,9 @@ export function SearchDialog({
   const [filters, setFilters] = useState(false);
   const [panel, setPanel] = useState<'menu' | 'save' | 'history' | 'saved' | 'clear' | null>(null);
   const [warn, say] = useState('');
+  const folderPrefix = searchFolderPrefix(dir);
+  const activePrefix = useRef(folderPrefix);
+  activePrefix.current = folderPrefix;
   const input = useRef<HTMLInputElement>(null);
   const menu = useRef<HTMLDivElement>(null);
   const current = { query, tag, dir, field, sort, kind };
@@ -92,10 +97,14 @@ export function SearchDialog({
     order(f.sort);
     type(f.kind);
     dismiss();
-    if (f.dir && key)
+    const prefix = searchFolderPrefix(f.dir);
+    if (prefix && key)
       void hostPlatform.knowledge
         .catalog(key, false)
-        .then((c) => say(c.files.some((x) => x.path.startsWith(f.dir + '/')) ? '' : '保存的目录可能已移动或为空'))
+        .then((c) => {
+          if (activePrefix.current === prefix)
+            say(c.files.some((x) => searchText(x.path).startsWith(prefix)) ? '' : '保存的目录可能已移动或为空');
+        })
         .catch(() => {});
   }
   useEffect(() => {
@@ -179,22 +188,20 @@ export function SearchDialog({
         if (kind === '笔记') return hostPlatform.knowledge.query(query, tag, field, dir, limit, sort);
         if (!key) return { items: [], total: 0 };
         const files = (await hostPlatform.knowledge.catalog(key, false)).files;
+        const needle = searchText(query.trim());
         const times = new Map(files.map((x) => [x.path, x.modified]));
         const items: SearchResult[] = files
-          .filter(
-            (f) =>
-              (kind === '白板'
-                ? /\.canvas$/i.test(f.path)
-                : kind === '数据库'
-                  ? /\.base$/i.test(f.path)
-                  : !!attachmentType(f.path)) &&
-              f.path.toLowerCase().includes(query.trim().toLowerCase()) &&
-              (!dir || f.path.startsWith(dir + '/')),
-          )
+          .filter((f) => {
+            const include = kind === '白板' ? /\.canvas$/i.test(f.path)
+              : kind === '数据库' ? /\.base$/i.test(f.path) : !!attachmentType(f.path);
+            if (!include) return false;
+            const path = searchText(f.path);
+            return path.includes(needle) && path.startsWith(folderPrefix);
+          })
           .map((f) => ({
             path: f.path,
             title: f.path.split('/').at(-1)!,
-            snippet: '文件名及路径 · ' + Math.ceil(f.size / 1024) + ' KiB',
+            snippet: tr('interfaceText.fileSummary', {kib: Math.ceil(f.size / 1024)}),
           }));
         items.sort(
           (a, b) =>
@@ -226,7 +233,7 @@ export function SearchDialog({
       clearTimeout(timer);
       void hostPlatform.library.cancelSearch();
     };
-  }, [showRecent, query, tag, field, dir, kind, sort, limit, index?.revision, index?.indexing, index?.root]);
+  }, [showRecent, query, tag, field, dir, folderPrefix, kind, sort, limit, index?.revision, index?.indexing, index?.root]);
 
   useEffect(() => {
     selectedItem.current?.scrollIntoView({ block: 'nearest' });
@@ -257,8 +264,8 @@ export function SearchDialog({
         }}
       >
         <div className="search-heading">
-          <h2 id="search-title">搜索笔记</h2>
-          <button type="button" className="icon-button" aria-label="关闭搜索" onClick={dismissSearch}>
+          <h2 id="search-title">{tr('knowledge.searchNotes')}</h2>
+          <button type="button" className="icon-button" aria-label={tr('knowledge.closeSearch')} onClick={dismissSearch}>
             <X size={18} />
           </button>
         </div>
@@ -269,8 +276,8 @@ export function SearchDialog({
               autoFocus
               ref={input}
               maxLength={256}
-              aria-label="搜索词"
-              placeholder="搜索标题、路径或正文"
+              aria-label={tr('knowledge.query')}
+              placeholder={tr('knowledge.searchTitlesPathsOrContent')}
               value={query}
               onChange={(event) => setQuery(event.target.value)}
               onFocus={() => setPanel(null)}
@@ -316,7 +323,7 @@ export function SearchDialog({
             }}
           >
             <ListFilter size={16} />
-            筛选{filterCount > 0 && ' ' + filterCount}
+            {tr('knowledge.filter')}{filterCount > 0 && ' ' + filterCount}
             <ChevronDown size={14} />
           </button>
           <div
@@ -328,36 +335,36 @@ export function SearchDialog({
           >
             <button
               className="query-trigger"
-              aria-label="更多搜索操作"
-              title="更多搜索操作"
+              aria-label={tr('knowledge.moreSearchActions')}
+              title={tr('knowledge.moreSearchActions')}
               aria-expanded={!!panel}
               onClick={() => setPanel(panel ? null : 'menu')}
             >
               <Ellipsis size={18} />
             </button>
             {panel && (
-              <div className="query-popover" role="group" aria-label="搜索操作">
+              <div className="query-popover" role="group" aria-label={tr('knowledge.searchActions')}>
                 {panel === 'menu' ? (
                   <>
                     <button onClick={() => setPanel('save')}>
                       <Bookmark size={16} />
-                      保存当前搜索
+                      {tr('knowledge.saveCurrentSearch')}
                     </button>
                     <button onClick={() => setPanel('history')}>
                       <Clock3 size={16} />
-                      搜索历史
+                      {tr('knowledge.searchHistory')}
                     </button>
                     <button onClick={() => setPanel('saved')}>
                       <Star size={16} />
-                      已保存的搜索
+                      {tr('knowledge.savedSearches')}
                     </button>
                     <label>
                       <input type="checkbox" checked={record} onChange={(e) => recording(e.target.checked)} />
-                      保留本库搜索历史
+                      {tr('knowledge.keepSearchHistoryForThisVault')}
                     </label>
                     <button disabled={!history.length} onClick={() => setPanel('clear')}>
                       <Trash2 size={16} />
-                      清空搜索历史
+                      {tr('knowledge.clearSearchHistory')}
                     </button>
                   </>
                 ) : (
@@ -366,10 +373,10 @@ export function SearchDialog({
                       <ChevronLeft size={15} />
                       {
                         {
-                          save: '保存当前搜索',
-                          history: '搜索历史',
-                          saved: '已保存的搜索',
-                          clear: '清空搜索历史',
+                          save: tr('knowledge.saveCurrentSearch'),
+                          history: tr('knowledge.searchHistory'),
+                          saved: tr('knowledge.savedSearches'),
+                          clear: tr('knowledge.clearSearchHistory'),
                         }[panel]
                       }
                     </button>
@@ -386,20 +393,20 @@ export function SearchDialog({
                         <input
                           autoFocus
                           name="name"
-                          aria-label="搜索名称"
-                          placeholder="输入搜索名称"
+                          aria-label={tr('knowledge.searchName')}
+                          placeholder={tr('knowledge.enterASearchName')}
                           required
                           pattern=".*\S.*"
-                          title="请输入搜索名称"
+                          title={tr('knowledge.enterANameForThisSearch')}
                         />
-                        <button className="button primary">保存搜索</button>
+                        <button className="button primary">{tr('knowledge.saveSearch')}</button>
                       </form>
                     ) : panel === 'clear' ? (
                       <>
-                        <p>确认清空本库搜索历史？已保存的搜索会保留。</p>
+                        <p>{tr('knowledge.clearSearchHistoryForThisVaultSaved')}</p>
                         <div className="query-confirm">
                           <button className="button" onClick={dismiss}>
-                            取消
+                            {tr('common.cancel')}
                           </button>
                           <button
                             className="button"
@@ -408,20 +415,20 @@ export function SearchDialog({
                               dismiss();
                             }}
                           >
-                            确认清空
+                            {tr('knowledge.confirmClear')}
                           </button>
                         </div>
                       </>
                     ) : !entries.length ? (
-                      <p>{panel === 'saved' ? '暂无已保存的搜索' : '暂无搜索历史'}</p>
+                      <p>{panel === 'saved' ? tr('knowledge.noSavedSearches') : tr('knowledge.noSearchHistory')}</p>
                     ) : (
                       entries.map((f, i) => (
                         <div className="query-entry" key={i}>
                           <button onClick={() => select(f)} title={f.name || f.query}>
-                            {f.name || f.query} · {f.kind}
+                            {f.name || f.query} · {uiLabel(f.kind)}
                           </button>
                           <button
-                            aria-label={'移除 ' + (f.name || f.query)}
+                            aria-label={tr('background.remove') + ' ' + (f.name || f.query)}
                             onClick={() => {
                               const next = entries.filter((_, j) => j !== i);
                               if (panel === 'saved') remember(next);
@@ -444,39 +451,39 @@ export function SearchDialog({
           {filters && (
             <div id="query-filters">
               <label>
-                搜索范围
+                {tr('knowledge.searchScope')}
                 <select disabled={kind !== '笔记'} value={field} onChange={(e) => scope(e.target.value)}>
                   {['全部', '标题', '正文', '路径'].map((t) => (
-                    <option key={t}>{t}</option>
+                    <option key={t} value={t}>{uiLabel(t)}</option>
                   ))}
                 </select>
               </label>
               <label>
-                文件类型
+                {tr('knowledge.fileType')}
                 <select value={kind} onChange={(e) => type(e.target.value)}>
                   {['笔记', '白板', '数据库', '附件'].map((t) => (
-                    <option key={t}>{t}</option>
+                    <option key={t} value={t}>{uiLabel(t)}</option>
                   ))}
                 </select>
               </label>
               <label>
-                限定目录
-                <input placeholder="目录（含子目录）" value={dir} onChange={(e) => folder(e.target.value)} />
+                {tr('knowledge.restrictToFolder')}
+                <input placeholder={tr('knowledge.folderAndSubfolders')} value={dir} onChange={(e) => folder(e.target.value)} />
               </label>
               <label>
-                必选标签
+                {tr('knowledge.requiredTags')}
                 <input
                   disabled={kind !== '笔记'}
-                  placeholder="多个标签以空格分隔"
+                  placeholder={tr('knowledge.separateTagsWithSpaces')}
                   value={tag}
                   onChange={(e) => setTag(e.target.value)}
                 />
               </label>
               <label>
-                结果排序
+                {tr('knowledge.sortResults')}
                 <select value={sort} onChange={(e) => order(e.target.value)}>
                   {['相关性', '目录', '修改时间'].map((t) => (
-                    <option key={t}>{t}</option>
+                    <option key={t} value={t}>{uiLabel(t)}</option>
                   ))}
                 </select>
               </label>
@@ -491,34 +498,34 @@ export function SearchDialog({
                   input.current?.focus();
                 }}
               >
-                重置筛选
+                {tr('knowledge.resetFilters')}
               </button>
             </div>
           )}
-          {kind !== '笔记' && <small>当前搜索{kind}的文件名和路径，不使用标签和正文筛选。</small>}
-          {warn && <small role="alert">{warn}</small>}
+          {kind !== '笔记' && <small>{tr('knowledge.searching')}{uiLabel(kind)}{tr('knowledge.byNameAndPathOnlyTagAnd')}</small>}
+          {warn && <small role="alert">{uiMessage(warn)}</small>}
           {tag && kind === '笔记' && !filters && (
-            <button className="button" aria-label={'清除标签 ' + tag} onClick={() => setTag('')}>
+            <button className="button" aria-label={tr('knowledge.clearTags') + ' ' + tag} onClick={() => setTag('')}>
               <Hash size={14} />
               {tag}
               <X size={14} />
             </button>
           )}
-          {!showRecent && index?.indexing && <small>索引尚未完成，当前结果可能不完整。</small>}
+          {!showRecent && index?.indexing && <small>{tr('knowledge.indexingIsIncompleteSomeResultsMayBe')}</small>}
           <div className="search-status" aria-live="polite">
-            {showRecent ? '最近打开' : pending ? '正在搜索…' : error ? '搜索失败' : '共 ' + total + ' 条'}
+            {showRecent ? tr('knowledge.recentlyOpened') : pending ? tr('knowledge.searching2') : error ? tr('knowledge.searchFailed') : tr('database.total2') + ' ' + total + ' ' + tr('database.rows')}
           </div>
           {!showRecent && error ? (
             <p className="search-empty" role="alert">
-              请重新输入或打开笔记库。
+              {tr('knowledge.tryAgainOrOpenAVault')}
             </p>
           ) : !items.length ? (
             <p className="search-empty">
               {showRecent
-                ? '暂无最近打开的笔记，输入关键词开始搜索。'
+                ? tr('knowledge.noRecentNotesStartTypingToSearch')
                 : pending || index?.indexing
-                  ? '正在检索…'
-                  : '没有找到符合条件的' + kind + '。'}
+                  ? tr('knowledge.lookingUpResults')
+                  : tr('knowledge.noMatching') + uiLabel(kind) + '。'}
             </p>
           ) : (
             <ul className="search-results" aria-busy={pending}>
@@ -537,12 +544,12 @@ export function SearchDialog({
                       <strong>{highlight(result.title, query.trim())}</strong>
                       {result.snippet && result.line ? (
                         <span className="search-snippet">
-                          第 {result.line} 行　{highlight(result.snippet, query.trim())}
+                          {tr('files.no')} {result.line} {tr('common.line2')}　{highlight(result.snippet, query.trim())}
                         </span>
                       ) : (
                         <small>
                           {showRecent
-                            ? result.path.split('/').slice(0, -1).join(' / ') || '根目录'
+                            ? result.path.split('/').slice(0, -1).join(' / ') || tr('files.root')
                             : highlight(result.path, query.trim())}
                         </small>
                       )}
@@ -554,15 +561,15 @@ export function SearchDialog({
           )}
           {!showRecent && !loading && total > limit && (
             <button className="button" onClick={() => more(limit + 50)}>
-              加载更多
+              {tr('database.loadMore')}
             </button>
           )}
-          {!showRecent && !!index?.skipped && <small>有 {index.skipped} 篇笔记暂不可读取，未纳入搜索。</small>}
+          {!showRecent && !!index?.skipped && <small>{tr('files.found')} {index.skipped} {tr('knowledge.notesAreUnreadableAndExcluded')}</small>}
         </div>
         <footer>
-          <span>↑ ↓ 选择</span>
-          <span>Enter 打开</span>
-          <span>Esc 关闭</span>
+          <span>{tr('knowledge.select2')}</span>
+          <span>{tr('knowledge.enterOpen')}</span>
+          <span>{tr('knowledge.escClose')}</span>
         </footer>
       </section>
     </div>

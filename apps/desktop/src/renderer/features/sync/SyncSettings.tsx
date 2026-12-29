@@ -1,3 +1,4 @@
+import { tr, uiLabel, uiMessage } from '../../../i18n/index.ts';
 import { downloadJson } from '../../lib/download.ts';
 import { formatBytes, localDateTime } from '../../../shared/format.ts';
 import { ConfirmDialog } from '../../ui/ConfirmDialog.tsx';
@@ -100,7 +101,7 @@ export default function SyncSettings({
   function bool(name: keyof SyncConfig, label: string) {
     return (
       <label key={name}>
-        {label}
+        {uiLabel(label)}
         <input
           type="checkbox"
           checked={!!c[name]}
@@ -113,7 +114,7 @@ export default function SyncSettings({
   function field(name: keyof SyncConfig, label: string, placeholder = '') {
     return (
       <label>
-        {label}
+        {uiLabel(label)}
         <input
           spellCheck={false}
           autoComplete="off"
@@ -141,7 +142,7 @@ export default function SyncSettings({
             ? '需要重新输入'
             : '尚未保存';
   return (
-    <section className="sync-body" aria-label="当前笔记库同步">
+    <section className="sync-body" aria-label={tr('sync.syncCurrentVault')}>
       {confirmation && (
         <ConfirmDialog
           cancel={() => ask(undefined)}
@@ -150,12 +151,12 @@ export default function SyncSettings({
             if (!s.busy) void run(confirmation);
           }}
         >
-          {confirmation === 'forget' ? '移除本机凭据并关闭自动同步？' : '已备份并确认要重建当前目标的比较基线？'}
+          {confirmation === 'forget' ? tr('sync.removeLocalCredentialsAndTurnOffAutomatic') : tr('sync.backedUpAndReadyToRebuildThe')}
         </ConfirmDialog>
       )}
-      <h3>当前笔记库</h3>
+      <h3>{tr('settings.currentVault')}</h3>
       <label>
-        同步方式
+        {tr('sync.syncMethod')}
         <select
           disabled={s.busy}
           value={c.provider}
@@ -171,18 +172,17 @@ export default function SyncSettings({
         >
           {modes.map((id) => (
             <option key={id} value={id}>
-              {providers[id]}
+              {uiLabel(providers[id])}
             </option>
           ))}
         </select>
       </label>
       {c.provider === 'local' && (
-        <p className="sync-note">文件仅保存在所选目录。不会连接远端，也不会自动提交文件。</p>
+        <p className="sync-note">{tr('sync.filesStayInTheSelectedFolderNo')}</p>
       )}
       {c.provider === 'external' && (
         <p className="sync-note">
-          由外部客户端同步。请用 OneDrive、坚果云等客户端管理当前笔记库所在文件夹。DotMorn One
-          检测本地变化并保护未保存的编辑，远端进度请在客户端查看。
+          {tr('sync.manageTheVaultFolderWithAnExternal')}
         </p>
       )}
       {dirty && (
@@ -200,7 +200,7 @@ export default function SyncSettings({
               }
             }}
           >
-            应用同步设置
+            {tr('sync.applySyncSettings')}
           </button>
           <button
             className="button"
@@ -211,7 +211,7 @@ export default function SyncSettings({
               browse(undefined);
             }}
           >
-            撤销更改
+            {tr('sync.revertChanges')}
           </button>
         </div>
       )}
@@ -230,18 +230,18 @@ export default function SyncSettings({
                       void reload();
                     }}
                   >
-                    {p === '同步' ? '配置与预览' : p === '记录' ? '同步记录' : '冲突处理'}
+                    {p === '同步' ? tr('sync.configurationPreview') : p === '记录' ? tr('sync.syncHistory') : tr('sync.resolveConflicts')}
                   </button>
                 ))}
               </div>
               <small>
-                {c.paused ? '已暂停 · ' : ''}上次成功　{when(s.last)}
-                {s.retryAt > 0 ? '　下次重试 ' + when(s.retryAt) : ''}
+                {c.paused ? tr('sync.paused') + ' ' : ''}{tr('backup.lastSuccessfulBackup')}　{when(s.last)}
+                {s.retryAt > 0 ? ' ' + tr('sync.nextRetry') + ' ' + when(s.retryAt) : ''}
               </small>
               <div className="sync-buttons">
                 {s.busy ? (
                   <button className="button" onClick={() => void request({ kind: 'stop' })}>
-                    停止同步
+                    {tr('sync.stopSync')}
                   </button>
                 ) : (
                   <>
@@ -253,10 +253,10 @@ export default function SyncSettings({
                         void run('preview');
                       }}
                     >
-                      {gitMode ? '立即同步' : '预览变更'}
+                      {gitMode ? tr('sync.syncNow') : tr('search.previewChanges')}
                     </button>
                     <button className="button" onClick={() => void run(c.paused ? 'resume' : 'pause')}>
-                      {c.paused ? '继续同步' : '暂停同步'}
+                      {c.paused ? tr('sync.resumeSync') : tr('sync.pauseSync')}
                     </button>
                   </>
                 )}
@@ -264,14 +264,14 @@ export default function SyncSettings({
             </>
           )}
           <p className="sync-status-line" role="status">
-            {s.progress || notice || (!dirty ? s.message : '') || '先核对设置，首次同步需要手动确认。'}
+            {uiMessage(s.progress) || uiMessage(notice) || (!dirty ? uiMessage(s.message) : '') || tr('sync.checkSettingsFirstTheFirstSyncRequires')}
           </p>
           {page === '记录' && !dirty ? (
             <div>
               <label>
-                结果筛选
+                {tr('sync.filterResults')}
                 <select value={filter} onChange={(e) => find(e.target.value)}>
-                  <option value="">全部</option>
+                  <option value="">{tr('knowledge.all')}</option>
                   {['成功', '待确认', '失败', '已停止'].map((v) => (
                     <option key={v}>{v}</option>
                   ))}
@@ -279,7 +279,7 @@ export default function SyncSettings({
               </label>
               <div className="sync-buttons">
                 <button className="button" disabled={!records.length} onClick={exportLog}>
-                  导出记录
+                  {tr('sync.exportLog')}
                 </button>
                 <button
                   className="button"
@@ -289,29 +289,29 @@ export default function SyncSettings({
                     void run('preview');
                   }}
                 >
-                  重新尝试
+                  {tr('sync.tryAgain')}
                 </button>
               </div>
-              <small>仅本机保留 30 天，最多 300 条。记录不含地址、文件内容和凭据。</small>
-              {!records.length && <p>暂无符合条件的记录。</p>}
+              <small>{tr('sync.storedLocallyFor30DaysUpTo')}</small>
+              {!records.length && <p>{tr('sync.noMatchingRecords')}</p>}
               {records.map((r, i) => (
                 <div className="sync-item" key={i}>
-                  <strong>{r.status}</strong>
-                  {providers[r.provider]} · {r.trigger}
+                  <strong>{uiLabel(r.status)}</strong>
+                  {uiLabel(providers[r.provider])} · {uiLabel(r.trigger)}
                   <small>
                     {when(r.at)} · {r.elapsed} ms
                   </small>
-                  <p>{r.detail}</p>
+                  <p>{uiMessage(r.detail)}</p>
                 </div>
               ))}
             </div>
           ) : (
             <>
               {showPlan && <Review key={plan.id} plan={plan} conflicts={page === '冲突'} sync={sync} run={run} />}
-              {!showPlan && page === '冲突' && !gitMode && <p>暂无冲突预览，请先预览变更。</p>}
+              {!showPlan && page === '冲突' && !gitMode && <p>{tr('sync.previewChangesToSeeConflicts')}</p>}
               {gitMode && (
                 <>
-                  <p>使用当前目录的独立 Git 仓库和本机认证。手动暂存、删除及分叉需要在高级管理中处理。</p>
+                  <p>{tr('sync.useThisFolderSGitRepositoryAnd')}</p>
                   {!dirty && (
                     <details
                       open={advanced}
@@ -321,7 +321,7 @@ export default function SyncSettings({
                         expand(value);
                       }}
                     >
-                      <summary>Git 高级管理</summary>
+                      <summary>{tr('sync.advancedGit')}</summary>
                       {advanced && git}
                     </details>
                   )}
@@ -331,7 +331,7 @@ export default function SyncSettings({
               )}
               {remote && page !== '冲突' && (
                 <>
-                  <h3>连接设置</h3>
+                  <h3>{tr('sync.connectionSettings')}</h3>
                   {field('endpoint', '服务地址', web ? 'https://example.org/dav' : 'https://s3.example.org')}
                   {web ? (
                     field('username', '用户名')
@@ -341,7 +341,7 @@ export default function SyncSettings({
                       {field('bucket', '存储桶')}
                       {bool('pathStyle', '使用路径式寻址')}
                       <label>
-                        访问标识
+                        {tr('sync.accessId')}
                         <input
                           type="password"
                           autoComplete="new-password"
@@ -353,7 +353,7 @@ export default function SyncSettings({
                     </>
                   )}
                   <label>
-                    {web ? '应用密码' : '访问密钥'}
+                    {web ? tr('sync.appPassword') : tr('sync.secretKey')}
                     <input
                       type="password"
                       autoComplete="new-password"
@@ -364,7 +364,7 @@ export default function SyncSettings({
                   </label>
                   {field('prefix', web ? '远端目录' : '对象前缀', 'DotMorn-One')}
                   <small>
-                    使用专用子目录。连接测试会临时创建、读写和移除一个随机测试文件。凭据可用时由系统加密，否则仅在本次会话保留。
+                    {tr('sync.useADedicatedSubfolderTestingTemporarilyCreates')}
                   </small>
                   <div className="sync-buttons">
                     <button
@@ -372,21 +372,21 @@ export default function SyncSettings({
                       disabled={s.busy}
                       onClick={() => void run('test', { config: c, keys })}
                     >
-                      测试连接
+                      {tr('sync.testConnection')}
                     </button>
                     <button
                       className="button"
                       disabled={s.busy}
                       onClick={() => void run('browse', { config: c, keys })}
                     >
-                      浏览子目录
+                      {tr('sync.browseSubfolders')}
                     </button>
                     <button
                       className="button"
                       disabled={s.busy || !c.prefix}
                       onClick={() => void run('mkdir', { config: c, keys })}
                     >
-                      创建目录
+                      {tr('sync.createFolder')}
                     </button>
                     {!dirty && s.saved !== 'none' && (
                       <button
@@ -396,7 +396,7 @@ export default function SyncSettings({
                           ask('forget');
                         }}
                       >
-                        移除凭据
+                        {tr('sync.removeCredentials')}
                       </button>
                     )}
                   </div>
@@ -409,7 +409,7 @@ export default function SyncSettings({
                           browse(undefined);
                         }}
                       >
-                        上一级
+                        {tr('sync.parentFolder')}
                       </button>
                       {folders.map((p) => (
                         <button
@@ -429,13 +429,13 @@ export default function SyncSettings({
               )}
               {page !== '冲突' && (
                 <>
-                  <h3>自动同步</h3>
+                  <h3>{tr('sync.automaticSync')}</h3>
                   {bool('auto', '启用自动同步')}
                   {c.auto && (
                     <>
                       {bool('startup', '打开笔记库时同步')}
                       <label>
-                        同步间隔
+                        {tr('sync.syncInterval')}
                         <select
                           value={custom ? 'custom' : c.minutes}
                           onChange={(e) => {
@@ -445,15 +445,15 @@ export default function SyncSettings({
                         >
                           {intervalOptions.map((n) => (
                             <option key={n} value={n}>
-                              {n} 分钟
+                              {n} {tr('sync.minutes')}
                             </option>
                           ))}
-                          <option value="custom">自定义</option>
+                          <option value="custom">{tr('canvas.custom')}</option>
                         </select>
                       </label>
                       {custom && (
                         <label>
-                          分钟数
+                          {tr('sync.minutes2')}
                           <input
                             type="number"
                             min={1}
@@ -466,34 +466,32 @@ export default function SyncSettings({
                       {bool('onSave', '保存后同步（合并 10 秒内的修改）')}
                       {bool('onExit', '退出前等待同步')}
                       <p>
-                        首次确认完成后生效。离线时按 30 秒、1 分钟、5 分钟、15
-                        分钟重试。冲突、权限异常或删除需手动处理。
+                        {tr('sync.startsAfterTheFirstConfirmationOfflineRetries')}
                       </p>
                     </>
                   )}
-                  <h3>同步范围</h3>
+                  <h3>{tr('sync.syncScope')}</h3>
                   <div className="sync-checks">
                     {(Object.keys(scopeLabels) as Category[])
                       .filter((k) => k !== 'extendedAssets' || !gitMode)
                       .map((k) => bool(k, scopeLabels[k]))}
                   </div>
                   <small>
-                    Git 保留原同步范围。WebDAV 和 S3
-                    扩展附件默认关闭，需同时勾选附件。开启前请检查私密文件并配置排除规则，首次同步请核对清单。受限脚本和宏工作簿不包含在扩展范围内。笔记内的勾选任务随笔记同步。独立任务只包括有托管标记的任务收件箱。隐藏目录、缓存和本地历史默认排除。
+                    {tr('sync.gitKeepsItsExistingScopeExtendedAttachments')}
                   </small>
                   <label>
-                    排除规则
+                    {tr('sync.exclusions')}
                     <textarea
                       rows={3}
-                      placeholder={'每行一个目录名、相对路径或 *.zip'}
+                      placeholder={tr('sync.oneFolderRelativePathOrZipPer')}
                       value={c.ignore}
                       onChange={(e) => change({ ignore: e.target.value })}
                     />
                   </label>
                   {remote && !dirty && (
                     <details>
-                      <summary>基线维护</summary>
-                      <p>隔离当前同步记录中的文件比较基线，保留笔记和历史。重新比较时不会推断删除。</p>
+                      <summary>{tr('sync.baselineMaintenance')}</summary>
+                      <p>{tr('sync.separateThisDestinationSComparisonHistoryWithout')}</p>
                       <button
                         className="button"
                         disabled={s.busy}
@@ -501,14 +499,14 @@ export default function SyncSettings({
                           ask('reset');
                         }}
                       >
-                        重建基线
+                        {tr('sync.rebuildBaseline')}
                       </button>
                     </details>
                   )}
                   {dirty && (
                     <div className="sync-buttons">
                       <button className="button" disabled={s.busy} onClick={() => void apply()}>
-                        保存并返回预览
+                        {tr('sync.saveAndReturnToPreview')}
                       </button>
                     </div>
                   )}

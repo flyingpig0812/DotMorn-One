@@ -1,3 +1,5 @@
+import {displayLocale} from '../../../i18n/format.ts';
+import { tr, uiMessage } from '../../../i18n/index.ts';
 import { platform as hostPlatform } from '../../../platform/index.ts';
 import { useEffect, useRef, useState } from 'react';
 import { Check, ChevronUp, X } from 'lucide-react';
@@ -5,7 +7,7 @@ import type { AutoSave } from './auto-save.ts';
 import { HistoryDiff } from '../recovery/HistoryDiff.tsx';
 import { saveReason } from '../../../shared/drafts.ts';
 
-const stamp = (time?: number) => (time ? new Date(time).toLocaleString('zh-CN', { hour12: false }) : '暂无记录');
+const stamp = (time?: number) => (time ? new Date(time).toLocaleString(displayLocale(), { hour12: false }) : uiMessage('暂无记录'));
 
 export function SaveStatus({
   auto,
@@ -72,26 +74,26 @@ export function SaveStatus({
           <button
             className="save-trigger"
             ref={trigger}
-            aria-label="保存详情"
+            aria-label={tr('editor.saveDetails')}
             aria-expanded={expanded}
             onClick={() => show(expanded ? '' : editor)}
           >
             {status === '已保存到本地' && <Check size={14} />}
-            <span>{status}</span>
-            {time && <time aria-label="上次保存时间">{time}</time>}
+            <span>{uiMessage(status)}</span>
+            {time && <time aria-label={tr('editor.lastSaveTime')}>{time}</time>}
             <ChevronUp size={12} />
           </button>
         ) : (
-          status
+          uiMessage(status)
         )}
       </span>
       {expanded && detail && (
-        <section className="save-detail" aria-label="保存详情" ref={panel}>
+        <section className="save-detail" aria-label={tr('editor.saveDetails')} ref={panel}>
           <header>
-            <strong>保存详情</strong>
+            <strong>{tr('editor.saveDetails')}</strong>
             <button
               className="icon-button"
-              aria-label="关闭保存详情"
+              aria-label={tr('editor.closeSaveDetails')}
               onClick={() => {
                 show('');
                 trigger.current?.focus();
@@ -102,26 +104,26 @@ export function SaveStatus({
           </header>
           <div className="save-path">{detail.path}</div>
           <dl>
-            <dt>正式文件</dt>
+            <dt>{tr('editor.originalFile')}</dt>
             <dd>
               {normal}
-              {detail.dirty ? ' · 有未保存修改' : ''}
+              {detail.dirty ? ' ' + tr('editor.unsavedChanges') : ''}
             </dd>
-            <dt>上次保存</dt>
+            <dt>{tr('editor.lastSaved')}</dt>
             <dd>
               {detail.lastWrite
                 ? stamp(detail.lastWrite)
                 : info?.modified
-                  ? stamp(info.modified) + '（磁盘修改）'
-                  : '本次尚未保存'}
+                  ? stamp(info.modified) + tr('editor.diskChange')
+                  : tr('editor.notSavedThisSession')}
             </dd>
-            <dt>本机草稿</dt>
+            <dt>{tr('editor.localDraft')}</dt>
             <dd>
-              {detail.protectedNow ? '已保护' : detail.dirty ? '尚未保护当前内容' : '无需保留'}
+              {detail.protectedNow ? tr('editor.protected') : detail.dirty ? tr('editor.currentChangesUnprotected') : tr('editor.noDraftNeeded')}
               {detail.cacheAt ? ' · ' + stamp(detail.cacheAt) : ''}
             </dd>
-            <dt>完整备份</dt>
-            <dd>{info ? stamp(info.backup) : '查询中…'}</dd>
+            <dt>{tr('editor.fullBackup')}</dt>
+            <dd>{info ? stamp(info.backup) : tr('editor.checking')}</dd>
             {info?.git && (
               <>
                 <dt>Git</dt>
@@ -145,7 +147,7 @@ export function SaveStatus({
                 retry();
               }}
             >
-              重试保存
+              {tr('editor.retrySave')}
             </button>
           )}
         </section>
@@ -177,18 +179,18 @@ export function ConflictCompare({ file, text, root }: { file: string; text: stri
           }
         }}
       >
-        比较差异
+        {tr('editor.compare')}
       </button>
       <dialog
         className="modal save-compare"
         ref={ref}
-        aria-label="比较外部修改"
+        aria-label={tr('editor.compareExternalChanges')}
         onKeyDown={(e) => e.stopPropagation()}
       >
         <header>
           <strong>{file}</strong>
           <button className="button" onClick={() => ref.current?.close()}>
-            关闭比较
+            {tr('editor.closeComparison')}
           </button>
         </header>
         {disk !== undefined ? (
@@ -200,7 +202,7 @@ export function ConflictCompare({ file, text, root }: { file: string; text: stri
             />
           </div>
         ) : (
-          <p>{error || '正在读取…'}</p>
+          <p>{uiMessage(error) || tr('database.reading')}</p>
         )}
       </dialog>
     </>

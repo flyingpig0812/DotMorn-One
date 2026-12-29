@@ -1,3 +1,4 @@
+import { tr, uiLabel } from '../../../i18n/index.ts';
 import { Check, Flower2, Monitor, Moon, Palette, Sun } from 'lucide-react';
 import { useId, useState } from 'react';
 import { themeColors, type ThemeChoice } from '../../../shared/theme.ts';
@@ -16,19 +17,19 @@ export function ThemeMenu({ value, select }: Props) {
       <button
         type="button"
         className="icon-button rail-button theme-trigger"
-        title="切换主题"
-        aria-label="切换主题"
+        title={tr('settings.switchTheme')}
+        aria-label={tr('settings.switchTheme')}
         aria-haspopup="menu"
         aria-expanded={expanded}
         popoverTarget={id}
       >
         <Palette size={17} aria-hidden="true" />
-        <span className="rail-label">切换主题</span>
+        <span className="rail-label">{tr('settings.switchTheme')}</span>
       </button>
       <div
         id={id}
         role="menu"
-        aria-label="颜色主题"
+        aria-label={tr('settings.theme')}
         popover="auto"
         className="theme-menu"
         onToggle={(event) => setExpanded(event.newState === 'open')}
@@ -48,7 +49,7 @@ export function ThemeMenu({ value, select }: Props) {
           items[keys[event.key]].focus();
         }}
       >
-        <strong>颜色主题</strong>
+        <strong>{tr('settings.theme')}</strong>
         {choices.map((choice) => {
           const Icon = icons[choice];
           return (
@@ -67,7 +68,7 @@ export function ThemeMenu({ value, select }: Props) {
               }}
             >
               <Icon size={16} aria-hidden="true" />
-              {nameOf(choice)}
+              {uiLabel(nameOf(choice))}
               {choice === value && <Check size={15} aria-hidden="true" />}
             </button>
           );
@@ -79,7 +80,7 @@ export function ThemeMenu({ value, select }: Props) {
 
 export function ThemeCards({ value, select }: Props) {
   return (
-    <div className="theme-cards" role="group" aria-label="颜色主题">
+    <div className="theme-cards" role="group" aria-label={tr('settings.theme')}>
       {choices.map((choice) => (
         <button
           type="button"
@@ -93,7 +94,7 @@ export function ThemeCards({ value, select }: Props) {
             <i />
             <i />
           </span>
-          <span>{nameOf(choice)}</span>
+          <span>{uiLabel(nameOf(choice))}</span>
           {value === choice && <Check size={15} aria-hidden="true" />}
         </button>
       ))}

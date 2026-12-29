@@ -1,3 +1,5 @@
+import { displayLocale } from '../../../i18n/format.ts';
+import { tr } from '../../../i18n/index.ts';
 import { StateField, type EditorState, type Range } from '@codemirror/state';
 import { isolateHistory, undo, redo } from '@codemirror/commands';
 import { syntaxTree } from '@codemirror/language';
@@ -20,7 +22,7 @@ function startEditing(view: EditorView, first: number, row: number, col: number,
   if (!initial) return;
   const input = doc.createElement('input');
   input.className = 'md-cell-input';
-  input.setAttribute('aria-label', '编辑表格单元格');
+  input.setAttribute('aria-label', tr('editor.editTableCell'));
   input.value = initial.value.trim();
   const box = element.getBoundingClientRect();
   Object.assign(input.style, {
@@ -143,7 +145,7 @@ function contextMenu(view: EditorView, cell: HTMLElement, line: number, col: num
     original = view.state.doc;
   menu.className = 'file-context-menu md-table-menu';
   menu.setAttribute('role', 'menu');
-  menu.setAttribute('aria-label', '表格操作');
+  menu.setAttribute('aria-label', tr('editor.tableActions'));
   const close = () => {
     menu.remove();
     doc.removeEventListener('pointerdown', outside, true);
@@ -211,7 +213,9 @@ class TableWidget extends WidgetType {
   ) {
     super();
   }
+  private readonly locale = displayLocale();
   eq(other: TableWidget) {
+    if (other.locale !== this.locale) return false;
     return this.first === other.first && this.source === other.source && this.key === other.key;
   }
   toDOM(view: EditorView) {
@@ -241,12 +245,12 @@ class TableWidget extends WidgetType {
     resize();
     this.rows.forEach((row, r) => {
       if (r === 1) return;
-      const tr = table.insertRow();
+      const tableRow = table.insertRow();
       row.forEach(({ value }, c) => {
         const cell = doc.createElement(r === 0 ? 'th' : 'td');
         cell.dataset.cell = r + '-' + c;
         cell.tabIndex = 0;
-        cell.title = '单击编辑 · 右键操作行列';
+        cell.title = tr('editor.clickToEditRightClickForRow');
         const raw = value.trim();
         renderCell(cell, raw.replace(/\\\|/g, '|') || '\u00a0');
         const separator = this.rows[1][c].value.trim();
@@ -270,7 +274,7 @@ class TableWidget extends WidgetType {
         if (r === 0) {
           const grip = doc.createElement('span');
           grip.className = 'md-resize';
-          grip.title = '拖动调整列宽';
+          grip.title = tr('editor.dragToResizeColumn');
           grip.onclick = (e) => e.stopPropagation();
           grip.onpointerdown = (e) => {
             e.preventDefault();
@@ -278,7 +282,7 @@ class TableWidget extends WidgetType {
             grip.setPointerCapture(e.pointerId);
             // 首次拖动从实际显示宽度开始，防止自适应列跳回默认值。
             if (!wrap.hasAttribute('data-sized')) {
-              Array.from(tr.cells).forEach((el, i) => {
+              Array.from(tableRow.cells).forEach((el, i) => {
                 widths[i] = clamp(el.getBoundingClientRect().width);
               });
               wrap.setAttribute('data-sized', '');
@@ -298,7 +302,7 @@ class TableWidget extends WidgetType {
           };
           cell.append(grip);
         }
-        tr.append(cell);
+        tableRow.append(cell);
       });
     });
     return wrap;

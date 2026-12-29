@@ -36,7 +36,7 @@ pub fn print(app: &AppHandle, plan: &Plan) -> Result<Option<Vec<u8>>> {
     let html = plan.html.as_ref().context("没有可打印的页面")?;
     let (send, recv) = mpsc::sync_channel(1);
     let builder = WebviewWindowBuilder::new(app, &label, WebviewUrl::External(url.clone()))
-        .title("DotMorn One · 打印")
+        .title(crate::i18n::text("printTitle"))
         .inner_size(860., 1000.)
         .visible(false)
         .on_navigation(move |u| *u == url)
