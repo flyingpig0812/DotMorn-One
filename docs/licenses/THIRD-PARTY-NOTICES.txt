@@ -1,4 +1,4 @@
-DotMorn One 0.14.2
+DotMorn One 0.14.3
 Desktop front-end dependency inventory including optional packages. See also LICENSE and the native component notices.
 
 -----

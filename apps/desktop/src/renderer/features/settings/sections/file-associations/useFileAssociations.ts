@@ -13,8 +13,9 @@ export function useFileAssociations() {
   const [error, setError] = useState('');
   const [message, setMessage] = useState('');
   const active = useRef(false);
+  const refreshOnReturn = useRef(false);
 
-  const run = useCallback(async (action: AssociationAction = 'status', ext?: FileType) => {
+  const run = useCallback(async function run(action: AssociationAction = 'status', ext?: FileType) {
     if (active.current) return;
     active.current = true;
     setBusy(true);
@@ -24,10 +25,10 @@ export function useFileAssociations() {
       const result = await fileAssociations(action, ext);
       setStatus(result);
       if (action === 'settings') {
-        setMessage('请在 Windows 设置中选择默认应用，返回后将自动检测。');
+        setMessage('若未跳转，请按 Win + I 打开「应用 → 默认应用」，搜索 DotMorn One。');
       } else if (action === 'default') {
         if (result.system === 'windows') {
-          setMessage('请在系统设置中选择 .' + ext + ' 的默认应用。若未跳转，请打开「应用 → 默认应用」。');
+          setMessage('若未进入 DotMorn One 专页，请在「应用 → 默认应用」中搜索 .' + ext + '。');
         } else if (!result.entries.find((row) => row.ext === ext)?.isDefault) {
           setError('尚未检测到更改。请重新检测或从文件属性中选择打开方式。');
         } else setMessage('已将 .' + ext + ' 的默认应用改为 DotMorn One。');
@@ -39,19 +40,32 @@ export function useFileAssociations() {
         else setError('注册尚未完成，请重新检测系统状态。');
       }
     } catch (e) {
+      // The recovery read below already rechecks the state. Keep the launch error visible.
+      refreshOnReturn.current = false;
       setError(String((e as { message?: string })?.message || e || '无法读取系统关联'));
       if (action === 'status') setStatus(undefined);
       else setStatus(await fileAssociations('status').catch(() => undefined));
     } finally {
       active.current = false;
-      setBusy(false);
+      if (refreshOnReturn.current) {
+        refreshOnReturn.current = false;
+        void run();
+      } else setBusy(false);
     }
   }, []);
   useEffect(() => {
-    const refresh = () => void run();
-    refresh();
+    // Focus can return before the native launch request resolves. Coalesce
+    // these events into one fresh read instead of dropping them as busy.
+    const refresh = () => {
+      if (active.current) refreshOnReturn.current = true;
+      else void run();
+    };
+    void run();
     window.addEventListener('focus', refresh);
-    return () => window.removeEventListener('focus', refresh);
+    return () => {
+      refreshOnReturn.current = false;
+      window.removeEventListener('focus', refresh);
+    };
   }, [run]);
   return { status, busy, message, error, run };
 }

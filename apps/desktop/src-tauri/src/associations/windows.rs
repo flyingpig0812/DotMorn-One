@@ -1,10 +1,11 @@
 //! Current-user Open With candidates only. Never write extension defaults or UserChoice.
+mod settings;
+
 use super::model::*;
 use anyhow::{ensure, Context, Result};
 use std::{
     fs,
     path::{Path, PathBuf},
-    process::Command,
 };
 use windows_registry::{Key, CURRENT_USER};
 
@@ -324,18 +325,9 @@ pub fn run(action: Action) -> Result<Status> {
                 app.withdraw()?;
             }
             Action::Default(_) | Action::Settings => {
-                let uri = if get(CURRENT_USER, APPS, NAME)?.as_deref() == Some(CAP) {
-                    "ms-settings:defaultapps?registeredAppUser=DotMorn%20One"
-                } else {
-                    "ms-settings:defaultapps"
-                };
-                let explorer =
-                    PathBuf::from(std::env::var_os("WINDIR").context("缺少 Windows 目录")?)
-                        .join("explorer.exe");
-                Command::new(explorer)
-                    .arg(uri)
-                    .spawn()
-                    .context("无法打开系统设置，请手动打开「应用 → 默认应用」")?;
+                let registered = matches!(action, Action::Default(_))
+                    && get(CURRENT_USER, APPS, NAME).is_ok_and(|name| name.as_deref() == Some(CAP));
+                settings::open(registered)?;
             }
             Action::Status => unreachable!(),
         }
