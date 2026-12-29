@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="346" viewBox="0 0 1440 346" role="img" aria-labelledby="heading desc">
+  <title id="heading">DotMorn One</title>
+  <desc id="desc">把知识变成行动，让 AI 参与其中。</desc>
+  <defs>
+    <linearGradient id="paper" x1="0" x2="1" y1=".2" y2=".8">
+      <stop stop-color="#f6f7ff"/><stop offset=".58" stop-color="#eeecff"/><stop offset="1" stop-color="#e1ddff"/>
+    </linearGradient>
+    <linearGradient id="logo" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#ff6a9e"/><stop offset="1" stop-color="#db1c6c"/>
+    </linearGradient>
+    <linearGradient id="violet" x2="1" y2="1">
+      <stop stop-color="#8373ff"/><stop offset="1" stop-color="#5445d2"/>
+    </linearGradient>
+    <pattern id="dots" width="26" height="26" patternUnits="userSpaceOnUse">
+      <circle cx="13" cy="13" r="1.8" fill="#8878de" opacity=".29"/>
+    </pattern>
+    <clipPath id="frame"><rect width="1440" height="346" rx="28"/></clipPath>
+  </defs>
+  <g clip-path="url(#frame)">
+    <path fill="url(#paper)" d="M0 0h1440v346H0z"/>
+    <path fill="url(#dots)" d="M796 0h644v346H796z"/>
+    <g fill="none" stroke="#cfc8fc" stroke-width="2">
+      <circle cx="1140" cy="171" r="249"/><circle cx="1140" cy="171" r="207"/>
+    </g>
+    <g transform="translate(60 73) scale(.355)">
+      <rect x="6" y="6" width="244" height="244" rx="62" fill="url(#logo)"/>
+      <path d="M76 68H124A60 60 0 0 1 124 188H76Z" fill="none" stroke="white" stroke-width="22" stroke-linejoin="round"/>
+      <circle cx="126" cy="128" r="19" fill="white"/>
+    </g>
+    <g font-family="Inter,Segoe UI,Arial,Microsoft YaHei,PingFang SC,Noto Sans CJK SC,sans-serif">
+      <text x="177" y="146" font-size="82" font-weight="750" letter-spacing="-3" fill="#201d40">DotMorn One</text>
+      <text x="64" y="224" font-size="40" font-weight="600" fill="#403964">把知识变成行动，让 AI 参与其中。</text>
+      <text x="66" y="282" fill="#62569e" font-size="21" font-weight="600" letter-spacing="3">MARKDOWN　 /　 TASKS　 /　 MCP</text>
+    </g>
+    <g transform="translate(954 42) rotate(-9 112 121)">
+      <rect x="1" y="12" width="234" height="245" rx="24" fill="#6355b9" opacity=".14"/>
+      <rect width="234" height="245" rx="24" fill="#fff" stroke="#d1caf7" stroke-width="2"/>
+      <path d="M34 41h104m-104 34h165m-165 23h139" fill="none" stroke="#dedaf7" stroke-width="10" stroke-linecap="round"/>
+      <path d="M34 41h91" fill="none" stroke="#5d509c" stroke-width="14" stroke-linecap="round"/>
+      <rect x="26" y="132" width="184" height="76" rx="14" fill="#f2f1ff"/>
+      <text x="39" y="182" font-family="Consolas,monospace" font-size="39" font-weight="bold" fill="#6253c4">- [x]</text>
+    </g>
+    <g transform="translate(1128 157) rotate(6 120 57)">
+      <rect y="10" width="244" height="113" rx="24" fill="#513782" opacity=".18"/>
+      <rect width="244" height="113" rx="24" fill="url(#violet)"/>
+      <circle cx="53" cy="56" r="26" fill="white"/>
+      <path d="m41 56 9 9 16-18" fill="none" stroke="#6253d9" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M106 46h106m-106 25h64" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round"/>
+    </g>
+    <path d="M1283 41q4 34 36 38-32 4-36 38-4-34-36-38 32-4 36-38M1332 94q2 16 18 18-16 2-18 18-2-16-18-18 16-2 18-18" fill="#ec4587"/>
+  </g>
+</svg>
