@@ -210,9 +210,14 @@ export function useWorkspace(
       if (!(await save())) return;
       const layoutSaved = await rememberWorkspace();
       setMessage('正在打开笔记库…');
-      const file = associated ? await takeFileRequest() : null;
+      // The native queue pops before validating a path. Continue with the other
+      // requests even if one file disappeared or was rejected.
+      const file = associated
+        ? await takeFileRequest().finally(async () => {
+            if (await hasFileRequest().catch(() => false)) wakeFile(true);
+          })
+        : null;
       if (file) setPendingPath({ root: file.root, path: file.path });
-      if (associated && (await hasFileRequest())) wakeFile(true);
       const next = associated
         ? file?.workspace
         : remote

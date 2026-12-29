@@ -1,3 +1,4 @@
+import { supportsAssociations } from '../../../platform/fileAssociations.ts';
 import { useEffect, useRef, type ReactNode } from 'react';
 import {
   Palette,
@@ -8,6 +9,7 @@ import {
   FileCode2,
   PanelLeft,
   FolderTree,
+  FileSymlink,
   Paperclip,
   Save,
   FileClock,
@@ -43,6 +45,7 @@ const groups: [string, [string, LucideIcon][]][] = [
     '文件与数据',
     [
       ['文件树', FolderTree],
+      ['文件关联', FileSymlink],
       ['附件管理', Paperclip],
       ['保存与恢复', Save],
       ['本地历史与备份', FileClock],
@@ -85,6 +88,7 @@ export function SettingsNavigation({
         <section key={group} aria-label={group}>
           <div className="pref-group">{group}</div>
           {entries.map(([name, Icon]) => {
+            if (name === '文件关联' && !supportsAssociations()) return null;
             const history = name === '本地历史与备份';
             if (history && !backups) return null;
             return (

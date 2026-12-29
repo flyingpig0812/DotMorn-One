@@ -29,6 +29,13 @@ foreach ($ext in $types) {
     throw "Missing open-with lifecycle for .$ext"
   }
 }
+foreach ($ext in $types) {
+  if (!$script.Contains("file-types\$ext.ico")) { throw "Missing icon for .$ext" }
+}
+if (!$hook.Contains('Software\RegisteredApplications') -or !$hook.Contains('FileAssociations') -or
+    $hook -match '(?i)UserChoice' -or !$hook.Contains('DotMornCheckOwner')) {
+  throw 'Association capability or ownership guard missing'
+}
 $activator='{B7318791-B69C-4B57-80F7-3883E38CB5A6}'
 foreach ($required in @($activator,'!insertmacro DotMornRegisterNotifications','!insertmacro DotMornWithdrawNotifications',
     'ReadRegStr $R0 HKCU "${DOTMORN_NOTIFY_SERVER}" ""','"CustomActivator" "${DOTMORN_NOTIFY_ID}"',
@@ -68,7 +75,17 @@ function Test-DotMornRegistration([bool]$Installed) {
   if ($Installed -and ((Get-Item -LiteralPath $server).GetValue('') -ne ('"'+$exe+'" --dotmorn-notification-server'))) {
     throw 'Notification activation does not target this installation'
   }
+  $cap='Software\DotMorn One\Capabilities'
+  $registered=(Get-ItemPropertyValue -LiteralPath 'HKCU:\Software\RegisteredApplications' -Name 'DotMorn One' -ErrorAction SilentlyContinue)
+  if (($registered -eq $cap) -ne $Installed) {throw 'Unexpected registered application'}
   foreach ($ext in $types) {
+    if ($Installed) {
+      $icon=Join-Path $dest "file-types\$ext.ico"
+      $iconKey=Get-Item -LiteralPath "HKCU:\Software\Classes\DotMorn.One.Native.$ext\DefaultIcon"
+      if (!(Test-Path -LiteralPath $icon) -or $iconKey.GetValue('') -ne ('"'+$icon+'",0')) {throw "Invalid icon .$ext"}
+      $handlers=Get-Item -LiteralPath "HKCU:\$cap\FileAssociations"
+      if ($handlers.GetValue(".$ext") -ne "DotMorn.One.Native.$ext") {throw "Invalid capability .$ext"}
+    }
     if ((Read-DotMornDefault $ext) -cne $defaults[$ext]) {throw "Default for .$ext changed"}
     $id="DotMorn.One.Native.$ext"
     $key=[Microsoft.Win32.Registry]::CurrentUser.OpenSubKey("Software\Classes\.$ext\OpenWithProgids")

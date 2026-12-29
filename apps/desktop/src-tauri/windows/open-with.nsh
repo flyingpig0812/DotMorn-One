@@ -1,9 +1,21 @@
 ; Advertise an editor for each extension without claiming the user's default.
 ; These IDs are owned by the native application only. Keep other installations intact.
+!define DMONE_CAP "Software\DotMorn One\Capabilities"
+!define DMONE_APPS "Software\RegisteredApplications"
+
+!macro DotMornCheckOwner EXT
+  ReadRegStr $R0 HKCU "Software\Classes\DotMorn.One.Native.${EXT}\shell\open\command" ""
+  ${If} $R0 != ""
+  ${AndIf} $R0 != '$\"$INSTDIR\${MAINBINARYNAME}.exe$\" $\"%1$\"'
+    StrCpy $R1 "busy"
+  ${EndIf}
+!macroend
+
 !macro DotMornOffer EXT LABEL
   WriteRegStr HKCU "Software\Classes\DotMorn.One.Native.${EXT}" "" "${LABEL}"
   WriteRegStr HKCU "Software\Classes\DotMorn.One.Native.${EXT}" "AllowSilentDefaultTakeOver" ""
-  WriteRegStr HKCU "Software\Classes\DotMorn.One.Native.${EXT}\DefaultIcon" "" '$\"$INSTDIR\${MAINBINARYNAME}.exe$\",0'
+  WriteRegStr HKCU "Software\Classes\DotMorn.One.Native.${EXT}\DefaultIcon" "" '$\"$INSTDIR\file-types\${EXT}.ico$\",0'
+  WriteRegStr HKCU "${DMONE_CAP}\FileAssociations" ".${EXT}" "DotMorn.One.Native.${EXT}"
   WriteRegStr HKCU "Software\Classes\DotMorn.One.Native.${EXT}\shell\open" "" "Open with ${PRODUCTNAME}"
   WriteRegStr HKCU "Software\Classes\DotMorn.One.Native.${EXT}\shell\open\command" "" '$\"$INSTDIR\${MAINBINARYNAME}.exe$\" $\"%1$\"'
   WriteRegStr HKCU "Software\Classes\.${EXT}\OpenWithProgids" "DotMorn.One.Native.${EXT}" ""
@@ -64,19 +76,60 @@
 
 !macro NSIS_HOOK_POSTINSTALL
   !insertmacro DotMornRegisterNotifications
-  !insertmacro DotMornOffer "md" "Markdown document"
-  !insertmacro DotMornOffer "canvas" "JSON Canvas document"
-  !insertmacro DotMornOffer "base" "Base document"
+  Push $R0
+  Push $R1
+  StrCpy $R1 ""
+  !insertmacro DotMornCheckOwner "md"
+  !insertmacro DotMornCheckOwner "canvas"
+  !insertmacro DotMornCheckOwner "base"
+  ReadRegStr $R0 HKCU "${DMONE_CAP}" "Owner"
+  ${If} $R0 != ""
+  ${AndIf} $R0 != "$INSTDIR\${MAINBINARYNAME}.exe"
+    StrCpy $R1 "busy"
+  ${EndIf}
+  ReadRegStr $R0 HKCU "${DMONE_APPS}" "${PRODUCTNAME}"
+  ${If} $R0 != ""
+  ${AndIf} $R0 != "${DMONE_CAP}"
+    StrCpy $R1 "busy"
+  ${EndIf}
+  ${If} $R1 == ""
+    WriteRegStr HKCU "${DMONE_CAP}" "Owner" "$INSTDIR\${MAINBINARYNAME}.exe"
+    WriteRegStr HKCU "${DMONE_CAP}" "ApplicationName" "${PRODUCTNAME}"
+    WriteRegStr HKCU "${DMONE_CAP}" "ApplicationDescription" "DotMorn One • Markdown, Canvas & Base"
+    WriteRegStr HKCU "${DMONE_CAP}" "ApplicationIcon" '$\"$INSTDIR\${MAINBINARYNAME}.exe$\",0'
+    ${If} $LANGUAGE == 2052
+      !insertmacro DotMornOffer "md" "DotMorn One Markdown 笔记"
+      !insertmacro DotMornOffer "canvas" "DotMorn One 白板"
+      !insertmacro DotMornOffer "base" "DotMorn One 数据库视图"
+    ${Else}
+      !insertmacro DotMornOffer "md" "DotMorn One Markdown"
+      !insertmacro DotMornOffer "canvas" "DotMorn One Canvas"
+      !insertmacro DotMornOffer "base" "DotMorn One Base"
+    ${EndIf}
+    WriteRegStr HKCU "${DMONE_APPS}" "${PRODUCTNAME}" "${DMONE_CAP}"
+  ${EndIf}
+  Pop $R1
+  Pop $R0
   System::Call 'shell32::SHChangeNotify(i 0x08000000, i 0, p 0, p 0)'
 !macroend
 
 !macro NSIS_HOOK_POSTUNINSTALL
   ${If} $UpdateMode <> 1
     !insertmacro DotMornWithdrawNotifications
+    !insertmacro DotMornWithdraw "md"
+    !insertmacro DotMornWithdraw "canvas"
+    !insertmacro DotMornWithdraw "base"
+    Push $R0
+    ReadRegStr $R0 HKCU "${DMONE_CAP}" "Owner"
+    ${If} $R0 == "$INSTDIR\${MAINBINARYNAME}.exe"
+      ReadRegStr $R0 HKCU "${DMONE_APPS}" "${PRODUCTNAME}"
+      ${If} $R0 == "${DMONE_CAP}"
+        DeleteRegValue HKCU "${DMONE_APPS}" "${PRODUCTNAME}"
+      ${EndIf}
+      DeleteRegKey HKCU "${DMONE_CAP}"
+    ${EndIf}
+    Pop $R0
   ${EndIf}
-  !insertmacro DotMornWithdraw "md"
-  !insertmacro DotMornWithdraw "canvas"
-  !insertmacro DotMornWithdraw "base"
   System::Call 'shell32::SHChangeNotify(i 0x08000000, i 0, p 0, p 0)'
 !macroend
 

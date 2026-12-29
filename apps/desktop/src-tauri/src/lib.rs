@@ -1,3 +1,5 @@
+#[cfg(any(windows, target_os = "linux"))]
+mod associations;
 mod files;
 #[cfg(windows)]
 mod login;
@@ -71,6 +73,8 @@ fn native(window: &WebviewWindow, domain: &str, r: &Request) -> anyhow::Result<V
         ("work", "transfer") => transfer::handle(window, r),
         #[cfg(desktop)]
         ("work", "open-associated" | "has-associated") => incoming::request(window, r),
+        #[cfg(any(windows, target_os = "linux"))]
+        ("work", "associations") => associations::request(window, r),
         #[cfg(desktop)]
         ("task-reminder", _) => reminders::check(app, Some(r)),
         #[cfg(windows)]

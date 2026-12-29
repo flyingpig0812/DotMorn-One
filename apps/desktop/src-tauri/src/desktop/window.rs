@@ -35,6 +35,26 @@ pub(super) fn memory_target(w: &WebviewWindow, idle: Option<bool>) -> Result<V> 
     Ok(json!(receive.recv_timeout(Duration::from_secs(3))?))
 }
 
+pub fn active_main_window(w: &WebviewWindow) -> Result<bool> {
+    if w.label() != "main" || !w.is_visible()? || w.is_minimized()? {
+        return Ok(false);
+    }
+    #[cfg(windows)]
+    {
+        // WebView2 can hold keyboard focus in a child HWND. Compare the actual
+        // foreground top-level window with the caller, not a cached focus bit.
+        let main = w.hwnd()?;
+        // SAFETY: GetForegroundWindow takes no arguments and returns a borrowed
+        // handle. We only compare its value and never dereference or close it.
+        let foreground = unsafe { windows::Win32::UI::WindowsAndMessaging::GetForegroundWindow() };
+        Ok(!main.0.is_null() && foreground == main)
+    }
+    #[cfg(not(windows))]
+    {
+        Ok(w.is_focused()?)
+    }
+}
+
 pub fn restore(app: &AppHandle) {
     if let Some(w) = app.get_webview_window("main") {
         #[cfg(windows)]

@@ -108,7 +108,7 @@ pub use startup::{prepare, quiet_launch};
 pub use tray::tray;
 use tray::*;
 use window::*;
-pub use window::{event, restore};
+pub use window::{active_main_window, event, restore};
 pub(super) fn activate(app: &AppHandle, cmd: &str) {
     restore(app);
     let Some(w) = app.get_webview_window("main") else {

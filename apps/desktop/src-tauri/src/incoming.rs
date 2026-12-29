@@ -56,7 +56,8 @@ pub fn request(w: &WebviewWindow, r: &Request) -> Result<V> {
         return Ok(V::Null);
     };
     drop(q);
-    dotmorn_vault::regular(&input)?;
+    dotmorn_vault::regular(&input)
+        .context("无法打开文件，请检查文件是否已移动、删除或无权访问。")?;
     let p = dunce::canonicalize(&input)?;
     if let Ok(current) = e.session() {
         if p.starts_with(&current.vault.root) {
@@ -72,12 +73,14 @@ pub fn request(w: &WebviewWindow, r: &Request) -> Result<V> {
     if !files::confirm(
         w,
         format!(
-            "打开文件需要将所在文件夹作为笔记库，并索引其中的文档。\n{}\n是否允许？",
+            "「{}」位于当前笔记库之外。\n\n是否将以下文件夹作为笔记库并索引其中的文档？\n{}\n\n取消将保留当前工作区。",
+            file,
             parent.display()
         ),
     ) {
         return Ok(V::Null);
     }
+    dotmorn_vault::regular(&input)?;
     ensure!(dunce::canonicalize(&input)? == p, "文件位置已变化");
     Ok(json!({"root":parent,"path":file,"workspace":e.open(parent)?}))
 }

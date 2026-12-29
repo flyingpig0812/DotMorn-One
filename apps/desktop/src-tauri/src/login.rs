@@ -115,7 +115,7 @@ impl<'a> Login<'a> {
 }
 
 #[cfg(test)]
-mod tests {
+pub(crate) mod tests {
     use super::*;
 
     #[test]
@@ -141,7 +141,7 @@ mod tests {
 
     // Use two application hives. Do not remap the process's predefined keys:
     // other Rust tests can safely run on the same worker at the same time.
-    fn private_hive(path: &Path) -> Key {
+    pub(crate) fn private_hive(path: &Path) -> Key {
         use std::{ffi::c_void, os::windows::ffi::OsStrExt, ptr};
         #[link(name = "advapi32")]
         unsafe extern "system" {

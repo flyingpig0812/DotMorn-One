@@ -15,6 +15,15 @@ from smoke import run
 def verify(binary, desktop, root, invoke, until, execute):
     home = root.parent.resolve(strict=True)
     assert Path(invoke("about", "details")["profile"]).resolve().is_relative_to(home)
+    state = invoke("work", "associations", "status")
+    assert state["system"] == "linux" and state["edition"] == "deb", state
+    assert all(row["state"] == "registered" for row in state["entries"]), state
+    # A fresh disposable HOME only, never change the workstation's default handlers.
+    assert home.name.startswith("dotmorn-xdg-") and Path(os.environ["XDG_CONFIG_HOME"]) == home / ".config"
+    invoke("work", "associations", "default", "canvas")
+    until(lambda: next(e for e in invoke("work", "associations", "status")["entries"]
+                       if e["ext"] == "canvas")["isDefault"])
+    print("PASS isolated effective default for Canvas", flush=True)
     original = invoke("tray", "get")
     assert not original["startup"] and not original["enabled"]
     entries = home / ".config/autostart"
@@ -60,6 +69,8 @@ def main(prefix):
     share = prefix / "usr/share"
     entry, = (share / "applications").glob("*.desktop")
     xml = share / "mime/packages/app.dotmorn.one.xml"
+    for name in ("canvas", "base", "markdown"):
+        assert (share / f"icons/hicolor/scalable/mimetypes/app-dotmorn-one-{name}.svg").is_file()
     assert xml.is_file() and binary.is_relative_to(prefix)
     with TemporaryDirectory(prefix="dotmorn-xdg-") as td:
         home = Path(td)

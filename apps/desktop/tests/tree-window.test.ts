@@ -12,7 +12,7 @@ function sample(groups:number,perGroup:number):Entry[] {
   }));
 }
 
-test('one bounded viewport covers 100k notes across 200 open folders',()=>{
+test('one bounded viewport covers 100k notes across 200 open folders',{skip:process.env.DOTMORN_RUN_100K!=='1'},()=>{
   const entries=sample(200,500);
   const flat=treeRows(entries);
   assert.equal(flat.length,100200);

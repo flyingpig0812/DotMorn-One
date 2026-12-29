@@ -25,6 +25,7 @@ import { EditorSection } from './sections/EditorSection.tsx';
 import { WorkspaceSection } from './sections/WorkspaceSection.tsx';
 import { ShortcutsSection } from './sections/ShortcutsSection.tsx';
 
+const FileAssociations = lazy(() => import('./sections/file-associations/FileAssociationsSection.tsx'));
 const McpSettings = lazy(() => import('../mcp/McpSettings.tsx'));
 const SyncSettings = lazy(() => import('../sync/SyncSettings.tsx'));
 export function Settings(props: SettingsProps) {
@@ -102,7 +103,9 @@ export function Settings(props: SettingsProps) {
           />
           <div key={tab} className="pref-content" role="region" aria-label={tab}>
             <h2>{tab}</h2>
-            {tab === '网络与代理' ? (
+            {tab === '文件关联' ? (
+              <Suspense fallback={<p>正在读取文件关联…</p>}><FileAssociations /></Suspense>
+            ) : tab === '网络与代理' ? (
               network ? (
                 <NetworkPanel
                   value={network}

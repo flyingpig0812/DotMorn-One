@@ -4,9 +4,38 @@
     "linux": {
       "deb": {
         "files": {
-          "/usr/share/mime/packages/app.dotmorn.one.xml": "linux/app.dotmorn.one.xml"
+          "/usr/share/mime/packages/app.dotmorn.one.xml": "linux/app.dotmorn.one.xml",
+          "/usr/share/icons/hicolor/16x16/mimetypes/app-dotmorn-one-base.png": "icons/file-types/linux/base-16.png",
+          "/usr/share/icons/hicolor/24x24/mimetypes/app-dotmorn-one-base.png": "icons/file-types/linux/base-24.png",
+          "/usr/share/icons/hicolor/32x32/mimetypes/app-dotmorn-one-base.png": "icons/file-types/linux/base-32.png",
+          "/usr/share/icons/hicolor/48x48/mimetypes/app-dotmorn-one-base.png": "icons/file-types/linux/base-48.png",
+          "/usr/share/icons/hicolor/64x64/mimetypes/app-dotmorn-one-base.png": "icons/file-types/linux/base-64.png",
+          "/usr/share/icons/hicolor/128x128/mimetypes/app-dotmorn-one-base.png": "icons/file-types/linux/base-128.png",
+          "/usr/share/icons/hicolor/256x256/mimetypes/app-dotmorn-one-base.png": "icons/file-types/linux/base-256.png",
+          "/usr/share/icons/hicolor/512x512/mimetypes/app-dotmorn-one-base.png": "icons/file-types/linux/base-512.png",
+          "/usr/share/icons/hicolor/scalable/mimetypes/app-dotmorn-one-base.svg": "icons/file-types/source/base.svg",
+          "/usr/share/icons/hicolor/16x16/mimetypes/app-dotmorn-one-canvas.png": "icons/file-types/linux/canvas-16.png",
+          "/usr/share/icons/hicolor/24x24/mimetypes/app-dotmorn-one-canvas.png": "icons/file-types/linux/canvas-24.png",
+          "/usr/share/icons/hicolor/32x32/mimetypes/app-dotmorn-one-canvas.png": "icons/file-types/linux/canvas-32.png",
+          "/usr/share/icons/hicolor/48x48/mimetypes/app-dotmorn-one-canvas.png": "icons/file-types/linux/canvas-48.png",
+          "/usr/share/icons/hicolor/64x64/mimetypes/app-dotmorn-one-canvas.png": "icons/file-types/linux/canvas-64.png",
+          "/usr/share/icons/hicolor/128x128/mimetypes/app-dotmorn-one-canvas.png": "icons/file-types/linux/canvas-128.png",
+          "/usr/share/icons/hicolor/256x256/mimetypes/app-dotmorn-one-canvas.png": "icons/file-types/linux/canvas-256.png",
+          "/usr/share/icons/hicolor/512x512/mimetypes/app-dotmorn-one-canvas.png": "icons/file-types/linux/canvas-512.png",
+          "/usr/share/icons/hicolor/scalable/mimetypes/app-dotmorn-one-canvas.svg": "icons/file-types/source/canvas.svg",
+          "/usr/share/icons/hicolor/16x16/mimetypes/app-dotmorn-one-markdown.png": "icons/file-types/linux/markdown-16.png",
+          "/usr/share/icons/hicolor/24x24/mimetypes/app-dotmorn-one-markdown.png": "icons/file-types/linux/markdown-24.png",
+          "/usr/share/icons/hicolor/32x32/mimetypes/app-dotmorn-one-markdown.png": "icons/file-types/linux/markdown-32.png",
+          "/usr/share/icons/hicolor/48x48/mimetypes/app-dotmorn-one-markdown.png": "icons/file-types/linux/markdown-48.png",
+          "/usr/share/icons/hicolor/64x64/mimetypes/app-dotmorn-one-markdown.png": "icons/file-types/linux/markdown-64.png",
+          "/usr/share/icons/hicolor/128x128/mimetypes/app-dotmorn-one-markdown.png": "icons/file-types/linux/markdown-128.png",
+          "/usr/share/icons/hicolor/256x256/mimetypes/app-dotmorn-one-markdown.png": "icons/file-types/linux/markdown-256.png",
+          "/usr/share/icons/hicolor/512x512/mimetypes/app-dotmorn-one-markdown.png": "icons/file-types/linux/markdown-512.png",
+          "/usr/share/icons/hicolor/scalable/mimetypes/app-dotmorn-one-markdown.svg": "icons/file-types/source/markdown.svg"
         },
-        "recommends": ["gstreamer1.0-plugins-bad"],
+        "recommends": [
+          "gstreamer1.0-plugins-bad"
+        ],
         "depends": [
           "libc6 (>= 2.35)",
           "shared-mime-info",

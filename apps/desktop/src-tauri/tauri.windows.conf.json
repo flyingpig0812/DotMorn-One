@@ -6,6 +6,11 @@
         "template": "windows/installer.nsi",
         "installerHooks": "windows/open-with.nsh"
       }
+    },
+    "resources": {
+      "icons/file-types/windows/markdown.ico": "file-types/md.ico",
+      "icons/file-types/windows/base.ico": "file-types/base.ico",
+      "icons/file-types/windows/canvas.ico": "file-types/canvas.ico"
     }
   }
 }

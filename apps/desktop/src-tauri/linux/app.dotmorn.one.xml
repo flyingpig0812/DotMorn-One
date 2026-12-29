@@ -4,12 +4,14 @@
     <comment>DotMorn database view</comment>
     <comment xml:lang="zh_CN">DotMorn 数据库视图</comment>
     <sub-class-of type="text/plain"/>
+    <icon name="app-dotmorn-one-base"/>
     <glob pattern="*.base"/>
   </mime-type>
   <mime-type type="application/x-json-canvas">
     <comment>JSON Canvas</comment>
     <comment xml:lang="zh_CN">JSON 白板</comment>
     <sub-class-of type="application/json"/>
+    <icon name="app-dotmorn-one-canvas"/>
     <glob pattern="*.canvas"/>
   </mime-type>
 </mime-info>

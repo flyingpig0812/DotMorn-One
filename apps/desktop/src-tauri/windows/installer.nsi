@@ -46,7 +46,7 @@ ${StrLoc}
 {{/if}}
 
 {{#if installer_hooks}}
-!include "{{installer_hooks}}"
+!include /CHARSET=UTF8 "{{installer_hooks}}"
 {{/if}}
 
 !define MANUFACTURER "{{manufacturer}}"
