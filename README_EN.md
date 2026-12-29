@@ -95,7 +95,7 @@ Add `[[Index design]]` to a note on search performance. Open the graph and right
 Note tasks live in their source files. In a new vault, standalone tasks go into a separate Markdown inbox. Here’s an example with the default inbox path.
 
 ```text
-Studio/
+MS工作室/
 ├── Release plan.md
 ├── Search performance.md
 ├── Index design.md
