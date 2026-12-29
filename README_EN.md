@@ -35,7 +35,7 @@ DotMorn One brings notes, tasks and a knowledge graph into one workspace. Connec
 
 ## Quick start
 
-**[Download v0.14.0 for Windows x64 and Linux x64](https://github.com/flyingpig0812/DotMorn-One/releases/tag/v0.14.0)** · [Release notes](docs/releases/v0.14.0.md) · [Architecture](#architecture) · [Test results](docs/development/0.14.0/REFACTOR.md)
+**[Download v0.14.1 for Windows x64 and Linux x64](https://github.com/flyingpig0812/DotMorn-One/releases/tag/v0.14.1)** · [Release notes](docs/releases/v0.14.1.md) · [Architecture](#architecture) · [Test results](docs/development/0.14.0/REFACTOR.md)
 
 Download this release manually when moving from Electron. Exit any older client, back up the vault and attachments, then open a copy. Verify notes and tasks before enabling sync. Settings, history, sync credentials and MCP permissions are not imported. Avoid editing the same vault with both clients.
 
@@ -244,7 +244,9 @@ Storage is local by default. Choose one method per vault in **设置 → 数据�
 
 ## Software updates
 
-Check the current package in 设置 → 关于与更新. Release builds with a verification key can check the native update feed. The client verifies the platform manifest signature, size and SHA-256. Installation steps depend on the package type.
+Check the current package in 设置 → 关于与更新. Release builds with a verification key can check the native update feed. Windows and Linux share `dotmorn-one.json` and `dotmorn-one.json.sig`. After verifying the signature, the client selects a package by platform, architecture and installation type, then checks its size and SHA-256.
+
+Support starts with the Tauri desktop release v0.14.0. Users of that version can update to v0.14.1 through its transition feeds. Earlier Electron releases are retired. Back up your entire vault and attachments before [migrating manually](docs/releases/v0.14.1.md). See the [update protocol](docs/architecture/updates.md).
 
 Default local builds omit the production verification key. Download those updates manually from Releases.
 

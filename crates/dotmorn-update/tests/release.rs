@@ -20,8 +20,8 @@ fn rejects_incorrect_runtime_arch_channel_duplicates_and_tampering() {
     );
     let version = "1.0.0-rc.2";
     let name = filename(version, "zip").unwrap();
-    let a = json!({"name":name,"size":42,"sha256":"f".repeat(64)});
-    let m = json!({"product":"DotMorn One","version":version,"runtime":"tauri","arch":"x64","platform":"win32","date":"","notes":"升级","assets":[a]});
+    let a = json!({"type":"zip","name":name,"size":42,"sha256":"f".repeat(64)});
+    let m = json!({"product":"DotMorn One","version":version,"runtime":"tauri","schemaVersion":2,"channel":"preview","minSupportedVersion":"0.1.2","date":"","notes":"升级","platforms":{"windows-x64":{"assets":[a]}}});
     let signed = |v: &serde_json::Value| {
         let raw = serde_json::to_vec(v).unwrap();
         Signed::new(version.into(), &raw, signer.sign(&raw).as_ref())
@@ -44,10 +44,13 @@ fn rejects_incorrect_runtime_arch_channel_duplicates_and_tampering() {
         assert!(valid.verify(&key, current, channel, kind).is_err());
     }
     for (k, v) in [
-        ("arch", json!("arm64")),
+        ("platforms", json!({"windows-arm64":{"assets":[a]}})),
+        ("minSupportedVersion", json!("0.1.3")),
+        ("schemaVersion", json!(3)),
+        ("channel", json!("stable")),
         ("runtime", json!("electron")),
         ("product", json!("other")),
-        ("assets", json!([a, a])),
+        ("platforms", json!({"windows-x64":{"assets":[a,a]}})),
         ("version", json!("2.0.0")),
     ] {
         let mut wrong = m.clone();
@@ -68,7 +71,7 @@ fn filters_drafts_legacy_packages_and_sorts_prereleases() {
         row("v6.0.0-beta.10", MANIFEST, false),
         row("v6.0.0-beta.9", MANIFEST, false),
         row("v7.0.0", MANIFEST, true),
-        row("v8.0.0", "dotmorn-one.json", false)
+        row("v8.0.0", "dotmorn-one-tauri.json", false)
     ]);
     assert_eq!(
         select(&list, "stable", "setup").unwrap().to_string(),

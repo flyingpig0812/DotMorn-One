@@ -14,18 +14,18 @@ const bytes=Buffer.alloc(2500000,0x61);
 const versions=['1.1.0','1.2.0-beta.1'];
 const digest=createHash('sha256').update(bytes).digest('hex');
 const name=v=>'DotMorn-One-'+v+'-win-x64.exe';
-const manifest=v=>Buffer.from(JSON.stringify({product:'DotMorn One',runtime:'tauri',version:v,arch:'x64',platform:'win32',date:'2026-12-26',notes:'临时测试包',
-  assets:[{name:name(v),size:bytes.length,sha256:digest}]}));
+const manifest=v=>Buffer.from(JSON.stringify({product:'DotMorn One',runtime:'tauri',version:v,schemaVersion:2,minSupportedVersion:'0.14.0',channel:v.includes('-')?'preview':'stable',date:'2026-12-26',notes:'临时测试包',
+  platforms:{'windows-x64':{assets:[{type:'portable',name:name(v),size:bytes.length,sha256:digest}]}}}));
 let fault='signature';
 const offsets=[];
 const server=createServer(async(req,res)=>{
  if(req.url==='/releases'){
-   res.end(JSON.stringify(versions.map(v=>({tag_name:'v'+v,draft:false,prerelease:v.includes('-'),assets:[{name:'dotmorn-one-tauri.json'}]}))));return;
+   res.end(JSON.stringify(versions.map(v=>({tag_name:'v'+v,draft:false,prerelease:v.includes('-'),assets:[{name:'dotmorn-one.json'}]}))));return;
  }
  const [,tag,file]=req.url.split('/'),v=tag.slice(1);
  if(!versions.includes(v)){res.writeHead(404);res.end();return}
- if(file==='dotmorn-one-tauri.json'){res.end(manifest(v));return}
- if(file==='dotmorn-one-tauri.json.sig'){
+ if(file==='dotmorn-one.json'){res.end(manifest(v));return}
+ if(file==='dotmorn-one.json.sig'){
    const sig=sign(null,manifest(v),privateKey);if(fault==='signature')sig[0]^=1;
    res.end(sig);return;
  }

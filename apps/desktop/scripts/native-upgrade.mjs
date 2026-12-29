@@ -17,7 +17,9 @@ const project=path.resolve(desktop,'../..');
 const read=async file=>JSON.parse(await readFile(file,'utf8'));
 const hash=async file=>createHash('sha256').update(await readFile(file)).digest('hex');
 const {version}=await read(path.join(desktop,'package.json'));
-const previous='0.0.1';
+const bridge = process.argv.includes('--from-0140');
+const previous=bridge?'0.14.0':'0.0.1';
+if(bridge) assert.equal(version,'0.14.1');
 assert.match(version,/^\d+\.\d+\.\d+$/);
 const source=path.join(desktop,'src-tauri');
 assert.equal((await read(path.join(source,'tauri.conf.json'))).version,version);
@@ -51,6 +53,16 @@ async function compile(){
   const config=await read(path.join(source,'tauri.conf.json'));
   for(const [v,out] of [[previous,old],[version,fresh]]){
     console.log('Compiling isolated update test',v);
+    // Use the released updater for the first launch instead of emulating its parser.
+    if (bridge) {
+      for (const file of ['verify.rs','network.rs','lib.rs']) {
+        const relative='crates/dotmorn-update/src/'+file;
+        const bytes=v===previous
+          ? execFileSync('git',['show','dd044b377d168c76d30dbf068c8b9df4424f12d8:'+relative],{cwd:project,windowsHide:true})
+          : await readFile(path.join(project,relative));
+        await writeFile(path.join(workspace,relative),bytes);
+      }
+    }
     const workspaceManifest=manifest.replace('version = "'+version+'"','version = "'+v+'"');
     const workspaceLock=lock.replace(/(name = "(?:dotmorn-[a-z-]+|tauri-plugin-vault-access)"\r?\nversion = ")([^"]+)"/g,
       (_,key,original)=>{ assert.equal(original,version);return key+v+'"' });
@@ -94,8 +106,11 @@ async function scenario(kind,corrupt=false){
   const next=archive?path.join(test,product,'DotMorn One.exe'):exe;
   const src=archive?zip:fresh;
   const asset={name:product+(archive?'.zip':'.exe'),size:(await stat(src)).size,sha256:await hash(src)};
-  const manifest=Buffer.from(JSON.stringify({product:'DotMorn One',runtime:'tauri',arch:'x64',platform:'win32',
-    version,date:'',notes:'临时更新验证',assets:[asset]}));
+  const manifest=Buffer.from(JSON.stringify(bridge ? {
+    product:'DotMorn One',runtime:'tauri',version,arch:'x64',platform:'win32',
+    date:'',notes:'过渡更新验证',assets:[asset],
+  } : {product:'DotMorn One',runtime:'tauri',schemaVersion:2,minSupportedVersion:previous,channel:'stable',
+    version,date:'',notes:'临时更新验证',platforms:{'windows-x64':{assets:[{type:kind,...asset}]}}}));
   const snapshot={version,raw:manifest.toString('base64'),signature:sign(null,manifest,privateKey).toString('base64')};
   const prefs={mode:'manual',backup:true,restart:false,channel:'stable'};
   const settings={name:checkName};

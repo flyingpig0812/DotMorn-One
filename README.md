@@ -35,7 +35,7 @@ DotMorn One 把笔记、任务清单和知识图谱放在同一个工作空间�
 
 ## 快速开始
 
-**[下载 v0.14.0 · Windows x64 / Linux x64](https://github.com/flyingpig0812/DotMorn-One/releases/tag/v0.14.0)**　[版本说明](docs/releases/v0.14.0.md) · [技术架构](#技术架构) · [实测数据](docs/development/0.14.0/REFACTOR.md)
+**[下载 v0.14.1 · Windows x64 / Linux x64](https://github.com/flyingpig0812/DotMorn-One/releases/tag/v0.14.1)**　[版本说明](docs/releases/v0.14.1.md) · [技术架构](#技术架构) · [实测数据](docs/development/0.14.0/REFACTOR.md)
 
 **从 Electron 旧版迁移时请手动下载。** 先退出旧程序，备份笔记库和附件，再打开副本核对笔记和任务。不会自动导入旧版配置、历史、同步授权或 MCP 授权。确认库内容后再配置同步，避免两个客户端同时编辑。
 
@@ -244,7 +244,9 @@ DotMorn One 把笔记、任务清单和知识图谱放在同一个工作空间�
 
 ## 软件更新
 
-在「设置 → 关于与更新」查看当前包类型。配置了验证公钥的发行包可检查原生更新。应用校验对应平台的清单签名、文件大小与 SHA-256，安装步骤依包类型而定。
+在「设置 → 关于与更新」查看当前包类型。配置了验证公钥的发行包可检查原生更新。Windows 和 Linux 共用 `dotmorn-one.json` 和 `dotmorn-one.json.sig`。客户端校验签名后按平台、架构和安装方式选包，再核对大小和 SHA-256。
+
+从 v0.14.0 起维护 Tauri 桌面版。v0.14.0 用户可先升级到 v0.14.1，此版保留旧清单供过渡。更早的 Electron 版本已停止维护，请先备份整个笔记库和附件，再[手动迁移](docs/releases/v0.14.1.md)。详见[更新协议](docs/architecture/updates.md)。
 
 本地默认构建不嵌入正式更新公钥，使用官方发布页手动下载。
 

@@ -94,7 +94,10 @@ impl Source {
             if matches!(res.status().as_u16(), 403 | 429) {
                 bail!("GitHub 请求受限，请稍后重试")
             }
-            ensure!(res.status().is_success(), "该版本的更新资源暂不可用");
+            if res.status().as_u16() == 404 {
+                bail!("缺少发布附件，请前往官方发布页检查版本")
+            }
+            ensure!(res.status().is_success(), "更新服务暂不可用，请稍后重试");
             return Ok(res);
         }
         bail!("更新地址跳转过多")
@@ -120,7 +123,7 @@ impl Source {
         let rows: V = serde_json::from_slice(&self.read(net, self.list()?, 4000000, stop)?)
             .context("发布记录无效")?;
         let version = verify::select(&rows, channel, kind)?;
-        let manifest = verify::manifest(kind);
+        let manifest = verify::MANIFEST;
         if let Some(s) = current {
             if version <= verify::parse(s)? {
                 return Ok(None);

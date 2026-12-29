@@ -12,7 +12,7 @@ from tempfile import TemporaryDirectory
 from smoke import run
 
 VERSION = "99.0.0"
-MANIFEST = "dotmorn-one-tauri-linux.json"
+MANIFEST = "dotmorn-one.json"
 
 # The private key stays inside Node. The server can only read the test feed.
 SIGN = """
@@ -21,7 +21,7 @@ import {manifest} from './apps/desktop/scripts/generate-update-manifest.mjs';
 const {privateKey, publicKey}=generateKeyPairSync('ed25519');
 const pub=publicKey.export({type:'spki',format:'pem'}).toString();
 await manifest(process.argv[1],process.argv[2],'隔离更新测试',
-  privateKey.export({type:'pkcs8',format:'pem'}).toString(),pub,'linux');
+  privateKey.export({type:'pkcs8',format:'pem'}).toString(),pub);
 process.stdout.write(pub);
 """
 
@@ -135,6 +135,8 @@ def main(binary, expected):
         release.mkdir(parents=True)
         for ext in ("deb", "AppImage"):
             (release / f"DotMorn-One-{VERSION}-linux-x64.{ext}").write_bytes((ext * 8192).encode())
+        for suffix in ("-Setup.exe", ".exe", ".zip"):
+            (release / f"DotMorn-One-{VERSION}-win-x64{suffix}").write_bytes(b"fixture")
         pub = subprocess.check_output(["node", "--input-type=module", "-e", SIGN, str(release), VERSION], text=True)
         (feed / "releases").write_text(json.dumps([{
             "tag_name": "v" + VERSION, "draft": False, "prerelease": False,

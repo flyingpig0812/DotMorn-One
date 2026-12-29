@@ -219,7 +219,7 @@ impl Manager {
         if (restore == "installing"
             || (verify::linux(kind) && matches!(restore.as_str(), "ready" | "deferred")))
             && s.snapshot.as_ref().is_some_and(|sig| {
-                sig.version == CURRENT && sig.verify(&key, &old, &s.prefs.channel, kind).is_ok()
+                sig.version == CURRENT && sig.confirms_install(&key, &old, &s.prefs.channel, kind)
             })
         {
             s.history(&old, CURRENT, "");

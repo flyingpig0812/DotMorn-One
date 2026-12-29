@@ -267,8 +267,26 @@ jobs:
             xvfb-run -a -s '-screen 0 1512x982x24' dbus-run-session -- \
               python3 -u tools/linux/continuity.py /usr/bin/dotmorn-one "$sample" "$1"
           }
-          sudo apt-get install -y "${pkg[0]}"
-          check create
+          if [[ "$GITHUB_REF" == refs/tags/v0.14.1 ]]; then
+            base=https://github.com/flyingpig0812/DotMorn-One/releases/download/v0.14.0/DotMorn-One-0.14.0-linux-x64
+            curl --fail --location --retry 3 "$base.deb" -o "$RUNNER_TEMP/old.deb"
+            curl --fail --location --retry 3 "$base.AppImage" -o "$RUNNER_TEMP/old.AppImage"
+            echo "f8e44b46e4882f1c0e51b4dbb16e3fb2e720b1a0f57b5d8522dac4978a29b217  $RUNNER_TEMP/old.deb" | sha256sum -c -
+            echo "6a7a1c6ef39ad5dd8b1a978d6b652247e8fd4ba916faf00d5f6bfd070ea10ea1  $RUNNER_TEMP/old.AppImage" | sha256sum -c -
+            chmod +x "$RUNNER_TEMP/old.AppImage"
+            saved=$(mktemp -d)
+            xvfb-run -a dbus-run-session -- python3 -u tools/linux/continuity.py "$RUNNER_TEMP/old.AppImage" "$saved" create
+            xvfb-run -a dbus-run-session -- python3 -u tools/linux/continuity.py "$BUNDLE_DIR"/appimage/*.AppImage "$saved" verify
+            sudo apt-get install -y "$RUNNER_TEMP/old.deb"
+            check create
+            sudo apt-get install -y "${pkg[0]}"
+            test "$(dpkg-query -W -f='${Version}' dot-morn-one)" = 0.14.1
+            check verify
+            echo "PASS AppImage and DEB 0.14.0 -> 0.14.1"
+          else
+            sudo apt-get install -y "${pkg[0]}"
+            check create
+          fi
           sudo apt-get install -y --reinstall "${pkg[0]}"
           check verify
           sudo apt-get remove -y dot-morn-one

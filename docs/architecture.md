@@ -1,6 +1,6 @@
 # 桌面架构与工程结构
 
-v0.14.0 发布目标为 Windows 和 Linux x64。Tauri 2 承载 React 与 CodeMirror，默认配置目录使用应用标识 `app.dotmorn.one`。旧版配置不自动迁移。移动工程保留，暂停分发。
+桌面版发布目标为 Windows 和 Linux x64。Tauri 2 承载 React 与 CodeMirror，默认配置目录使用应用标识 `app.dotmorn.one`。旧版配置不自动迁移。移动工程保留，暂停分发。
 
 [桌面模块开发指南](architecture/desktop-modules.md) · [双平台验收](development/0.14.0/ACCEPTANCE.md) · [历史性能测量](migration/desktop-phase-one.md)
 
@@ -19,7 +19,7 @@ v0.14.0 发布目标为 Windows 和 Linux x64。Tauri 2 承载 React 与 CodeMir
 | `crates/dotmorn-index` | 后台调度、监听、分批枚举与检索 |
 | `crates/dotmorn-storage` | SQLite 缓存、完成历史及系统凭据保护 |
 | `crates/dotmorn-sync` | 按库隔离的同步会话、冲突确认、WebDAV、S3 与桌面 Git |
-| `crates/dotmorn-update` | Windows 更新清单、版本、签名、文件校验及安装恢复 |
+| `crates/dotmorn-update` | Windows、Linux [统一更新协议](architecture/updates.md)、签名及文件校验，Windows 安装恢复 |
 | `crates/tauri-plugin-vault-access` | Android 目录授权与 Keystore，iOS 文档选择、书签与文件协调 |
 | `apps/desktop/tests/reference/main`、`apps/desktop/tests/reference/mcp` | Node.js 协议对照与测试样本，仅用于验证，生产代码禁止导入 |
 | `tests/fixtures`、`tools` | 公共文件样本、平台构建、实机与模拟器回归 |

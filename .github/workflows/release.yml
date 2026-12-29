@@ -47,14 +47,12 @@ jobs:
           cp packages-out/Windows-x64/{*.exe,*.zip,THIRD-PARTY-NOTICES.txt} assets/
           cp packages-out/Linux-x64/{*.deb,*.AppImage} assets/
           cp "packages-out/Source/DotMorn-One-${GITHUB_REF_NAME#v}-source.zip" assets/
-      - name: Sign the two native update manifests
+      - name: Sign the unified update manifest and the 0.14.0 transition feeds
         env:
           DOTMORN_UPDATE_PUBLIC_KEY: ${{ vars.DOTTASK_UPDATE_PUBLIC_KEY }}
           DOTMORN_UPDATE_PRIVATE_KEY: ${{ secrets.DOTTASK_UPDATE_PRIVATE_KEY }}
         run: |
-          for target in --tauri --tauri-linux; do
-            node apps/desktop/scripts/generate-update-manifest.mjs assets "${GITHUB_REF_NAME#v}" "docs/releases/$GITHUB_REF_NAME.md" "$target"
-          done
+          node apps/desktop/scripts/generate-update-manifest.mjs assets "${GITHUB_REF_NAME#v}" "docs/releases/$GITHUB_REF_NAME.md"
           cd assets
           sha256sum * > ../SHA256SUMS.txt
           mv ../SHA256SUMS.txt .

@@ -91,6 +91,15 @@ export function UpdateProgress({ compact = false, network }: { compact?: boolean
       <h3>软件更新</h3>
       <div className="du-line">
         <strong role="status">{s.message}</strong>
+        {stage === 'failed' && (
+          <button
+            type="button"
+            className="button"
+            onClick={() => void hostPlatform.shell.openLink(repo + '/releases')}
+          >
+            查看官方发布页
+          </button>
+        )}
         {stage === 'failed' && network && (
           <button className="button" onClick={network}>
             网络设置

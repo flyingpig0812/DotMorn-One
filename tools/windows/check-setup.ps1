@@ -99,3 +99,23 @@ if ($run.ExitCode -or (Test-Path -LiteralPath $exe) -or (Test-Path -LiteralPath 
 }
 Test-DotMornRegistration $false
 Write-Host 'PASS installation, launch, same-version repair, uninstall and original associations'
+
+# Exercise the exact 0.14.0 NSIS handoff only on this release's clean hosted runner.
+if ($env:GITHUB_REF -eq 'refs/tags/v0.14.1' -and $version -eq '0.14.1') {
+  $oldSetup = Join-Path $env:RUNNER_TEMP 'DotMorn-One-0.14.0-win-x64-Setup.exe'
+  Invoke-WebRequest -Uri 'https://github.com/flyingpig0812/DotMorn-One/releases/download/v0.14.0/DotMorn-One-0.14.0-win-x64-Setup.exe' -OutFile $oldSetup -MaximumRetryCount 3
+  if ((Get-FileHash -LiteralPath $oldSetup).Hash -ne '1b483e50fa268dfb2a92e48bd074c0fb46db3325d803055a92939d2e0a9ea6ff') {throw 'Unexpected 0.14.0 installer'}
+  $run=Start-Process -FilePath $oldSetup -ArgumentList '/S /NS' -WindowStyle Hidden -Wait -PassThru
+  if ($run.ExitCode -or (Get-ItemProperty -LiteralPath $uninstallKey).DisplayVersion -ne '0.14.0') {throw 'Failed to stage 0.14.0'}
+  $before=(Get-FileHash -LiteralPath $exe).Hash
+  $run=Start-Process -FilePath $setup -ArgumentList "/S /UPDATE /D=$dest" -WindowStyle Hidden -Wait -PassThru
+  if ($run.ExitCode -or (Get-ItemProperty -LiteralPath $uninstallKey).DisplayVersion -ne $version -or
+      (Get-FileHash -LiteralPath $exe).Hash -eq $before) {throw 'Setup upgrade failed'}
+  Test-DotMornRegistration $true
+  node apps/desktop/scripts/native-smoke.mjs $exe
+  if ($LASTEXITCODE) {throw 'Upgraded app failed'}
+  $run=Start-Process -FilePath $remove -ArgumentList '/S' -WindowStyle Hidden -Wait -PassThru
+  if ($run.ExitCode -or (Test-Path -LiteralPath $exe)) {throw 'Upgraded installation cleanup failed'}
+  Test-DotMornRegistration $false
+  Write-Host 'PASS Windows setup 0.14.0 -> 0.14.1'
+}
