@@ -6,9 +6,12 @@
 
 [Release notes and downloads](docs/releases/v0.15.2.md#english) · [MCP guide (Chinese)](docs/mcp/README.md)
 
-### ⚡ Improvements
+### ✨ New Features
 
 - Open **Settings → MCP & AI Tools → Clients** and select **Migrate** to preview the updated Codex service path. On confirmation, DotMorn One creates an encrypted local backup before updating the path and, when needed, the server name.
+
+### ⚡ Improvements
+
 - Migration keeps the enabled state, timeouts, comments and other MCP servers intact. Disabled entries have a separate status. Use **Repair Service** if the service component is missing.
 
 ### 🐛 Bug Fixes
