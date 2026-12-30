@@ -1,23 +1,8 @@
-import { tr, uiLabel, uiMessage } from '../../../i18n/index.ts';
-import { actionId, railNames, cleanLayout, dailyNoteLabel, initialLayout } from '../../../shared/preferences.ts';
-import { useLocal } from '../../lib/local.ts';
-import { ScanSearch, FolderSync } from 'lucide-react';
-import { Paperclip } from 'lucide-react';
-import { Settings } from 'lucide-react';
+import { tr, uiLabel } from '../../../i18n/index.ts';
+import type { RailId } from '../../../shared/note-rail.ts';
+import { NoteNavigation } from './navigation/NoteNavigation.tsx';
+import { LibraryBig, ListChecks, PanelLeftOpen, Settings, type LucideIcon } from 'lucide-react';
 import type { ReactNode, Ref } from 'react';
-import {
-  CalendarDays,
-  FilePlus2,
-  LayoutGrid,
-  LibraryBig,
-  Link2Off,
-  ListChecks,
-  Network,
-  PanelLeftOpen,
-  Table2,
-  TableProperties,
-  type LucideIcon,
-} from 'lucide-react';
 import { ThemeMenu } from '../settings/ThemePicker.tsx';
 import type { ThemeChoice } from '../../../shared/theme.ts';
 import type { WorkTab } from '../../../shared/workbench.ts';
@@ -41,14 +26,12 @@ export function RailAction({
   badge?: number;
   expanded?: boolean;
 }) {
-  const [pref] = useLocal('appearance', initialLayout);
-  if (cleanLayout(pref).rail.includes(actionId(railNames, label))) return null;
   return (
     <button
       type="button"
       className="icon-button rail-button"
       data-settings={label === '设置' || undefined}
-      data-create={label === '新建任务' || label === '新建笔记' || undefined}
+      data-create={label === '新建任务' || undefined}
       title={uiLabel(title)}
       aria-label={uiLabel(title)}
       aria-pressed={selected}
@@ -90,6 +73,9 @@ export function WorkspaceNavigation({
   theme,
   settings,
   selectTheme,
+  preview,
+  customize,
+  notify,
 }: {
   active: WorkTab;
   disabled: boolean;
@@ -101,6 +87,9 @@ export function WorkspaceNavigation({
   settings: () => void;
   theme: ThemeChoice;
   selectTheme: (theme: ThemeChoice) => void;
+  preview?: RailId[];
+  customize: () => void;
+  notify: (message: string) => void;
   notes: () => void;
   tasks: () => void;
   create: () => void;
@@ -144,59 +133,9 @@ export function WorkspaceNavigation({
         ) : (
           <>
             {!sidebar && libraryTools}
-            <RailAction icon={FilePlus2} label="新建笔记" onClick={create} disabled={disabled} />
-            <RailAction
-              icon={CalendarDays}
-              label={dailyNoteLabel}
-              title={tr('interfaceText.daily')}
-              onClick={today}
-              disabled={disabled}
-            />
-            <RailAction
-              icon={Network}
-              label="关系图谱"
-              title={tr('navigation.openGraphView')}
-              selected={active.kind === 'graph'}
-              onClick={graph}
-              disabled={disabled}
-            />
-            <RailAction icon={LayoutGrid} label="白板" title={tr('common.newCanvas')} onClick={canvas} disabled={disabled} />
-            <RailAction icon={Table2} label="数据库" title={tr('common.newBase')} onClick={database} disabled={disabled} />
-            <RailAction
-              icon={TableProperties}
-              label="笔记属性"
-              selected={active.kind === 'properties'}
-              onClick={properties}
-              disabled={disabled}
-            />
-            <RailAction
-              icon={Paperclip}
-              label="附件管理"
-              selected={active.kind === 'assets'}
-              onClick={assets}
-              disabled={disabled}
-            />
-            <RailAction
-              icon={FolderSync}
-              label="导入与导出"
-              selected={active.kind === 'share'}
-              onClick={share}
-              disabled={disabled}
-            />
-            <RailAction
-              icon={ScanSearch}
-              label="知识库整理"
-              selected={active.kind === 'review'}
-              onClick={review}
-              disabled={disabled}
-            />
-            <RailAction
-              icon={Link2Off}
-              label="断链检查"
-              selected={active.kind === 'broken-links'}
-              onClick={brokenLinks}
-              disabled={disabled}
-            />
+            <NoteNavigation active={active} disabled={disabled} preview={preview} customize={customize} notify={notify}
+              actions={{ newNote: create, daily: today, graph, canvas, bases: database, properties,
+                attachments: assets, transfer: share, maintenance: review, brokenLinks }} />
           </>
         )}
       </div>

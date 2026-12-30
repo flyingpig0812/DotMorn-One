@@ -1,4 +1,4 @@
-import { tr } from '../../../i18n/index.ts';
+import { tr, uiLabel } from '../../../i18n/index.ts';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowUp, ArrowDown } from 'lucide-react';
 import { compareLines, type DiffLine } from '../../../shared/line-diff.ts';
@@ -11,7 +11,7 @@ function Row({ row, active }: { row: DiffLine; active: boolean }) {
   const { kind, group, oldLine, newLine, oldText, newText } = row;
   const label = { same: '相同', edit: '修改', add: '新增', remove: '删除' }[kind];
   return (
-    <div className={'diff-line ' + kind + (active ? ' focused' : '')} data-hunk={group} aria-label={label}>
+    <div className={'diff-line ' + kind + (active ? ' focused' : '')} data-hunk={group} aria-label={uiLabel(label)}>
       <div className="diff-old">
         {oldLine !== undefined && (
           <>
@@ -38,8 +38,8 @@ function Row({ row, active }: { row: DiffLine; active: boolean }) {
 
 export function HistoryDiff({
   data,
-  left = '历史版本',
-  right = '当前文件',
+  left = tr('editor.history'),
+  right = tr('backup.currentFile'),
 }: {
   data: Pick<Compare, 'after' | 'before' | 'changed'>;
   left?: string;

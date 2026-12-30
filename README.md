@@ -19,40 +19,37 @@
   &nbsp; · &nbsp; <a href="https://github.com/flyingpig0812/DotMorn-One/issues">反馈问题</a>
 </p>
 
-**写进笔记的待办，打开任务清单就能做。** 在清单里勾选完成，DotMorn One 会把结果写回原来的 Markdown 文件。点一下任务来源，就能回到当时的代码、讨论和决策。
+**在笔记里写待办，在清单里完成，回到原文看结果。** DotMorn One 把 Markdown 编辑器、任务清单和知识图谱放在同一个桌面工作区。选择一个本地文件夹就能离线使用，无需注册。也可以用 [MCP](#mcp) 让 Codex、Claude Code 等工具在授权目录内查找资料。
 
-DotMorn One 是开源的本地笔记与任务工作空间。选一个文件夹就能离线使用，无需注册。想让 AI 帮忙查资料时，可以通过 [MCP](#mcp) 把指定目录开放给 Codex、Claude Code 等工具。
+![在发布计划中写下待办，按 SQL 搜索并勾选，回到原笔记查看结果](docs/assets/demos/zh-CN/note-to-task.gif)
 
-![在《发布计划》写下待办，在任务清单搜索 SQL 并勾选，再从来源跳回已完成的原文](docs/assets/demos/note-to-task.gif)
+*Windows 开发版实录 · 在「MS工作室」演示库里，给周刊发布计划加一项 SQL 校对任务。完成后，原笔记里的复选框也随之勾选。*
 
-*桌面实录 · 在《发布计划》里写下「核对文章里的 SQL 示例」，在任务清单完成它，再跳回第 16 行。*
+[查看完整工作区](docs/assets/screenshots/zh-CN/overview-lavender.png) · [任务安排](#安排今天也保留原来的截止日) · [AI 工具](#mcp) · [版本说明](docs/releases/v0.15.0.md#简体中文)
 
-## 为什么用 DotMorn One
+## 一条待办，一处原文
 
-**同一条待办，保留一份原文。** 开会时写在纪要里，排查问题时写在 SQL 旁边。保存后，打开「任务清单 → 笔记待办」就能集中处理。勾选后，用任意文本编辑器打开原文件，都能看到这处变化。
+在会议纪要或排查笔记中写下任务，保存后打开「任务清单 → 笔记待办」。搜索 `SQL`，勾选结果，再点任务下方的来源文件名，就能回到当时的代码和讨论。用任意文本编辑器打开原文件，都能看到这一处变化。
 
 ```diff
-- - [ ] 核对文章里的 SQL 示例
-+ - [x] 核对文章里的 SQL 示例
+- - [ ] 核对文章中的 SQL 示例
++ - [x] 核对文章中的 SQL 示例
 ```
 
-**只想记件事，也可以直接建任务。** 在「任务清单 → 收件箱」按 `Ctrl+N`，输入内容后回车。打开「仅独立任务」，就能暂时隐藏散落在笔记里的待办。清理收件箱里的已完成任务，也不会删掉会议记录中的勾选项。
-
-**试一试**　从欢迎页创建示例笔记库，打开《接口排查》，再到「笔记待办」勾选「核对分页参数」。点击任务下方的文件名跳回原文，再点「任务清单」返回刚才的筛选位置。
+**只想记件事，也可以直接建任务。** 在「任务清单 → 收件箱」按 `Ctrl+N`，输入内容后回车。选中「仅独立任务」可以专心处理清单。清理收件箱的已完成任务会保留笔记里的勾选项。
 
 ## 安排今天，也保留原来的截止日
 
-周五要发周刊，今天想先校对？把任务加入「今天计划」，截止日仍然是周五。需要改期时，在月历上拖到新日期。
+周五要发周刊，今天想先校对？把任务加入「计划今天做」，截止日仍然是周五。需要改期时，在月历上拖到新日期。
 
-![新建「发送本期周刊」，在看板拖动任务，再用月历调整另一条任务的截止日](docs/assets/demos/plan.gif)
+![新建发布本期周刊，在看板标为完成，再用月历调整另一项任务的日期](docs/assets/demos/zh-CN/plan.gif)
 
 | 想做的事 | 在哪里做 |
 | --- | --- |
-| 随时记下一件事 | 用全局快录或收件箱捕捉想法，为独立任务添加一级子任务、提醒和重复周期。 |
-| 推进一个项目 | 在列表里筛选项目和优先级，切到看板按状态或项目分组。切换视图时保留筛选条件。 |
-| 回顾最近的节奏 | 比较近两周完成量，查看连续天数、趋势和年度热力图。点选日期可查看任务明细。 |
-
-[查看任务统计截图](docs/assets/screenshots/task-statistics.png) · [统计记录的计算与存储](docs/architecture/statistics.md)
+| 记下临时事项 | 通过全局快录或收件箱添加任务，在[清单](docs/assets/screenshots/zh-CN/task-list.png)中为独立任务设置提醒、重复周期和一级子任务。 |
+| 推进项目 | 筛选项目与优先级，切到[看板](docs/assets/screenshots/zh-CN/task-board.png)按状态或项目分组。切换视图时保留筛选条件。 |
+| 调整计划 | 在[月历](docs/assets/screenshots/zh-CN/task-calendar.png)中查看每天到期的任务，拖动任务改期。 |
+| 回顾节奏 | 打开[统计](docs/assets/screenshots/zh-CN/task-statistics.png)，比较最近两周的完成量，查看连续天数、趋势和年度热力图。点选日期可查看明细。[统计口径](docs/architecture/statistics.md) |
 
 <a id="mcp"></a>
 
@@ -64,7 +61,9 @@ DotMorn One 内置独立的本地 MCP 服务，提供 **30 个工具**。用只�
 
 在「设置 → MCP 与 AI 工具」中，先选允许访问的目录，再启用服务、应用设置。检测客户端后可预览配置改动，确认后一键写入。支持 **Codex、Claude Code、Cursor、VS Code、Claude Desktop 和 Gemini CLI**。
 
-![在示例库中检查只读权限、客户端配置，以及 tasks_today 和 notes_read 的真实调用记录](docs/assets/demos/mcp.gif)
+![在示例库中检查只读权限、客户端配置，以及 tasks_today 和 notes_read 的真实调用记录](docs/assets/demos/zh-CN/mcp.gif)
+
+[访问权限](docs/assets/screenshots/zh-CN/mcp-permissions.png) · [客户端](docs/assets/screenshots/zh-CN/mcp-clients.png) · [调用记录](docs/assets/screenshots/zh-CN/mcp-audit.png)
 
 *上图用隔离的 MCP 测试客户端查询到期任务，再读取来源笔记《搜索优化》。你可以在「调用记录」里核对工具名、路径和结果。*
 
@@ -76,17 +75,19 @@ DotMorn One 内置独立的本地 MCP 服务，提供 **30 个工具**。用只�
 
 在《搜索优化》中写入 `[[索引设计]]`，点击链接就能打开《索引设计》。打开关系图谱，右键聚焦一篇笔记，查看它与性能基线、发布计划的联系。点击节点，继续编辑对应的文件。
 
-![从发布计划打开关系图谱，聚焦搜索优化，再跳入笔记](docs/assets/demos/links.gif)
+![从发布计划打开关系图谱，聚焦搜索优化，再跳入笔记](docs/assets/demos/zh-CN/links.gif)
 
-- **整理项目资料**　用[白板](docs/assets/screenshots/canvas.png)连接卡片。为笔记填写 YAML 属性后，在[数据库视图](docs/assets/screenshots/database.png)中按项目、状态或负责人浏览表格与卡片。
+[关系图谱](docs/assets/screenshots/zh-CN/knowledge-graph.png) · [Markdown 编辑器](docs/assets/screenshots/zh-CN/markdown-editor.png) · [SQL 高亮](docs/assets/screenshots/zh-CN/code-editor.png) · [附件管理](docs/assets/screenshots/zh-CN/attachments.png)
+
+- **整理项目资料**　用[白板](docs/assets/screenshots/zh-CN/canvas.png)连接卡片。为笔记填写 YAML 属性后，在[数据库视图](docs/assets/screenshots/zh-CN/database.png)中按项目、状态或负责人浏览表格与卡片。
 - **编写技术文档**　在即时预览、源码、分栏和阅读模式间切换。支持表格、公式、Mermaid、脚注和笔记片段嵌入。[打开 Markdown 示例](docs/examples/markdown-showcase.md)
 - **处理代码和附件**　在本地排版 JSON 和 SQL。代码块可选择 MySQL、SQL Server、PostgreSQL、SQLite、Oracle 等语言。图片、PDF、Office 文档和源码可直接预览。
-- **专注写作**　多标签、分屏和独立窗口方便对照资料。可选[浅色](docs/assets/screenshots/overview-light.png)、[深色](docs/assets/screenshots/overview-dark.png)、[浅紫](docs/assets/screenshots/overview-lavender.png)或跟随系统。按需开启系统托盘和登录启动。
+- **对照资料**　用多标签、分屏或独立窗口并排查看文件。可按需开启系统托盘和登录启动。
 
 <details>
 <summary>看演示 · 输入 Markdown、预览高亮代码并切换 SQL 方言</summary>
 
-![在深色主题下编辑 SQL 代码块并切换到 PostgreSQL](docs/assets/demos/sql.gif)
+![在深色主题下编辑 SQL 代码块并切换到 PostgreSQL](docs/assets/demos/zh-CN/sql.gif)
 
 </details>
 
@@ -102,20 +103,35 @@ MS工作室/
 ├── DotMorn One 任务/
 │   └── 收件箱.md
 └── Assets/
-    └── 查询计划.png
+    └── 选题.csv
 ```
 
 **本地保存**　打开文件夹后，文件树逐步出现，后台建立可重建的 SQLite FTS5 全文索引。底部状态栏可查看进度、暂停或取消。索引包含正文副本，也可以改用内存检索。[索引与隐私](docs/architecture/sqlite-index.md)
 
-**按库选择同步方式**　默认仅保存在本地。已有同步盘就选外部同步文件夹，使用 NAS 可选 WebDAV，对象存储可选 S3 或 MinIO，想查看每次修改的差异可选 Git。[同步与冲突处理](docs/sync-guide.md)
+**[按库选择同步方式](docs/assets/screenshots/zh-CN/sync-settings.png)**　默认仅保存在本地。已有同步盘就选外部同步文件夹，使用 NAS 可选 WebDAV，对象存储可选 S3 或 MinIO，想查看每次修改的差异可选 Git。[同步与冲突处理](docs/sync-guide.md)
 
 **找回误操作**　用本地历史找回旧内容，从回收站恢复误删的文件。首次同步前，建议在「设置 → 本地历史与备份」中选一个库外目录，做一次完整备份。
 
-## 显示语言
+## 显示语言与工作区
 
-Windows 和 Linux 桌面端内置 **简体中文、繁體中文和 English**。按 `Ctrl+,` 打开「设置 → 外观与主题 → 显示语言」，选择语言即可预览。点击「保存设置」保留选择，按 `Esc` 取消。可离线切换，笔记、任务和文件名保持原文。
+![浅紫主题下的 MS工作室，左侧为笔记库，中央为周刊选题与检查清单，右侧为大纲](docs/assets/screenshots/zh-CN/overview-lavender.png)
 
-**[v0.15.0 更新说明](docs/releases/v0.15.0.md)** · 支持直接拖放文件到附件管理，改进 Excel 日期和合并单元格预览，导入任务 CSV 时可调整列顺序。
+按 `Ctrl+,` 打开「设置 → 外观与主题 → 显示语言」，可选择简体中文、繁體中文、English 或跟随系统。切换后立即预览，点击「保存设置」保留选择，按 `Esc` 取消。Windows 和 Linux 都可离线切换，笔记、任务和文件名保持原文。
+
+[外观设置](docs/assets/screenshots/zh-CN/appearance-settings.png) · [浅色](docs/assets/screenshots/zh-CN/overview-light.png) · [深色](docs/assets/screenshots/zh-CN/overview-dark.png) · [浅紫](docs/assets/screenshots/zh-CN/overview-lavender.png) · [语言与主题切换演示](docs/assets/demos/zh-CN/appearance.gif)
+
+### 自定义笔记侧栏（开发预览）
+
+[正式版 v0.15.0](docs/releases/v0.15.0.md#简体中文) 支持简体中文、繁体中文和英文。下文展示的侧栏自定义功能和任务优先级翻译修复见 [v0.15.1 版本说明（未发布）](docs/releases/v0.15.1.md#简体中文)。
+
+默认保留「新建笔记」「今日笔记」「关系图谱」「附件管理」。在[更多工具](docs/assets/screenshots/zh-CN/more-tools.png)中点击图钉，把常用工具放回左侧。拖动可排序，右键可取消固定。也可以在[工具条与侧栏](docs/assets/screenshots/zh-CN/sidebar-settings.png)中预览并保存布局。
+
+<details>
+<summary>查看侧栏演示 · 固定笔记属性、调整顺序、收起文字</summary>
+
+![从更多工具固定笔记属性，再拖动排序并切换为图标导航](docs/assets/demos/zh-CN/sidebar.gif)
+
+</details>
 
 ## 下载与安装
 
@@ -130,7 +146,7 @@ Windows 和 Linux 桌面端内置 **简体中文、繁體中文和 English**。�
 <summary>已有笔记库、旧版迁移与下载校验</summary>
 
 - 已有 Markdown 或 Obsidian 库时，先打开副本核对附件、链接和任务。插件、工作区和复杂视图的兼容性需要单独确认。
-- v0.13.1 及更早的 Electron 版请先退出旧程序并备份整个库，再[手动迁移](docs/releases/v0.14.1.md)。v0.14.0 用户可先升级到 v0.14.1。
+- v0.13.1 及更早的 Electron 版请先退出旧程序并备份整个库，再[手动迁移](docs/releases/v0.14.1.md#简体中文)。v0.14.0 用户可先升级到 v0.14.1。
 - 在「设置 → 关于与更新」检查更新。Linux 用户校验后手动安装或替换文件。下载包可用 `Get-FileHash` 或 `sha256sum` 对照发行页的 `SHA256SUMS.txt`。更新清单使用 Ed25519 签名，Windows EXE 未提供 Authenticode 签名。
 
 </details>
@@ -158,7 +174,7 @@ npm run dev
 
 ## 参与贡献
 
-补充或校对界面翻译时，请参阅[翻译维护指南](docs/development/internationalization.md)。
+补充或校对界面翻译时，请参阅[翻译维护指南](docs/development/internationalization.md)。更新截图和版本说明时，参阅[双语文档维护指南](docs/development/bilingual-docs.md#简体中文)。
 
 <p>
   <a href="https://github.com/flyingpig0812/DotMorn-One"><img alt="Stars" src="https://img.shields.io/github/stars/flyingpig0812/DotMorn-One"></a>

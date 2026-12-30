@@ -151,7 +151,7 @@ export function WelcomeActions({ session, actions, documents }: Props) {
             />
             <button className="button" type="submit" disabled={busy || !newLibrary.name.trim()}>
               <FolderPlus size={16} />
-              {tr('common.chooseLocationAndCreate')}{newLibrary.sample ? tr('common.sampleVault') : tr('common.vault')}
+              {tr('common.chooseLocationAndCreate')} {newLibrary.sample ? tr('common.sampleVault') : tr('common.vault')}
             </button>
             <button className="button" type="button" disabled={busy} onClick={() => nameLibrary(undefined)}>
               {tr('common.cancel')}

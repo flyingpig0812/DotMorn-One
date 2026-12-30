@@ -136,5 +136,20 @@
   "thisCanvasContainsUnsupportedCards": "此白板包含當前版本無法讀取的卡片。",
   "invalidCanvasCardProperties": "此白板包含無效的卡片屬性。",
   "invalidCanvasCardContent": "此白板包含無效的卡片內容。",
-  "invalidCanvasConnection": "此白板包含無效的連線。"
+  "invalidCanvasConnection": "此白板包含無效的連線。",
+  "moreTools": "更多工具",
+  "createMenu": "更多新增選項",
+  "creationTools": "創作工具",
+  "organizeNotes": "筆記管理",
+  "maintainVault": "知識庫維護",
+  "customizeRail": "自訂側欄",
+  "removeFromRail": "從側欄取消固定",
+  "resetRail": "還原預設側欄",
+  "pinnedTools": "側欄固定項目",
+  "pinHelp": "勾選常用工具並調整順序。未固定的工具可從「更多工具」開啟。",
+  "pinnedLabel": "將「{{name}}」固定至側欄",
+  "unpinLabel": "從側欄取消固定「{{name}}」",
+  "moveLabelUp": "上移「{{name}}」",
+  "moveLabelDown": "下移「{{name}}」",
+  "resetEditorTools": "還原預設編輯工具列"
 }

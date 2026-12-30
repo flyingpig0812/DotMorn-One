@@ -110,7 +110,7 @@ export function DraftRecovery({
       if (batch.length === done.length)
         report(
           action === 'copy'
-            ? '已另存副本　' + done.map((row) => row.target).join('、')
+            ? '已另存副本　' + done.map((row) => row.target).join(tr('common.listSeparator'))
             : action === 'reset'
               ? '已保留为待处理草稿，磁盘文件未修改。'
               : (action === 'restore' ? '已恢复 ' : action === 'cleanup' ? '已清理 ' : '已放弃 ') +
@@ -156,7 +156,7 @@ export function DraftRecovery({
             {data.items.length} {tr('backup.pending')}
             {data.usage && (
               <>
-                　{tr('backup.totalInVault')} {data.usage.count} {tr('backup.entries')}{size(data.usage.bytes)}
+                　{tr('backup.totalInVault')} {data.usage.count} {tr('backup.entries')} {size(data.usage.bytes)}
                 {data.usage.latest > 0 && <>　{tr('backup.lastUpdated')} {when(data.usage.latest)}</>}
               </>
             )}
@@ -187,7 +187,7 @@ export function DraftRecovery({
         {data.notice && <div role="alert">{uiMessage(data.notice)}</div>}
         {data.damaged > 0 && <div role="alert">{tr('backup.another')} {data.damaged} {tr('backup.draftsCouldNotBeReadOriginalFiles')}</div>}
         {error && <div role="alert">{uiMessage(error)}</div>}
-        {result && <div role="status">{result}</div>}
+        {result && <div role="status">{uiMessage(result)}</div>}
         {rows.length > 0 && (
           <div className="recovery-report" role="status" aria-label={tr('backup.resultsByDraft')}>
             {rows.map((row) => (
@@ -244,8 +244,8 @@ export function DraftRecovery({
             <div className="draft-scroll">
               <HistoryDiff
                 data={{ after: disk?.text ?? '', before: draft.content, changed: disk?.text !== draft.content }}
-                left={draft.receipt ? '写入目标' : '当前文件'}
-                right="未保存草稿"
+                left={draft.receipt ? tr('backup.writeTarget') : tr('backup.currentFile')}
+                right={tr('backup.unsavedDraft')}
               />
             </div>
           </>

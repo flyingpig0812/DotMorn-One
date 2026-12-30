@@ -129,5 +129,6 @@
   "cannotReadTaskNotificationActivation": "Cannot read task notification activation",
   "manageBaseViewsAndPropertiesOnDesktop": "Manage base views and properties on desktop",
   "tasksRefreshed": "Tasks refreshed",
-  "taskListIncompleteTryAgain": "Task list incomplete. Try again."
+  "taskListIncompleteTryAgain": "Task list incomplete. Try again.",
+  "listSeparator": ", "
 }

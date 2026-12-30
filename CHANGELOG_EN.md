@@ -1,0 +1,113 @@
+# Changelog
+
+[简体中文](CHANGELOG.md) · **English** · [Back to the README](README_EN.md)
+
+## 0.15.1 · Unreleased · Customize the Notes sidebar and see task priorities in your language
+
+[Draft release notes](docs/releases/v0.15.1.md#english)
+
+### ✨ New Features
+
+- Open **More Tools** in Notes and hover over a tool to pin it. Drag pinned tools to reorder them, or right-click to move or unpin one.
+- The arrow next to **New Note** also creates canvases and databases. In the collapsed sidebar, right-click the icon or focus it and press the Down arrow.
+- Preview your shortcuts and their order in **Settings → Toolbar & Sidebar**. Save to keep the layout or cancel to restore it. Changes made directly in the sidebar are saved on this device immediately.
+
+### ⚡ Improvements
+
+- New Note, Daily Note, Graph View and Attachments are pinned by default. More Tools groups the remaining actions by purpose and omits shortcuts you have already pinned. It stays available even if you unpin everything.
+- Navigate menus with the arrow keys, Home, End and Esc. Press Shift+F10 for the context menu. Changing the display language preserves the order of your shortcuts.
+- Search the editor’s slash menu in the display language or in Simplified Chinese. Switching languages preserves your shortcuts and note content.
+- Both READMEs have screenshots and demos in their own language. Release notes and changelogs are available in English and Simplified Chinese.
+
+### 🐛 Bug Fixes
+
+- Task board cards now show priorities in English or Traditional Chinese when you select those languages. Cards, filters and bulk editing use consistent labels. Stored priorities are unchanged.
+- Added missing English and Traditional Chinese translations for editor context menus, table actions, image previews, note links and footnotes.
+- Fixed untranslated boolean labels, groups and summaries in database views, along with prompts for backups, sync and file associations. Your field names and content remain as written.
+- Resetting the sidebar preserves custom editor toolbar settings. Tools hidden in older preferences stay unpinned after an upgrade.
+
+## 0.15.0 · English, Traditional Chinese and attachment improvements
+
+[Release notes and downloads](docs/releases/v0.15.0.md#english)
+
+### ✨ New Features
+
+- On Windows and Linux, press `Ctrl+,` and open **Settings → Appearance → Display Language**. Preview English, Traditional Chinese, Simplified Chinese or the system language. Select **Save Settings** to keep the change or press `Esc` to cancel.
+- Drop one or more files directly into **Attachments**. The same checks apply as when you choose **Add Attachment**. A folder or unsupported file pauses the whole batch and shows what needs attention.
+
+### ⚡ Improvements
+
+- **Attachments** · Expand filters in small windows. References show the line number in a note or the card ID on a canvas.
+- **Task import** · CSV columns can appear in any order. The importer recognizes English, Traditional Chinese and Simplified Chinese headers and lists all rows and fields that need attention before import.
+
+### 🐛 Bug Fixes
+
+- **Attachment filters** · Dropdowns stay visible, drag hints disappear on cancellation and a new check clears the previous error.
+- **Attachment links** · Links copied from the viewer now resolve correctly when pasted into notes in subfolders.
+- **Markdown references** · File moves and broken-link checks now account for reference-style links. A shared definition is updated once, preserving titles, fragments and query parameters.
+- **Excel previews** · Dates and times display correctly. Merged headings remain visible across page breaks and after filtering.
+- **Search** · Sorting by folder now gives the expected order. Folder filters normalize slashes, case and full-width characters across notes, canvases, databases and attachments, including saved searches.
+- **Tasks** · New tasks use the selected calendar date after a month change. Plain-text imports accept tasks that start with a tag such as `[Urgent]`.
+
+## 0.14.3 · Opening Default Apps on Windows
+
+[Release notes and downloads](docs/releases/v0.14.3.md#english)
+
+### ⚡ Improvements
+
+- If Windows declines a request to open the DotMorn One settings page, the app tries the Default Apps list and gives manual instructions if both routes fail.
+
+### 🐛 Bug Fixes
+
+- **Settings → Files & Data → File Associations** now opens Windows Settings reliably. On a registered installation, the buttons for `.md`, `.canvas` and `.base` request the DotMorn One page. The button below them opens all default apps. Previously these actions could open the Documents folder.
+- Returning quickly from Windows Settings now refreshes the displayed default application.
+
+## 0.14.2 · File associations and desktop integration
+
+[Release notes and downloads](docs/releases/v0.14.2.md#english)
+
+### ✨ New Features
+
+- Check and choose a separate default app for Markdown notes (`.md`), canvases (`.canvas`) and databases (`.base`) in **Settings → Files & Data → File Associations**.
+- Each file type has an icon. The Windows installer adds DotMorn One to **Open with**. Standalone EXE and ZIP users can register, repair or remove that entry manually.
+- The Linux DEB includes desktop associations. The AppImage supports per-user registration and removal. Confirm each default separately.
+
+### ⚡ Improvements
+
+- Returning from system settings refreshes registration and default status separately. After moving a portable copy, you can repair its entry without disturbing another installation.
+- Opening a file outside the vault shows which folder would be opened and indexed. Cancelling keeps your current workspace.
+- The settings page adapts to light, dark, lavender and system themes, with controls that fit smaller windows.
+
+### 🐛 Bug Fixes
+
+- Opening several files now continues past moved, deleted or inaccessible items.
+
+## 0.14.1 · Unified updates for Windows and Linux
+
+[Release notes and downloads](docs/releases/v0.14.1.md#english) · [Update protocol](docs/architecture/updates.md)
+
+- A shared signed manifest verifies the operating system, architecture, installation type, minimum supported version, file size and SHA-256.
+- Failed updates offer a link to the official release page. Only this release also includes the two transitional manifests understood by v0.14.0.
+- Public releases start at v0.14.0. Back up earlier vaults before migrating manually. See the [Electron archive](docs/archive/electron/README.md).
+
+## 0.14.0 · Windows and Linux desktops with Tauri 2 and Rust
+
+[Release notes and downloads](docs/releases/v0.14.0.md#english) · [Desktop modules](docs/architecture/desktop-modules.md)
+
+### Before upgrading
+
+The desktop app uses a new profile. Save and quit the previous app, back up your vault and attachments, download manually and check a copy first. Preferences, history, credentials, startup items and MCP grants require separate setup. Verify notes, tasks and attachments before enabling sync. Avoid concurrent writes by both versions.
+
+### Desktop and workspace
+
+- Tauri 2 replaces Electron. Windows uses WebView2 and ships as Setup, standalone EXE and ZIP. Linux uses WebKitGTK and adds DEB and AppImage.
+- File trees load in batches. You can edit, save, pause and resume during indexing. The app creates and upgrades SQLite FTS5 automatically and also supports in-memory search.
+- Split and main editors share save coordination. Document identity, text composition and external revision checks protect edits during search navigation, vault changes and autosave.
+- Windows supports login startup, tray controls and reminders. Linux handles X11 and Wayland shortcut registration and changes to portal permissions.
+
+### Architecture and maintenance
+
+- The React 19, TypeScript and CodeMirror 6 workspace separates features and coordinates documents, navigation and sessions. Controls, date and size formatting, downloads and errors share utilities.
+- Rust modules separate files, search, storage, sync and updates. Task parsing and rewriting, sync planning and execution, and desktop windows and tray actions have separate responsibilities. The MCP process shares file and vault access rules with the desktop.
+- Node reference code moved to tests. Dependency and cycle checks cover module boundaries. Regression tests cover settings sections, canvas error handling and saving tasks.
+- Both platforms verify their own Ed25519-signed manifests and SHA-256 checksums in this version. See the [historical performance measurements](docs/development/0.14.0/REFACTOR.md).

@@ -1,5 +1,5 @@
 import { displayLocale } from '../../../i18n/format.ts';
-import { tr } from '../../../i18n/index.ts';
+import { tr, uiLabel } from '../../../i18n/index.ts';
 import { StateField, type EditorState, type Range } from '@codemirror/state';
 import { isolateHistory, undo, redo } from '@codemirror/commands';
 import { syntaxTree } from '@codemirror/language';
@@ -160,7 +160,7 @@ function contextMenu(view: EditorView, cell: HTMLElement, line: number, col: num
   const header = cell.tagName === 'TH';
   for (const action of tableActions) {
     const b = doc.createElement('button');
-    b.textContent = action;
+    b.textContent = uiLabel(action);
     b.setAttribute('role', 'menuitem');
     b.disabled =
       (header && (action === '删除当前行' || action === '向上插入行')) || (cols === 1 && action === '删除当前列');

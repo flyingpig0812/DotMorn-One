@@ -502,7 +502,7 @@ export function SearchDialog({
               </button>
             </div>
           )}
-          {kind !== '笔记' && <small>{tr('knowledge.searching')}{uiLabel(kind)}{tr('knowledge.byNameAndPathOnlyTagAnd')}</small>}
+          {kind !== '笔记' && <small>{tr('knowledge.nameAndPathOnly', { kind: uiLabel(kind) })}</small>}
           {warn && <small role="alert">{uiMessage(warn)}</small>}
           {tag && kind === '笔记' && !filters && (
             <button className="button" aria-label={tr('knowledge.clearTags') + ' ' + tag} onClick={() => setTag('')}>
@@ -525,7 +525,7 @@ export function SearchDialog({
                 ? tr('knowledge.noRecentNotesStartTypingToSearch')
                 : pending || index?.indexing
                   ? tr('knowledge.lookingUpResults')
-                  : tr('knowledge.noMatching') + uiLabel(kind) + '。'}
+                  : tr('knowledge.noResultsForType', { kind: uiLabel(kind) })}
             </p>
           ) : (
             <ul className="search-results" aria-busy={pending}>

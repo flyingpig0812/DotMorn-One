@@ -136,5 +136,7 @@
   "readOnlyFileCheckPropertiesOrSave": "檔案為只讀，無法儲存。請檢查檔案屬性或另存副本。",
   "fileInUseCloseTheOtherApplication": "檔案被佔用，請關閉佔用它的程式後重試。",
   "checkWritePermissionsAndWhetherAnotherProgram": "沒有寫入許可權或檔案被佔用，請檢查許可權後重試。",
-  "previousOperationIncompleteNothingWritten": "前一項未完成，本次未寫入。"
+  "previousOperationIncompleteNothingWritten": "前一項未完成，本次未寫入。",
+  "confirmClearExpired": "要清除以下 {{total}} 批歷史記錄嗎？預計可釋放 {{size}}。",
+  "expiredCount": "檢視到期項目（{{total}}）"
 }

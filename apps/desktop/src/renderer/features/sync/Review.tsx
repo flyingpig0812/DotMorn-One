@@ -56,11 +56,11 @@ export function Review({
       {!!p.oversize?.length && (
         <details>
           <summary>{tr('sync.over128MibSkipped')} {p.oversize.length} {tr('files.attachments2')}</summary>
-          {p.oversize.join('、')}
+          {p.oversize.join(tr('common.listSeparator'))}
         </details>
       )}
       {high && (
-        <p className="risk">{p.empty ? tr('sync.oneFolderIsEmpty') : tr('sync.includesBulkDeletionsOrDeletionConflicts')}{tr('sync.checkFoldersAndBackupsFirst')}</p>
+        <p className="risk">{p.empty ? tr('sync.oneFolderIsEmpty') : tr('sync.includesBulkDeletionsOrDeletionConflicts')} {tr('sync.checkFoldersAndBackupsFirst')}</p>
       )}
       {p.changes.length > 8 && (
         <input

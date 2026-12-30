@@ -483,7 +483,7 @@ function Rows({ entries, reveal, state, ...props }: RowsProps) {
                 <button
                   type="button"
                   className="icon-button file-entry-menu"
-                  aria-label={tr('files.fileActions2') + entry.path}
+                  aria-label={tr('files.fileActions2') + ' ' + entry.path}
                   aria-haspopup="menu"
                   aria-expanded={menuOpen}
                   title={tr('files.fileActions')}

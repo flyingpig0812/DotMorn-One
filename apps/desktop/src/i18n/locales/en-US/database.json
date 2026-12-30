@@ -341,5 +341,9 @@
   "duplicateKeysOrInvalidYamlEditThe": "Duplicate keys or invalid YAML. Edit the source note.",
   "complexPropertyReadOnly": "Complex property (read-only)",
   "enterValidSingleLineTextANumber": "Enter valid single-line text, a number, a boolean or a text list.",
-  "propertyTypeChangedReloadTheNote": "Property type changed. Reload the note."
+  "propertyTypeChangedReloadTheNote": "Property type changed. Reload the note.",
+  "batchUpdated": "Bulk edit of “{{field}}” complete. Notes updated: {{total}}.",
+  "batchConflicts": "Skipped due to version conflicts: {{total}}.",
+  "batchSkipped": "Skipped due to write errors or read-only notes: {{total}}.",
+  "affectedViews": "Remove alias (affected views: {{views}})"
 }

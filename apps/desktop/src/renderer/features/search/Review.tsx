@@ -76,7 +76,7 @@ export default function Review({
       out = [];
     for (let i = 0; i < Math.max(left.length, right.length) && out.length < 50; i++)
       if (left[i] !== right[i]) out.push(i + 1 + '　− ' + (left[i] ?? '') + '\n　　+ ' + (right[i] ?? ''));
-    compare(a + ' ↔ ' + b + '\n' + (out.join('\n') || '文本逐行一致，原始字节以内容分组为准'));
+    compare(a + ' ↔ ' + b + '\n' + (out.join('\n') || tr('search.linesMatchRawBytesDetermineDuplicateGroups')));
   }
   function reset() {
     load(undefined);
@@ -168,7 +168,7 @@ export default function Review({
           {last && (
             <p>
               {tr('search.lastMatchingOperation')} {last.done.length} {tr('search.filesSubsequentlyChanged')} {last.skipped.length} {tr('search.items')}
-              {last.skipped.join('、')}
+              {last.skipped.join(tr('common.listSeparator'))}
               <button
                 disabled={busy || !enabled || !last.done.length || !!last.skipped.length}
                 onClick={() => {
@@ -215,7 +215,7 @@ export default function Review({
               {!!data.skipped.length && (
                 <details>
                   <summary>{tr('files.skip')} {data.skipped.length} {tr('background.files')}</summary>
-                  {data.skipped.join('、')}
+                  {data.skipped.join(tr('common.listSeparator'))}
                 </details>
               )}
               {data.rows.map((r) => (

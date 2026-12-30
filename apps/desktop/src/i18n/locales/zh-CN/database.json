@@ -341,5 +341,9 @@
   "duplicateKeysOrInvalidYamlEditThe": "YAML 区块包含重复字段或格式错误，请打开原笔记编辑。",
   "complexPropertyReadOnly": "复杂属性（只读）",
   "enterValidSingleLineTextANumber": "请输入有效的单行文本、数字、布尔值或文本列表。",
-  "propertyTypeChangedReloadTheNote": "属性类型已变化，请重新读取原笔记。"
+  "propertyTypeChangedReloadTheNote": "属性类型已变化，请重新读取原笔记。",
+  "batchUpdated": "批量修改「{{field}}」完成，已更新 {{total}} 篇笔记。",
+  "batchConflicts": "因版本冲突跳过 {{total}} 篇。",
+  "batchSkipped": "因写入失败或只读跳过 {{total}} 篇。",
+  "affectedViews": "移除别名（影响视图：{{views}}）"
 }

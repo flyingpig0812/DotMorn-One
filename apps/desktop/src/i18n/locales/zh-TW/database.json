@@ -112,9 +112,9 @@
   "descending": "降序",
   "groupByOnePropertyEmptyValuesAppear": "按單個屬性分組，空值歸入末尾的「未設定」組，計數按當前展示行數統計。",
   "viewFilters": "檢視篩選條件",
-  "globalFiltersAndViewFiltersBothApply": "此資料庫的全域性篩選會與檢視篩選同時生效。",
-  "globalFiltersAllViewsInThisFile": "檔案級全域性篩選（影響本檔案所有檢視）",
-  "global": "全域性",
+  "globalFiltersAndViewFiltersBothApply": "此資料庫的全域篩選會與檢視篩選同時生效。",
+  "globalFiltersAllViewsInThisFile": "檔案級全域篩選（影響本檔案所有檢視）",
+  "global": "全域",
   "sort": "排序",
   "sortBy": "排序欄位",
   "direction": "排序方向",
@@ -341,5 +341,9 @@
   "duplicateKeysOrInvalidYamlEditThe": "YAML 區塊包含重複欄位或格式錯誤，請開啟原筆記編輯。",
   "complexPropertyReadOnly": "複雜屬性（只讀）",
   "enterValidSingleLineTextANumber": "請輸入有效的單行文本、數字、布林值或文本列表。",
-  "propertyTypeChangedReloadTheNote": "屬性型別已變化，請重新讀取原筆記。"
+  "propertyTypeChangedReloadTheNote": "屬性型別已變化，請重新讀取原筆記。",
+  "batchUpdated": "「{{field}}」批次修改完成，已更新 {{total}} 篇筆記。",
+  "batchConflicts": "因版本衝突略過 {{total}} 篇。",
+  "batchSkipped": "因寫入失敗或唯讀略過 {{total}} 篇。",
+  "affectedViews": "移除別名（受影響的檢視：{{views}}）"
 }

@@ -1,4 +1,5 @@
 import { tr, uiMessage } from '../../../i18n/index.ts';
+import { cellText } from './baseDisplay.ts';
 import { platform as hostPlatform } from '../../../platform/index.ts';
 import { useEffect, useMemo, useState } from 'react';
 import { ArrowUpRight, TableProperties } from 'lucide-react';
@@ -164,7 +165,7 @@ export function PropertiesView({
                   </td>
                   {columns.map((name) => {
                     const value = Object.hasOwn(note.properties, name) ? note.properties[name] : null;
-                    const display = Array.isArray(value) ? value.join(', ') : String(value ?? '');
+                    const display = cellText(value);
                     return (
                       <td key={name}>
                         <PropertyCell

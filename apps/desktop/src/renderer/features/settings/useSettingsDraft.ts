@@ -14,7 +14,7 @@ import { currentLayout, arrange, options, apply, type SettingsProps } from './se
 import { bindings } from './keyboard-shortcuts.ts';
 
 export function useSettingsDraft(props: SettingsProps) {
-  const { root, initialNetwork, saveOptions, theme, initialIndex, startPage, sync } = props;
+  const { root, initialNetwork, saveOptions, theme, initialIndex, initialToolbar, previewRail, startPage, sync } = props;
   const [locale, setLocale] = useState(selectedLanguage);
   function selectLocale(value: string) {
     const next = preference(value, false);
@@ -62,7 +62,7 @@ export function useSettingsDraft(props: SettingsProps) {
     [locate, loc] = useState(readLocal('locate:' + root, true));
   const [order, sort] = useState(readLocal('sort:' + root, 0)),
     [err, error] = useState(''),
-    [tab, show] = useState(initialIndex ? 'index' : startPage ? 'sync' : 'appearance');
+    [tab, show] = useState(initialToolbar ? 'toolbar' : initialIndex ? 'index' : startPage ? 'sync' : 'appearance');
   const [indexDraft, changeIndex] = useState<import('../background/Background.tsx').IndexDraft>();
   const [form, edit] = useState<{ config: SyncConfig; keys: SyncKeys }>();
   const [mcpDraft, editMcp] = useState<import('../../../shared/mcp.ts').Policy>();
@@ -81,6 +81,7 @@ export function useSettingsDraft(props: SettingsProps) {
   const [base] = useState(currentLayout),
     [look, choose] = useState(base),
     [needle, search] = useState('');
+  useEffect(() => { previewRail?.(look.pinnedRail); }, [previewRail, look.pinnedRail]);
   const [pending, preview] = useState<ReturnType<typeof preferenceFile>>();
   const [light, systemLight] = useState(() => matchMedia('(prefers-color-scheme: light)').matches);
   const actual = currentTheme(look.system, palette, light);

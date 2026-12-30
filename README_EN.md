@@ -14,45 +14,42 @@
 <p align="center">
   <a href="README.md">简体中文</a> · <strong>English</strong>
   &nbsp; · &nbsp; <a href="https://github.com/flyingpig0812/DotMorn-One/releases/latest"><strong>Download for Windows or Linux</strong></a>
-  &nbsp; · &nbsp; <a href="docs/user-guide.md">User guide (中文)</a>
-  &nbsp; · &nbsp; <a href="CHANGELOG.md">Changelog</a>
+  &nbsp; · &nbsp; <a href="docs/user-guide.md">User guide (Chinese)</a>
+  &nbsp; · &nbsp; <a href="CHANGELOG_EN.md">Changelog</a>
   &nbsp; · &nbsp; <a href="https://github.com/flyingpig0812/DotMorn-One/issues">Issues</a>
 </p>
 
-**Write a checkbox in a note. Check it off in your task list. The original Markdown changes.** Follow the task’s source link to get back to the query, decision, or conversation that prompted it.
+**Write a task in a note. Check it off in Tasks. See the change in the original Markdown.** DotMorn One brings a Markdown editor, a task list and a knowledge graph into one desktop workspace. Choose a local folder and start working offline. No account required. Optionally let Codex, Claude Code or other [MCP clients](#mcp) search folders you choose.
 
-DotMorn One is an open-source desktop app for Markdown notes and tasks. Pick a folder and start working offline, with no account. You can also give Codex, Claude Code, and other [MCP clients](#mcp) access to selected folders.
+![Adding a task to Release plan, searching for SQL in Tasks, checking it off and reopening the source note](docs/assets/demos/en-US/note-to-task.gif)
 
-![A task is added to a release plan, found by searching for SQL, checked off, then opened at its original line.](docs/assets/demos/note-to-task.gif)
+*Recorded with the Windows development build in the MS Studio demo vault. An editor adds a SQL review to the newsletter plan. Completing it in Tasks checks the box in the original note.*
 
-*In this Windows recording, an editor checks the SQL examples for a newsletter. The source link takes them back to line 16 of the release plan. The desktop UI shown here is in Chinese.*
+[Full workspace](docs/assets/screenshots/en-US/overview-lavender.png) · [Planning](#plan-your-day-without-losing-the-deadline) · [AI tools](#mcp) · [Release notes](docs/releases/v0.15.0.md#english)
 
-## One checkbox, wherever you work
+## One checkbox, one source
 
-Keep action items next to the discussion in your meeting notes. Save the file and those items appear under **Tasks → Note tasks**. Tick a box there, then open the file in any text editor to see the result.
+Write an action item next to the discussion in your meeting notes. Save the file, open **Tasks → Note tasks** and search for `SQL`. Check off the result and follow its filename back to the conversation. Open the same file in any text editor to see the change.
 
 ```diff
-- - [ ] Check the SQL examples before publication
-+ - [x] Check the SQL examples before publication
+- - [ ] Verify the SQL example
++ - [x] Verify the SQL example
 ```
 
-**Have a task without a note?** Open the Inbox, press `Ctrl+N`, type and hit Enter. Filter to standalone tasks when you want to work through your own list. Clearing completed Inbox items leaves the checkboxes in your meeting notes alone.
-
-**Try it with sample data.** Create a sample vault from the welcome screen. Open *接口排查* (API troubleshooting), then check off *核对分页参数* (verify pagination parameters) under *任务清单 → 笔记待办*. Follow the filename back to the line. Return to Tasks to pick up where you left off, filters included.
+**Have a task without a note?** In **Tasks → Inbox**, press `Ctrl+N`, type a task and press Enter. Turn on **Standalone tasks only** to focus on the list. Clearing completed Inbox tasks leaves checkboxes in your notes alone.
 
 ## Plan your day without losing the deadline
 
-The newsletter goes out Friday. You want to proofread it today. Add it to today’s plan and the deadline stays Friday. If publication moves, drag the task to its new date on the calendar.
+The newsletter goes out Friday. You want to proofread it today. Choose **Plan for Today** and the deadline stays Friday. If publication moves, drag the task to a new date on the calendar.
 
-![Creating a task, moving it across the board and rescheduling another task on the calendar.](docs/assets/demos/plan.gif)
+![Creating Publish this issue, completing it on the board and moving another task to a new date on the calendar](docs/assets/demos/en-US/plan.gif)
 
-| When you want to… | Try this |
+| Goal | How to do it |
 | --- | --- |
-| Capture an idea | Use the global quick-entry shortcut or Inbox. Add a reminder, a repeating schedule or one level of subtasks to a standalone task. |
-| Move a project forward | Filter by project and priority. Switch to the board and group by status or project. Your filters carry over between views. |
-| Review the week | Compare the last seven days with the previous seven. Explore streaks, completion trends and the yearly heatmap. Select a date to see what you finished. |
-
-[See the statistics view](docs/assets/screenshots/task-statistics.png) · [How completion history works](docs/architecture/statistics.md)
+| Capture an idea | Use Quick Entry or Inbox. Open the [task list](docs/assets/screenshots/en-US/task-list.png) to set reminders, a repeating schedule and one level of subtasks on standalone tasks. |
+| Move a project forward | Filter by project or priority, then group the [board](docs/assets/screenshots/en-US/task-board.png) by status or project. Filters carry over between views. |
+| Reschedule work | Check what’s due each day on the [calendar](docs/assets/screenshots/en-US/task-calendar.png) and drag tasks to new dates. |
+| Review the week | Compare the last seven days with the previous seven in [Statistics](docs/assets/screenshots/en-US/task-statistics.png). Explore streaks, trends and the annual heatmap. Select a date to see individual completions. [How statistics work](docs/architecture/statistics.md) |
 
 <a id="mcp"></a>
 
@@ -62,11 +59,13 @@ The newsletter goes out Friday. You want to proofread it today. Add it to today�
 
 DotMorn One ships with a local MCP server and **30 tools**. Read-only access lets a client query tasks, search notes and follow links. You can grant specific write permissions later, such as creating a note, appending text or adding tasks.
 
-Under **Settings → MCP & AI tools**, choose the folders to share, enable the service and apply your settings. Detect clients, review the proposed config changes and apply them in one step. Configuration helpers are available for **Codex, Claude Code, Cursor, VS Code, Claude Desktop and Gemini CLI**.
+Under **Settings → MCP & AI Tools**, choose the folders to share, enable the service and apply your settings. Detect clients, review the proposed config changes and apply them in one step. Configuration helpers are available for **Codex, Claude Code, Cursor, VS Code, Claude Desktop and Gemini CLI**.
 
-![Read-only permissions, client detection and the audit log for tasks_today and notes_read.](docs/assets/demos/mcp.gif)
+![Read-only permissions, client detection and the audit log for tasks_today and notes_read.](docs/assets/demos/en-US/mcp.gif)
 
-*An isolated MCP test client requested due tasks and opened the source note about search performance. The log shows which tools ran, what they accessed and whether they succeeded.*
+[Permissions](docs/assets/screenshots/en-US/mcp-permissions.png) · [Clients](docs/assets/screenshots/en-US/mcp-clients.png) · [Activity Log](docs/assets/screenshots/en-US/mcp-audit.png)
+
+*An isolated MCP test client requested due tasks and opened the *Search design* source note. The log shows which tools ran, what they accessed and whether they succeeded.*
 
 > **Sharing controls**　MCP is off by default and starts in read-only mode. An empty allowlist covers the whole vault. All clients share one policy, and a client may send retrieved content to its model provider. Clients can start the server after you quit the desktop app. To revoke access, disable the service and apply the change.
 
@@ -74,52 +73,67 @@ Under **Settings → MCP & AI tools**, choose the folders to share, enable the s
 
 ## Trace a query back to the design decision
 
-Add `[[Index design]]` to a note on search performance. Open the graph and right-click a node to focus on nearby notes, from benchmarks to release plans. Click a node to open the file.
+Add `[[Index design]]` to the *Search design* note. Open the graph and right-click a node to focus on nearby notes, from benchmarks to release plans. Click a node to open the file.
 
-![Exploring the release plan and its neighbors, then opening a linked note from the graph.](docs/assets/demos/links.gif)
+![Exploring the release plan and its neighbors, then opening a linked note from the graph.](docs/assets/demos/en-US/links.gif)
 
-- **Organize a project.** Connect cards on a [canvas](docs/assets/screenshots/canvas.png). Add YAML properties to your notes and browse them as a [table or cards](docs/assets/screenshots/database.png) by project, status or owner.
+[Graph View](docs/assets/screenshots/en-US/knowledge-graph.png) · [Markdown editor](docs/assets/screenshots/en-US/markdown-editor.png) · [SQL highlighting](docs/assets/screenshots/en-US/code-editor.png) · [Attachments](docs/assets/screenshots/en-US/attachments.png)
+
+- **Organize a project.** Connect cards on a [canvas](docs/assets/screenshots/en-US/canvas.png). Add YAML properties to your notes and browse them as a [table or cards](docs/assets/screenshots/en-US/database.png) by project, status or owner.
 - **Write technical docs.** Switch between live preview, source, split and reading views. Use tables, math, Mermaid diagrams, footnotes and embedded excerpts. [See a sample document](docs/examples/markdown-showcase.md).
 - **Work with code and files.** Format JSON and SQL locally. Choose syntax highlighting for MySQL, SQL Server, PostgreSQL, SQLite, Oracle and more. Preview images, PDFs, Office documents and source files.
-- **Set up your workspace.** Compare files in tabs, split panes or separate windows. Pick [light](docs/assets/screenshots/overview-light.png), [dark](docs/assets/screenshots/overview-dark.png) or [lavender](docs/assets/screenshots/overview-lavender.png), or follow the system. Tray and login startup are optional.
+- **Compare sources.** Work in tabs, split panes or separate windows. Enable the system tray and startup at login as needed.
 
 <details>
 <summary>Watch a Markdown heading and highlighted query take shape, then switch SQL dialects</summary>
 
-![Editing a fenced SQL block and selecting PostgreSQL in the dark theme.](docs/assets/demos/sql.gif)
+![Editing a fenced SQL block and selecting PostgreSQL in the dark theme.](docs/assets/demos/en-US/sql.gif)
 
 </details>
 
 ## Your vault is a folder
 
-Note tasks live in their source files. In a new vault, standalone tasks go into a separate Markdown inbox. Here’s an example with the default inbox path.
+Note tasks live in their source files. In a new vault, standalone tasks go into a separate Markdown inbox. Here are some files in the demo vault.
 
 ```text
-MS工作室/
+MS Studio/
 ├── Release plan.md
-├── Search performance.md
+├── Search design.md
 ├── Index design.md
-├── DotMorn One 任务/
-│   └── 收件箱.md
 └── Assets/
-    └── Query plan.png
+    └── Stories.csv
 ```
 
 **Work locally.** Files appear as the folder is scanned. DotMorn One builds a SQLite FTS5 search index in the background. Use the status bar to check progress, pause or cancel. The rebuildable index contains a copy of your text. In-memory search is also available. [Index and privacy](docs/architecture/sqlite-index.md)
 
-**Choose sync per vault.** Stay local, open a folder managed by another sync client, connect a NAS over WebDAV, use S3-compatible storage such as MinIO, or choose Git for diffs and history. [Sync and conflict handling](docs/sync-guide.md)
+**[Choose sync per vault](docs/assets/screenshots/en-US/sync-settings.png)** Stay local, open a folder managed by another sync client, connect a NAS over WebDAV, use S3-compatible storage such as MinIO, or choose Git for diffs and history. [Sync and conflict handling](docs/sync-guide.md)
 
-**Recover your work.** Restore earlier content from local history or recover a deleted file from the trash. Before the first sync, make a full backup outside the vault under **Settings → Local history and backups**.
+**Recover your work.** Restore earlier content from local history or recover a deleted file from the trash. Before the first sync, make a full backup outside the vault under **Settings → Local History & Backup**.
 
-## Display language
+## Language and workspace
 
-Windows and Linux include **English, 简体中文 and 繁體中文**. Press `Ctrl+,` and go to **Settings → Appearance → Display Language**. Choose a language to preview it, then select **Save Settings** or press `Esc` to cancel. You can switch offline without changing your notes, tasks or file names.
+![MS Studio in Lavender with a note list, the newsletter plan, a checklist and an outline](docs/assets/screenshots/en-US/overview-lavender.png)
 
-**[What’s new in v0.15.0](docs/releases/v0.15.0.md)** · Drop files into the attachment manager, preview Excel dates and merged cells, and import task CSVs with reordered columns.
+Press `Ctrl+,` and open **Settings → Appearance → Display Language**. Choose English, Simplified Chinese, Traditional Chinese or the system language. Preview the result immediately, then select **Save Settings** or press `Esc` to cancel. Both Windows and Linux can switch offline. Your notes, tasks and filenames keep their original text.
+
+[Appearance](docs/assets/screenshots/en-US/appearance-settings.png) · [Light](docs/assets/screenshots/en-US/overview-light.png) · [Dark](docs/assets/screenshots/en-US/overview-dark.png) · [Lavender](docs/assets/screenshots/en-US/overview-lavender.png) · [Language and theme demo](docs/assets/demos/en-US/appearance.gif)
+
+### Customize the Notes sidebar (development preview)
+
+[Stable v0.15.0](docs/releases/v0.15.0.md#english) supports English, Simplified Chinese and Traditional Chinese. See the [v0.15.1 release notes (unreleased)](docs/releases/v0.15.1.md#english) for the custom sidebar shown below and the task priority translation fixes.
+
+New Note, Daily Note, Graph View and Attachments are pinned by default. Open [More Tools](docs/assets/screenshots/en-US/more-tools.png) and use the pin next to a tool to add it. Drag to reorder or right-click to unpin. Preview and save a layout under [Toolbar & Sidebar](docs/assets/screenshots/en-US/sidebar-settings.png).
+
+<details>
+<summary>Watch how to pin Properties, rearrange shortcuts and collapse the sidebar</summary>
+
+![Pinning Properties from More Tools, reordering shortcuts and collapsing to icons](docs/assets/demos/en-US/sidebar.gif)
+
+</details>
 
 ## Download
 
-**[Get the latest release](https://github.com/flyingpig0812/DotMorn-One/releases/latest)** · [All releases](https://github.com/flyingpig0812/DotMorn-One/releases) · [Changelog](CHANGELOG.md)
+**[Get the latest release](https://github.com/flyingpig0812/DotMorn-One/releases/latest)** · [All releases](https://github.com/flyingpig0812/DotMorn-One/releases) · [Changelog](CHANGELOG_EN.md)
 
 | Platform | Choose a package |
 | --- | --- |
@@ -130,7 +144,7 @@ Windows and Linux include **English, 简体中文 and 繁體中文**. Press `Ctr
 <summary>Existing vaults, migration and download verification</summary>
 
 - For an existing Markdown or Obsidian vault, try a copy first. Check links, tasks and attachments. Plugins, layouts and advanced views may behave differently.
-- On Electron v0.13.1 and earlier, quit the app and back up the entire vault before [migrating manually](docs/releases/v0.14.1.md). Users on v0.14.0 can update through v0.14.1.
+- On Electron v0.13.1 and earlier, quit the app and back up the entire vault before [migrating manually](docs/releases/v0.14.1.md#english). Users on v0.14.0 can update through v0.14.1.
 - Check for updates under **Settings → About & Updates**. Linux users install or replace the verified file manually. Compare downloads against the release’s `SHA256SUMS.txt` with `Get-FileHash` or `sha256sum`. Ed25519 signatures authenticate update manifests. Windows executables do not carry an Authenticode signature.
 
 </details>
@@ -158,7 +172,7 @@ From the repository root, run `npm run typecheck`, `npm test` and `npm run test:
 
 ## Contributing
 
-See the [translation guide](docs/development/internationalization.md) for language files and checks.
+See the [translation guide](docs/development/internationalization.md) for language files and checks. For screenshots and release notes, use the [bilingual documentation guide](docs/development/bilingual-docs.md#english).
 
 <p>
   <a href="https://github.com/flyingpig0812/DotMorn-One"><img alt="Stars" src="https://img.shields.io/github/stars/flyingpig0812/DotMorn-One"></a>

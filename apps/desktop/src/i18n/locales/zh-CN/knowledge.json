@@ -97,5 +97,10 @@
   "sectionOrBlockNotFound": "未找到目标章节或内容块",
   "linkTargetNotFound": "找不到链接目标：",
   "ambiguousLink": "无法识别该链接。",
-  "noteChangedSelectTheReferenceAgain": "笔记内容已变化，请重新选择引用。"
+  "noteChangedSelectTheReferenceAgain": "笔记内容已变化，请重新选择引用。",
+  "repairResult": "已修复 {{fixed}} 处断链，涉及 {{files}} 个文件。",
+  "repairConflicts": "因版本冲突跳过 {{total}} 个文件。",
+  "repairSkipped": "已跳过 {{total}} 项。",
+  "nameAndPathOnly": "当前只搜索{{kind}}的文件名和路径，不使用标签和正文筛选。",
+  "noResultsForType": "没有找到符合条件的{{kind}}。"
 }

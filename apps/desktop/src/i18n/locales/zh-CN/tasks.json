@@ -222,5 +222,17 @@
   "expectedAJsonArrayOfTasks": "需要 JSON 任务数组",
   "rowInconsistentColumnCount": "行 · 列数不一致",
   "upTo500TasksPerImport": "单次最多 500 条任务",
-  "noTasksToImport": "没有可导入的任务"
+  "noTasksToImport": "没有可导入的任务",
+  "priorityValue": "优先级：{{level}}",
+  "batchDone": "已处理 {{done}}。",
+  "batchStopped": "已处理 {{done}}。中止于 {{failed}}。未执行 {{remaining}}。可从本地历史恢复。",
+  "confirmDelete": "确认删除",
+  "confirmApply": "确认应用",
+  "removedInPreview": "移除",
+  "quickEntryShortcutEnabled": "全局快速录入已启用（{{shortcut}}）。",
+  "deleteWithChildren": "删除收件箱任务“{{title}}”及全部 {{total}} 项子任务？",
+  "deleteOne": "删除收件箱任务“{{title}}”？",
+  "selectionSummary": "{{tasks}} 项任务 · {{files}} 个文件",
+  "dueTodayCount": "今天到期（{{total}}）",
+  "overdueCount": "已逾期（{{total}}）"
 }

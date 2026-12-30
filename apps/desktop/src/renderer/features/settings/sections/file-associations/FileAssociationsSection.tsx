@@ -107,10 +107,7 @@ export default function FileAssociationsSection() {
                   onClick={() =>
                     setPending({
                       action: missing ? 'register' : 'repair',
-                      description:
-                        '为当前用户' +
-                        (missing ? '注册' : '修复') +
-                        '三种文件的打开方式与图标？不会主动更改默认应用。',
+                      description: missing ? tr('settings.confirmRegister') : tr('settings.confirmRepair'),
                     })
                   }
                 >

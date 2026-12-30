@@ -136,5 +136,20 @@
   "thisCanvasContainsUnsupportedCards": "此白板包含当前版本无法读取的卡片。",
   "invalidCanvasCardProperties": "此白板包含无效的卡片属性。",
   "invalidCanvasCardContent": "此白板包含无效的卡片内容。",
-  "invalidCanvasConnection": "此白板包含无效的连线。"
+  "invalidCanvasConnection": "此白板包含无效的连线。",
+  "moreTools": "更多工具",
+  "createMenu": "更多新建选项",
+  "creationTools": "创作工具",
+  "organizeNotes": "笔记管理",
+  "maintainVault": "知识库维护",
+  "customizeRail": "自定义侧栏",
+  "removeFromRail": "从侧栏取消固定",
+  "resetRail": "恢复默认侧栏",
+  "pinnedTools": "侧栏固定项",
+  "pinHelp": "勾选常用工具并调整顺序。未固定的工具可从「更多工具」打开。",
+  "pinnedLabel": "固定「{{name}}」到侧栏",
+  "unpinLabel": "从侧栏取消固定「{{name}}」",
+  "moveLabelUp": "上移「{{name}}」",
+  "moveLabelDown": "下移「{{name}}」",
+  "resetEditorTools": "恢复默认编辑工具条"
 }

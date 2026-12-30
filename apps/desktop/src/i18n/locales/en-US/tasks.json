@@ -222,5 +222,17 @@
   "expectedAJsonArrayOfTasks": "Expected a JSON array of tasks",
   "rowInconsistentColumnCount": "row · Inconsistent column count",
   "upTo500TasksPerImport": "Up to 500 tasks per import",
-  "noTasksToImport": "No tasks to import"
+  "noTasksToImport": "No tasks to import",
+  "priorityValue": "Priority: {{level}}",
+  "batchDone": "Processed {{done}}.",
+  "batchStopped": "Processed {{done}}. Stopped at {{failed}}. Not processed: {{remaining}}. You can restore files from local history.",
+  "confirmDelete": "Confirm deletion",
+  "confirmApply": "Apply changes",
+  "removedInPreview": "Removed",
+  "quickEntryShortcutEnabled": "Global quick entry is enabled ({{shortcut}}).",
+  "deleteWithChildren": "Delete “{{title}}” from the inbox along with all its subtasks ({{total}})?",
+  "deleteOne": "Delete “{{title}}” from the inbox?",
+  "selectionSummary": "Tasks: {{tasks}} · Files: {{files}}",
+  "dueTodayCount": "Due Today ({{total}})",
+  "overdueCount": "Overdue ({{total}})"
 }

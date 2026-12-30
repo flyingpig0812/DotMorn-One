@@ -1,4 +1,4 @@
-import { tr } from '../../../i18n/index.ts';
+import { tr, uiLabel } from '../../../i18n/index.ts';
 import { format } from './editor-format.ts';
 import { selectedFence } from './code-tools.ts';
 import { Popup } from '../../ui/Popup.tsx';
@@ -46,7 +46,7 @@ export function WritingTools(props: WritingToolsProps) {
                 v.focus();
               }}
             >
-              {name}
+              {uiLabel(name)}
             </button>
           ))}
         </Popup>
@@ -62,7 +62,7 @@ export function WritingTools(props: WritingToolsProps) {
                 apply(action);
               }}
             >
-              {name}
+              {uiLabel(name)}
             </button>
           ))}
         </div>

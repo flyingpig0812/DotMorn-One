@@ -1,3 +1,4 @@
+import { defaultPins, railIdsFrom, readPins, type RailId } from './note-rail.ts';
 import { isTheme, type Theme } from './theme.ts';
 export const commands = [
   ['find', '文内查找', 'editor', 'Ctrl+F'],
@@ -34,21 +35,7 @@ export const toolNames: Record<string, string> = {
   "table": "插入表格",
   "rule": "插入分隔线"
 };
-export const railNames: Record<string, string> = {
-  "newNote": "新建笔记",
-  "daily": "今日笔记",
-  "graph": "关系图谱",
-  "canvas": "白板",
-  "bases": "数据库",
-  "properties": "笔记属性",
-  "attachments": "附件管理",
-  "transfer": "导入与导出",
-  "maintenance": "知识库整理",
-  "brokenLinks": "断链检查"
-};
 export const controls = Object.keys(toolNames);
-export const optionalRail = Object.keys(railNames);
-export const dailyNoteLabel = railNames.daily;
 // Only decode known legacy labels. Future translations never become user preference keys.
 export function actionId(names: Record<string, string>, name: string) {
   return Object.hasOwn(names, name) ? name : Object.keys(names).find(k => names[k] === name) ?? '';
@@ -60,6 +47,7 @@ export type LayoutPrefs = {
   tools: string[];
   omit: string[];
   rail: string[];
+  pinnedRail: RailId[];
 };
 export const initialLayout: LayoutPrefs = {
   system: false,
@@ -68,7 +56,13 @@ export const initialLayout: LayoutPrefs = {
   tools: controls,
   omit: [],
   rail: [],
+  pinnedRail: [...defaultPins],
 };
+
+// Once the sidebar is edited, the ordered pins replace the old exclusion list.
+export function withPins(layout: LayoutPrefs, pinnedRail: RailId[]): LayoutPrefs {
+  return { ...layout, rail: [], pinnedRail };
+}
 export const reserved =
   /^(?:Alt\+(?:F4|TAB|ARROWLEFT|ARROWRIGHT)|Ctrl\+(?:ALT\+DELETE|TAB|SHIFT\+TAB|[ACVXYZ]))$/i;
 export const currentTheme = (system: boolean, manual: Theme, light: boolean): Theme =>
@@ -97,16 +91,15 @@ export function cleanLayout(d: Partial<LayoutPrefs>): LayoutPrefs {
     Array.isArray(v) ? Array.from(new Set(v.map(s => actionId(names, s)).filter(Boolean))) : [];
   const list = valid(d?.tools, toolNames);
   // 旧版本以显示名称保存隐藏的导航项。读取本机偏好和导入文件时统一旧名称。
-  const rail = Array.isArray(d?.rail)
-    ? d.rail.map((name) => name === '今天的日记' ? dailyNoteLabel : name)
-    : [];
+  const rail = railIdsFrom(d?.rail);
   return {
     dense: d?.dense === true,
     system: d?.system === true,
     width: d?.width === '固定' || d?.width === '舒适' || d?.width === '全宽' ? d.width : initialLayout.width,
     tools: [...list, ...controls.filter((n) => !list.includes(n))],
     omit: valid(d?.omit, toolNames),
-    rail: valid(rail, railNames),
+    rail,
+    pinnedRail: readPins(d?.pinnedRail, rail),
   };
 }
 export function preferenceFile(data: unknown) {

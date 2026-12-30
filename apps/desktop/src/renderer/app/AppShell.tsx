@@ -28,7 +28,7 @@ export function AppShell(props: WorkbenchProps) {
     libraryTools,
     togglePanel,
   } = actions.layoutPort;
-  const { setNetworkPage, configure } = session.libraryUiPort;
+  const { setNetworkPage, configure, setToolbarPage, railPreview, settings } = session.libraryUiPort;
   const { busy, onlyManual } = session.draftStatePort;
   const { run, sync, editingDocuments, save, auto, panes } = documents.documentSavePort;
   const { rememberWorkspace } = actions.workspacePort;
@@ -132,6 +132,9 @@ export function AppShell(props: WorkbenchProps) {
           activeTaskCount={(onlyManual ? index?.inboxTaskCount : index?.activeTaskCount) ?? 0}
           theme={followSystem ? 'system' : theme}
           settings={() => configure(true)}
+          preview={settings ? railPreview : undefined}
+          customize={() => { setToolbarPage(true); configure(true); }}
+          notify={session.draftStatePort.setMessage}
           selectTheme={selectTheme}
           notes={returnToNotes}
           tasks={() => openTasks()}

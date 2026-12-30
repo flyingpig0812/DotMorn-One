@@ -1,10 +1,10 @@
-import { tr } from '../../../i18n/index.ts';
+import { tr, uiLabel } from '../../../i18n/index.ts';
 export function inspectImage(image: HTMLImageElement) {
   const owner = image.ownerDocument,
     dialog = owner.createElement('dialog'),
     copy = image.cloneNode() as HTMLImageElement;
   dialog.className = 'inspect-image';
-  dialog.ariaLabel = '图片预览';
+  dialog.ariaLabel = tr('files.imagePreview');
   const bar = owner.createElement('div');
   let scale = 1,
     x = 0,
@@ -24,7 +24,7 @@ export function inspectImage(image: HTMLImageElement) {
   for (const name of ['适应窗口', '原尺寸', '关闭']) {
     const b = owner.createElement('button');
     b.className = 'button';
-    b.innerText = name;
+    b.innerText = uiLabel(name);
     b.onclick =
       name === '关闭'
         ? () => dialog.close()
@@ -81,9 +81,9 @@ export async function compressChoice(file: File, owner: Document) {
     title.textContent = tr('files.chooseAPastedImage');
     d.append(title);
     for (const [text, value] of [
-      ['原图 ' + before, file],
-      ['压缩 ' + c.width + ' × ' + c.height, after],
-      ['取消', null],
+      [tr('files.originalImage') + ' ' + before, file],
+      [tr('files.compress') + ' ' + c.width + ' × ' + c.height, after],
+      [tr('common.cancel'), null],
     ] as const) {
       const b = owner.createElement('button');
       b.className = 'button';

@@ -97,5 +97,10 @@
   "sectionOrBlockNotFound": "Section or block not found",
   "linkTargetNotFound": "Link target not found:",
   "ambiguousLink": "Ambiguous link.",
-  "noteChangedSelectTheReferenceAgain": "Note changed. Select the reference again."
+  "noteChangedSelectTheReferenceAgain": "Note changed. Select the reference again.",
+  "repairResult": "Broken links repaired: {{fixed}}. Files changed: {{files}}.",
+  "repairConflicts": "Files skipped due to version conflicts: {{total}}.",
+  "repairSkipped": "Items skipped: {{total}}.",
+  "nameAndPathOnly": "Searching {{kind}} by name and path only. Tag and content filters are ignored.",
+  "noResultsForType": "No matches in {{kind}}."
 }

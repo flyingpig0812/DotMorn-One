@@ -1,0 +1,43 @@
+name: Bilingual documentation
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'README*.md'
+      - 'CHANGELOG*.md'
+      - 'docs/**'
+      - 'tools/docs/**'
+      - 'tools/check-docs.mjs'
+      - 'apps/desktop/scripts/docs/**'
+      - 'apps/desktop/package.json'
+      - 'package.json'
+      - '.github/workflows/docs.yml'
+      - '.github/workflows/release.yml'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'README*.md'
+      - 'CHANGELOG*.md'
+      - 'docs/**'
+      - 'tools/docs/**'
+      - 'tools/check-docs.mjs'
+      - 'apps/desktop/scripts/docs/**'
+      - 'apps/desktop/package.json'
+      - 'package.json'
+      - '.github/workflows/docs.yml'
+      - '.github/workflows/release.yml'
+permissions:
+  contents: read
+jobs:
+  docs:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: 24
+      - run: npm run docs:check
+      - run: npm run docs:test

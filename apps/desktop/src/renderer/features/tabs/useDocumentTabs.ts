@@ -1,3 +1,4 @@
+import { tr, uiMessage } from '../../../i18n/index.ts';
 import { platform as hostPlatform } from '../../../platform/index.ts';
 import type { Entry, Note } from '../../../shared/contracts.ts';
 import type { WorkTab } from '../../../shared/workbench.ts';
@@ -39,7 +40,7 @@ export function useDocumentTabs(
     if (persist && root) {
       void hostPlatform.workspace
         .saveSession(root, { ...tabsRef.current, ...layoutRef.current, ...normalized })
-        .catch((error) => setMessage('快捷入口保存失败：' + describe(error)));
+        .catch((error) => setMessage(tr('navigation.couldNotSaveQuickAccess') + ' ' + uiMessage(describe(error))));
     }
   }
 

@@ -1,3 +1,4 @@
+import { uiLabel } from '../../../i18n/index.ts';
 import { EditorView, ViewPlugin, type ViewUpdate } from '@codemirror/view';
 import { syntaxTree } from '@codemirror/language';
 import { EditorSelection } from '@codemirror/state';
@@ -58,7 +59,8 @@ export function slashAt(v: EditorView) {
   if (!r.empty || s.readOnly || v.composing || selectedFence(s)) return;
   const m = /(?:^|\s)\/([\p{L}\d]{0,15})$/u.exec(s.doc.sliceString(s.doc.lineAt(r.head).from, r.head));
   if (!m || syntaxTree(s).resolveInner(r.head, -1).name === 'InlineCode') return;
-  const items = slash.filter(([l]) => l.includes(m[1].toLowerCase()));
+  const query = m[1].toLowerCase();
+  const items = slash.filter(([label]) => label.includes(query) || uiLabel(label).toLowerCase().includes(query));
   if (items.length) return { items, start: r.head - m[1].length - 1 };
 }
 export function notify(v: EditorView, type: string) {

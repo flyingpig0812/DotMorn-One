@@ -191,5 +191,9 @@
   "invalidShortcut": "無效的按鍵",
   "dark": "深色",
   "light": "淺色",
-  "lavender": "淺紫"
+  "lavender": "淺紫",
+  "enabled": "啟用",
+  "disabled": "停用",
+  "confirmRegister": "要為目前使用者註冊三種檔案的開啟方式與圖示嗎？預設應用程式不會變更。",
+  "confirmRepair": "要為目前使用者修復三種檔案的開啟方式與圖示嗎？預設應用程式不會變更。"
 }

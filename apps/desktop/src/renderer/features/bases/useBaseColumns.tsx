@@ -1,4 +1,4 @@
-import { tr } from '../../../i18n/index.ts';
+import { tr, uiLabel } from '../../../i18n/index.ts';
 import { X } from 'lucide-react';
 import type { BaseComparison, BaseEditorState, BaseFilter } from '../../../shared/bases.ts';
 import { ValueKind, Condition, FilterDraft, operators, fileLabels } from './baseDraft.ts';
@@ -22,7 +22,7 @@ export function useBaseColumns(baseDraftModel: BaseDraftModel) {
   const groupableOptions = options.filter((item) => item.groupable);
   const optionText = (item: BaseEditorState['options'][number]) => {
     if (item.alias) return item.alias + ' · ' + item.property;
-    return Object.hasOwn(fileLabels, item.property) ? fileLabels[item.property] : item.label;
+    return Object.hasOwn(fileLabels, item.property) ? uiLabel(fileLabels[item.property]) : item.label;
   };
   const optionNodes = options.map((item) => (
     <option key={item.property} value={item.property}>
@@ -34,7 +34,8 @@ export function useBaseColumns(baseDraftModel: BaseDraftModel) {
     ? columnToAdd
     : (addable[0]?.property ?? '');
 
-  function renderFilterEditor(prefix: string, filter: FilterDraft, onChange: (next: FilterDraft) => void) {
+  function renderFilterEditor(scope: string, filter: FilterDraft, onChange: (next: FilterDraft) => void) {
+    const prefix = scope ? scope + ' ' : '';
     const setCondition = (position: number, next: Condition) => {
       onChange({
         ...filter,
@@ -96,7 +97,7 @@ export function useBaseColumns(baseDraftModel: BaseDraftModel) {
                 >
                   {operators.map(([value, label]) => (
                     <option value={value} key={value}>
-                      {label}
+                      {uiLabel(label)}
                     </option>
                   ))}
                 </select>
@@ -139,7 +140,7 @@ export function useBaseColumns(baseDraftModel: BaseDraftModel) {
             <button
               type="button"
               className="icon-button"
-              aria-label={tr('background.remove') + prefix + tr('database.condition') + ' ' + (position + 1)}
+              aria-label={tr('background.remove') + ' ' + prefix + tr('database.condition') + ' ' + (position + 1)}
               onClick={() =>
                 onChange({ ...filter, conditions: filter.conditions.filter((_item, index) => index !== position) })
               }
@@ -155,7 +156,7 @@ export function useBaseColumns(baseDraftModel: BaseDraftModel) {
             disabled={filter.conditions.length >= 20}
             onClick={() => onChange({ ...filter, conditions: [...filter.conditions, { folder: '' }] })}
           >
-            {tr('files.add')}{prefix}{tr('database.folderCondition')}
+            {tr('files.add')} {prefix}{tr('database.folderCondition')}
           </button>
           <button
             type="button"
@@ -163,7 +164,7 @@ export function useBaseColumns(baseDraftModel: BaseDraftModel) {
             disabled={filter.conditions.length >= 20}
             onClick={() => onChange({ ...filter, conditions: [...filter.conditions, { tag: '' }] })}
           >
-            {tr('files.add')}{prefix}{tr('database.tagCondition')}
+            {tr('files.add')} {prefix}{tr('database.tagCondition')}
           </button>
           <button
             type="button"
@@ -171,7 +172,7 @@ export function useBaseColumns(baseDraftModel: BaseDraftModel) {
             disabled={filter.conditions.length >= 20}
             onClick={() => onChange({ ...filter, conditions: [...filter.conditions, { link: '' }] })}
           >
-            {tr('files.add')}{prefix}{tr('database.linkCondition')}
+            {tr('files.add')} {prefix}{tr('database.linkCondition')}
           </button>
           <button
             type="button"
@@ -187,7 +188,7 @@ export function useBaseColumns(baseDraftModel: BaseDraftModel) {
               })
             }
           >
-            {tr('files.add')}{prefix}{tr('database.propertyCondition')}
+            {tr('files.add')} {prefix}{tr('database.propertyCondition')}
           </button>
         </div>
       </>

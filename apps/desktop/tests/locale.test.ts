@@ -1,5 +1,6 @@
 import {messagePatterns} from '../src/i18n/messages.ts';
 import test from 'node:test';
+import {readFileSync} from 'node:fs';
 import assert from 'node:assert/strict';
 import {preference, resolveLocale} from '../src/i18n/detection.ts';
 import {setFormatLocale, weekday, month, number} from '../src/i18n/format.ts';
@@ -40,4 +41,19 @@ test('native messages match whole templates and preserve names and paths', () =>
   assert.equal(match('笔记/设置.md'), undefined);
   assert.equal(match('已成功更新至 v1X'), undefined);
   assert.equal(match('已成功更新至 v1.')?.key, 'updated');
+});
+
+test('database and save notices localize whole templates without changing user fields', () => {
+  const services = JSON.parse(readFileSync(new URL('../src/i18n/locales/zh-CN/service.json',import.meta.url),'utf8'));
+  const match = messagePatterns(services);
+  for (const [label, key] of [['计数', 'summaryCount'], ['平均', 'summaryAvg'], ['最小', 'summaryMin'],
+    ['最大', 'summaryMax'], ['求和', 'summarySum']]) {
+    assert.deepEqual(match(label + ' 12.34'), {key, values: {v0: '12.34'}});
+  }
+  assert.deepEqual(match('无法根据「设置」处理 任务/高.md 的 YAML 属性。'), {
+    key: 'basePropertyYaml', values: {v0:'设置',v1:'任务/高.md'},
+  });
+  assert.equal(match('草稿写入失败 · disk full')?.key, 'draftWriteReason');
+  assert.equal(match('公式语法错误，预期 end。')?.key, 'formulaExpected');
+  assert.equal(match('我的平均 12.34'), undefined);
 });

@@ -46,6 +46,8 @@ export function PreferenceDialogs({
           saveTheme={themeWriter.save}
           initialNetwork={networkPage}
           initialIndex={indexPage}
+          initialToolbar={libraryUiPort.toolbarPage}
+          previewRail={libraryUiPort.previewRail}
           sync={sync}
           startPage={syncPage}
           refreshGit={refreshGit}
@@ -96,7 +98,7 @@ export function PreferenceDialogs({
                       const missing = wanted.filter(
                         (p) => !panes.owner(p) && !tabsRef.current.tabs.some((t) => 'path' in t && t.path === p),
                       );
-                      if (missing.length) setMessage('布局中未能打开的文件 · ' + missing.join('、'));
+                      if (missing.length) setMessage(tr('common.filesMissingFromTheLayout') + ' ' + missing.join(tr('common.listSeparator')));
                     });
                   }}
                 />

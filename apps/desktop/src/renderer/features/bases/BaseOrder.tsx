@@ -43,7 +43,7 @@ export function BaseOrder({ baseDraftModel, baseColumnsModel }: Props) {
                       type="button"
                       className="icon-button"
                       title={
-                        item.usedBy.length ? tr('database.removeAliasAffectsViews') + item.usedBy.join('、') + '）' : tr('database.removeColumnAlias')
+                        item.usedBy.length ? tr('database.affectedViews', { views: item.usedBy.join(tr('common.listSeparator')) }) : tr('database.removeColumnAlias')
                       }
                       aria-label={tr('database.removeColumnAlias') + ' ' + label}
                       onClick={() => {
@@ -54,7 +54,7 @@ export function BaseOrder({ baseDraftModel, baseColumnsModel }: Props) {
                       <Trash2 size={13} />
                     </button>
                   )}
-                  {item.usedBy.length > 0 && <small>{tr('database.sharedViews')} {item.usedBy.join('、')}</small>}
+                  {item.usedBy.length > 0 && <small>{tr('database.sharedViews')} {item.usedBy.join(tr('common.listSeparator'))}</small>}
                 </div>
               )}
               {!loaded.locked.summaries && draft.type === 'table' && (

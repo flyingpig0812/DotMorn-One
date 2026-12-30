@@ -136,5 +136,7 @@
   "readOnlyFileCheckPropertiesOrSave": "Read-only file. Check properties or save a copy.",
   "fileInUseCloseTheOtherApplication": "File in use. Close the other application and retry.",
   "checkWritePermissionsAndWhetherAnotherProgram": "Check write permissions and whether another program is using this file.",
-  "previousOperationIncompleteNothingWritten": "Previous operation incomplete. Nothing written."
+  "previousOperationIncompleteNothingWritten": "Previous operation incomplete. Nothing written.",
+  "confirmClearExpired": "Clear the following {{total}} batches of history to free approximately {{size}}?",
+  "expiredCount": "View Expired ({{total}})"
 }

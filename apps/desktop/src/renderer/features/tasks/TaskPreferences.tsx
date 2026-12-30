@@ -159,7 +159,7 @@ export function TaskPreferences({
                   {tr('database.total2')} {report.count} {tr('tasks.entries')} {report.errors.length} {tr('tasks.issuesPossibleDuplicates')} {report.duplicates.length} {tr('database.rows')}
                 </b>
                 {!!report.duplicates.length && (
-                  <p>{tr('tasks.potentialDuplicatesIncludedIfConfirmed')} {report.duplicates.join('、')}</p>
+                  <p>{tr('tasks.potentialDuplicatesIncludedIfConfirmed')} {report.duplicates.join(tr('common.listSeparator'))}</p>
                 )}
                 {report.errors.map((err, i) => (
                   <div key={i}>{importError(err)}</div>

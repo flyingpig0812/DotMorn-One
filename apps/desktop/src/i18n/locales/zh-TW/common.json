@@ -129,5 +129,6 @@
   "cannotReadTaskNotificationActivation": "無法讀取任務通知啟用記錄",
   "manageBaseViewsAndPropertiesOnDesktop": "請在桌面端管理資料庫檢視和屬性",
   "tasksRefreshed": "任務列表已重新整理",
-  "taskListIncompleteTryAgain": "任務列表讀取不完整，請重試"
+  "taskListIncompleteTryAgain": "任務列表讀取不完整，請重試",
+  "listSeparator": "、"
 }

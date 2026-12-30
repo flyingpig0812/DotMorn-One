@@ -1,11 +1,12 @@
 import { tr, uiLabel } from '../../../../i18n/index.ts';
 import { downloadJson } from '../../../lib/download.ts';
-import { commands, preferenceFile, railNames, toolNames } from '../../../../shared/preferences.ts';
+import { railNames, type RailId } from '../../../../shared/note-rail.ts';
+import { commands, preferenceFile, toolNames } from '../../../../shared/preferences.ts';
 import type { SettingsDraftModel } from '../useSettingsDraft.ts';
 
 function display(value: unknown) {
-  if (Array.isArray(value)) return value.map(id => uiLabel(toolNames[id] || railNames[id] || id)).join(', ');
-  if (typeof value === 'boolean') return uiLabel(value ? '启用' : '关闭');
+  if (Array.isArray(value)) return value.map(id => uiLabel(toolNames[id] || railNames[id as RailId] || id)).join(', ');
+  if (typeof value === 'boolean') return value ? tr('settings.enabled') : tr('settings.disabled');
   if (value === 'light' || value === 'dark' || value === 'lavender')
     return uiLabel({ light: '浅色', dark: '深色', lavender: '浅紫' }[value]);
   return uiLabel(String(value));
@@ -62,7 +63,7 @@ export function MigrationSection({ settingsDraftModel }: Props) {
                   ['紧凑', look.dense, pending.layout.dense],
                   ['工具顺序', look.tools, pending.layout.tools],
                   ['隐藏工具', look.omit, pending.layout.omit],
-                  ['隐藏侧栏', look.rail, pending.layout.rail],
+                  [tr('navigation.pinnedTools'), look.pinnedRail, pending.layout.pinnedRail],
                   ...commands.map(([id, n]) => [n, keys[id], pending.keys[id]]),
                 ] as const
               )

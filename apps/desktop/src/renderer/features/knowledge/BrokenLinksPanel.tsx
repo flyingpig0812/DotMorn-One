@@ -73,10 +73,10 @@ export function BrokenLinksPanel({
       if (!result.ok && result.fixed === 0) {
         setNotice('文件在预览后被外部修改，已重新扫描，请再次确认。');
       } else {
-        const parts = [`已修复 ${result.fixed} 处断链（涉及 ${result.affected.length} 个文件）`];
-        if (result.conflicts.length) parts.push(`版本冲突跳过 ${result.conflicts.length} 个文件`);
-        if (result.skipped) parts.push(`跳过 ${result.skipped} 项`);
-        setNotice(parts.join('，') + '。');
+        const parts = [tr('knowledge.repairResult', { fixed: result.fixed, files: result.affected.length })];
+        if (result.conflicts.length) parts.push(tr('knowledge.repairConflicts', { total: result.conflicts.length }));
+        if (result.skipped) parts.push(tr('knowledge.repairSkipped', { total: result.skipped }));
+        setNotice(parts.join(' '));
         await onFixed();
       }
       await runScan();

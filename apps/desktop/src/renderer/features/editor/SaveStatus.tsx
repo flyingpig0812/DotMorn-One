@@ -135,7 +135,7 @@ export function SaveStatus({
             (line) =>
               line && (
                 <p className="modal-error" key={line}>
-                  {line}
+                  {uiMessage(line)}
                 </p>
               ),
           )}
@@ -197,8 +197,8 @@ export function ConflictCompare({ file, text, root }: { file: string; text: stri
           <div className="draft-scroll">
             <HistoryDiff
               data={{ after: disk, before: text, changed: disk !== text }}
-              left="磁盘版本"
-              right="编辑中"
+              left={tr('editor.diskVersion')}
+              right={tr('editor.editing')}
             />
           </div>
         ) : (

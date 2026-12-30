@@ -156,7 +156,7 @@ export function BaseViewEditor(props: BaseViewEditorProps) {
               {loaded.locked.globalFilters ? (
                 <p>{uiMessage(loaded.locked.globalFilters)}</p>
               ) : (
-                renderFilterEditor('全局', globalFilters, (next) => {
+                renderFilterEditor(tr('database.global'), globalFilters, (next) => {
                   setGlobalFilters(next);
                   setPreview(null);
                 })

@@ -300,7 +300,7 @@ export default function Assets({
             {!!data.uncertain.length && (
               <details>
                 <summary>{tr('files.found')} {data.uncertain.length} {tr('files.sourcesCouldNotBeFullyIdentifiedReview')}</summary>
-                {data.uncertain.join('、')}
+                {data.uncertain.join(tr('common.listSeparator'))}
               </details>
             )}
           </>
@@ -367,7 +367,7 @@ export default function Assets({
                         {referenceLabel(r)}
                       </button>
                     )))}
-              {f.same && <p className="dt-note">{tr('files.duplicates')}　{f.same.filter((x) => x !== f.path).join('、')}</p>}
+              {f.same && <p className="dt-note">{tr('files.duplicates')}　{f.same.filter((x) => x !== f.path).join(tr('common.listSeparator'))}</p>}
             </div>
           ))}
           {limit < rows.length && <button onClick={() => more(limit + 50)}>{tr('files.showMore')}</button>}

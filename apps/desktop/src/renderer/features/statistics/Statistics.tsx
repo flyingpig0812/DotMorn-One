@@ -340,7 +340,7 @@ export default function Statistics({ root, today, tasks, busy, indexing, create,
             </div>
           )}
           <small>
-            {tr('statistics.onlyTasksWithAnActualCompletionDate')}{data.missing ? tr('backup.another') + ' ' + data.missing + ' ' + tr('statistics.tasksMissingCompletionDates') : ''}
+            {tr('statistics.onlyTasksWithAnActualCompletionDate')} {data.missing ? tr('backup.another') + ' ' + data.missing + ' ' + tr('statistics.tasksMissingCompletionDates') : ''}
             {' '}{tr('statistics.completionHistoryIncludesTitlesAndSourcesIt')}
           </small>
           {day && (

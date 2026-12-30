@@ -136,5 +136,7 @@
   "readOnlyFileCheckPropertiesOrSave": "文件为只读，无法保存。请检查文件属性或另存副本。",
   "fileInUseCloseTheOtherApplication": "文件被占用，请关闭占用它的程序后重试。",
   "checkWritePermissionsAndWhetherAnotherProgram": "没有写入权限或文件被占用，请检查权限后重试。",
-  "previousOperationIncompleteNothingWritten": "前一项未完成，本次未写入。"
+  "previousOperationIncompleteNothingWritten": "前一项未完成，本次未写入。",
+  "confirmClearExpired": "清理以下 {{total}} 批历史，预计释放 {{size}}？",
+  "expiredCount": "查看到期项（{{total}}）"
 }

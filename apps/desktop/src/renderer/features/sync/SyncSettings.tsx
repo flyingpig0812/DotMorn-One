@@ -23,7 +23,7 @@ import type { SyncPage, VaultSync } from './use-vault-sync.tsx';
 import { Review } from './Review.tsx';
 type Form = { config: SyncConfig; keys: SyncKeys };
 const blank = { access: '', password: '' };
-const when = (ts: number) => localDateTime(ts, '暂无', { hour12: false });
+const when = (ts: number) => localDateTime(ts, tr('backup.noneYet'), { hour12: false });
 const modes = Object.keys(providers) as Provider[];
 const bytes = (n: number) => formatBytes(n, 'default');
 
@@ -131,7 +131,7 @@ export default function SyncSettings({
     downloadJson(records, 'DotMorn-One-sync-log.json');
   };
   const showPlan = plan && !dirty && page !== '记录' && !gitMode;
-  const saved =
+  const saved = uiLabel(
     c.provider !== s.config.provider
       ? '请输入'
       : s.saved === 'encrypted'
@@ -140,7 +140,8 @@ export default function SyncSettings({
           ? '仅本次会话有效'
           : s.saved === 'locked'
             ? '需要重新输入'
-            : '尚未保存';
+            : '尚未保存',
+  );
   return (
     <section className="sync-body" aria-label={tr('sync.syncCurrentVault')}>
       {confirmation && (
@@ -273,7 +274,7 @@ export default function SyncSettings({
                 <select value={filter} onChange={(e) => find(e.target.value)}>
                   <option value="">{tr('knowledge.all')}</option>
                   {['成功', '待确认', '失败', '已停止'].map((v) => (
-                    <option key={v}>{v}</option>
+                    <option key={v} value={v}>{uiLabel(v)}</option>
                   ))}
                 </select>
               </label>

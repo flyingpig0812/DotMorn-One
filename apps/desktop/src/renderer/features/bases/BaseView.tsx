@@ -193,11 +193,11 @@ export function BaseView({
         return;
       }
       const outcome = await hostPlatform.knowledge.batchSetNoteProperty({ root, field: batchField, value, items });
-      const parts = [`已更新 ${outcome.updated.length} 篇`];
-      if (outcome.conflicts.length) parts.push(`版本冲突跳过 ${outcome.conflicts.length} 篇`);
+      const parts = [tr('database.batchUpdated', { field: batchField, total: outcome.updated.length })];
+      if (outcome.conflicts.length) parts.push(tr('database.batchConflicts', { total: outcome.conflicts.length }));
       const failCount = outcome.failed.length + skipped.length;
-      if (failCount) parts.push(`失败/只读跳过 ${failCount} 篇`);
-      setActionNotice(`批量修改「${batchField}」完成：${parts.join('，')}。`);
+      if (failCount) parts.push(tr('database.batchSkipped', { total: failCount }));
+      setActionNotice(parts.join(' '));
       setBatchOpen(false);
       setSelectedPaths(new Set());
       await onBatchSaved?.();

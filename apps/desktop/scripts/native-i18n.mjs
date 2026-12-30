@@ -30,6 +30,65 @@ async function checkSettings(p, locale) {
   await save(p);
 }
 
+const priorityFile = '优先级.md';
+const prioritySource = '- [ ] 高 ⏫\n- [ ] Bravo 🔼\n- [ ] Charlie 🔽\n- [ ] No priority\n';
+const priorities = ['high', 'medium', 'low'];
+const priorityLabels = {
+  'en-US': ['Priority: ', 'High', 'Medium', 'Low'],
+  'zh-TW': ['優先順序：', '高', '中', '低'],
+  'zh-CN': ['优先级：', '高', '中', '低'],
+};
+
+async function checkPriorities(p, root) {
+  const views = p.locator('.task-view-picker button');
+  const cards = p.locator('.task-card');
+  const filter = p.locator('.task-controls select:has(option[value=high])');
+  const bulk = p.locator('.task-header-actions > button:not(.task-create, .task-clear)');
+  await p.getByRole('button', { name: 'All Tasks', exact: true }).click();
+  await views.nth(2).click();
+  await p.locator('.task-board .card-chips [data-priority=low]').waitFor();
+
+  for (const locale of ['en-US', 'zh-TW', 'zh-CN']) {
+    await checkSettings(p, locale);
+    const [prefix, ...levels] = priorityLabels[locale];
+    const expected = levels.map(level => prefix + level);
+    async function verifyChips() {
+      for (const [i, priority] of priorities.entries()) {
+        const chip = p.locator('.card-chips [data-priority=' + priority + ']');
+        assert.equal(await chip.innerText(), expected[i]);
+      }
+      assert.equal(await cards.filter({hasText:'No priority'}).locator('[data-priority]').count(), 0);
+    }
+    async function verifyOptions(select) {
+      for (const [i, priority] of priorities.entries())
+        assert.equal(await select.locator('option[value=' + priority + ']').textContent(), levels[i]);
+    }
+    await verifyChips();
+    await verifyOptions(filter);
+    await filter.selectOption('high');
+    assert.equal(await cards.count(), 1);
+    assert.equal((await cards.locator('label').innerText()).trim(), '高', 'never translate user task text');
+    await filter.selectOption('');
+    await views.nth(1).click();
+    await p.locator('.board-wrap > .inline-fields').first().locator('button').last().click();
+    await verifyChips();
+    await views.nth(0).click();
+    assert.deepEqual((await p.locator('.task-meta span').allInnerTexts()).sort(), expected.sort());
+    await bulk.click();
+    await p.locator('.batch-controls select').first().selectOption('priority');
+    await verifyOptions(p.locator('.batch-controls select').last());
+    await bulk.click();
+    await p.locator('.task-header .task-create').click();
+    await p.locator('.task-options-toggle').click();
+    await verifyOptions(p.locator('.task-dialog select:has(option[value=high])'));
+    await p.locator('.task-dialog-footer button').first().click();
+    await views.nth(2).click();
+    assert.equal(await readFile(path.join(root, priorityFile), 'utf8'), prioritySource);
+  }
+  await checkSettings(p, 'en-US');
+  console.log('PASS task priorities in board, calendar, list, filters, multi-select and form across all locales');
+}
+
 await nativeSequence([
   async ({p,root}) => {
     const lang = await p.locator('html').getAttribute('lang');
@@ -93,6 +152,7 @@ await nativeSequence([
     assert.equal(updated,source+'草稿 Draft');
     await p.locator('.rail-primary .rail-button').nth(1).click();
     await p.locator('.task-category').first().waitFor();
+    await checkPriorities(p, root);
     await p.locator('.task-tools .rail-button').first().click();
     await p.locator('.st-kpi').first().waitFor();
     console.log('PASS settings, cancel, 12 language/theme combinations, responsive layout, unsaved editor, undo, tasks and statistics');
@@ -119,6 +179,7 @@ await nativeSequence([
   },
 ],async({root,profile}) => {
   await writeFile(path.join(root,file),source);
+  await writeFile(path.join(root,priorityFile),prioritySource);
   await writeFile(path.join(profile,'workspace.json'),JSON.stringify({root}));
   await writeFile(path.join(profile,'save-settings.json'),JSON.stringify({
     automatic:false,seconds:3,protect:true,prompt:true,showStatus:true

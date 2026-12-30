@@ -133,7 +133,7 @@ export function Recent({
             <>
               <button role="menuitem" onClick={() => act(job.state === '已暂停' ? '继续' : '暂停')}>
                 {job.state === '已暂停' ? <Play size={15} /> : <Pause size={15} />}
-                {job.state === '已暂停' ? tr('background.resume') : tr('background.pause')}{tr('background.backgroundJobs')}
+                {job.state === '已暂停' ? tr('background.resume') : tr('background.pause')} {tr('background.backgroundJobs')}
               </button>
               <button role="menuitem" onClick={() => act('取消')}>
                 <Square size={15} />

@@ -3,14 +3,7 @@ import { platform as hostPlatform } from '../../../platform/index.ts';
 import { useEffect, useState } from 'react';
 import { ArrowUpRight, ChevronDown, ChevronRight } from 'lucide-react';
 import type { BaseResult, BaseRow } from '../../../shared/bases.ts';
-import type { NotePropertyValue } from '../../../shared/contracts.ts';
-
-function cellText(value: NotePropertyValue | null) {
-  if (value === null) return '—';
-  if (Array.isArray(value)) return value.join('、');
-  if (typeof value === 'boolean') return value ? '是' : '否';
-  return String(value);
-}
+import { cellText, groupText } from './baseDisplay.ts';
 
 function CardImage({ note, source }: { note: string; source: string }) {
   const [dataUrl, setDataUrl] = useState<string | null>(null);
@@ -77,7 +70,7 @@ export function BaseCards({
                 <div key={position} className="base-card-field">
                   <dt title={column.property}>{column.label}</dt>
                   <dd className={error ? 'base-cell-error' : undefined} title={uiMessage(error)}>
-                    {error ? '⚠ ' + uiMessage(error) : cellText(row.cells[position])}
+                    {error ? '⚠ ' + uiMessage(error) : cellText(row.cells[position], '—')}
                   </dd>
                 </div>
               );
@@ -115,7 +108,7 @@ export function BaseCards({
                 ) : (
                   <ChevronDown size={15} aria-hidden="true" />
                 )}
-                <span className={group.empty ? 'base-group-empty' : undefined}>{group.label}</span>
+                <span className={group.empty ? 'base-group-empty' : undefined}>{groupText(group)}</span>
                 <span className="base-group-count">{group.count}</span>
               </button>
               {!isCollapsed && <div className="base-cards-grid">{group.rows.map(renderCard)}</div>}

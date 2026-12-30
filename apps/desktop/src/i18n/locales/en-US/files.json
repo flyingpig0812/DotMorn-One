@@ -239,5 +239,8 @@
   "associationError": "Association error",
   "defaultApp": "Default app",
   "codeScripts": "Code & Scripts",
-  "textConfiguration": "Text & Configuration"
+  "textConfiguration": "Text & Configuration",
+  "canvasName": "Canvas name",
+  "baseName": "Base name",
+  "confirmOpenDefault": "Open {{path}} with the default app?"
 }

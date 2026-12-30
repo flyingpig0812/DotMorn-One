@@ -136,5 +136,20 @@
   "thisCanvasContainsUnsupportedCards": "This canvas contains unsupported cards.",
   "invalidCanvasCardProperties": "Invalid canvas card properties.",
   "invalidCanvasCardContent": "Invalid canvas card content.",
-  "invalidCanvasConnection": "Invalid canvas connection."
+  "invalidCanvasConnection": "Invalid canvas connection.",
+  "moreTools": "More Tools",
+  "createMenu": "More creation options",
+  "creationTools": "Create",
+  "organizeNotes": "Manage Notes",
+  "maintainVault": "Vault Health",
+  "customizeRail": "Customize Sidebar",
+  "removeFromRail": "Unpin from Sidebar",
+  "resetRail": "Reset Sidebar",
+  "pinnedTools": "Pinned tools",
+  "pinHelp": "Select tools to pin and use the arrows to reorder them. Find all tools under More Tools.",
+  "pinnedLabel": "Pin {{name}} to sidebar",
+  "unpinLabel": "Unpin {{name}} from sidebar",
+  "moveLabelUp": "Move {{name}} up",
+  "moveLabelDown": "Move {{name}} down",
+  "resetEditorTools": "Reset Editor Toolbar"
 }

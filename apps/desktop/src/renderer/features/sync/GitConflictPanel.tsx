@@ -30,7 +30,7 @@ export function GitConflictPanel({
   const [copy, name] = useState(targetPath.replace(/(\.[^.]+)$/, '（传入）$1'));
   const version = (raw: string | null, missing: string) =>
     raw === null ? (
-      missing
+      uiLabel(missing)
     ) : !conflict.binary ? (
       raw
     ) : (

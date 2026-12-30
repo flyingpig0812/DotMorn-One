@@ -191,5 +191,9 @@
   "invalidShortcut": "Invalid shortcut",
   "dark": "Dark",
   "light": "Light",
-  "lavender": "Lavender"
+  "lavender": "Lavender",
+  "enabled": "Enabled",
+  "disabled": "Disabled",
+  "confirmRegister": "Register DotMorn One as an option for opening all three file types and add their icons for this user? Default apps will stay the same.",
+  "confirmRepair": "Repair the Open with entries and icons for all three file types for this user? Default apps will stay the same."
 }

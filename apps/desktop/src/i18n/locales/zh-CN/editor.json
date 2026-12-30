@@ -305,5 +305,10 @@
   "jsonStructureOrOutputTooLargeOriginal": "JSON 层级或输出过大，保留原文",
   "formatBatchesDelimitersOrSpecialReferencesManually": "批次、分隔符或特殊引用需手工排版，保留原文",
   "unclosedStringOrCommentOriginalRetained": "字符串或注释未闭合，保留原文",
-  "unbalancedBrackets": "括号不匹配"
+  "unbalancedBrackets": "括号不匹配",
+  "selectNextMatch": "选中下一匹配",
+  "moveLineUp": "上移行",
+  "moveLineDown": "下移行",
+  "duplicateLine": "复制行",
+  "deleteLine": "删除行"
 }

@@ -1,3 +1,4 @@
+import { tr, uiMessage } from '../../../i18n/index.ts';
 import { platform as hostPlatform } from '../../../platform/index.ts';
 import { recoverBatch, type DraftRow, type DraftAction, type DraftInfo } from '../../../shared/drafts.ts';
 import { describe } from '../../../shared/errors.ts';
@@ -46,7 +47,7 @@ export function useDraftRecovery(
       setRecovery({ ...result, items: result.items.filter((item) => !active.has(item.documentId)) });
     } catch (error) {
       if (workspaceRef.current?.root === root)
-        setRecovery({ items: [], damaged: 0, notice: '无法读取草稿目录。' + describe(error) });
+        setRecovery({ items: [], damaged: 0, notice: tr('backup.cannotReadTheDraftsFolder') + ' ' + uiMessage(describe(error)) });
     }
   }
 

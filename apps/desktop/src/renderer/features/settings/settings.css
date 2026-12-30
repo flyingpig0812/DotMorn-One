@@ -100,3 +100,10 @@ button.workspace-name{background:none;color:var(--text);border:0;cursor:pointer}
 :lang(en).prefs .binding { flex-wrap: wrap; }
 :lang(en).prefs .binding span { min-width: 120px; }
 @media (min-width: 950px) { :lang(en).prefs .pref-body { grid-template-columns: 242px minmax(0,1fr); } }
+
+.prefs .pref-rail-header { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.prefs .pref-rail-header h3 { margin: 0; }
+.pref-rail-row { display: grid; grid-template-columns: minmax(0, 1fr) 32px 32px; gap: 6px; align-items: center; border-bottom: 1px solid var(--line); }
+.prefs .pref-rail-row label { justify-content: flex-start; border: none; min-height: 39px; cursor: pointer; }
+.pref-rail-row .icon-button { width: 30px; min-height: 28px; }
+.pref-rail-row .icon-button:disabled { opacity: .32; }

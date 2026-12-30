@@ -76,12 +76,12 @@ export function WorkspaceNotices({ session, actions, routes, documents }: Props)
           </span>
           {reminderSummary.dueToday > 0 && (
             <button type="button" className="button" disabled={busy} onClick={() => openTasks('今天到期')}>
-              {tr('common.dueToday2')}{reminderSummary.dueToday}）
+              {tr('tasks.dueTodayCount', { total: reminderSummary.dueToday })}
             </button>
           )}
           {reminderSummary.overdue > 0 && (
             <button type="button" className="button" disabled={busy} onClick={() => openTasks('已逾期')}>
-              {tr('common.overdue2')}{reminderSummary.overdue}）
+              {tr('tasks.overdueCount', { total: reminderSummary.overdue })}
             </button>
           )}
           <button

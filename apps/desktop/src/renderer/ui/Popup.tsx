@@ -10,12 +10,14 @@ export function Popup({
   dismiss,
   children,
   owner = document,
+  trigger,
 }: {
   owner?: Document;
   x: number;
   y: number;
   title: string;
-  kind?: 'recent' | 'tab';
+  kind?: 'recent' | 'tab' | 'rail';
+  trigger?: HTMLElement;
   dismiss: () => void;
   children: ReactNode;
 }) {
@@ -28,9 +30,10 @@ export function Popup({
     const previous = owner.activeElement as HTMLElement | null;
     node.style.left = Math.max(6, Math.min(x, win.innerWidth - node.offsetWidth - 6)) + 'px';
     node.style.top = Math.max(44, Math.min(y, win.innerHeight - node.offsetHeight - 6)) + 'px';
-    node.focus({ preventScroll: true });
+    const first = trigger && node.querySelector<HTMLButtonElement>('button:enabled');
+    (first || node).focus({ preventScroll: true });
     function outside(e: Event) {
-      if (!node.contains(e.target as Node)) close.current();
+      if (!node.contains(e.target as Node) && !trigger?.contains(e.target as Node)) close.current();
     }
     const hide = () => close.current();
     owner.addEventListener('pointerdown', outside, true);
@@ -42,7 +45,7 @@ export function Popup({
       win.removeEventListener('blur', hide);
       win.removeEventListener('resize', hide);
     };
-  }, [x, y, owner]);
+  }, [x, y, owner, trigger]);
   return createPortal(
     <div
       className="file-context-menu"

@@ -116,7 +116,7 @@ export function GitHistoryPanel({
         )}
         {blocked && (
           <p className="side-empty" role="status">
-            {blocked}
+            {uiMessage(blocked)}
           </p>
         )}
         {version && (

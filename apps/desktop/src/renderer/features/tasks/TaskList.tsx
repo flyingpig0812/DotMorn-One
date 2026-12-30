@@ -218,7 +218,7 @@ export function TaskList({
                             {tr('tasks.due')} {task.dueDate}
                           </span>
                         )}
-                        {task.priority && <span>{tr('tasks.priority')} {uiLabel(priorityLabels[task.priority])}</span>}
+                        {task.priority && <span>{tr('tasks.priorityValue', { level: uiLabel(priorityLabels[task.priority]) })}</span>}
                         {task.project && <span>{tr('tasks.project')} {task.project}</span>}
                         {task.recurrence && (
                           <span>

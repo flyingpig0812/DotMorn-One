@@ -182,7 +182,7 @@ export async function sendFiles(root: string, note: string, files: File[]) {
 }
 export function external(root: string, p: string) {
   if (restricted(p)) return Promise.reject(Error('此文件只允许预览或定位'));
-  if (settings(root).confirm && !window.confirm(tr('files.openWithDefaultApp') + ' ' + p + '？')) return Promise.resolve();
+  if (settings(root).confirm && !window.confirm(tr('files.confirmOpenDefault', { path: p }))) return Promise.resolve();
   return hostPlatform.attachments.openAttachment('root.md', encoded(p));
 }
 export function Player({ url, video, size }: { url: string; video: boolean; size: number }) {
@@ -217,7 +217,7 @@ export function Player({ url, video, size }: { url: string; video: boolean; size
   if (deferred)
     return (
       <button type="button" onClick={() => request(url)}>
-        {tr('files.load')}{video ? tr('files.video') : tr('files.audio')} · {bytes(size)}
+        {tr('files.load')} {video ? tr('files.video') : tr('files.audio')} · {bytes(size)}
       </button>
     );
   if (buffered && error === url) return <small>{tr('files.couldNotReadMediaReopenTheAttachment')}</small>;

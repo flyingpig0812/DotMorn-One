@@ -1,4 +1,5 @@
-import { tr, uiMessage } from '../../../i18n/index.ts';
+import type { MessageKey } from '../../../i18n/config.ts';
+import { tr, uiLabel, uiMessage } from '../../../i18n/index.ts';
 import { Embedded, settings as assetSettings } from '../attachments/attachment-ui.tsx';
 import { group as assetGroup, viewer } from '../../../shared/attachment-formats.ts';
 import { lazy, Suspense, useMemo } from 'react';
@@ -26,7 +27,7 @@ const kinds: Record<string, string> = {
   BUG: '缺陷',
 };
 function Include({ path, target, props }: { path: string; target: string; props: PreviewProps }) {
-  const [body, show] = useState('加载中…');
+  const [body, show] = useState<{ text: string } | { status: MessageKey }>({ status: 'editor.loading' });
   useEffect(() => {
     let active = true;
     let version = 0;
@@ -35,11 +36,13 @@ function Include({ path, target, props }: { path: string; target: string; props:
       return props.desktop
         .read(path)
         .then((n) => {
-          if (active && request === version)
-            show(n ? section(n.text, target) || '未找到章节或内容块' : '笔记不存在');
+          if (!active || request !== version) return;
+          if (!n) return show({ status: 'editor.noteNotFound' });
+          const content = section(n.text, target);
+          show(content ? { text: content } : { status: 'editor.sectionOrBlockNotFound' });
         })
         .catch(() => {
-          if (active && request === version) show('无法读取嵌入笔记');
+          if (active && request === version) show({ status: 'editor.cannotReadEmbeddedNote' });
         });
     };
     void read();
@@ -54,7 +57,7 @@ function Include({ path, target, props }: { path: string; target: string; props:
   return (
     <aside className="dt-embed">
       <button onClick={() => props.openWiki(path + (target ? '#' + target : ''))}>{path} ↗</button>
-      <Preview {...props} note={path} text={body} embedded />
+      <Preview {...props} note={path} text={'text' in body ? body.text : tr(body.status)} embedded />
     </aside>
   );
 }
@@ -271,7 +274,7 @@ export function Preview(props: PreviewProps) {
   return (
     <article className="markdown-body">
       <ReactMarkdown
-        remarkRehypeOptions={{ footnoteLabel: '脚注', footnoteBackLabel: () => '返回正文' }}
+        remarkRehypeOptions={{ footnoteLabel: tr('editor.footnote'), footnoteBackLabel: () => tr('editor.backToNote') }}
         remarkPlugins={[
           [remarkGfm, { singleTilde: !o.subscript }],
           ...(needsMath && math ? [math.parse] : []),
@@ -301,7 +304,7 @@ export function Preview(props: PreviewProps) {
           blockquote: ({ node, children }) => {
             const k = String(node?.properties.dataCallout || '');
             if (!k) return <blockquote>{children}</blockquote>;
-            const title = String(node?.properties.dataTitle || kinds[k]);
+            const title = String(node?.properties.dataTitle || uiLabel(kinds[k] ?? k));
             return (
               <details className={'dt-callout ' + k} open={node?.properties.dataFold !== '-'}>
                 <summary>{title}</summary>
@@ -361,7 +364,7 @@ export function Preview(props: PreviewProps) {
                 alt={alt ?? ''}
               />
             ),
-          a: ({ href, children, node }) => {
+          a: ({ href, children, node, ...linkAttributes }) => {
             const embedBase = node?.properties.dataBaseEmbed;
             if (typeof embedBase === 'string') {
               return (
@@ -395,9 +398,9 @@ export function Preview(props: PreviewProps) {
               }
               const title =
                 matches.length === 0
-                  ? '找不到笔记：' + target
+                  ? tr('editor.noteNotFound2') + ' ' + target
                   : matches.length > 1
-                    ? '存在同名笔记：' + target
+                    ? tr('editor.multipleNotesNamed') + ' ' + target
                     : matches[0].path;
               return (
                 <a
@@ -418,6 +421,7 @@ export function Preview(props: PreviewProps) {
             if (!href) return <span>{children}</span>;
             return (
               <a
+                {...linkAttributes}
                 href={href}
                 onClick={(event) => {
                   event.preventDefault();

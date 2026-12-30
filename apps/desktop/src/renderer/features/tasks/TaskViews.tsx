@@ -1,5 +1,6 @@
-import {weekday} from '../../../i18n/format.ts';
+import { weekday } from '../../../i18n/format.ts';
 import { tr, uiLabel, uiMessage } from '../../../i18n/index.ts';
+import { priorityLabels } from './taskModel.ts';
 import { TaskPages } from './TaskPages.tsx';
 import { platform as hostPlatform } from '../../../platform/index.ts';
 import { useEffect, useRef, useState } from 'react';
@@ -56,13 +57,13 @@ export function BatchBar({
         review(result);
         return;
       }
-      const message =
-        '已处理 ' +
-        result.done.join('、') +
-        (result.failed
-          ? '。中止于 ' + result.failed + '。未执行 ' + result.remaining.join('、') + '。可从本地历史恢复。'
-          : '');
-      await finish(message);
+      const separator = tr('common.listSeparator');
+      const done = result.done.join(separator) || '—';
+      await finish(
+        result.failed
+          ? tr('tasks.batchStopped', { done, failed: result.failed, remaining: result.remaining.join(separator) || '—' })
+          : tr('tasks.batchDone', { done }),
+      );
     } catch (e) {
       review(undefined);
       error(String(e));
@@ -77,7 +78,7 @@ export function BatchBar({
           {tr('tasks.selectVisible')}
         </button>
         <span>
-          {items.length} {tr('statistics.tasks2')} {new Set(items.map((t) => t.path)).size} {tr('tasks.file')}
+          {tr('tasks.selectionSummary', { tasks: items.length, files: new Set(items.map((t) => t.path)).size })}
         </span>
         <select
           className="field"
@@ -108,12 +109,7 @@ export function BatchBar({
                   ['yes', '标为完成'],
                   ['no', '重新打开'],
                 ]
-              : [
-                  ['', '清除'],
-                  ['high', '高'],
-                  ['medium', '中'],
-                  ['low', '低'],
-                ]
+              : [['', '清除'], ...Object.entries(priorityLabels)]
             ).map(([v, s]) => (
               <option key={v} value={v}>
                 {uiLabel(s)}
@@ -140,15 +136,21 @@ export function BatchBar({
         <div className="modal-layer">
           <section className="modal prefs" role="dialog" aria-modal="true" aria-label={tr('tasks.previewTaskChanges')}>
             <strong>
-              {tr('tasks.previewChanges')} {items.length} {tr('statistics.tasks2')} {plan.remaining.length} {tr('background.files')}
+              {tr('tasks.previewChanges')} {tr('tasks.selectionSummary', { tasks: items.length, files: plan.remaining.length })}
             </strong>
-            <pre className="template-preview">{plan.preview.join('\n\n')}</pre>
+            <pre className="template-preview">
+              {plan.preview
+                .map((diff) =>
+                  op.field === 'delete' ? diff.replace(/\n\+ 移除$/, '\n+ ' + tr('tasks.removedInPreview')) : diff,
+                )
+                .join('\n\n')}
+            </pre>
             <div className="modal-actions">
               <button className="button" disabled={waiting} onClick={() => review(undefined)}>
                 {tr('common.cancel')}
               </button>
               <button className="button primary" disabled={waiting || disabled} onClick={() => void send(true)}>
-                {tr('common.confirm')}{op.field === 'delete' ? tr('backup.deleted') : tr('tasks.apply')}
+                {op.field === 'delete' ? tr('tasks.confirmDelete') : tr('tasks.confirmApply')}
               </button>
             </div>
           </section>
@@ -276,7 +278,9 @@ export function TaskViews({
           <div className="card-chips">
             {t.dueDate && <span className={t.dueDate < today && !t.completed ? 'overdue' : ''}>{t.dueDate}</span>}
             {t.priority && (
-              <span data-priority={t.priority}>{tr('tasks.priority')}{{ high: '高', medium: '中', low: '低' }[t.priority]}</span>
+              <span data-priority={t.priority}>
+                {tr('tasks.priorityValue', { level: uiLabel(priorityLabels[t.priority]) })}
+              </span>
             )}
             {t.project && <span title={t.project}>{t.project}</span>}
           </div>

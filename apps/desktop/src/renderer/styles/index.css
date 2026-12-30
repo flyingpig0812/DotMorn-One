@@ -25,3 +25,5 @@
 @import './surfaces.css';
 @import '../features/search/search.css';
 @import './dialogs.css';
+
+@import '../features/workspace/navigation/navigation.css';

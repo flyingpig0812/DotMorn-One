@@ -68,7 +68,7 @@ export default function Share({
       show(res);
       set(res.rows.filter((x) => !x.skip).map((x) => x.path));
     } catch (e) {
-      warn((e as Error).message + '。请重新预检。');
+      warn(uiMessage((e as Error).message) + tr('editor.runThePreflightCheckAgain'));
     } finally {
       lock(false);
     }
@@ -159,7 +159,7 @@ export default function Share({
         </button>
         {report?.token && (
           <button disabled={!included.length || busy} onClick={() => void start(true)}>
-            {tr('common.confirm')}{uiLabel(formats[format])}
+            {tr('common.confirm')} {uiLabel(formats[format])}
           </button>
         )}
       </div>
@@ -192,7 +192,7 @@ export default function Share({
                       }
                     />
                   )}
-                  {r.path} · {r.size} B　{r.skip || r.warnings.join('、')}
+                  {r.path} · {r.size} B　{uiMessage(r.skip) || r.warnings.map((warning) => uiMessage(warning)).join(tr('common.listSeparator'))}
                 </label>
               </div>
             ))}

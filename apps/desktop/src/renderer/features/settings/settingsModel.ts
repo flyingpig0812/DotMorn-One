@@ -1,3 +1,4 @@
+import type { RailId } from '../../../shared/note-rail.ts';
 import { bindings } from './keyboard-shortcuts.ts';
 import { type ReactNode } from 'react';
 import type { VaultSync, SyncPage } from '../sync/use-vault-sync.tsx';
@@ -71,6 +72,8 @@ export function initDisplay() {
 export type SettingsProps = {
   initialNetwork?: boolean;
   initialIndex?: boolean;
+  initialToolbar?: boolean;
+  previewRail?: (pins: RailId[]) => void;
   sync: VaultSync;
   git: ReactNode;
   refreshGit: () => void;

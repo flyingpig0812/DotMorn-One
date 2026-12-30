@@ -97,5 +97,10 @@
   "sectionOrBlockNotFound": "未找到目標章節或內容塊",
   "linkTargetNotFound": "找不到連結目標：",
   "ambiguousLink": "無法識別該連結。",
-  "noteChangedSelectTheReferenceAgain": "筆記內容已變化，請重新選擇引用。"
+  "noteChangedSelectTheReferenceAgain": "筆記內容已變化，請重新選擇引用。",
+  "repairResult": "已修復 {{fixed}} 處失效連結，涉及 {{files}} 個檔案。",
+  "repairConflicts": "因版本衝突略過 {{total}} 個檔案。",
+  "repairSkipped": "已略過 {{total}} 項。",
+  "nameAndPathOnly": "目前只搜尋{{kind}}的檔名和路徑，不套用標籤與內文篩選。",
+  "noResultsForType": "找不到符合條件的{{kind}}。"
 }

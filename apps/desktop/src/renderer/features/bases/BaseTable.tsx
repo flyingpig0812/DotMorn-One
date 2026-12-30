@@ -2,15 +2,8 @@ import { tr, uiLabel, uiMessage } from '../../../i18n/index.ts';
 import { Fragment, useState } from 'react';
 import { ArrowUpRight, ChevronDown, ChevronRight } from 'lucide-react';
 import type { BaseResult, BaseRow } from '../../../shared/bases.ts';
-import type { NotePropertyValue } from '../../../shared/contracts.ts';
+import { cellText, groupText } from './baseDisplay.ts';
 import { PropertyCell, type PropertyCellController } from './PropertyCellEditor.tsx';
-
-function cellText(value: NotePropertyValue | null) {
-  if (value === null) return '';
-  if (Array.isArray(value)) return value.join('、');
-  if (typeof value === 'boolean') return value ? '是' : '否';
-  return String(value);
-}
 
 export function BaseTable({
   result,
@@ -77,7 +70,7 @@ export function BaseTable({
                   path={row.path}
                   field={field}
                   column={position}
-                  label={uiLabel(label)}
+                  label={label}
                   display={display}
                 />
               ) : value === null ? (
@@ -113,7 +106,7 @@ export function BaseTable({
       <tr key={key} className="base-summary-row">
         {selectable && <td />}
         {result.columns.map((_column, position) => (
-          <td key={position}>{summaries[position] ?? ''}</td>
+          <td key={position}>{uiMessage(summaries[position] ?? '')}</td>
         ))}
         <td className="base-summary-label">{uiLabel(label)}</td>
       </tr>
@@ -179,7 +172,7 @@ export function BaseTable({
                         ) : (
                           <ChevronDown size={15} aria-hidden="true" />
                         )}
-                        <span className={group.empty ? 'base-group-empty' : undefined}>{group.label}</span>
+                        <span className={group.empty ? 'base-group-empty' : undefined}>{groupText(group)}</span>
                         <span className="base-group-count">{group.count}</span>
                       </button>
                     </td>

@@ -47,7 +47,7 @@ export function BackupPanel({
       load(r.info);
       compare(r.comparison);
       if (r.restored) {
-        say('已恢复 ' + r.restored.join('、'));
+        say('已恢复 ' + r.restored.join(tr('common.listSeparator')));
         await refresh();
       }
       if (input.kind === 'backup') say('备份已完成。');
@@ -203,7 +203,7 @@ export function BackupPanel({
               </div>
             )}
             {(info.failure || info.offline) && (
-              <small className="modal-error">{info.failure || info.offline}</small>
+              <small className="modal-error">{uiMessage(info.failure || info.offline)}</small>
             )}
             <div className="inline-fields">
               <input
@@ -218,21 +218,17 @@ export function BackupPanel({
                 onClick={() => {
                   if (
                     confirm(
-                      tr('backup.clearThese') + ' ' +
-                        info.expired.length +
-                        ' ' + tr('backup.historyBatchesToFreeAbout') + ' ' +
-                        size(info.reclaim) +
-                        '？\n' +
+                      tr('backup.confirmClearExpired', { total: info.expired.length, size: size(info.reclaim) }) + '\n' +
                         info.list
                           .filter((i) => info.expired.includes(i.id))
-                          .map((i) => stamp(i.time) + ' ' + i.reason)
+                          .map((i) => stamp(i.time) + ' ' + uiMessage(i.reason))
                           .join('\n'),
                     )
                   )
                     void act({ kind: 'clear', ids: info.expired });
                 }}
               >
-                {tr('backup.viewExpired')}{info.expired.length}）
+                {tr('backup.expiredCount', { total: info.expired.length })}
               </button>
               <button className="button" disabled={busy} onClick={() => act({ kind: 'list' })}>
                 {tr('backup.refresh')}
@@ -294,7 +290,7 @@ export function BackupPanel({
                       ))}
                     <details>
                       <summary>{tr('background.excluded')} {record.excluded.length} {tr('editor.items')}</summary>
-                      {record.excluded.join('、')}
+                      {record.excluded.join(tr('common.listSeparator'))}
                     </details>
                   </>
                 ) : (

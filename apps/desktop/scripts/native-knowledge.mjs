@@ -20,7 +20,8 @@ await native(async({p:page,invoke,root})=>{
   const body=(await invoke('vault:read','数据库.md')).text;
   assert.ok(body.includes('[x]'));
   await rail.getByRole('button',{name:'笔记',exact:true}).click();
-  await rail.getByRole('button',{name:'笔记属性',exact:true}).click();
+  await rail.locator('[data-more-tools]').click();
+  await page.locator('[role=menu] [data-open=properties]').click();
   const table=page.getByRole('region',{name:'笔记属性'});
   await table.getByRole('cell',{name:'sql, database',exact:true}).waitFor();
   await table.getByRole('cell',{name:'active',exact:true}).dblclick();

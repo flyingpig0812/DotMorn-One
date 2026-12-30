@@ -52,7 +52,9 @@ export function NewEntry({
   cancel: () => void;
   submit: () => void;
 }) {
-  const [, title, Icon] = kinds.find(([k]) => k === kind)!;
+  const [, caption, Icon] = kinds.find(([k]) => k === kind)!;
+  const title = uiLabel(caption);
+  const names = { new: 'common.noteName', folder: 'files.folderName', canvas: 'files.canvasName', base: 'files.baseName' } as const;
   const input = useRef<HTMLInputElement>(null);
   useEffect(() => {
     input.current?.focus();
@@ -80,7 +82,7 @@ export function NewEntry({
           value={name}
           disabled={busy}
           placeholder={title}
-          aria-label={kind === 'folder' ? tr('files.folderName') : title.slice(2) + tr('files.name')}
+          aria-label={tr(names[kind])}
           onChange={(e) => change(e.target.value)}
         />
         <button className="icon-button" aria-label={tr('common.create')} disabled={!name.trim() || busy}>

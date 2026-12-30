@@ -268,7 +268,7 @@ export default function McpSettings(props: McpSettingsProps) {
                           act(async () => {
                             const r = await request({ op: 'test' });
                             await detect();
-                            show(r.message + '。已检查并在需要时重建本地服务。');
+                            show(uiMessage(r.message) + tr('mcp.localServiceCheckedAndRebuiltIfNeeded'));
                           })
                         }
                       >

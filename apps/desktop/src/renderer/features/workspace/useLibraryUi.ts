@@ -1,3 +1,4 @@
+import type { RailId } from '../../../shared/note-rail.ts';
 import { type SyncPage } from '../sync/use-vault-sync.tsx';
 import { initDisplay } from '../settings/settingsModel.ts';
 import { useEffect, useState } from 'react';
@@ -28,10 +29,14 @@ export function useLibraryUi() {
   const [cloneURL, setCloneURL] = useState<string>();
   const [newLibrary, nameLibrary] = useState<{ name: string; sample: boolean }>();
   const [networkPage, setNetworkPage] = useState(false);
+  const [toolbarPage, setToolbarPage] = useState(false);
+  const [railPreview, previewRail] = useState<RailId[]>();
   const [indexPage, setIndexPage] = useState(false);
   useEffect(() => {
     if (!settings) {
       setIndexPage(false);
+      setToolbarPage(false);
+      previewRail(undefined);
       setNetworkPage(false);
     }
   }, [settings]);
@@ -75,6 +80,10 @@ export function useLibraryUi() {
     versionFile,
     networkPage,
     indexPage,
+    toolbarPage,
+    setToolbarPage,
+    railPreview,
+    previewRail,
     syncPage,
   };
 }

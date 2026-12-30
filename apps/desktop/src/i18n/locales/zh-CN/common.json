@@ -129,5 +129,6 @@
   "cannotReadTaskNotificationActivation": "无法读取任务通知激活记录",
   "manageBaseViewsAndPropertiesOnDesktop": "请在桌面端管理数据库视图和属性",
   "tasksRefreshed": "任务列表已刷新",
-  "taskListIncompleteTryAgain": "任务列表读取不完整，请重试"
+  "taskListIncompleteTryAgain": "任务列表读取不完整，请重试",
+  "listSeparator": "、"
 }

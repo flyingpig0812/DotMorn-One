@@ -1,4 +1,5 @@
 import { tr, uiLabel } from '../../../i18n/index.ts';
+import { cellText } from './baseDisplay.ts';
 import { errorMessage } from '../../../shared/errors.ts';
 import { platform as hostPlatform } from '../../../platform/index.ts';
 import { useState } from 'react';
@@ -126,9 +127,9 @@ export function usePropertyCellEditor(root: string, busy: boolean, save: SaveNot
         setNotice('最新属性类型已变更。输入仍保留，可复制后取消编辑，再打开该单元格。');
         return;
       }
-      const display = Array.isArray(latest.value) ? latest.value.join('、') : String(latest.value ?? '未设置');
+      const display = cellText(latest.value, tr('database.unset'));
       setEdit({ ...edit, revision: latest.revision, canChooseKind: latest.value === null, conflict: false });
-      setNotice('已读取最新属性，磁盘上的值为「' + display + '」。请确认后再保存。');
+      setNotice(tr('service.propertyRefresh', { v0: display }));
     } catch (error) {
       setNotice(propertyErrorMessage(error));
     } finally {

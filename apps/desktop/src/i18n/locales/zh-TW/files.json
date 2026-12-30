@@ -239,5 +239,8 @@
   "associationError": "關聯異常",
   "defaultApp": "已設為預設",
   "codeScripts": "程式碼與指令碼",
-  "textConfiguration": "文本與配置"
+  "textConfiguration": "文本與配置",
+  "canvasName": "白板名稱",
+  "baseName": "資料庫名稱",
+  "confirmOpenDefault": "要使用系統預設應用程式開啟 {{path}} 嗎？"
 }

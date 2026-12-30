@@ -1,3 +1,4 @@
+import { tr } from '../../../i18n/index.ts';
 import { errorMessage } from '../../../shared/errors.ts';
 import { platform as hostPlatform } from '../../../platform/index.ts';
 import { useEffect, useState } from 'react';
@@ -93,7 +94,9 @@ export function useTaskReminders(props: TaskCenterProps, taskFormModel: TaskForm
         state.backend === 'wayland'
           ? ''
           : (state.error ??
-              (state.active ? `全局快速录入已启用（${state.settings.accelerator}）。` : '全局快速录入已关闭。')),
+              (state.active
+                ? tr('tasks.quickEntryShortcutEnabled', { shortcut: state.settings.accelerator })
+                : tr('tasks.quickEntryDisabled'))),
       );
     } catch (error) {
       setNotice(error instanceof Error ? error.message : '无法保存全局快捷键。');

@@ -38,10 +38,10 @@ export function useTaskActions(
 
   async function deleteTask(task: TaskItem) {
     const count = childrenOf(task).length;
-    if (
-      !window.confirm(tr('tasks.deleteInboxTask') + task.text + '”' + (count ? tr('tasks.andAll') + ' ' + count + ' ' + tr('tasks.subtasks') : '') + '？')
-    )
-      return;
+    const question = count
+      ? tr('tasks.deleteWithChildren', { title: task.text, total: count })
+      : tr('tasks.deleteOne', { title: task.text });
+    if (!window.confirm(question)) return;
     predict(task, null);
     const ok = await remove(task);
     if (!ok) setRecords(all);

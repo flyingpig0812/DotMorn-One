@@ -191,5 +191,9 @@
   "invalidShortcut": "无效的按键",
   "dark": "深色",
   "light": "浅色",
-  "lavender": "浅紫"
+  "lavender": "浅紫",
+  "enabled": "启用",
+  "disabled": "停用",
+  "confirmRegister": "为当前用户注册三种文件的打开方式与图标？不会主动更改默认应用。",
+  "confirmRepair": "为当前用户修复三种文件的打开方式与图标？不会主动更改默认应用。"
 }

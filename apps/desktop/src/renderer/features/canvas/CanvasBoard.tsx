@@ -106,7 +106,7 @@ export function CanvasBoard({ canvasModel, props }: Props) {
                   ? '链接卡'
                   : node.type === 'group'
                     ? '分组卡'
-                    : '未支持卡片 ' + node.type;
+                    : tr('canvas.unsupportedCard') + ' ' + node.type;
           return (
             <div
               key={node.id}
@@ -134,7 +134,7 @@ export function CanvasBoard({ canvasModel, props }: Props) {
             >
               <button
                 className="card-handle"
-                aria-label={tr('database.select') + uiLabel(title)}
+                aria-label={tr('database.select') + ' ' + uiLabel(title)}
                 onKeyDown={(event) => {
                   if (event.key === 'Enter' || event.key === ' ') pick(node.id);
                 }}
@@ -202,7 +202,7 @@ export function CanvasBoard({ canvasModel, props }: Props) {
                 <div className="canvas-group-body">
                   <FolderClosed size={16} />
                   {node.label || tr('database.grouping')}
-                  {node.background && !background && <small>{tr('canvas.background')}{node.background}</small>}
+                  {node.background && !background && <small>{tr('canvas.background')} {node.background}</small>}
                 </div>
               ) : (
                 <div className="canvas-unknown-body">{tr('canvas.thisVersionPreservesAndDisplays')}{node.type}{tr('canvas.nodeData')}</div>

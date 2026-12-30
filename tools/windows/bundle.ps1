@@ -24,6 +24,7 @@ if ($Kind -eq 'source') {
     'apps/mcp-server',
     'apps/desktop/src-tauri',
     'CHANGELOG.md',
+    'CHANGELOG_EN.md',
     'CONTRIBUTING.md',
     'SECURITY.md',
     'THIRD_PARTY_NOTICES.md',

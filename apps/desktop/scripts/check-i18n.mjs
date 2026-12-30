@@ -33,6 +33,31 @@ for (const lang of locales) {
     }
   }
 }
+// Inspect only rendered values. Comparisons, option IDs and arguments to
+// translation functions may intentionally use the stored Chinese identifiers.
+function hasUntranslatedValue(expression) {
+  if (!expression) return false;
+  if (ts.isStringLiteralLike(expression)) return han.test(expression.text);
+  if (ts.isTemplateExpression(expression))
+    return han.test(expression.head.text) || expression.templateSpans.some(span =>
+      han.test(span.literal.text) || hasUntranslatedValue(span.expression));
+  if (ts.isParenthesizedExpression(expression) || ts.isAsExpression(expression))
+    return hasUntranslatedValue(expression.expression);
+  if (ts.isConditionalExpression(expression))
+    return hasUntranslatedValue(expression.whenTrue) || hasUntranslatedValue(expression.whenFalse);
+  if (ts.isBinaryExpression(expression)) {
+    const op = expression.operatorToken.kind;
+    if (op === ts.SyntaxKind.AmpersandAmpersandToken) return hasUntranslatedValue(expression.right);
+    if ([ts.SyntaxKind.PlusToken, ts.SyntaxKind.BarBarToken, ts.SyntaxKind.QuestionQuestionToken].includes(op))
+      return hasUntranslatedValue(expression.left) || hasUntranslatedValue(expression.right);
+  }
+  if (ts.isElementAccessExpression(expression) || ts.isPropertyAccessExpression(expression))
+    return hasUntranslatedValue(expression.expression);
+  if (ts.isObjectLiteralExpression(expression))
+    return expression.properties.some(p => ts.isPropertyAssignment(p) && hasUntranslatedValue(p.initializer));
+  if (ts.isArrayLiteralExpression(expression)) return expression.elements.some(hasUntranslatedValue);
+  return false;
+}
 const renderer = path.join(src,'renderer');
 for (const file of readdirSync(renderer,{recursive:true}).filter(name=>/\.tsx?$/.test(name))){
   const ast = ts.createSourceFile(file,read(path.join(renderer,file)),ts.ScriptTarget.Latest,true);
@@ -50,6 +75,9 @@ for (const file of readdirSync(renderer,{recursive:true}).filter(name=>/\.tsx?$/
     if(ts.isJsxAttribute(n) && /^(title|aria-label|placeholder|alt)$/.test(n.name.getText()) &&
         n.initializer && ts.isStringLiteral(n.initializer) && han.test(n.initializer.text))
       flag('Translate '+n.name.getText());
+    if (ts.isJsxExpression(n) && (!ts.isJsxAttribute(n.parent) ||
+        /^(title|aria-label|placeholder|alt|aria-description|aria-valuetext)$/.test(n.parent.name.getText())) &&
+        hasUntranslatedValue(n.expression)) flag('Translate the rendered JSX value');
     ts.forEachChild(n,visit);
   }
   visit(ast);

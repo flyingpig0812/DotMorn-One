@@ -305,5 +305,10 @@
   "jsonStructureOrOutputTooLargeOriginal": "JSON structure or output too large. Original retained.",
   "formatBatchesDelimitersOrSpecialReferencesManually": "Format batches, delimiters or special references manually. Original retained.",
   "unclosedStringOrCommentOriginalRetained": "Unclosed string or comment. Original retained.",
-  "unbalancedBrackets": "Unbalanced brackets"
+  "unbalancedBrackets": "Unbalanced brackets",
+  "selectNextMatch": "Select Next Match",
+  "moveLineUp": "Move Line Up",
+  "moveLineDown": "Move Line Down",
+  "duplicateLine": "Duplicate Line",
+  "deleteLine": "Delete Line"
 }
