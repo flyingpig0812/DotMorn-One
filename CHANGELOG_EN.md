@@ -2,6 +2,20 @@
 
 [简体中文](CHANGELOG.md) · **English** · [Back to the README](README_EN.md)
 
+## 0.15.2 · Codex configuration migration and MCP compatibility fixes
+
+[Release notes and downloads](docs/releases/v0.15.2.md#english) · [MCP guide (Chinese)](docs/mcp/README.md)
+
+### ⚡ Improvements
+
+- Open **Settings → MCP & AI Tools → Clients** and select **Migrate** to preview the updated Codex service path. On confirmation, DotMorn One creates an encrypted local backup before updating the path and, when needed, the server name.
+- Migration keeps the enabled state, timeouts, comments and other MCP servers intact. Disabled entries have a separate status. Use **Repair Service** if the service component is missing.
+
+### 🐛 Bug Fixes
+
+- Fixed false name conflicts when a Codex entry includes `enabled` or other client options.
+- Fixed the upgrade path for Codex entries that still point to the old DotTask MCP executable. Unrecognized paths, unexpected arguments and duplicate old and new entries still block changes.
+
 ## 0.15.1 · Customize the Notes sidebar and see task priorities in your language
 
 [Release notes and downloads](docs/releases/v0.15.1.md#english)

@@ -250,30 +250,81 @@ fn patch_json(raw: &str, name: &str, profile: &Path, remove: bool) -> Result<(bo
     );
     Ok((existing.is_some(), result))
 }
+const MIGRATE: &str = "检测到旧版配置";
+const DISABLED: &str = "已配置 · 已停用";
+
 fn patch_toml(s: &str, profile: &Path, remove: bool) -> Result<(bool, String)> {
-    let doc = s.parse::<DocumentMut>()?;
+    // Keep byte spans so that a migration changes only the command and, if
+    // needed, the legacy key. Do not reserialize user settings or comments.
+    let doc = toml_edit::Document::parse(s)?;
     let key = group("Codex");
     let servers = doc
+        .as_table()
         .get(key)
         .map(|v| v.as_table_like().context(INVALID))
         .transpose()?;
-    let old = servers.and_then(|t| t.get(LEGACY)).is_some();
+    let old = servers.is_some_and(|n| n.get(LEGACY).is_some());
     ensure!(!old || servers.unwrap().get(ID).is_none(), BOTH);
     let id = if old { LEGACY } else { ID };
     let existing = servers.and_then(|t| t.get(id));
     if let Some(item) = existing {
         let obj = item.as_table_like().context(CONFLICT)?;
         let args = obj.get("args").and_then(Item::as_array).context(CONFLICT)?;
+        let cmd = obj.get("command").context(CONFLICT)?;
+        let path = Path::new(cmd.as_str().context(CONFLICT)?);
         ensure!(
-            obj.len() == 2
-                && obj.get("command").and_then(Item::as_str) == binary(profile, old).to_str()
-                && args.len() == 1
-                && args.get(0).and_then(|v| v.as_str()) == Some("--stdio"),
+            args.len() == 1
+                && args.get(0).and_then(|v| v.as_str()) == Some("--stdio")
+                && obj.get("url").is_none()
+                && obj.get("type").is_none_or(|v| v.as_str() == Some("stdio"))
+                && obj.get("enabled").is_none_or(Item::is_bool),
             CONFLICT
         );
-    }
-    if existing.is_some() != remove {
-        return Ok((existing.is_some(), s.to_owned()));
+        let current = binary(profile, false);
+        let known = |base: &Path| path == binary(base, false) || path == binary(base, true);
+        let previous = profile.file_name().is_some_and(|n| n == "app.dotmorn.one")
+            && profile
+                .parent()
+                .is_some_and(|base| known(&base.join("DotTask")));
+        ensure!(known(profile) || previous, CONFLICT);
+        if !remove {
+            if !old && path == current {
+                return Ok((true, s.to_owned()));
+            }
+            let mut next = s.to_owned();
+            let span = cmd.span().context(CONFLICT)?;
+            next.replace_range(span, &serde_json::to_string(&current)?);
+            if old {
+                let name = servers
+                    .and_then(|t| t.get_key_value(LEGACY))
+                    .and_then(|(k, _)| k.span())
+                    .context(CONFLICT)?;
+                next.replace_range(name, ID);
+            }
+            let checked = next.parse::<DocumentMut>()?;
+            let table = checked
+                .get(key)
+                .and_then(Item::as_table_like)
+                .context(CONFLICT)?;
+            ensure!(
+                table.get(LEGACY).is_none()
+                    && table
+                        .get(ID)
+                        .and_then(Item::as_table_like)
+                        .and_then(|t| t.get("command"))
+                        .and_then(Item::as_str)
+                        == current.to_str(),
+                CONFLICT
+            );
+            return Ok((true, next));
+        }
+        // Extra options belong to the user. Never delete them along with the snippet.
+        ensure!(
+            obj.len() == 2 && path == binary(profile, old),
+            "已手动修改，停止移除"
+        );
+    } else if remove {
+        return Ok((false, s.to_owned()));
     }
     if remove {
         // A TOML table can own comments above its header. Restrict removal to the
@@ -376,7 +427,23 @@ fn apply(
         } else {
             let (configured, next) = patch(raw, name, profile, action == "remove")?;
             if action.is_empty() {
-                return Ok(if configured {
+                return Ok(if configured && name == "Codex" && next != raw {
+                    MIGRATE
+                } else if configured
+                    && name == "Codex"
+                    && raw
+                        .trim_start_matches('\u{feff}')
+                        .parse::<DocumentMut>()?
+                        .get("mcp_servers")
+                        .and_then(Item::as_table_like)
+                        .and_then(|t| t.get(ID))
+                        .and_then(Item::as_table_like)
+                        .and_then(|t| t.get("enabled"))
+                        .and_then(Item::as_bool)
+                        == Some(false)
+                {
+                    DISABLED
+                } else if configured {
                     "已配置"
                 } else if before.is_some()
                     || name != "Claude Code" && parent.is_dir()
@@ -390,6 +457,9 @@ fn apply(
             if next == raw {
                 return Ok("无需变更");
             }
+            if configured && action == "install" {
+                row["migration"] = true.into();
+            }
             Some(next)
         };
         let token = revision(&serde_json::to_vec(&(
@@ -402,6 +472,7 @@ fn apply(
             return Ok(match action {
                 "restore" => "将恢复上次备份",
                 "remove" => "将移除 DotMorn One",
+                _ if row["migration"] == true => "将迁移旧版配置并保留客户端选项",
                 _ if before.is_none() => "将创建配置文件",
                 _ => "将添加 DotMorn One",
             });
@@ -541,6 +612,75 @@ mod tests {
         .is_err());
         assert!(patch(r#"{"dup":0,"dup":1}"#, "Cursor", tmp.path(), false).is_err());
         assert!(patch("a=1\na=2", "Codex", tmp.path(), false).is_err());
+        Ok(())
+    }
+    #[test]
+    fn codex_migration_only_edits_known_stdio_targets() -> Result<()> {
+        let tmp = tempfile::tempdir()?;
+        let base = dunce::canonicalize(tmp.path())?;
+        let profile = base.join("app.dotmorn.one");
+        let paths = Locations::isolated(&profile);
+        let file = paths.path("Codex")?;
+        fs::create_dir_all(file.parent().unwrap())?;
+        let previous = base.join("DotTask");
+        for id in [ID, LEGACY] {
+            let old = serde_json::to_string(&binary(&previous, id == LEGACY))?;
+            let current = serde_json::to_string(&binary(&profile, false))?;
+            let raw = format!("\u{feff}# keep\r\n[mcp_servers.{id}]\r\ncommand = {old} # keep\r\nargs = ['--stdio']\r\nenabled = false\r\ntool_timeout_sec = 60\r\n[mcp_servers.other]\r\ncommand = 'keep'\r\n");
+            let expected = raw
+                .replace(&old, &current)
+                .replace("mcp_servers.dottask", "mcp_servers.dotmorn-one");
+            assert_eq!(patch(&raw, "Codex", &profile, false)?.1, expected);
+            assert_eq!(patch(&expected, "Codex", &profile, false)?.1, expected);
+            assert!(patch(&expected, "Codex", &profile, true).is_err());
+            for bad in [
+                raw.replace(&old, "'/custom/DotMornOne.Mcp.exe'"),
+                raw.replace("--stdio", "--other"),
+                raw.replace("enabled = false", "url = 'https://example.org'"),
+                raw.replace("enabled = false", "enabled = 'true'"),
+            ] {
+                assert!(patch(&bad, "Codex", &profile, false).is_err());
+            }
+            fs::write(&file, &raw)?;
+            assert_eq!(
+                apply(&profile, &paths, "Codex", "", None)?["status"],
+                MIGRATE
+            );
+            let preview = apply(&profile, &paths, "Codex", "install", None)?;
+            assert!(preview["token"].is_string());
+            assert_eq!(fs::read_to_string(&file)?, raw);
+            #[cfg(windows)]
+            {
+                let commit = apply(
+                    &profile,
+                    &paths,
+                    "Codex",
+                    "install",
+                    preview["token"].as_str(),
+                )?;
+                assert_eq!(commit["status"], "等待重载");
+                assert_eq!(fs::read_to_string(&file)?, expected);
+                let restore = apply(&profile, &paths, "Codex", "restore", None)?;
+                apply(
+                    &profile,
+                    &paths,
+                    "Codex",
+                    "restore",
+                    restore["token"].as_str(),
+                )?;
+                assert_eq!(fs::read_to_string(&file)?, raw);
+            }
+            fs::write(&file, &expected)?;
+            assert_eq!(
+                apply(&profile, &paths, "Codex", "", None)?["status"],
+                DISABLED
+            );
+            fs::write(&file, expected.replace("false", "true"))?;
+            assert_eq!(
+                apply(&profile, &paths, "Codex", "", None)?["status"],
+                "已配置"
+            );
+        }
         Ok(())
     }
     #[cfg(windows)]

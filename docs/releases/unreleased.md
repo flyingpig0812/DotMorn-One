@@ -2,8 +2,8 @@
 
 ## 简体中文
 
-[v0.15.1 正式版](v0.15.1.md#简体中文) · [更新记录](../../CHANGELOG.md)
+[v0.15.2 正式版](v0.15.2.md#简体中文) · [更新记录](../../CHANGELOG.md)
 
 ## English
 
-[v0.15.1 stable](v0.15.1.md#english) · [Changelog](../../CHANGELOG_EN.md)
+[v0.15.2 stable](v0.15.2.md#english) · [Changelog](../../CHANGELOG_EN.md)

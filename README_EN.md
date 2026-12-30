@@ -25,7 +25,7 @@
 
 *Recorded with the Windows development build in the MS Studio demo vault. An editor adds a SQL review to the newsletter plan. Completing it in Tasks checks the box in the original note.*
 
-[Full workspace](docs/assets/screenshots/en-US/overview-lavender.png) · [Planning](#plan-your-day-without-losing-the-deadline) · [AI tools](#mcp) · [Release notes](docs/releases/v0.15.1.md#english)
+[Full workspace](docs/assets/screenshots/en-US/overview-lavender.png) · [Planning](#plan-your-day-without-losing-the-deadline) · [AI tools](#mcp) · [Release notes](docs/releases/v0.15.2.md#english)
 
 ## One checkbox, one source
 
@@ -120,7 +120,7 @@ Press `Ctrl+,` and open **Settings → Appearance → Display Language**. Choose
 
 ### Customize the Notes sidebar (development preview)
 
-[Stable v0.15.1](docs/releases/v0.15.1.md#english) supports English, Simplified Chinese and Traditional Chinese. When you switch languages, task priorities on the board follow your selection and the Notes sidebar keeps your custom tool order.
+[Stable v0.15.2](docs/releases/v0.15.2.md#english) migrates legacy Codex MCP entries while preserving the enabled state and custom options.
 
 New Note, Daily Note, Graph View and Attachments are pinned by default. Open [More Tools](docs/assets/screenshots/en-US/more-tools.png) and use the pin next to a tool to add it. Drag to reorder or right-click to unpin. Preview and save a layout under [Toolbar & Sidebar](docs/assets/screenshots/en-US/sidebar-settings.png).
 

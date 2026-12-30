@@ -1,4 +1,9 @@
 {
+  "legacyConfig": "Legacy configuration detected",
+  "configuredDisabled": "Configured · Disabled",
+  "migrate": "Migrate",
+  "migrationPreview": "Migrate the legacy configuration and keep client options",
+  "migrationHint": "Preview the new path before confirming. An encrypted backup preserves the original configuration. Your enabled state and custom options stay unchanged. Reload Codex after migration.",
   "configure": "Configure",
   "readingMcpSettings": "Reading MCP settings…",
   "awaitingReload": "Awaiting reload",

@@ -1,4 +1,9 @@
 {
+  "legacyConfig": "偵測到舊版設定",
+  "configuredDisabled": "已設定 · 已停用",
+  "migrate": "一鍵遷移",
+  "migrationPreview": "將遷移舊版設定並保留用戶端選項",
+  "migrationHint": "確認遷移前可預覽新路徑。應用程式會加密備份原設定，保留啟用狀態與自訂選項。遷移後請重新載入 Codex。",
   "configure": "配置",
   "readingMcpSettings": "正在讀取 MCP 設定…",
   "awaitingReload": "等待過載",

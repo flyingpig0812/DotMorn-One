@@ -102,7 +102,7 @@ export default function McpSettings(props: McpSettingsProps) {
             disabled={busy || !current.enabled}
             onClick={() => act(async () => show((await request({ op: 'test' })).message!))}
           >
-            {tr('mcp.testService')}
+            {current.enabled && !state.ready ? tr('mcp.repairService') : tr('mcp.testService')}
           </button>
         </div>
         {active && <p>{state.sessions?.join(' · ')}</p>}
@@ -245,7 +245,11 @@ export default function McpSettings(props: McpSettingsProps) {
                     disabled={busy || !current.enabled || !!draft}
                     onClick={() => prepare('install', [r.name])}
                   >
-                    {r.status === '已配置' ? tr('mcp.checkConfiguration') : tr('mcp.configure2')}
+                    {r.status === '检测到旧版配置'
+                      ? tr('mcp.migrate')
+                      : r.status === '已配置' || r.status === '已配置 · 已停用'
+                        ? tr('mcp.checkConfiguration')
+                        : tr('mcp.configure2')}
                   </button>
                   <button
                     className="icon-button"
@@ -256,6 +260,7 @@ export default function McpSettings(props: McpSettingsProps) {
                     <ChevronDown size={15} />
                   </button>
                 </div>
+                {r.status === '检测到旧版配置' && <p className="pref-help">{tr('mcp.migrationHint')}</p>}
                 {expanded === r.name && (
                   <>
                     <p>{r.file}</p>

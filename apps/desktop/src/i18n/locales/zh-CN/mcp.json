@@ -1,4 +1,9 @@
 {
+  "legacyConfig": "检测到旧版配置",
+  "configuredDisabled": "已配置 · 已停用",
+  "migrate": "一键迁移",
+  "migrationPreview": "将迁移旧版配置并保留客户端选项",
+  "migrationHint": "确认迁移前可预览新路径。应用会加密备份原配置，保留启用状态和自定义选项。迁移后请重新加载 Codex。",
   "configure": "配置",
   "readingMcpSettings": "正在读取 MCP 设置…",
   "awaitingReload": "等待重载",
