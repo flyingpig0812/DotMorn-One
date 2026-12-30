@@ -25,7 +25,7 @@
 
 *Windows 开发版实录 · 在「MS工作室」演示库里，给周刊发布计划加一项 SQL 校对任务。完成后，原笔记里的复选框也随之勾选。*
 
-[查看完整工作区](docs/assets/screenshots/zh-CN/overview-lavender.png) · [任务安排](#安排今天也保留原来的截止日) · [AI 工具](#mcp) · [版本说明](docs/releases/v0.15.0.md#简体中文)
+[查看完整工作区](docs/assets/screenshots/zh-CN/overview-lavender.png) · [任务安排](#安排今天也保留原来的截止日) · [AI 工具](#mcp) · [版本说明](docs/releases/v0.15.1.md#简体中文)
 
 ## 一条待办，一处原文
 
@@ -122,7 +122,7 @@ MS工作室/
 
 ### 自定义笔记侧栏（开发预览）
 
-[正式版 v0.15.0](docs/releases/v0.15.0.md#简体中文) 支持简体中文、繁体中文和英文。下文展示的侧栏自定义功能和任务优先级翻译修复见 [v0.15.1 版本说明（未发布）](docs/releases/v0.15.1.md#简体中文)。
+[正式版 v0.15.1](docs/releases/v0.15.1.md#简体中文) 支持简体中文、繁体中文和英文。切换语言后，任务看板的优先级会随之更新，笔记侧栏保留你设置的工具顺序。
 
 默认保留「新建笔记」「今日笔记」「关系图谱」「附件管理」。在[更多工具](docs/assets/screenshots/zh-CN/more-tools.png)中点击图钉，把常用工具放回左侧。拖动可排序，右键可取消固定。也可以在[工具条与侧栏](docs/assets/screenshots/zh-CN/sidebar-settings.png)中预览并保存布局。
 

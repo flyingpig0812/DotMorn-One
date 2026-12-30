@@ -2,9 +2,9 @@
 
 [简体中文](CHANGELOG.md) · **English** · [Back to the README](README_EN.md)
 
-## 0.15.1 · Unreleased · Customize the Notes sidebar and see task priorities in your language
+## 0.15.1 · Customize the Notes sidebar and see task priorities in your language
 
-[Draft release notes](docs/releases/v0.15.1.md#english)
+[Release notes and downloads](docs/releases/v0.15.1.md#english)
 
 ### ✨ New Features
 

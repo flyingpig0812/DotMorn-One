@@ -2,9 +2,9 @@
 
 **简体中文** · [English](CHANGELOG_EN.md) · [返回首页](README.md)
 
-## 0.15.1 · 未发布 · 自定义笔记侧栏与多语言修复
+## 0.15.1 · 自定义笔记侧栏与多语言修复
 
-[版本说明草稿](docs/releases/v0.15.1.md#简体中文) · [自定义笔记侧栏](docs/user-guide.md#自定义笔记侧栏)
+[版本说明与下载](docs/releases/v0.15.1.md#简体中文) · [自定义笔记侧栏](docs/user-guide.md#自定义笔记侧栏)
 
 ### ✨ 新功能
 
