@@ -1,4 +1,4 @@
-import { tr, uiLabel } from '../../../i18n/index.ts';
+import { tr } from '../../../i18n/index.ts';
 import { displayLocale } from '../../../i18n/format.ts';
 
 import { group as assetGroup, viewer } from '../../../shared/attachment-formats.ts';
@@ -7,10 +7,11 @@ import { createElement } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { Embedded, settings as assetOptions } from '../attachments/attachment-ui.tsx';
 import type { Options } from './MarkdownSettings.tsx';
-import { inspectImage } from '../attachments/image-tools.ts';
-import { isolateHistory } from '@codemirror/commands';
+import { ImageWidget, type ImageLoader, type PictureEdit } from './live-picture.ts';
+import { layoutField } from './layout-field.ts';
+import type { analyzeLayout } from './markdown-layout.ts';
 import { liveTables } from './live-tables.ts';
-import { widthTag } from './markdown-tools.ts';
+import { readPicture } from './picture-format.ts';
 import { syntaxTree } from '@codemirror/language';
 import { Decoration, EditorView, ViewPlugin, WidgetType } from '@codemirror/view';
 import type { DecorationSet, ViewUpdate } from '@codemirror/view';
@@ -72,124 +73,6 @@ class SymbolWidget extends WidgetType {
   }
 }
 
-type ImageLoader = (href: string) => Promise<string | null>;
-
-class ImageWidget extends WidgetType {
-  constructor(
-    readonly target: string,
-    readonly alt: string,
-    readonly load: ImageLoader,
-    readonly end: number,
-    readonly tag: string,
-  ) {
-    super();
-  }
-  private readonly locale = displayLocale();
-  eq(other: ImageWidget) {
-    if (other.locale !== this.locale) return false;
-    return (
-      this.target === other.target && this.alt === other.alt && this.end === other.end && this.tag === other.tag
-    );
-  }
-  toDOM(view: EditorView) {
-    const container = document.createElement('span');
-    container.className = 'cm-live-image';
-    container.textContent = this.alt || uiLabel('图片');
-    void this.load(this.target)
-      .then((source) => {
-        if (!source || !container.isConnected) return;
-        const image = document.createElement('img');
-        image.alt = this.alt;
-        image.addEventListener(
-          'load',
-          () => {
-            if (container.isConnected) view.requestMeasure();
-          },
-          { once: true },
-        );
-        image.src = source;
-        const width = Number(widthTag.exec(this.tag)?.[1]);
-        image.onclick = () => inspectImage(image);
-        const align = widthTag.exec(this.tag)?.[2] ?? 'left';
-        image.style.display = 'block';
-        image.style.marginInline = align === 'center' ? 'auto' : align === 'right' ? 'auto 0' : '0 auto';
-        if (width) image.style.width = width + 'px';
-        const reset = document.createElement('button');
-        const drag = document.createElement('button');
-        reset.textContent = tr('editor.resetSize');
-        drag.textContent = '↘';
-        drag.title = tr('editor.dragToAdjustImageWidth');
-        drag.className = 'image-grip';
-        const commit = (tag: string) => {
-          if (
-            !container.isConnected ||
-            view.state.readOnly ||
-            view.state.sliceDoc(this.end, this.end + this.tag.length) !== this.tag
-          )
-            return;
-          view.dispatch({
-            changes: { from: this.end, to: this.end + this.tag.length, insert: tag },
-            annotations: isolateHistory.of('full'),
-          });
-        };
-        const size = document.createElement('input');
-        size.type = 'number';
-        size.min = '16';
-        size.max = '8192';
-        size.placeholder = tr('editor.width');
-        size.ariaLabel = uiLabel('图片宽度');
-        size.value = width ? String(width) : '';
-        const alignment = document.createElement('select');
-        alignment.ariaLabel = tr('editor.imageAlignment');
-        for (const [key, label] of [
-          ['left', '左对齐'],
-          ['center', '居中'],
-          ['right', '右对齐'],
-        ])
-          alignment.add(new Option(uiLabel(label), key));
-        alignment.value = align;
-        const sized = (n: number) =>
-          commit(
-            '<!-- mynode-width=' + n + (alignment.value === 'left' ? '' : ' align=' + alignment.value) + ' -->',
-          );
-        size.onchange = () => {
-          if (size.value && size.validity.valid) sized(+size.value);
-          else size.value = width ? String(width) : '';
-        };
-        alignment.onchange = () => sized(width || 0);
-        reset.onclick = () => commit('');
-        container.onmousedown = (e) => {
-          if (e.target === size || e.target === alignment) return;
-          e.preventDefault();
-          e.stopPropagation();
-          container.classList.add('picked');
-        };
-        drag.onpointerdown = (e) => {
-          e.preventDefault();
-          drag.setPointerCapture(e.pointerId);
-          const start = e.clientX,
-            w = image.clientWidth,
-            max = Math.max(48, view.contentDOM.clientWidth - 18);
-          drag.onpointermove = (event) => {
-            image.style.width = Math.round(Math.min(max, Math.max(48, w + event.clientX - start))) + 'px';
-            view.requestMeasure();
-          };
-          drag.onpointerup = () => {
-            drag.onpointermove = null;
-            sized(image.clientWidth);
-          };
-          drag.onpointercancel = () => {
-            drag.onpointermove = null;
-            image.style.width = width ? width + 'px' : '';
-          };
-        };
-        container.replaceChildren(image, size, alignment, reset, drag);
-      })
-      .catch(() => {});
-    return container;
-  }
-}
-
 class TaskWidget extends WidgetType {
   constructor(
     readonly position: number,
@@ -230,7 +113,7 @@ const emphasis = Decoration.mark({ class: 'cm-live-emphasis' });
 const strong = Decoration.mark({ class: 'cm-live-strong' });
 const strike = Decoration.mark({ class: 'cm-live-strike' });
 const inlineCode = Decoration.mark({ class: 'cm-live-inline-code' });
-const bullet = Decoration.replace({ widget: new SymbolWidget('•') });
+const bullets = ['•', '◦', '▪'].map(label => Decoration.replace({ widget: new SymbolWidget(label) }));
 const quote = Decoration.replace({ widget: new SymbolWidget('│') });
 const markerNames = new Set(['EmphasisMark', 'StrikethroughMark', 'HeaderMark']);
 const rule = Decoration.line({ attributes: { class: 'cm-live-rule' } });
@@ -239,13 +122,17 @@ function decorate(
   view: EditorView,
   loadImage: ImageLoader,
   o: Options,
+  plan: ReturnType<typeof analyzeLayout>,
+  editPicture: (edit: PictureEdit) => void,
   tableKey: string,
   openLink: (kind: string, value: string) => void,
 ): DecorationSet {
   const root = tableKey.startsWith('[') ? JSON.parse(tableKey)[0] : null;
   const prefs = root ? assetOptions(root) : null;
   const state = view.state;
-  const syntax = syntaxTree(state);
+  const syntax = plan.tree ?? syntaxTree(state);
+  const { sourceAt, previewAt } = plan;
+  const span = (value: {from:number;to:number}) => ({from:sourceAt(value.from),to:sourceAt(value.to)});
   const ranges: Range<Decoration>[] = [];
   const keys = new Set<string>();
 
@@ -286,12 +173,18 @@ function decorate(
     for (let i = state.doc.lineAt(visible.from).number; i <= state.doc.lineAt(visible.to).number; i++) {
       const line = state.doc.line(i);
       if (editLine(line.from)) continue;
+      if (!line.length && i > 1 && i < state.doc.lines) {
+        let node = syntax.resolve(previewAt(line.from));
+        while (node.parent && !/^(?:CodeBlock|FencedCode|BulletList|OrderedList|Table)$/.test(node.name)) node = node.parent;
+        if (!/^(?:CodeBlock|FencedCode|Table)$/.test(node.name))
+          add(Decoration.line({class:'dt-md-gap'}), line.from, line.from, 'gap');
+      }
       for (const hit of line.text.matchAll(
         /(?<!\\)(==|%%|\^|~)(?!~)([^\n]+?)\1(?!~)|<(u|mark|sup|sub|kbd)>(.+?)<\/\3>/gi,
       )) {
         const start = line.from + hit.index!,
           end = start + hit[0].length;
-        let node = syntax.resolveInner(start, 1);
+        let node = syntax.resolveInner(previewAt(start), 1);
         while (node && !/^(?:InlineCode|CodeBlock|FencedCode|URL|Table)$/.test(node.name)) node = node.parent!;
         if (node) continue;
         const k = hit[1];
@@ -313,10 +206,11 @@ function decorate(
       }
     }
     syntax.iterate({
-      from: visible.from,
-      to: visible.to,
+      from: previewAt(visible.from),
+      to: previewAt(visible.to),
       enter(node) {
-        const { name, from, to } = node;
+        const { name } = node;
+        const {from,to} = span(node);
         // 只显示解析出的实体文本，不解释为 HTML，也不改动文档。
         if (name === 'Entity') {
           const editing =
@@ -365,7 +259,7 @@ function decorate(
           return;
         }
         if (name === 'InlineCode') {
-          const markers = node.node.getChildren('CodeMark');
+          const markers = node.node.getChildren('CodeMark').map(span);
           if (markers.length === 2 && markers[0].to < markers[1].from) {
             add(inlineCode, markers[0].to, markers[1].from, 'inline-code');
           }
@@ -384,7 +278,7 @@ function decorate(
             );
           }
           if (name === 'FencedCode') {
-            for (const marker of node.node.getChildren('CodeMark'))
+            for (const marker of node.node.getChildren('CodeMark').map(span))
               hide(marker.from, state.doc.lineAt(marker.from).to);
           }
           return false;
@@ -399,8 +293,20 @@ function decorate(
         }
         if (name === 'ListMark' && !editLine(from)) {
           const task = node.node.parent?.getChild('Task')?.getChild('TaskMarker');
-          if (task && state.doc.lineAt(from).number === state.doc.lineAt(task.from).number) hide(from, task.from);
-          else if (/^[-+*]$/.test(state.sliceDoc(from, to))) add(bullet, from, to, 'bullet');
+          if (task && state.doc.lineAt(from).number === state.doc.lineAt(sourceAt(task.from)).number)
+            hide(from, sourceAt(task.from));
+          else if (/^[-+*]$/.test(state.sliceDoc(from, to))) {
+            let depth = 0;
+            for (let n = node.node.parent; n; n = n.parent) if (n.name === 'ListItem') depth++;
+            const line = state.doc.lineAt(from);
+            if (!line.text.slice(0, from-line.from).trim()) {
+              hide(line.from,from);
+              const indent = Math.max(0,depth-1) * 1.55;
+              add(Decoration.line({attributes:{class:'dt-md-item',style:'--list-indent:'+indent+'em'}}),
+                line.from,line.from,'list-indent');
+            }
+            add(bullets[o.listLevels ? Math.min(2, Math.max(depth-1,0)) : 0], from, to, 'bullet');
+          }
           return;
         }
         if (name === 'TaskMarker' && !editLine(from) && /^\[[ xX]\]$/.test(state.sliceDoc(from, to))) {
@@ -418,9 +324,9 @@ function decorate(
         }
         if (name === 'Image' && !editLine(from) && state.doc.lineAt(from).number === state.doc.lineAt(to).number) {
           const url = node.node.getChild('URL');
-          const markers = node.node.getChildren('LinkMark');
+          const markers = node.node.getChildren('LinkMark').map(span);
           if (url && markers.length >= 2) {
-            const target = state.sliceDoc(url.from, url.to).replace(/^<|>$/g, '');
+            const target = state.sliceDoc(sourceAt(url.from), sourceAt(url.to)).replace(/^<|>$/g, '');
             if (!/^[/#?]|^[a-z][a-z\d+.-]*:/iu.test(target)) {
               if (prefs && assetGroup(target) && (viewer(target) !== 'image' || !prefs.images)) {
                 add(
@@ -432,9 +338,18 @@ function decorate(
                 return false;
               }
               const alt = state.sliceDoc(markers[0].to, markers[1].from).replace(/\\([\[\]\\])/g, '$1');
-              const tag = widthTag.exec(state.sliceDoc(to, Math.min(to + 60, state.doc.length)))?.[0] ?? '';
+              const line = state.doc.lineAt(from);
+              const {raw:tag} = readPicture(state.sliceDoc(to,line.to));
+              const titleNode = node.node.getChild('LinkTitle');
+              const title = titleNode && state.sliceDoc(sourceAt(titleNode.from)+1,sourceAt(titleNode.to)-1);
+              const block = plan.pictures.get(line.number);
+              if (block) {
+                hide(line.from,from);
+                add(Decoration.line({class:'dt-md-picture-line'}),line.from,line.from,'picture-row');
+              }
               add(
-                Decoration.replace({ widget: new ImageWidget(target, alt, loadImage, to, tag) }),
+                Decoration.replace({ widget: new ImageWidget(target, alt, loadImage, to, tag, title ?? undefined,
+                  o, !!block?.canPair, editPicture) }),
                 from,
                 to + tag.length,
                 'image',
@@ -470,9 +385,9 @@ function decorate(
         }
 
         const url = node.node.getChild('URL');
-        const markers = node.node.getChildren('LinkMark');
+        const markers = node.node.getChildren('LinkMark').map(span);
         if (!url || markers.length < 2 || state.doc.lineAt(from).number !== state.doc.lineAt(to).number) return;
-        const link = state.sliceDoc(url.from, url.to).replace(/^<|>$/g, '');
+        const link = state.sliceDoc(sourceAt(url.from), sourceAt(url.to)).replace(/^<|>$/g, '');
         if (prefs && prefs.cards && !editLine(from) && assetGroup(link) && !/^([a-z]+:|\/)/i.test(link)) {
           add(
             Decoration.replace({ widget: new AssetWidget(tableKey, link, false, openLink) }),
@@ -483,9 +398,9 @@ function decorate(
           return false;
         }
         if (name === 'Autolink') {
-          hide(from, url.from);
-          markLink(url.from, url.to, link, 'markdown');
-          hide(url.to, to);
+          hide(from, sourceAt(url.from));
+          markLink(sourceAt(url.from), sourceAt(url.to), link, 'markdown');
+          hide(sourceAt(url.to), to);
         } else {
           hide(from, markers[0].to);
           markLink(markers[0].to, markers[1].from, link, 'markdown');
@@ -508,13 +423,15 @@ export function livePreview(
   loadImage: ImageLoader,
   tableKey: string,
   o: Options,
+  editPicture: (edit: PictureEdit) => void,
 ) {
+  const layouts = layoutField(o);
   const presentation = ViewPlugin.fromClass(
     class {
       decorations: DecorationSet;
 
       constructor(view: EditorView) {
-        this.decorations = decorate(view, loadImage, o, tableKey, openLink);
+        this.decorations = decorate(view, loadImage, o, view.state.field(layouts).plan, editPicture, tableKey, openLink);
       }
 
       update(update: ViewUpdate) {
@@ -525,7 +442,7 @@ export function livePreview(
           update.focusChanged ||
           syntaxTree(update.startState) !== syntaxTree(update.state)
         ) {
-          this.decorations = decorate(update.view, loadImage, o, tableKey, openLink);
+          this.decorations = decorate(update.view, loadImage, o, update.state.field(layouts).plan, editPicture, tableKey, openLink);
         }
       }
     },
@@ -533,6 +450,7 @@ export function livePreview(
   );
 
   return [
+    layouts,
     liveTables(tableKey),
     presentation,
     EditorView.domEventHandlers({

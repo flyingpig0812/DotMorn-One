@@ -13,6 +13,7 @@
 
 <p align="center">
   <a href="README.md">简体中文</a> · <strong>English</strong>
+  &nbsp; · &nbsp; <a href="https://dot.msstd.com/"><strong>Product website</strong></a>
   &nbsp; · &nbsp; <a href="https://github.com/flyingpig0812/DotMorn-One/releases/latest"><strong>Download for Windows or Linux</strong></a>
   &nbsp; · &nbsp; <a href="docs/user-guide.md">User guide (Chinese)</a>
   &nbsp; · &nbsp; <a href="CHANGELOG_EN.md">Changelog</a>
@@ -25,7 +26,7 @@
 
 *Recorded with the Windows development build in the MS Studio demo vault. An editor adds a SQL review to the newsletter plan. Completing it in Tasks checks the box in the original note.*
 
-[Full workspace](docs/assets/screenshots/en-US/overview-lavender.png) · [Planning](#plan-your-day-without-losing-the-deadline) · [AI tools](#mcp) · [Release notes](docs/releases/v0.15.3.md#english)
+[Full workspace](docs/assets/screenshots/en-US/overview-lavender.png) · [Planning](#plan-your-day-without-losing-the-deadline) · [AI tools](#mcp) · [Stable release](docs/releases/v0.15.3.md#english) · [In development](docs/releases/v0.15.4.md#english)
 
 ## One checkbox, one source
 
@@ -92,6 +93,14 @@ Add `[[Index design]]` to the *Search design* note. Open the graph and right-cli
 ![Editing a fenced SQL block and selecting PostgreSQL in the dark theme.](docs/assets/demos/en-US/sql.gif)
 
 </details>
+
+## Keep each chart beside the text it explains
+
+In these meeting notes, the attendance chart sits beside the visitor plan and the seating table stays with the opening hours. The **[v0.15.4 development build](docs/releases/v0.15.4.md#english)** uses the structure of nested lists to match local images with nearby text. In a narrow pane, each image moves below its text.
+
+![Spring book fair notes with an attendance chart and seating table beside their respective lists](docs/assets/screenshots/en-US/image-layout.png)
+
+Choose defaults in **Settings → Markdown → Images and layout** or hover over an image in Live Preview and select **⋯** to adjust just that image. Opening a note leaves the file untouched. To keep the list structure in other Markdown editors, review the indentation changes under **More note actions → Preview layout fixes** before applying them.
 
 ## Your vault is a folder
 

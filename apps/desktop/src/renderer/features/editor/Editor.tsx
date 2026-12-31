@@ -21,6 +21,8 @@ import { HighlightStyle, syntaxHighlighting } from '@codemirror/language';
 import { tags } from '@lezer/highlight';
 import type { NoteChoice } from '../../../shared/contracts.ts';
 import { wikiCompletion } from './wiki-completion.ts';
+import { PictureDialog } from './PictureDialog.tsx';
+import type { PictureEdit } from './live-picture.ts';
 import { livePreview } from './live-preview.ts';
 import { codeTools } from './code-tools.ts';
 
@@ -94,6 +96,7 @@ export function Editor({
   const wrap = useLocal('wrap', true)[0],
     numbers = useLocal('numbers', true)[0];
   const wrapping = useRef(new Compartment());
+  const [picture, editPicture] = useState<PictureEdit>();
   const [tools, setTools] = useState<EditorView | null>(null);
   const [md] = useMarkdown(),
     prefs = useRef(md);
@@ -248,6 +251,7 @@ export function Editor({
                 (href) => options.current.loadImage(href),
                 tableKey,
                 md,
+                editPicture,
               ),
             ]
           : [],
@@ -295,8 +299,9 @@ export function Editor({
   }, [jump, hidden]);
 
   return (
-    <div data-numbers={numbers} className={'editor-host' + (live ? ' live' : '')} hidden={hidden} ref={host}>
+    <div data-density={md.paragraphSpacing} data-stack={md.stackImages} data-numbers={numbers} className={'editor-host' + (live ? ' live' : '')} hidden={hidden} ref={host}>
       {tools && !hidden && <WritingTools v={tools} />}
+      {picture && <PictureDialog edit={picture} options={md} close={() => editPicture(undefined)} />}
     </div>
   );
 }

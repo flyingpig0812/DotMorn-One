@@ -23,7 +23,7 @@ await native(async({p:page,invoke,root})=>{
   await rail.locator('[data-more-tools]').click();
   await page.locator('[role=menu] [data-open=properties]').click();
   const table=page.getByRole('region',{name:'笔记属性'});
-  await table.getByRole('cell',{name:'sql, database',exact:true}).waitFor();
+  await table.getByRole('cell',{name:'sql、database',exact:true}).waitFor();
   await table.getByRole('cell',{name:'active',exact:true}).dblclick();
   const editor=table.getByRole('form',{name:'编辑属性 status'});
   await editor.getByLabel('属性值').fill('待复核 # SQL');

@@ -82,7 +82,7 @@
 }
 .prefs input:not([type=checkbox]),.prefs select,.field{padding:7px;border:1px solid var(--line);color:var(--text);background:var(--paper);border-radius:5px;min-width:0;max-width:55%}
 .binding input{width:134px}.prefs .modal-actions>:first-child{margin-right:auto}.prefs .markdown-body{padding:15px 0}
-.code-copy,.cm-live-image button{border-color:var(--line);background:var(--raised)}
+.code-copy{border-color:var(--line);background:var(--raised)}
 
 .inline-fields,.recent-row{display:flex;gap:6px;align-items:center}.inline-fields{margin:8px 0}
 .inline-fields input,.recent-row button:first-child{flex:1;min-width:0}

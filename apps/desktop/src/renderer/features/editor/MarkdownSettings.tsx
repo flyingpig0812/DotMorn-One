@@ -1,6 +1,9 @@
 import { tr, uiLabel } from '../../../i18n/index.ts';
 import { useLocal } from '../../lib/local.ts';
+import { layoutDefaults, normalizeLayout } from './picture-format.ts';
+import { LayoutSettings } from './LayoutSettings.tsx';
 export const defaults = {
+  ...layoutDefaults,
   toc: true,
   title: '目录',
   min: 1,
@@ -24,7 +27,7 @@ export const defaults = {
 export type Options = typeof defaults;
 export function useMarkdown() {
   const [value, save] = useLocal('markdown011', defaults);
-  return [{ ...defaults, ...value }, save] as const;
+  return [{ ...defaults, ...value, ...normalizeLayout(value) }, save] as const;
 }
 export function MarkdownSettings() {
   const [o, save] = useMarkdown();
@@ -49,6 +52,7 @@ export function MarkdownSettings() {
   return (
     <section className="dt-md-options">
       <p>{tr('editor.displaySettingsApplyImmediatelyNotesAndComments')}</p>
+      <LayoutSettings options={o} change={(patch) => save({ ...o, ...patch })} />
       <label>
         {tr('editor.tableOfContentsTitle')}
         <input value={o.title} maxLength={32} onChange={(e) => save({ ...o, title: e.target.value })} />

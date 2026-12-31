@@ -1,6 +1,8 @@
 import { tr, uiLabel } from '../../../i18n/index.ts';
 import { LocationActions } from '../workspace/Workbench.tsx';
-import { useState } from 'react';
+import { useState, Suspense } from 'react';
+import { loadFeature } from '../../lib/lazy-load.ts';
+import type { EditorView } from '@codemirror/view';
 import {
   FileText,
   Star,
@@ -16,6 +18,7 @@ import {
 import type { EditorMode } from '../../../shared/workbench.ts';
 import { Popup } from '../../ui/Popup.tsx';
 
+const LayoutRepair = loadFeature(() => import('./LayoutRepair.tsx').then(m => ({ default: m.LayoutRepair })));
 const modes = [
   ['即时预览', PencilLine],
   ['源码', Code2],
@@ -24,6 +27,7 @@ const modes = [
 ] as const;
 export function NoteHeader({
   fromSelection,
+  editor,
   share,
   path,
   dirty,
@@ -37,6 +41,7 @@ export function NoteHeader({
   save,
 }: {
   fromSelection?: () => void;
+  editor?: {current: EditorView | null};
   share?: () => void;
   path: string;
   dirty: boolean;
@@ -49,6 +54,7 @@ export function NoteHeader({
   history: () => void;
   save: () => void;
 }) {
+  const [review, setReview] = useState<EditorView>();
   const [menu, show] = useState<{ x: number; y: number; owner: Document }>();
   const md = /\.md$/i.test(path),
     label = favorite ? tr('editor.removeBookmark') : tr('editor.addBookmark');
@@ -135,6 +141,9 @@ export function NoteHeader({
           <Ellipsis size={17} />
         </button>
       </div>
+      {review && editor?.current === review && <Suspense fallback={null}>
+        <LayoutRepair view={review} blocked={busy || blocked} close={() => setReview(undefined)} />
+      </Suspense>}
       {menu && (
         <Popup {...menu} title={tr('editor.noteActions')} dismiss={() => show(undefined)}>
           {md && fromSelection && (
@@ -142,6 +151,10 @@ export function NoteHeader({
               {tr('editor.createTaskFromSelection')}
             </button>
           )}
+          {md && editor && <button role="menuitem" data-layout-repair disabled={busy || blocked || !editor.current}
+            onClick={() => { if (editor.current) setReview(editor.current); }}>
+            {tr('editor.correctLayout')}
+          </button>}
           {md && share && (
             <button role="menuitem" disabled={busy} onClick={share}>
               {tr('editor.printCopyExport')}

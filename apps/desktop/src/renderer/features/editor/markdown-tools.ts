@@ -5,7 +5,6 @@ import { syntaxTree } from '@codemirror/language';
 import type { Text } from '@codemirror/state';
 import type { EditorView } from '@codemirror/view';
 
-export const widthTag = /^<!-- mynode-width=(\d{1,5})(?: align=(left|center|right))? -->/;
 export async function copyText(button: HTMLButtonElement, value: string) {
   try {
     await hostPlatform.shell.copyCode(value);

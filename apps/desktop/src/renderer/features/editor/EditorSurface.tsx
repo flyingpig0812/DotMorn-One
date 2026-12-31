@@ -70,6 +70,8 @@ export function EditorSurface({ routes, session, actions, documents }: Props) {
   return (
     <>
       <NoteHeader
+        key={draft.editorKey}
+        editor={view}
         fromSelection={fromSelection}
         share={beginShare}
         path={draft.path}

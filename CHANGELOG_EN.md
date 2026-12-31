@@ -2,6 +2,27 @@
 
 [简体中文](CHANGELOG.md) · **English** · [Back to the README](README_EN.md)
 
+## 0.15.4 · Unreleased · Markdown images and nested lists
+
+[Release notes](docs/releases/v0.15.4.md#english)
+
+### ✨ New Features
+
+- Open **Settings → Markdown → Images and layout** to choose the default width, placement, column ratio, captions, list markers and paragraph spacing. These settings affect the display only.
+- In Live Preview, hover over an image and select **⋯** to set a width in pixels or percent, edit the caption, align the image on its own line or place it beside text. Click the image for a closer look.
+- Choose **More note actions → Preview layout fixes** to review proposed indentation changes line by line. Applying them follows your normal save settings. Press `Ctrl+Z` once to undo the entire repair.
+
+### ⚡ Improvements
+
+- Local images can sit beside the nested lists they illustrate. By default, narrow panes stack the image below the text and panoramic images get a separate row. Images retain their aspect ratio.
+- Regular images default to a maximum width of 640 px. Explicit widths take precedence, including width and alignment comments from earlier versions.
+- Nested lists use discs, circles and squares. Wrapped lines align with the text. Choose compact, standard or relaxed spacing between paragraphs.
+
+### 🐛 Bug Fixes
+
+- Fixed exported Markdown where a detached image could split a nested list, turn later items into indented code and expose bold markers. Fenced code and ambiguous indentation are left alone.
+- Live Preview, split preview and Reading now recognize the same list patterns with LF and CRLF line endings. Fixed misaligned line numbers when images load in short notes.
+
 ## 0.15.3 · AI client detection and software updates
 
 [Release notes and downloads](docs/releases/v0.15.3.md#english) · [MCP guide (Chinese)](docs/mcp/README.md)

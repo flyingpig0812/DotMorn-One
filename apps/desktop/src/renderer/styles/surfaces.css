@@ -29,9 +29,6 @@
 .dt-page button,.dt-page select,.dt-stack select{color:var(--text);background:var(--panel);border:1px solid var(--line);padding:5px 9px;border-radius:5px}
 .dt-page button:enabled:hover{background:var(--raised)}
 
-.cm-live-image{width:100%}.cm-live-image img{cursor:zoom-in}
-.cm-live-image :is(input,select){display:none;font:12px system-ui;background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:4px;padding:4px;width:78px}
-.cm-live-image:is(.picked,:hover) :is(input,select){display:inline-block}
 .inspect-image,.dt-compress{background:var(--paper);color:var(--text);border:1px solid var(--control-line);border-radius:12px;max-width:94vw;max-height:90vh}
 .inspect-image[open]{width:90vw;height:86vh;display:grid;place-items:center;overflow:hidden;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
 .inspect-image img{max-width:none;max-height:none;cursor:grab;touch-action:none}

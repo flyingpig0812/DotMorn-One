@@ -62,7 +62,11 @@ function Include({ path, target, props }: { path: string; target: string; props:
   );
 }
 import { inspectImage } from '../attachments/image-tools.ts';
-import { widthTag, copyText } from './markdown-tools.ts';
+import { copyText } from './markdown-tools.ts';
+import { analyzeLayout } from './markdown-layout.ts';
+import { pictureGroups } from './picture-groups.ts';
+import { readPicture, pictureStyle, wideImage, type Picture, type LayoutOptions } from './picture-format.ts';
+import './picture-layout.css';
 import { useEffect, useState, useRef } from 'react';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
@@ -82,12 +86,12 @@ function VaultImage({
   note,
   href,
   alt,
-  width,
-  align,
+  picture,
+  layout,
   title,
 }: {
-  width?: number;
-  align?: string;
+  picture: Picture;
+  layout: LayoutOptions;
   title?: string;
   desktop: DesktopApi;
   note: string;
@@ -95,6 +99,8 @@ function VaultImage({
   alt: string;
 }) {
   const host = useRef<HTMLSpanElement>(null);
+  const [wide, setWide] = useState(false);
+  const caption = layout.showCaptions && (picture.caption ?? title);
   const [source, setSource] = useState<string | null>();
   useEffect(() => {
     const el = host.current!;
@@ -103,6 +109,7 @@ function VaultImage({
       ([entry]) => {
         const stamp = ++generation;
         if (!entry.isIntersecting) {
+          if (el.querySelector('img')) el.style.minHeight = el.offsetHeight + 'px';
           setSource(undefined);
           return;
         }
@@ -126,25 +133,26 @@ function VaultImage({
   return (
     <span
       ref={host}
-      style={{ display: 'inline-block', maxWidth: '100%', width: align ? '100%' : undefined, minHeight: '1em' }}
+      className="dt-read-picture"
+      data-panorama={wide || undefined}
     >
       {source ? (
-        <img
-          onLoad={(e) => {
-            if (host.current) host.current.style.minHeight = e.currentTarget.offsetHeight + 'px';
-          }}
-          onClick={(e) => inspectImage(e.currentTarget)}
-          style={{
-            width,
-            display: align ? 'block' : undefined,
-            marginInline: align === 'center' ? 'auto' : align === 'right' ? 'auto 0' : undefined,
-            cursor: 'zoom-in',
-          }}
-          title={title}
-          src={source}
-          alt={alt}
-          loading="lazy"
-        />
+        <span className="dt-picture" style={pictureStyle(picture, layout, wide)}>
+          <img
+            onLoad={(e) => {
+              const el = e.currentTarget;
+              setWide(wideImage(el.naturalWidth, el.naturalHeight));
+              if (host.current) host.current.style.minHeight = '';
+            }}
+            onClick={(e) => inspectImage(e.currentTarget)}
+            style={{width: picture.width || (picture.placement ?? layout.imagePlacement) === 'full' ? '100%' : undefined}}
+            title={title}
+            src={source}
+            alt={alt}
+            loading="lazy"
+          />
+          {caption && <span className="dt-picture-caption">{caption}</span>}
+        </span>
       ) : (
         <span className="image-fallback">{source === undefined ? tr('files.readingImage') : tr('editor.imageUnavailable') + ' ' + alt}</span>
       )}
@@ -247,11 +255,12 @@ type PreviewProps = {
 export function Preview(props: PreviewProps) {
   const { desktop, root, note, openNote, openWiki, resolveWiki, embedded } = props;
   const [o] = useMarkdown();
-  const text = useMemo(() => {
+  const layout = useMemo(() => {
     let value = maskMetadata(props.text, o.comments);
     if (o.wikiToc) value = value.replace(/^\[\[toc\]\]$/gim, '[TOC]');
-    return value;
-  }, [props.text, o.comments, o.wikiToc]);
+    return analyzeLayout(value, o);
+  }, [props.text, o.comments, o.wikiToc, o.imageColumns, o.imageShare, o.imagePlacement, o.compatibleLists]);
+  const text = layout.text;
   const items = useMemo(() => outline(text), [text]);
   const [math, setMath] = useState<typeof import('./math-render.ts')>();
   const needsMath = o.math && text.includes('$');
@@ -272,7 +281,7 @@ export function Preview(props: PreviewProps) {
   }, []);
 
   return (
-    <article className="markdown-body">
+    <article className="markdown-body dt-reader" data-density={o.paragraphSpacing} data-list-levels={o.listLevels} data-stack={o.stackImages}>
       <ReactMarkdown
         remarkRehypeOptions={{ footnoteLabel: tr('editor.footnote'), footnoteBackLabel: () => tr('editor.backToNote') }}
         remarkPlugins={[
@@ -283,6 +292,7 @@ export function Preview(props: PreviewProps) {
         ]}
         rehypePlugins={[
           rehypeSlug,
+          [pictureGroups, layout],
           ...(needsMath && math ? [math.render] : []),
           ...(highlightOptions
             ? [[rehypeHighlight, highlightOptions] as [typeof rehypeHighlight, typeof highlightOptions]]
@@ -355,8 +365,8 @@ export function Preview(props: PreviewProps) {
             ) : (
               <VaultImage
                 title={title ?? undefined}
-                align={widthTag.exec(text.slice(node?.position?.end.offset))?.[2]}
-                width={Number(widthTag.exec(text.slice(node?.position?.end.offset))?.[1]) || undefined}
+                layout={o}
+                picture={readPicture(text.slice(node?.position?.end.offset)).picture}
                 key={note + ':' + src}
                 desktop={desktop}
                 note={note}
@@ -385,7 +395,8 @@ export function Preview(props: PreviewProps) {
                       note={note}
                       href={filename}
                       alt={filename}
-                      width={Math.min(2000, Number(children)) || undefined}
+                      layout={o}
+                      picture={{ width: Math.min(2000, Number(children)) || undefined, placement: 'left' }}
                     />
                   );
                 if (

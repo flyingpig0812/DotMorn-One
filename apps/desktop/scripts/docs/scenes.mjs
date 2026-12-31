@@ -1,3 +1,4 @@
+import { checkGutters } from './layout.mjs';
 import assert from 'node:assert/strict';
 import { readFile, mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
@@ -20,6 +21,21 @@ async function showTasks(p, name) {
 }
 
 export const scenes = {
+  async layout({ p, data, open, shot, resize }) {
+    await resize(1770, 815);
+    await open(data.t('春日书展', 'Spring book fair'));
+    await p.waitForFunction(() => {
+      const images = [...document.querySelectorAll('.dt-live-pair .dt-picture img')];
+      return images.length === 2 && images.every(img => img.naturalWidth === 1200);
+    });
+    await checkGutters(p);
+    await resize(1770, 930);
+    await checkGutters(p);
+    await resize(1770, 815);
+    await checkGutters(p);
+    await shot('image-layout', '.primary-group');
+    await checkGutters(p);
+  },
   async editor({ p, data, open, theme, shot, movie, click, strings, resize }) {
     await resize(1440, 960);
     await open(data.release);

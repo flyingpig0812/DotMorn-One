@@ -1,6 +1,7 @@
 // Fictional project data for the public walkthroughs. No user vault is required.
 import { mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
+import { layoutExample } from './layout.mjs';
 
 export function example(locale) {
   const en = locale === 'en-US';
@@ -227,6 +228,7 @@ export function example(locale) {
           (name === review && group === 'statistics' ? '\n\n' + history : ''),
       );
     }
+    if (group === 'layout') await layoutExample(root, t);
     if (group === 'library') {
       await file(diagram + '.canvas', JSON.stringify(canvas));
       await file(

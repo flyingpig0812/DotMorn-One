@@ -1,12 +1,7 @@
 .editor-host[data-numbers=false] .cm-lineNumbers { display:none }
 .editor-host .cm-content { font: var(--note-font-size,15px)/var(--note-line,1.7) var(--note-font,inherit) }
 .editor-host .cm-content,.markdown-body {font-family: var(--note-font,system-ui);font-size:var(--note-font-size,15px);line-height:var(--note-line,1.7)}
-.cm-live-image{position:relative}
-.cm-live-image img{height:auto;max-height:none}
-.cm-live-image button,.code-copy {font:12px/20px system-ui; color:var(--text);border:1px solid var(--border);background:var(--surface,#555);border-radius:5px;padding:1px 7px;cursor:pointer}
-.cm-live-image button{position:absolute;right:3px;top:3px;display:none}
-.cm-live-image:hover button,.cm-live-image.picked button{display:block}
-.cm-live-image .image-grip{bottom:2px;top:auto;cursor:nwse-resize;touch-action:none}
+.code-copy {font:12px/20px system-ui; color:var(--text);border:1px solid var(--border);background:var(--surface,#555);border-radius:5px;padding:1px 7px;cursor:pointer}
 .read-code{position:relative}
 .read-code .code-copy,.cm-content .code-copy{position:absolute;right:8px;top:1px;z-index:2}
 .cm-content .cm-line:has(.code-copy){position:relative}

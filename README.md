@@ -13,6 +13,7 @@
 
 <p align="center">
   <strong>简体中文</strong> · <a href="README_EN.md">English</a>
+  &nbsp; · &nbsp; <a href="https://dot.msstd.com/"><strong>产品官网</strong></a>
   &nbsp; · &nbsp; <a href="https://github.com/flyingpig0812/DotMorn-One/releases/latest"><strong>下载 Windows / Linux 版</strong></a>
   &nbsp; · &nbsp; <a href="docs/user-guide.md">使用手册</a>
   &nbsp; · &nbsp; <a href="CHANGELOG.md">更新日志</a>
@@ -25,7 +26,7 @@
 
 *Windows 开发版实录 · 在「MS工作室」演示库里，给周刊发布计划加一项 SQL 校对任务。完成后，原笔记里的复选框也随之勾选。*
 
-[查看完整工作区](docs/assets/screenshots/zh-CN/overview-lavender.png) · [任务安排](#安排今天也保留原来的截止日) · [AI 工具](#mcp) · [版本说明](docs/releases/v0.15.3.md#简体中文)
+[查看完整工作区](docs/assets/screenshots/zh-CN/overview-lavender.png) · [任务安排](#安排今天也保留原来的截止日) · [AI 工具](#mcp) · [正式版说明](docs/releases/v0.15.3.md#简体中文) · [开发版预告](docs/releases/v0.15.4.md#简体中文)
 
 ## 一条待办，一处原文
 
@@ -92,6 +93,14 @@ DotMorn One 内置独立的本地 MCP 服务，提供 **30 个工具**。用只�
 ![在深色主题下编辑 SQL 代码块并切换到 PostgreSQL](docs/assets/demos/zh-CN/sql.gif)
 
 </details>
+
+## 让图表跟着对应的段落走
+
+打开下载的会议纪要，客流图应当挨着客流分析，座位表也应当留在座位安排旁。**[v0.15.4 开发版](docs/releases/v0.15.4.md#简体中文)** 会根据嵌套列表和本地图片的位置，把能识别的内容并排显示。缩窄窗口后，图片会移到对应文字下方。
+
+![春日书展筹备纪要中，客流柱状图和座位表分别紧靠对应的列表](docs/assets/screenshots/zh-CN/image-layout.png)
+
+在「设置 → Markdown → 图片与排版」调整默认显示，或在即时预览里点击图片上的「⋯」单独设置。打开笔记不会改写文件。想让其他 Markdown 编辑器也能读出正确的列表层级，可以先用「更多 → 排版修复预览」核对缩进。[查看操作说明](docs/user-guide.md#图片与排版)
 
 ## 你的笔记库就是一个文件夹
 

@@ -5,6 +5,7 @@ export const screenshots = [
   'overview-light',
   'overview-dark',
   'markdown-editor',
+  'image-layout',
   'knowledge-graph',
   'code-editor',
   'task-list',
