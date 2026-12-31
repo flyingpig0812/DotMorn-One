@@ -19,6 +19,10 @@
 .dt-picture-caption { display: block; font-size: .88em; line-height: 1.5; margin-top: .45em; color: var(--muted); text-align: center; overflow-wrap: anywhere; }
 .dt-picture-pair > * { min-width: 0; }
 .dt-picture-pair > :last-child { margin: 0; }
+/* Keep spacing between groups, without stacking list and paragraph margins above the text. */
+.dt-reader .dt-picture-pair { margin-block: var(--md-space); }
+.dt-reader .dt-picture-pair > :first-child,
+.dt-reader .dt-picture-pair > :first-child > li:first-child > p:first-child { margin-block-start: 0; }
 .dt-reader[data-stack=false] .dt-picture-pair { --pair-display: grid; }
 @container note-reader (min-width: 640px) {
   .dt-picture-pair { --pair-display: grid; }

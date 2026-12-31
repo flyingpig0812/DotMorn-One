@@ -15,7 +15,7 @@ export function PictureDialog({
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const { picture } = readPicture(edit.tag);
-  const [mode, setMode] = useState<Placement | ''>(picture.placement ?? '');
+  const [mode, setMode] = useState<Placement | ''>(edit.inheritedPair ? '' : (picture.placement ?? ''));
   const [unit, setUnit] = useState(picture.width ? (picture.percent ? '%' : 'px') : 'auto');
   const [width, setWidth] = useState(String(picture.width ?? ''));
   const [share, setShare] = useState(picture.share ?? options.imageShare);

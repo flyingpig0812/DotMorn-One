@@ -15,6 +15,7 @@ export type PictureEdit = {
   tag: string;
   title?: string;
   canPair: boolean;
+  inheritedPair: boolean;
 };
 export function applyPicture(edit: PictureEdit, tag: string) {
   const { view, source, end, tag: old } = edit;
@@ -107,6 +108,9 @@ export class ImageWidget extends WidgetType {
         image.alt = this.alt;
         if (this.title) image.title = this.title;
         const { picture } = readPicture(this.tag);
+        const inheritedPair =
+          this.tag.trim() === '<!-- mynode-width=0 align=right -->' && !!container.closest('.dt-live-pair');
+        if (inheritedPair) picture.placement = undefined;
         const size = (wide: boolean) => {
           Object.assign(figure.style, pictureStyle(picture, this.options, wide));
           image.style.width =
@@ -145,6 +149,7 @@ export class ImageWidget extends WidgetType {
           end: this.end,
           title: this.title,
           canPair: this.canPair,
+          inheritedPair,
         });
         const layout = control('dt-picture-edit', tr('editor.editPicture'), '⋯');
         layout.onclick = () => {

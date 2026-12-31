@@ -56,7 +56,7 @@ export function normalizeLayout(value: Partial<LayoutOptions>): LayoutOptions {
 
 // Keep reading older width/align comments. Never consume arbitrary HTML or unrecognized attributes.
 const pictureComment =
-  /^[ \t]?<!-- mynode-width=(\d{1,5})(%)?(?: align=(left|center|right))?(?: layout=(inherit|auto|full|image-left|image-right))?(?: share=(\d{2}))?(?: caption=([^\s<>]{0,3000}))? -->/;
+  /^[ \t]?<!-- mynode-width=(\d{1,5})(%)?(?: align=(left|center|right))?(?: layout=(inherit|auto|full|right|image-left|image-right))?(?: share=(\d{2}))?(?: caption=([^\s<>]{0,3000}))? -->/;
 export function readPicture(suffix: string): { raw: string; picture: Picture } {
   const match = pictureComment.exec(suffix);
   const empty = { raw: '', picture: {} as Picture };
@@ -90,7 +90,7 @@ export function pictureTag(picture: Picture): string {
   const mode =
     placement === 'left'
       ? ''
-      : ['center', 'right'].includes(placement)
+      : placement === 'center' || (placement === 'right' && size > 0)
         ? ' align=' + placement
         : ' layout=' + placement;
   // Escaping hyphens as well keeps a user caption from closing the Markdown comment.

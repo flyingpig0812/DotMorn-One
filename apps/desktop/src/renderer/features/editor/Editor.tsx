@@ -115,7 +115,7 @@ export function Editor({
       parent: host.current!,
       root: host.current!.ownerDocument,
       state: EditorState.create({
-        doc: initial,
+        doc: initial.includes('\r\n') ? initial.replace(/\r?\n/g, '\r\n') : initial,
         selection: resume?.selection ?? restored,
         extensions: [
           EditorView.domEventHandlers({

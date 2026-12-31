@@ -12,7 +12,7 @@ NOTE = "Layout.md"
 IMAGE = "![楼层](plan.png \"参观路线\")"
 SOURCE = ("\r\n\r\n".join([
     "# 导览", "- **展览**", "    - **东区**", "        - 入口", "        - 售票处",
-    IMAGE, "    - **北区**", "        - 书展", "        - 座谈会", IMAGE,
+    IMAGE + "<!-- mynode-width=0 align=right -->", "    - **北区**", "        - 书展", "        - 座谈会", IMAGE,
     "    - **出口**", "- **其他**",
 ]) + "\r\n").encode("utf-8")
 
@@ -38,23 +38,24 @@ def verify(root, invoke, until, execute):
         """, selector))
 
     def check_layout(selector):
-        until(lambda: execute("""
-            const pairs = document.querySelectorAll(arguments[0]);
-            return pairs.length === 2 && pairs[0].querySelector('.dt-picture img')?.naturalWidth === 900;
+        results = until(lambda: execute("""
+            const pairs = Array.from(document.querySelectorAll(arguments[0]));
+            if (pairs.length !== 2 || !pairs.every(box =>
+                box.querySelector('.dt-picture img')?.naturalWidth === 900)) return false;
+            return pairs.map(box => {
+                const text = box.querySelector('.dt-md-item,li,p').getBoundingClientRect();
+                const photo = box.querySelector('.dt-picture img').getBoundingClientRect();
+                const area = box.getBoundingClientRect();
+                return { fits: photo.width > 0 && photo.right <= area.right + 1 && photo.left >= area.left - 1,
+                    caption: box.querySelector('.dt-picture-caption')?.textContent,
+                    width: area.width, delta: Math.abs(photo.top - text.top), scaled: photo.width < 900 };
+            });
         """, selector))
-        result = execute("""
-            const box = document.querySelector(arguments[0]);
-            const text = box.querySelector('.dt-md-item,li,p').getBoundingClientRect();
-            const photo = box.querySelector('.dt-picture img').getBoundingClientRect();
-            const area = box.getBoundingClientRect();
-            return { fits: photo.width > 0 && photo.right <= area.right + 1 && photo.left >= area.left - 1,
-                caption: box.querySelector('.dt-picture-caption')?.textContent,
-                width: area.width, nextTo: photo.top < text.bottom, scaled: photo.width < 900 };
-        """, selector)
-        assert result["fits"] and result["scaled"] and result["caption"] == "参观路线", result
-        if result["width"] > 700:
-            assert result["nextTo"], result
-        print("PASS", selector, result, flush=True)
+        for result in results:
+            assert result["fits"] and result["scaled"] and result["caption"] == "参观路线", result
+            if result["width"] > 700:
+                assert result["delta"] <= 4, result
+        print("PASS", selector, results, flush=True)
 
     click('[data-item="Layout.md"]')
     check_layout(".dt-live-pair")

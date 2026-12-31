@@ -72,14 +72,16 @@ for (const locale of (process.env.LAYOUT_LOCALES ?? 'zh-CN,en-US,zh-TW').split('
   process.env.DOTMORN_TEST_LOCALE = locale;
   const parts = locale === 'en-US' ? en : zh;
   const source = parts.join('\r\n\r\n') + '\r\n';
+  const legacy = source.replace(parts[5], parts[5] + '<!-- mynode-width=0 align=right -->');
+  const longNote = 'Intro\n\n'.repeat(16) + legacy + 'End\r\n'.repeat(170);
   await native(
     async ({ p, root }) => {
       const cdp = await p.context().newCDPSession(p);
-      const resize = async (width, height = 1000) => {
+      const resize = async (width, height = 1000, scale = 1) => {
         await cdp.send('Emulation.setDeviceMetricsOverride', {
           width,
           height,
-          deviceScaleFactor: 1,
+          deviceScaleFactor: scale,
           mobile: false,
         });
         await p.evaluate(
@@ -103,48 +105,123 @@ for (const locale of (process.env.LAYOUT_LOCALES ?? 'zh-CN,en-US,zh-TW').split('
           });
       };
       const check = async (sel, stack = false, side = 'right') => {
-        const pair = group.locator(sel).first();
-        await pair.locator('.dt-picture img').first().waitFor();
-        await p.waitForFunction((s) => document.querySelector(s + ' .dt-picture img')?.naturalWidth > 0, sel);
-        await p.evaluate(
-          () =>
-            new Promise((r) =>
-              requestAnimationFrame(() => requestAnimationFrame(() => requestAnimationFrame(r))),
-            ),
-        );
-        const dims = await pair.evaluate((el) => {
-          const img = el.querySelector('.dt-picture img').getBoundingClientRect();
-          const wr = el.getBoundingClientRect();
-          const txt = el.querySelector('.dt-md-item,li,p').getBoundingClientRect();
-          const t = el.querySelector('.dt-md-item,li,p');
-          const r = document.createRange();
-          r.selectNodeContents(t);
-          const block = r.getBoundingClientRect();
-          return {
-            left: img.left,
-            right: img.right,
-            width: img.width,
-            top: img.top,
-            bottom: img.bottom,
-            textStart: block.left,
-            textEnd: block.right,
-            textBottom: txt.bottom,
-            parentStart: wr.left,
-            parentEnd: wr.right,
-            parentBottom: wr.bottom,
-          };
-        });
-        console.log(sel, stack ? 'stack' : side, JSON.stringify(dims));
-        assert.ok(dims.width > 30 && dims.left >= dims.parentStart - 2 && dims.right <= dims.parentEnd + 2);
-        if (stack) assert.ok(dims.top >= dims.textBottom - 1);
-        else if (side === 'right') assert.ok(dims.textEnd <= dims.left + 1 && dims.top < dims.textBottom);
-        else assert.ok(dims.textStart >= dims.right - 1 && dims.top < dims.textBottom);
-        assert.ok(dims.parentBottom + 3 >= dims.bottom);
+        const pairs = group.locator(sel);
+        await pairs.first().locator('.dt-picture img').first().waitFor();
+        const count = await pairs.count();
+        assert.ok(count > 0);
+        for (let index = 0; index < count; index++) {
+          const pair = pairs.nth(index);
+          const direction = index === 0 ? side : 'right';
+          await pair.locator('.dt-picture img').first().waitFor();
+          await pair
+            .locator('.dt-picture img')
+            .first()
+            .evaluate((img) => img.decode());
+          await p.evaluate(
+            () =>
+              new Promise((r) =>
+                requestAnimationFrame(() => requestAnimationFrame(() => requestAnimationFrame(r))),
+              ),
+          );
+          const geometry = await p.waitForFunction(
+            ({ sel, index }) => {
+              const el = document.querySelectorAll('.primary-group ' + sel)[index];
+              const photo = el?.querySelector('.dt-picture img');
+              if (!photo?.naturalWidth || !el.querySelector('.dt-md-item,li,p')) return false;
+              const img = photo.getBoundingClientRect();
+              const wr = el.getBoundingClientRect();
+              const txt = el.querySelector('.dt-md-item,li,p').getBoundingClientRect();
+              const t = el.querySelector('.dt-md-item,li,p');
+              const r = document.createRange();
+              r.selectNodeContents(t);
+              const block = r.getBoundingClientRect();
+              return {
+                left: img.left,
+                right: img.right,
+                width: img.width,
+                top: img.top,
+                bottom: img.bottom,
+                textTop: txt.top,
+                textStart: block.left,
+                textEnd: block.right,
+                textBottom: txt.bottom,
+                parentStart: wr.left,
+                parentEnd: wr.right,
+                parentBottom: wr.bottom,
+              };
+            },
+            { sel, index },
+          );
+          const dims = await geometry.jsonValue();
+          await geometry.dispose();
+          console.log(sel, stack ? 'stack' : side, JSON.stringify(dims));
+          assert.ok(dims.width > 30 && dims.left >= dims.parentStart - 2 && dims.right <= dims.parentEnd + 2);
+          if (stack) assert.ok(dims.top >= dims.textBottom - 1);
+          else if (direction === 'right')
+            assert.ok(dims.textEnd <= dims.left + 1 && dims.top < dims.textBottom);
+          else assert.ok(dims.textStart >= dims.right - 1 && dims.top < dims.textBottom);
+          if (!stack) assert.ok(Math.abs(dims.top - dims.textTop) <= 4, JSON.stringify(dims));
+          assert.ok(dims.parentBottom + 3 >= dims.bottom);
+        }
       };
+      await p.locator('[data-item="Legacy.md"]').click();
+      const verifyLegacy = async () => {
+        await group.locator('.dt-live-pair').nth(1).locator('.dt-picture img').waitFor();
+        assert.equal(await group.locator('.dt-live-pair').count(), 2);
+        await check('.dt-live-pair');
+      };
+      await verifyLegacy();
+      await group.locator('.dt-live-pair .cm-line').nth(3).click();
+      await verifyLegacy();
+      const scroll = group.locator('.cm-scroller').first();
+      await scroll.evaluate((el) => {
+        el.scrollTop = el.scrollHeight;
+      });
+      await p.waitForTimeout(250);
+      await scroll.evaluate((el) => {
+        el.scrollTop = 450;
+      });
+      await verifyLegacy();
+      assert.equal(await readFile(path.join(root, 'Legacy.md'), 'utf8'), longNote);
+      const oldFigure = group.locator('.dt-live-pair .dt-picture').first();
+      await oldFigure.hover();
+      const corner = await oldFigure.locator('.image-grip').boundingBox();
+      await p.mouse.move(corner.x + 10, corner.y + 12);
+      await p.mouse.down();
+      await p.mouse.move(corner.x - 40, corner.y + 12, { steps: 5 });
+      await p.mouse.up();
+      await verifyLegacy();
+      assert.ok((await oldFigure.locator('img').evaluate((img) => img.width)) < 330);
+      await content.focus();
+      await p.keyboard.press('Control+z');
+      await verifyLegacy();
+      await resize(2170, 1250, 1.5);
+      await verifyLegacy();
+      await modes.nth(3).click();
+      await group.locator('.dt-picture-pair').nth(1).locator('.dt-picture img').waitFor();
+      await check('.dt-picture-pair');
+      await modes.nth(0).click();
+      await resize(1740);
+      await verifyLegacy();
+      assert.equal(await readFile(path.join(root, 'Legacy.md'), 'utf8'), longNote);
+      await p.locator('[data-item="' + file + '"]').click();
       await content.waitFor();
       await group.locator('.cm-live-image img').first().waitFor();
       await check('.dt-live-pair');
+      await group.locator('.cm-live-image[data-panorama] img').evaluate((img) => img.decode());
+      await p.evaluate(() => document.fonts.ready.then(() => undefined));
+      // A tab restored after a DPI change needs a CM measure cycle after the last decode.
+      await p.evaluate(async () => {
+        for (let frame = 0; frame < 6; frame++) await new Promise(requestAnimationFrame);
+      });
       await capture('live');
+      await p.waitForFunction(() => {
+        const rows = document.querySelectorAll('.primary-group .cm-content .cm-line');
+        return Array.from(document.querySelectorAll('.primary-group .cm-lineNumbers .cm-gutterElement')).every((el) => {
+          const row = rows[Number(el.textContent) - 1];
+          return !row || Math.abs(row.getBoundingClientRect().top - el.getBoundingClientRect().top) <= 2;
+        });
+      });
       await checkGutters(p);
       assert.equal(await group.locator('.dt-live-pair').count(), 2);
       const panorama = group.locator('.cm-live-image[data-panorama] img');
@@ -216,6 +293,17 @@ for (const locale of (process.env.LAYOUT_LOCALES ?? 'zh-CN,en-US,zh-TW').split('
       assert.equal(await review.locator('ins').count(), 0);
       await review.locator('button:not(.primary)').click();
       await undo();
+      await check('.dt-live-pair');
+      await group.locator('.dt-live-pair .cm-line').nth(2).click();
+      await p.keyboard.press('End');
+      await p.keyboard.insertText('Edit');
+      await p.keyboard.press('Backspace');
+      await p.keyboard.press('Control+Home');
+      await check('.dt-live-pair');
+      await p.keyboard.press('Control+z');
+      await p.keyboard.press('Control+z');
+      await saveAs(source);
+      await p.keyboard.press('Control+Home');
       console.log('PASS CRLF repair / cancel / idempotence / undo');
       await check('.dt-live-pair');
       const first = group.locator('.dt-live-pair .dt-picture').first();
@@ -270,9 +358,10 @@ for (const locale of (process.env.LAYOUT_LOCALES ?? 'zh-CN,en-US,zh-TW').split('
       await check('.dt-live-pair');
       const handle = first.locator('.image-grip');
       await first.hover();
-      const grip = await handle.boundingBox();
+
       const initial = await first.locator('img').evaluate((img) => img.clientWidth);
       const drag = async () => {
+        const grip = await handle.boundingBox();
         await p.mouse.move(grip.x + grip.width / 2, grip.y + grip.height / 2);
         await p.mouse.down();
         await p.mouse.move(grip.x + grip.width / 2 - 60, grip.y + grip.height / 2, { steps: 5 });
@@ -291,12 +380,14 @@ for (const locale of (process.env.LAYOUT_LOCALES ?? 'zh-CN,en-US,zh-TW').split('
         );
       });
       await drag();
+      await check('.dt-live-pair');
       assert.equal(await first.locator('img').evaluate((img) => img.clientWidth), initial);
       assert.equal(await group.locator('[data-resizing],.note-label .dirty-dot').count(), 0);
       assert.equal(await read(), source);
       await drag();
       if (await group.locator('.note-save').isEnabled()) await group.locator('.note-save').click();
       await group.locator('.note-label .dirty-dot').waitFor({ state: 'hidden' });
+      for (let i = 0; i < 60 && (await read()) === source; i++) await p.waitForTimeout(80);
       const resized = /mynode-width=(\d+) layout=inherit/.exec(await read());
       assert.ok(resized && Number(resized[1]) < initial - 45);
       await undo();
@@ -332,6 +423,7 @@ for (const locale of (process.env.LAYOUT_LOCALES ?? 'zh-CN,en-US,zh-TW').split('
       );
       await writeFile(path.join(profile, 'workspace.json'), JSON.stringify({ root }));
       await writeFile(path.join(root, file), source);
+      await writeFile(path.join(root, 'Legacy.md'), longNote);
       await writeFile(path.join(root, 'plan.png'), graphic(1160, 670, '#A5B5ED'));
       await writeFile(path.join(root, 'shelf.png'), graphic(1648, 670, '#8AC7B4'));
       await writeFile(path.join(root, 'wide.png'), graphic(4624, 784, '#A4AEC1'));

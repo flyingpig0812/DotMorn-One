@@ -323,3 +323,16 @@ test('Plain notes and inline pictures skip the extra layout parser', () => {
     assert.equal(plan.fixes.length, 0);
   }
 });
+
+test('Legacy unsized right alignment follows nested lists while explicit standalone stays independent', () => {
+  const legacy = '<!-- mynode-width=0 align=right -->';
+  const source = note.join('\n\n').replace(image, image + legacy);
+  const plan = analyzeLayout(source);
+  assert.equal(plan.pictures.get(11)?.pair?.side, 'image-right');
+  assert.equal(plan.pictures.get(19)?.pair?.side, 'image-right');
+  assert.equal(analyzeLayout(plan.text).pictures.get(11)?.pair?.side, 'image-right');
+  assert.equal(analyzeLayout('Intro\n\n' + image + legacy).pictures.get(3)?.pair, undefined);
+  const explicit = pictureTag({ placement: 'right' });
+  assert.equal(readPicture(explicit).picture.placement, 'right');
+  assert.equal(analyzeLayout(source.replace(legacy, explicit)).pictures.get(11)?.pair, undefined);
+});

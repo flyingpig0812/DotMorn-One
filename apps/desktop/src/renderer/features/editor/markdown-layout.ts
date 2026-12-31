@@ -53,7 +53,12 @@ function standalone(tree: Tree, source: string, starts: number[], i: number) {
   const suffix = source.slice(image.to, to);
   const { raw: tag, picture } = readPicture(suffix);
   if (suffix.slice(tag.length).trim()) return;
-  return { image, paragraph: image.parent, picture };
+  return {
+    image,
+    paragraph: image.parent,
+    picture,
+    legacyRight: tag.trim() === '<!-- mynode-width=0 align=right -->',
+  };
 }
 
 function neighbor(lines: string[], index: number, step: -1 | 1) {
@@ -207,7 +212,12 @@ export function analyzeLayout(
       continue;
     row.canPair = true;
     if (!o.imageColumns) continue;
-    const mode = picture.placement ?? o.imagePlacement;
+    // The old alignment control wrote width=0 even when the user never set a width.
+    // In a nested list only, let the document preference place such a figure.
+    const mode =
+      match.legacyRight && listBlock.test(prev.name) && paragraph.parent?.name === 'ListItem'
+        ? o.imagePlacement
+        : (picture.placement ?? o.imagePlacement);
     const auto = mode === 'auto';
     const nestedList = listBlock.test(prev.name) && paragraph.parent?.name === 'ListItem';
     if (auto ? !nestedList : mode !== 'image-left' && mode !== 'image-right') continue;

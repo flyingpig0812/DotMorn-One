@@ -2,6 +2,24 @@
 
 [简体中文](CHANGELOG.md) · **English** · [Back to the README](README_EN.md)
 
+## 0.15.5 · Image layout compatibility
+
+[Release notes and downloads](docs/releases/v0.15.5.md#english)
+
+### ✨ New Features
+
+- In Live Preview you can explicitly right-align a standalone image without setting a width. The choice persists when you reopen the note.
+
+### ⚡ Improvements
+
+- Automatic layout places legacy right-aligned images alongside nested lists when space permits and below the text in narrow panes. Explicit pixel and percentage widths and ordinary standalone images retain their settings.
+
+### 🐛 Bug Fixes
+
+- Fixed a legacy zero-width alignment marker that left a blank area beside the first image while subsequent figures appeared next to their lists.
+- Aligned the top of each figure with its first list item in Reading mode.
+- Fixed an out-of-range line number that could prevent notes with mixed LF and CRLF line endings from opening.
+
 ## 0.15.4 ·  Markdown images and nested lists
 
 [Release notes](docs/releases/v0.15.4.md#english)
