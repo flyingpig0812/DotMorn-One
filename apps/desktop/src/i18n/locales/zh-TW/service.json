@@ -910,5 +910,6 @@
   "baseViewNotFound": "找不到資料庫檢視「{{v0}}」。",
   "baseColumnUnavailable": "無法顯示欄「{{v0}}」。",
   "baseSummaryUnavailable": "尚不支援的彙總方式：{{v0}}",
-  "baseCoverUnavailable": "無法讀取封面圖片欄位：{{v0}}"
+  "baseCoverUnavailable": "無法讀取封面圖片欄位：{{v0}}",
+  "githubForbidden": "GitHub 拒絕存取，請檢查網路或代理伺服器設定"
 }

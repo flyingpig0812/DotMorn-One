@@ -1,3 +1,4 @@
+use super::transport::{self, allow_fallback, Problem};
 use super::*;
 use dotmorn_sync::network::Network;
 use reqwest::blocking::Response;
@@ -7,7 +8,7 @@ use std::{
 };
 use url::Url;
 const API: &str = "https://api.github.com/repos/flyingpig0812/DotMorn-One/releases?per_page=50";
-const RELEASES: &str = "https://github.com/flyingpig0812/DotMorn-One/releases/download";
+const REPO: &str = "https://github.com/flyingpig0812/DotMorn-One/releases";
 
 #[derive(Clone, Default)]
 pub struct Source {
@@ -37,7 +38,7 @@ impl Source {
         Ok(if let Some(u) = self.base() {
             u.join(&path)?
         } else {
-            Url::parse(&format!("{RELEASES}/{path}"))?
+            Url::parse(&format!("{REPO}/download/{path}"))?
         })
     }
     fn permitted(&self, t: &Url) -> bool {
@@ -79,7 +80,7 @@ impl Source {
             if let Some(r) = &range {
                 q = q.header("Range", r)
             }
-            let res = q.send().map_err(|_| anyhow!("连接更新服务器失败或超时"))?;
+            let res = q.send().map_err(|_| Problem::Connect)?;
             if res.status().is_redirection() {
                 url = url
                     .join(
@@ -91,50 +92,69 @@ impl Source {
                     .context("无效的更新地址")?;
                 continue;
             }
-            if matches!(res.status().as_u16(), 403 | 429) {
-                bail!("GitHub 请求受限，请稍后重试")
-            }
-            if res.status().as_u16() == 404 {
-                bail!("缺少发布附件，请前往官方发布页检查版本")
-            }
-            ensure!(res.status().is_success(), "更新服务暂不可用，请稍后重试");
-            return Ok(res);
+            return transport::response(res);
         }
         bail!("更新地址跳转过多")
     }
     fn read(&self, net: &Network, u: Url, limit: u64, stop: &AtomicU8) -> Result<Vec<u8>> {
-        let mut buf = Vec::new();
-        self.get(net, u, None, stop)?
-            .take(limit + 1)
-            .read_to_end(&mut buf)
-            .map_err(|_| anyhow!("更新响应读取失败"))?;
-        ensure!(buf.len() as u64 <= limit, "更新信息过大");
-        running(stop)?;
-        Ok(buf)
+        transport::routed(net, |route| {
+            let mut buf = Vec::new();
+            self.get(route, u.clone(), None, stop)?
+                .take(limit + 1)
+                .read_to_end(&mut buf)
+                .map_err(|_| Problem::Read)?;
+            ensure!(buf.len() as u64 <= limit, "更新信息过大");
+            running(stop)?;
+            Ok(buf)
+        })
     }
+    fn latest(&self, file: &str) -> Result<Url> {
+        let path = format!("latest/download/{file}");
+        if let Some(u) = self.base() {
+            return Ok(u.join(&path)?);
+        }
+        Ok(Url::parse(&format!("{REPO}/{path}"))?)
+    }
+
+    fn signed(
+        &self,
+        net: &Network,
+        version: Option<&str>,
+        channel: &str,
+        kind: &str,
+        key: &str,
+        stop: &AtomicU8,
+    ) -> Result<Signed> {
+        let url = |name: &str| match version {
+            Some(tag) => self.asset(tag, name),
+            None => self.latest(name),
+        };
+        let raw = self.read(net, url(verify::MANIFEST)?, 262144, stop)?;
+        let sig = self.read(net, url(&format!("{}.sig", verify::MANIFEST))?, 128, stop)?;
+        Signed::inspect(&raw, &sig, version, key, channel, kind)
+    }
+
     pub fn inspect(
         &self,
         net: &Network,
         channel: &str,
         kind: &str,
-        current: Option<&str>,
+        key: &str,
         stop: &AtomicU8,
-    ) -> Result<Option<Signed>> {
-        let rows: V = serde_json::from_slice(&self.read(net, self.list()?, 4000000, stop)?)
-            .context("发布记录无效")?;
-        let version = verify::select(&rows, channel, kind)?;
-        let manifest = verify::MANIFEST;
-        if let Some(s) = current {
-            if version <= verify::parse(s)? {
-                return Ok(None);
+    ) -> Result<Signed> {
+        if channel == "stable" {
+            match self.signed(net, None, channel, kind, key, stop) {
+                Ok(doc) => return Ok(doc),
+                Err(e) if allow_fallback(&e) => running(stop)?,
+                Err(e) => return Err(e),
             }
         }
-        let v = version.to_string();
-        let raw = self.read(net, self.asset(&v, manifest)?, 262144, stop)?;
-        let sig = self.read(net, self.asset(&v, &format!("{manifest}.sig"))?, 128, stop)?;
-        Ok(Some(Signed::new(v, &raw, &sig)))
+        let rows: V = serde_json::from_slice(&self.read(net, self.list()?, 4000000, stop)?)
+            .context("发布记录无效")?;
+        let version = verify::select(&rows, channel, kind)?.to_string();
+        self.signed(net, Some(&version), channel, kind, key, stop)
     }
-    pub fn probe(&self, prefs: Network, channel: &str, kind: &str) -> Result<V> {
+    pub fn probe(&self, prefs: Network, channel: &str, kind: &str, key: &str) -> Result<V> {
         let mut settings = prefs.checked()?;
         let modes = if settings.mode == "auto" {
             vec!["direct", "system"]
@@ -157,9 +177,7 @@ impl Source {
                 } else {
                     "setup"
                 };
-                let signed = self
-                    .inspect(&settings, channel, kind, None, &stop)?
-                    .context("未找到发布记录")?;
+                let signed = self.inspect(&settings, channel, kind, key, &stop)?;
                 let name = verify::filename(&signed.version, kind)?;
                 self.get(
                     &settings,
@@ -169,8 +187,19 @@ impl Source {
                 )?;
                 Ok(())
             })();
-            result.push(json!({"route":match settings.mode.as_str(){"direct"=>"直连","custom"=>"自定义代理",_=>"系统设置"},"ms":start.elapsed().as_millis(),"ok":status.is_ok(),
+            let limited = match status
+                .as_ref()
+                .err()
+                .and_then(|e| e.downcast_ref::<Problem>())
+            {
+                Some(Problem::Limited(at)) => Some(*at),
+                _ => None,
+            };
+            result.push(json!({"limitedUntil":limited,"route":match settings.mode.as_str(){"direct"=>"直连","custom"=>"自定义代理",_=>"系统设置"},"ms":start.elapsed().as_millis(),"ok":status.is_ok(),
                 "detail":status.err().map(|e|e.to_string()).unwrap_or_else(||"发布、签名清单和下载地址可访问".into())}));
+            if limited.is_some() {
+                break;
+            }
         }
         Ok(V::Array(result))
     }
@@ -193,12 +222,14 @@ impl Source {
         if offset == asset.size {
             return Ok(());
         }
-        let mut res = self.get(
-            net,
-            self.asset(&r.version, &asset.name)?,
-            Some(format!("bytes={offset}-")),
-            stop,
-        )?;
+        let mut res = transport::routed(net, |route| {
+            self.get(
+                route,
+                self.asset(&r.version, &asset.name)?,
+                Some(format!("bytes={offset}-")),
+                stop,
+            )
+        })?;
         if res.status().as_u16() == 206 {
             let expected = format!("bytes {offset}-{}/{}", asset.size - 1, asset.size);
             ensure!(
@@ -294,4 +325,62 @@ pub fn check_release(net: &Network, url: &str) -> Result<V> {
         "产品、平台或校验值不匹配"
     );
     Ok(json!({"version":v.to_string(),"newer":v>verify::parse(CURRENT)?,"sha256":m["sha256"]}))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn latest_is_pinned_to_the_official_host_and_fixture_to_loopback() {
+        let mut s = Source::default();
+        assert_eq!(s.latest(verify::MANIFEST).unwrap().as_str(),
+            "https://github.com/flyingpig0812/DotMorn-One/releases/latest/download/dotmorn-one.json");
+        for bad in [
+            "https://github.com.other.example/path",
+            "https://github.com:8080/path",
+            "http://github.com/path",
+            "https://someone@github.com/file",
+            "https://example.org",
+        ] {
+            assert!(!s.permitted(&Url::parse(bad).unwrap()));
+        }
+        s.fixture = Some(Url::parse("http://127.0.0.1:123/").unwrap());
+        assert!(s.permitted(&s.latest(verify::MANIFEST).unwrap()));
+        assert!(!s.permitted(&Url::parse("http://127.0.0.1:124/file").unwrap()));
+    }
+    #[test]
+    fn authenticate_before_handling_an_old_or_current_release() {
+        use base64::{engine::general_purpose::STANDARD, Engine};
+        use ring::{
+            rand::SystemRandom,
+            signature::{Ed25519KeyPair, KeyPair},
+        };
+        let key = Ed25519KeyPair::generate_pkcs8(&SystemRandom::new()).unwrap();
+        let signer = Ed25519KeyPair::from_pkcs8(key.as_ref()).unwrap();
+        let mut der = vec![
+            0x30, 0x2a, 0x30, 0x05, 0x06, 0x03, 0x2b, 0x65, 0x70, 0x03, 0x21, 0x00,
+        ];
+        der.extend_from_slice(signer.public_key().as_ref());
+        let key = format!(
+            "-----BEGIN PUBLIC KEY-----\n{}\n-----END PUBLIC KEY-----",
+            STANDARD.encode(der)
+        );
+        for (platform, kind) in [
+            ("windows-x64", "setup"),
+            ("linux-x64", "deb"),
+            ("linux-x64", "appimage"),
+        ] {
+            let raw=serde_json::to_vec(&json!({"product":"DotMorn One","runtime":"tauri","version":CURRENT,
+                "channel":"stable","date":"local","notes":"","schemaVersion":2,"minSupportedVersion":"0.14.0",
+                "platforms":{(platform):{"assets":[{"type":kind,"name":verify::filename(CURRENT,kind).unwrap(),"size":12,"sha256":"f".repeat(64)}]}}})).unwrap();
+            let sig = signer.sign(&raw);
+            let signed = Signed::inspect(&raw, sig.as_ref(), None, &key, "stable", kind).unwrap();
+            assert_eq!(signed.version, CURRENT);
+            assert!(signed.verify(&key, CURRENT, "stable", kind).is_err());
+            assert!(
+                Signed::inspect(&raw, sig.as_ref(), Some("2.0.0"), &key, "stable", kind).is_err()
+            );
+            assert!(Signed::inspect(&raw, &[0; 64], None, &key, "stable", kind).is_err());
+        }
+    }
 }

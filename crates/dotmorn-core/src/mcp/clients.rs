@@ -1,5 +1,6 @@
 //! Exact, optimistic patches to a fixed set of application-owned client entries.
 //! Other client data is never sent to a WebView or copied to plain-text backups.
+pub use super::client_registry::{Locations, NAMES};
 use super::*;
 use dotmorn_storage::secret;
 use jsonc_parser::{
@@ -7,107 +8,12 @@ use jsonc_parser::{
 };
 use std::{collections::HashSet, io::Write};
 use toml_edit::{DocumentMut, Item};
-pub const NAMES: [&str; 6] = [
-    "Codex",
-    "Claude Code",
-    "Cursor",
-    "VS Code",
-    "Claude Desktop",
-    "Gemini CLI",
-];
 const ID: &str = "dotmorn-one";
 const LEGACY: &str = "dottask";
 const BOTH: &str = "新旧节点同时存在，请手动检查";
 const CONFLICT: &str = "同名冲突，请手动检查";
 const INVALID: &str = "配置异常，请检查格式和权限";
 
-pub struct Locations {
-    pub home: PathBuf,
-    pub config: PathBuf,
-    pub codex: Option<PathBuf>,
-    pub search: Vec<PathBuf>,
-}
-impl Locations {
-    pub fn isolated(profile: &Path) -> Self {
-        Self {
-            home: profile.join("test-home"),
-            config: profile.join("test-appdata"),
-            codex: None,
-            search: vec![],
-        }
-    }
-    pub fn path(&self, name: &str) -> Result<PathBuf> {
-        let p = match name {
-            "Codex" => self
-                .codex
-                .clone()
-                .unwrap_or_else(|| self.home.join(".codex"))
-                .join("config.toml"),
-            "Claude Code" => self.home.join(".claude.json"),
-            "Cursor" => self.home.join(".cursor/mcp.json"),
-            "VS Code" => self.config.join("Code/User/mcp.json"),
-            "Claude Desktop" => self.config.join("Claude/claude_desktop_config.json"),
-            "Gemini CLI" => self.home.join(".gemini/settings.json"),
-            _ => bail!("未知客户端"),
-        };
-        ensure!(
-            p.is_absolute() && !p.to_string_lossy().starts_with("\\\\"),
-            "客户端路径不受支持"
-        );
-        Ok(p)
-    }
-    fn installed(&self, name: &str) -> bool {
-        let cmds: &[&str] = match name {
-            "Codex" => &["codex", "codex.exe", "codex.cmd"],
-            "Claude Code" => &["claude", "claude.exe", "claude.cmd"],
-            "Cursor" => &["Cursor.exe", "cursor", "cursor.cmd"],
-            "VS Code" => &["Code.exe", "code", "code.cmd"],
-            "Claude Desktop" => &["Claude.exe", "Claude"],
-            _ => &["gemini", "gemini.cmd", "gemini.exe"],
-        };
-        #[cfg(target_os = "macos")]
-        if let Some(bundle) = match name {
-            "VS Code" => Some("Visual Studio Code.app"),
-            "Claude Desktop" => Some("Claude.app"),
-            "Cursor" => Some("Cursor.app"),
-            _ => None,
-        } {
-            if [
-                PathBuf::from("/Applications"),
-                self.home.join("Applications"),
-            ]
-            .iter()
-            .any(|d| d.join(bundle).join("Contents/Info.plist").is_file())
-            {
-                return true;
-            }
-        }
-        let local = self.home.join("AppData/Local");
-        let mut dirs = vec![self.home.join(".local/bin"), self.config.join("npm")];
-        if cfg!(windows) {
-            dirs.extend([
-                local.join("Programs/cursor"),
-                local.join("Programs/Microsoft VS Code"),
-                local.join("AnthropicClaude"),
-            ]);
-        } else {
-            dirs.extend(
-                [
-                    "/usr/local/bin",
-                    "/opt/homebrew/bin",
-                    "/usr/bin",
-                    "/snap/bin",
-                ]
-                .map(PathBuf::from),
-            );
-        }
-        self.search.iter().chain(&dirs).any(|d| {
-            d.is_absolute()
-                && !d.to_string_lossy().starts_with("\\\\")
-                && cmds.iter().any(|c| d.join(c).is_file())
-        })
-    }
-}
 pub fn binary(profile: &Path, old: bool) -> PathBuf {
     let file = if old { "DotTask.Mcp" } else { "DotMornOne.Mcp" };
     profile
@@ -162,6 +68,31 @@ fn object(v: &Ast<'_>, s: &str) -> Result<V> {
         _ => Ok(serde_json::from_str(v.text(s))?),
     }
 }
+fn matches_entry(value: &V, profile: &Path, name: &str, old: bool) -> bool {
+    let expected = entry(profile, name, old);
+    if !matches!(name, "Qoder CN" | "Qoder CN IDE") {
+        return *value == expected;
+    }
+    value["command"] == expected["command"]
+        && value["args"] == expected["args"]
+        && value.as_object().is_some_and(|obj| {
+            obj.iter().all(|(k, v)| match k.as_str() {
+                "command" | "args" => true,
+                "type" => v == "stdio",
+                "timeout" => v.is_u64(),
+                "enabled" | "disabled" => v.is_boolean(),
+                "env" => v.as_object().is_some_and(|env| env.is_empty()),
+                _ => false,
+            })
+        })
+}
+
+fn disabled_json(raw: &str) -> Result<bool> {
+    let parsed: V = serde_json::from_str(raw.trim_start_matches('\u{feff}'))?;
+    let obj = &parsed["mcpServers"];
+    let node = obj.get(ID).unwrap_or(&obj[LEGACY]);
+    Ok(node["enabled"] == false || node["disabled"] == true)
+}
 fn patch_json(raw: &str, name: &str, profile: &Path, remove: bool) -> Result<(bool, String)> {
     let s = if raw.trim().is_empty() { "{}" } else { raw };
     let vs = name == "VS Code";
@@ -195,7 +126,7 @@ fn patch_json(raw: &str, name: &str, profile: &Path, remove: bool) -> Result<(bo
     let id = if old { LEGACY } else { ID };
     let existing = node.and_then(|n| n.get(id));
     if existing.is_some() {
-        ensure!(value[key][id] == entry(profile, name, old), CONFLICT)
+        ensure!(matches_entry(&value[key][id], profile, name, old), CONFLICT)
     }
     if existing.is_some() != remove {
         return Ok((existing.is_some(), raw.to_owned()));
@@ -401,10 +332,7 @@ fn apply(
     confirmed: Option<&str>,
 ) -> Result<V> {
     let file = locations.path(name)?;
-    let index = NAMES
-        .iter()
-        .position(|n| *n == name)
-        .context("无效客户端")?;
+    let index = super::client_registry::slot(name)?;
     let backup = dir(profile)?.join(format!("client-{index}.vault"));
     let mut row = json!({"name":name,"file":file,"snippet":snippet(profile,name)?,"status":"未检测到","backup":backup.is_file()});
     let state = (|| -> Result<&str> {
@@ -443,10 +371,16 @@ fn apply(
                         == Some(false)
                 {
                     DISABLED
+                } else if configured
+                    && matches!(name, "Qoder CN" | "Qoder CN IDE")
+                    && disabled_json(raw)?
+                {
+                    DISABLED
                 } else if configured {
                     "已配置"
                 } else if before.is_some()
-                    || name != "Claude Code" && parent.is_dir()
+                    || !matches!(name, "Claude Code" | "Qoder CN" | "Qoder CN IDE")
+                        && parent.is_dir()
                     || locations.installed(name)
                 {
                     "未配置"
@@ -685,7 +619,7 @@ mod tests {
     }
     #[cfg(windows)]
     #[test]
-    fn isolated_six_clients_preview_stale_backup_restore() -> Result<()> {
+    fn isolated_clients_preview_stale_backup_restore() -> Result<()> {
         let tmp = tempfile::tempdir()?;
         let profile = dunce::canonicalize(tmp.path())?;
         let paths = Locations::isolated(&profile);
@@ -724,6 +658,30 @@ mod tests {
                 NAMES.iter().position(|n| *n == name).unwrap()
             )))?
             .contains("本地说明"));
+        }
+        Ok(())
+    }
+
+    #[test]
+    fn qoder_preserves_options_and_rejects_foreign_commands() -> Result<()> {
+        let tmp = tempfile::tempdir()?;
+        let root = dunce::canonicalize(tmp.path())?;
+        let targets = Locations::isolated(&root);
+        for name in ["Qoder CN", "Qoder CN IDE"] {
+            let f = targets.path(name)?;
+            fs::create_dir_all(f.parent().unwrap())?;
+            let mut e = entry(&root, name, false);
+            e["timeout"] = json!(60);
+            e["enabled"] = false.into();
+            let raw = json!({"mcpServers":{(ID):e}, "theme":"dark"}).to_string();
+            fs::write(&f, &raw)?;
+            assert_eq!(apply(&root, &targets, name, "", None)?["status"], DISABLED);
+            assert_eq!(patch(&raw, name, &root, false)?, (true, raw.clone()));
+            assert!(patch(&raw.replace("--stdio", "--other"), name, &root, true).is_err());
+            e["env"] = json!({"custom":"preserve"});
+            let foreign = json!({"mcpServers":{(ID):e}}).to_string();
+            assert!(patch(&foreign, name, &root, true).is_err());
+            assert_eq!(fs::read_to_string(f)?, raw);
         }
         Ok(())
     }

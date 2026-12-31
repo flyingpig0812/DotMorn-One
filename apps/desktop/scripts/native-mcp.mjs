@@ -16,8 +16,13 @@ await native(async({p,invoke,profile,root,child})=>{
   await assert.rejects(req('save',{policy:{...policy,root:profile}}));
   assert.ok((await req('save',{policy})).ready);
   assert.match((await req('test')).message,/服务可用/);
-  const {reports}=await req('detect');
-  assert.equal(reports.length,6);
+  const {reports,otherTools}=await req('detect');
+  assert.equal(reports.length,clients.length);
+  assert.equal(reports.find(r=>r.name==='Qoder CN').status,'未配置');
+  assert.equal(reports.find(r=>r.name==='Qoder CN IDE').status,'未检测到');
+  assert.equal(otherTools.find(r=>r.name==='TRAE CN').evidence,'profile');
+  assert.equal(otherTools.find(r=>r.name==='TRAE').evidence,'none');
+  await assert.rejects(req('preview',{action:'install',names:['TRAE CN']}));
   assert.ok(reports.every(r=>r.file.startsWith(profile+path.sep)&&r.snippet.includes('dotmorn-one')));
   const action=async (action,names=clients)=>{
     const options={names,action};
@@ -27,6 +32,14 @@ await native(async({p,invoke,profile,root,child})=>{
     assert.ok(reports.every(r=>r.status==='等待重载'));
   };
   await action('install');
+  const qoderFile=reports.find(r=>r.name==='Qoder CN').file;
+  const ideFile=reports.find(r=>r.name==='Qoder CN IDE').file;
+  const saved=await readFile(qoderFile,'utf8');
+  assert.equal(JSON.parse(saved).theme,'local');
+  assert.deepEqual(JSON.parse(saved).mcpServers['dotmorn-one'].args,['--stdio']);
+  await action('remove',['Qoder CN']);await action('restore',['Qoder CN']);
+  assert.equal(await readFile(qoderFile,'utf8'),saved);
+  assert.ok(JSON.parse(await readFile(ideFile,'utf8')).mcpServers['dotmorn-one']);
   const custom=reports.find(r=>r.name==='VS Code');
   assert.ok((await readFile(custom.file,'utf8')).includes('保留注释'));
   await action('remove',['VS Code']);await action('restore',['VS Code']);
@@ -66,7 +79,11 @@ await native(async({p,invoke,profile,root,child})=>{
 },async({root,profile})=>{
   await writeFile(path.join(profile,'workspace.json'),JSON.stringify({root}));
   await writeFile(path.join(root,'原文.md'),'初始文本');
+  const cn=path.join(profile,'test-home','.qoder-cn');
+  await mkdir(cn,{recursive:true});
+  await mkdir(path.join(profile,'test-home','.trae-cn'),{recursive:true});
+  await writeFile(path.join(cn,'settings.json'),'{"theme":"local"}');
   const dir=path.join(profile,'test-appdata','Code','User');await mkdir(dir,{recursive:true});
   await writeFile(path.join(dir,'mcp.json'),'{// 保留注释\n"servers": {"other":{"type":"stdio","command":"preserved-other","args":["--dummy"]},},}');
 });
-console.log('PASS: six isolated clients, previews, DPAPI backup, active edits, live grants, standalone MCP after desktop exit');
+console.log('PASS: eight isolated clients, previews, DPAPI backup, active edits, live grants, standalone MCP after desktop exit');

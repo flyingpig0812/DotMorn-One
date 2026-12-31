@@ -1,50 +1,59 @@
-import { useEffect, useState } from 'react';
-import { type State, type Client, type Action, type Report } from '../../../shared/mcp.ts';
-import './mcp.css';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import type { State } from '../../../shared/mcp.ts';
 import { request } from './mcpClient.ts';
+import { useMcpClients } from './useMcpClients.ts';
 
 export function useMcpConnection() {
-  const [state, set] = useState<State>(),
-    [rows, list] = useState<Report[]>([]),
-    [selected, pick] = useState<Client[]>([]);
+  const [state, setState] = useState<State>();
   const [message, show] = useState(''),
-    [busy, working] = useState(false),
-    [expanded, open] = useState<Client>();
-  const [plan, preview] = useState<{ action: Action; rows: Report[] }>();
+    [busy, working] = useState(false);
   const [filter, search] = useState(''),
     [result, status] = useState('');
-  const [tab, page] = useState(0);
-  const [reset, bump] = useState(0);
-  async function act(fn: () => Promise<void>) {
+  const [tab, page] = useState(0),
+    [reset, bump] = useState(0);
+  const epoch = useRef(0),
+    running = useRef(false);
+  const clients = useMcpClients(state?.sessions);
+  const act = useCallback(async (fn: () => Promise<void>) => {
+    if (running.current) return;
+    running.current = true;
     working(true);
     show('');
     try {
       await fn();
     } catch (e) {
-      show((e as Error).message.replace(/^.*?Error: /, ''));
+      show((e instanceof Error ? e.message : String(e)).replace(/^.*?Error: /, ''));
     } finally {
+      running.current = false;
       working(false);
     }
-  }
-  const detect = async () => {
-    list((await request({ op: 'detect' })).reports ?? []);
-    preview(undefined);
-  };
-  useEffect(() => {
-    let mounted = true;
-    const sync = () =>
-      request({ op: 'status' })
-        .then((r) => {
-          if (mounted) set(r);
-        })
-        .catch(() => show('无法读取服务状态'));
-    void sync();
-    const t = setInterval(sync, 5000);
-    return () => {
-      mounted = false;
-      clearInterval(t);
-    };
   }, []);
+  function set(next: State) {
+    epoch.current++;
+    setState(next);
+  }
+  const sync = useCallback(async () => {
+    const ticket = ++epoch.current;
+    try {
+      const next = await request({ op: 'status' });
+      if (ticket === epoch.current) setState(next);
+    } catch {
+      if (ticket === epoch.current) show('无法读取服务状态');
+    }
+  }, []);
+  useEffect(() => {
+    void sync();
+    const timer = setInterval(() => {
+      if (!running.current) void sync();
+    }, 5000);
+    return () => {
+      epoch.current++;
+      clearInterval(timer);
+    };
+  }, [sync]);
+  useEffect(() => {
+    if (tab === 0) void act(clients.detect);
+  }, [tab, act, clients.detect]);
   return {
     state,
     busy,
@@ -52,17 +61,11 @@ export function useMcpConnection() {
     show,
     bump,
     set,
+    sync,
     tab,
     page,
     message,
-    detect,
-    rows,
-    pick,
-    selected,
-    plan,
-    preview,
-    expanded,
-    open,
+    ...clients,
     reset,
     filter,
     search,

@@ -200,16 +200,46 @@ impl Signed {
         Ok(raw)
     }
 
-    pub fn verify(&self, key: &str, current: &str, channel: &str, kind: &str) -> Result<Release> {
-        let v = parse(&self.version)?;
+    /// Authenticate the raw document before using even its version for routing or comparison.
+    pub(crate) fn inspect(
+        raw: &[u8],
+        sig: &[u8],
+        expected: Option<&str>,
+        key: &str,
+        channel: &str,
+        kind: &str,
+    ) -> Result<Self> {
+        let mut signed = Self::new(String::new(), raw, sig);
+        let m = signed.manifest(key)?;
         ensure!(
-            v > parse(current)?
-                && (channel == "preview" || channel == "stable" && v.pre.is_empty()),
+            expected.is_none_or(|tag| m.version == tag),
+            "产品、通道或更新协议不兼容，请前往官方发布页"
+        );
+        signed.version = m.version.clone();
+        signed.validated(m, CURRENT, channel, kind)?;
+        Ok(signed)
+    }
+
+    fn manifest(&self, key: &str) -> Result<Manifest> {
+        serde_json::from_slice(&self.authenticated(key)?)
+            .context("更新清单格式不兼容，请前往官方发布页手动更新")
+    }
+
+    pub fn verify(&self, key: &str, current: &str, channel: &str, kind: &str) -> Result<Release> {
+        let release = self.validated(self.manifest(key)?, current, channel, kind)?;
+        ensure!(
+            parse(&self.version)? > parse(current)?,
             "拒绝降级或错误的更新通道"
         );
-        let raw = self.authenticated(key)?;
-        let m: Manifest =
-            serde_json::from_slice(&raw).context("更新清单格式不兼容，请前往官方发布页手动更新")?;
+        Ok(release)
+    }
+
+    fn validated(&self, m: Manifest, current: &str, channel: &str, kind: &str) -> Result<Release> {
+        let v = parse(&self.version)?;
+        ensure!(
+            channel == "preview" || channel == "stable" && v.pre.is_empty(),
+            "拒绝降级或错误的更新通道"
+        );
         ensure!(
             m.schema_version == 2
                 && m.product == PRODUCT

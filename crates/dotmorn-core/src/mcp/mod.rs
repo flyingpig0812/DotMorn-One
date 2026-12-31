@@ -9,6 +9,8 @@ use vault::{
     atomic_json, checked_dir, ext, filename, parent, revision, stem, strict_json, tasks, Note,
     Vault,
 };
+mod client_detection;
+mod client_registry;
 pub mod clients;
 mod tools;
 pub static TOOLS: LazyLock<Vec<V>> = LazyLock::new(|| {

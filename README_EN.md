@@ -25,7 +25,7 @@
 
 *Recorded with the Windows development build in the MS Studio demo vault. An editor adds a SQL review to the newsletter plan. Completing it in Tasks checks the box in the original note.*
 
-[Full workspace](docs/assets/screenshots/en-US/overview-lavender.png) · [Planning](#plan-your-day-without-losing-the-deadline) · [AI tools](#mcp) · [Release notes](docs/releases/v0.15.2.md#english)
+[Full workspace](docs/assets/screenshots/en-US/overview-lavender.png) · [Planning](#plan-your-day-without-losing-the-deadline) · [AI tools](#mcp) · [Release notes](docs/releases/v0.15.3.md#english)
 
 ## One checkbox, one source
 
@@ -59,7 +59,9 @@ The newsletter goes out Friday. You want to proofread it today. Choose **Plan fo
 
 DotMorn One ships with a local MCP server and **30 tools**. Read-only access lets a client query tasks, search notes and follow links. You can grant specific write permissions later, such as creating a note, appending text or adding tasks.
 
-Under **Settings → MCP & AI Tools**, choose the folders to share, enable the service and apply your settings. Detect clients, review the proposed config changes and apply them in one step. Configuration helpers are available for **Codex, Claude Code, Cursor, VS Code, Claude Desktop and Gemini CLI**.
+Under **Settings → MCP & AI Tools**, choose the folders to share, enable the service and apply your settings. Detect clients, review the proposed config changes and apply them in one step. The eight supported clients are **Codex, Claude Code, Cursor, VS Code, Claude Desktop, Gemini CLI, Qoder CN desktop and Qoder CN IDE**.
+
+Select clients with the checkboxes for batch setup. The connection indicator reflects live sessions. Expand **Other AI tools** to check for 23 additional tools, including TRAE, CodeBuddy, Qwen Code and Windsurf. These checks are read-only.
 
 ![Read-only permissions, client detection and the audit log for tasks_today and notes_read.](docs/assets/demos/en-US/mcp.gif)
 
@@ -119,8 +121,6 @@ Press `Ctrl+,` and open **Settings → Appearance → Display Language**. Choose
 [Appearance](docs/assets/screenshots/en-US/appearance-settings.png) · [Light](docs/assets/screenshots/en-US/overview-light.png) · [Dark](docs/assets/screenshots/en-US/overview-dark.png) · [Lavender](docs/assets/screenshots/en-US/overview-lavender.png) · [Language and theme demo](docs/assets/demos/en-US/appearance.gif)
 
 ### Customize the Notes sidebar (development preview)
-
-[Stable v0.15.2](docs/releases/v0.15.2.md#english) migrates legacy Codex MCP entries while preserving the enabled state and custom options.
 
 New Note, Daily Note, Graph View and Attachments are pinned by default. Open [More Tools](docs/assets/screenshots/en-US/more-tools.png) and use the pin next to a tool to add it. Drag to reorder or right-click to unpin. Preview and save a layout under [Toolbar & Sidebar](docs/assets/screenshots/en-US/sidebar-settings.png).
 

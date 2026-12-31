@@ -6,6 +6,10 @@ DotMorn One 原名 DotTask，更早的版本名为 MyNode。升级时请先从�
 
 已有的 DotTask 任务收件箱继续使用原路径。新笔记库默认使用「DotMorn One 任务/收件箱.md」。已设置同步的用户请保留原远端目录。
 
+## 连接 AI 客户端
+
+打开「设置 → MCP 与 AI 工具」并应用只读授权。「客户端」会自动检测。方框用于批量选择，已配置只表示文件匹配。使用 Qoder CN 时，请区分桌面端和 IDE。展开「其他 AI 工具」可查看仅检测的结果。[查看路径、操作与权限](mcp/README.md)
+
 ## 快速导航
 
 [主页](../README.md) · [同步与恢复](sync-guide.md) · [MCP 配置](mcp/README.md) · [更新记录](../CHANGELOG.md)

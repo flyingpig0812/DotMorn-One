@@ -19,7 +19,28 @@ use std::{
 use tauri_plugin_opener::OpenerExt;
 const COMPANION: &[u8] = include_bytes!(concat!(env!("OUT_DIR"), "/mcp-bin"));
 
-fn locations(window: &WebviewWindow, profile: &Path) -> Result<Locations> {
+#[cfg(windows)]
+fn registered_apps() -> Vec<String> {
+    use windows_registry::{CURRENT_USER, LOCAL_MACHINE};
+    let mut apps = Vec::new();
+    for root in [CURRENT_USER, LOCAL_MACHINE] {
+        for key in [
+            r"Software\Microsoft\Windows\CurrentVersion\Uninstall",
+            r"Software\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall",
+        ] {
+            let Ok(dir) = root.open(key) else { continue };
+            let Ok(keys) = dir.keys() else { continue };
+            for sub in keys {
+                if let Ok(name) = dir.open(sub).and_then(|k| k.get_string("DisplayName")) {
+                    apps.push(name);
+                }
+            }
+        }
+    }
+    apps
+}
+
+fn locations(window: &WebviewWindow, profile: &Path, _discover: bool) -> Result<Locations> {
     if std::env::var_os("DOTMORN_PROFILE").is_some() {
         return Ok(Locations::isolated(profile));
     }
@@ -30,6 +51,26 @@ fn locations(window: &WebviewWindow, profile: &Path) -> Result<Locations> {
         codex: std::env::var_os("CODEX_HOME")
             .map(PathBuf::from)
             .filter(|p| p.is_absolute()),
+        #[cfg(windows)]
+        programs: ["ProgramData", "ProgramFiles", "ProgramFiles(x86)"]
+            .into_iter()
+            .filter_map(std::env::var_os)
+            .map(PathBuf::from)
+            .chain(
+                std::env::var_os("ProgramData")
+                    .map(|d| PathBuf::from(d).join("Microsoft/Windows/Start Menu/Programs")),
+            )
+            .chain(std::env::var_os("LOCALAPPDATA").map(|d| PathBuf::from(d).join("Programs")))
+            .collect(),
+        #[cfg(not(windows))]
+        programs: vec![
+            "/usr/share/applications".into(),
+            "/usr/local/share/applications".into(),
+        ],
+        #[cfg(windows)]
+        registered: if _discover { registered_apps() } else { vec![] },
+        #[cfg(not(windows))]
+        registered: vec![],
         search: std::env::var_os("PATH")
             .map(|s| std::env::split_paths(&s).collect())
             .unwrap_or_default(),
@@ -155,6 +196,11 @@ pub fn manage(window: &WebviewWindow, engine: &Engine, r: &V) -> Result<V> {
             }
         }
         "status" | "save" => {
+            state["toolCount"] = json!(if policy.enabled {
+                policy.list().len()
+            } else {
+                0
+            });
             state["ready"] = json!(valid(&clients::binary(profile, false)));
             let mut sessions = vec![];
             for entry in fs::read_dir(&dir)? {
@@ -188,8 +234,8 @@ pub fn manage(window: &WebviewWindow, engine: &Engine, r: &V) -> Result<V> {
             state["message"] = json!(test(profile)?)
         }
         "folder" => {
-            let target =
-                locations(window, profile)?.path(r["client"].as_str().context("客户端无效")?)?;
+            let target = locations(window, profile, false)?
+                .path(r["client"].as_str().context("客户端无效")?)?;
             let folder = target.parent().context("目录无效")?;
             ensure!(folder.is_dir(), "配置目录尚不存在");
             window
@@ -201,12 +247,11 @@ pub fn manage(window: &WebviewWindow, engine: &Engine, r: &V) -> Result<V> {
                 ensure!(policy.enabled, "请先启用服务");
                 install(profile)?;
             }
-            state["reports"] = json!(clients::reports(
-                profile,
-                &locations(window, profile)?,
-                r,
-                &policy
-            )?)
+            let targets = locations(window, profile, op == "detect")?;
+            if op == "detect" {
+                state["otherTools"] = json!(targets.other_tools());
+            }
+            state["reports"] = json!(clients::reports(profile, &targets, r, &policy)?)
         }
         _ => bail!("未知 MCP 操作"),
     }

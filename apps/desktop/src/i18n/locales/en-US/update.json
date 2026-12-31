@@ -93,5 +93,8 @@
   "invalidManifestOrIncompatibleProductOrArchitecture": "Invalid manifest or incompatible product or architecture",
   "invalidManifestChecksum": "Invalid manifest checksum",
   "invalidVersion": "Invalid version",
-  "automaticInstallationUnavailableForThisVersion": "Automatic installation unavailable for this version"
+  "automaticInstallationUnavailableForThisVersion": "Automatic installation unavailable for this version",
+  "lastSuccessfulCheck": "· Last successful check",
+  "lastAttempt": "Last attempt",
+  "resumeAt": "GitHub is rate limiting requests. Try again after {{time}}."
 }

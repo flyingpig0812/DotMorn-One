@@ -2,8 +2,11 @@
 import { spawnSync } from 'node:child_process';
 import { copyFile, mkdir, access } from 'node:fs/promises';
 import path from 'node:path';
-import { locales, screenshots, demos } from '../../../../tools/docs/media.mjs';
+import { locales, screenshots as allScreenshots, demos as allDemos } from '../../../../tools/docs/media.mjs';
 
+const mcpOnly = process.argv.includes('--mcp');
+const screenshots = mcpOnly ? allScreenshots.filter((name) => name.startsWith('mcp-')) : allScreenshots;
+const demos = mcpOnly ? { mcp: allDemos.mcp } : allDemos;
 const root = path.resolve(import.meta.dirname, '../../../..');
 const folder = (type, locale) => path.join(root, 'docs/assets', type, locale);
 

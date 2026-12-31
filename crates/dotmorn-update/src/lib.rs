@@ -4,6 +4,7 @@ pub mod install;
 #[cfg(test)]
 mod linux_tests;
 mod network;
+mod transport;
 pub mod verify;
 use anyhow::{anyhow, bail, ensure, Context, Result};
 use dotmorn_sync::network::Network;
@@ -74,6 +75,12 @@ pub struct Status {
     stage: String,
     message: String,
     checked: i64,
+    attempted: i64,
+    failures: u8,
+    #[serde(rename = "retryAt")]
+    retry_at: i64,
+    #[serde(rename = "limitedUntil")]
+    limited_until: i64,
     downloaded: i64,
     bytes: u64,
     speed: u64,
@@ -102,6 +109,20 @@ impl Status {
     fn history(&mut self, from: &str, to: &str, error: &str) {
         self.history.insert(0,json!({"time":now(),"from":from,"to":to,"error":error,"mode":self.prefs.mode,"checked":self.checked,"downloaded":self.downloaded}));
         self.history.truncate(50);
+    }
+    fn failed(&mut self, error: &anyhow::Error, time: i64) {
+        self.failures = self.failures.saturating_add(1).min(7);
+        let delay = (60_000_i64 << (self.failures - 1)).min(3_600_000);
+        self.limited_until = match error.downcast_ref::<transport::Problem>() {
+            Some(transport::Problem::Limited(at)) => *at,
+            _ => 0,
+        };
+        self.retry_at = time.saturating_add(delay).max(self.limited_until);
+    }
+    fn clear_retry(&mut self) {
+        self.retry_at = 0;
+        self.limited_until = 0;
+        self.failures = 0;
     }
     fn forget(&mut self) {
         self.release = None;
@@ -285,23 +306,36 @@ impl Manager {
         s.configured
             && s.prefs.mode == "automatic"
             && s.remind <= now()
+            && s.retry_at.max(s.limited_until) <= now()
             && matches!(
                 s.stage.as_str(),
                 "idle" | "available" | "failed" | "latest" | "deferred"
             )
             && match s.prefs.frequency.as_str() {
                 "launch" => launch,
-                "weekly" => now() - s.checked >= 7 * 86400000,
-                _ => now() - s.checked >= 86400000,
+                "weekly" => now().saturating_sub(s.checked) >= 7 * 86400000,
+                _ => now().saturating_sub(s.checked) >= 86400000,
             }
     }
     pub fn probe(&self, input: &V) -> Result<V> {
         let s = self.state().clone();
-        self.source.probe(
+        ensure!(s.limited_until <= now(), "GitHub 请求受限，请稍后重试");
+        let results = self.source.probe(
             serde_json::from_value(input.clone())?,
             &s.prefs.channel,
             &s.kind,
-        )
+            &self.key,
+        )?;
+        if let Some(until) = results
+            .as_array()
+            .and_then(|items| items.last())
+            .and_then(|row| row["limitedUntil"].as_i64())
+        {
+            let mut state = self.state();
+            state.limited_until = state.limited_until.max(until);
+            self.save(&state)?;
+        }
+        Ok(results)
     }
     pub fn cancel(&self) {
         self.stop.store(1, Ordering::Release)
@@ -328,6 +362,7 @@ impl Manager {
                 if s.prefs.channel != channel {
                     s.forget();
                     s.checked = 0;
+                    s.attempted = 0;
                     s.ignored.clear();
                     s.stage("idle", "已切换更新通道")
                 }
@@ -370,6 +405,10 @@ impl Manager {
                 s.stage(stage, "已取消下载")
             }
             "download" | "check" => {
+                ensure!(s.limited_until <= now(), "GitHub 请求受限，请稍后重试");
+                if cmd == "check" {
+                    s.attempted = now();
+                }
                 ensure!(cmd == "check" || s.snapshot.is_some(), "请先检查更新");
                 self.stop.store(0, Ordering::Release);
                 s.stage("checking", "正在检查更新…");
@@ -394,6 +433,7 @@ impl Manager {
                         if let Some(v) = s.release.as_ref().map(|r| r.version.clone()) {
                             s.history(CURRENT, &v, &e.to_string())
                         }
+                        s.failed(&e, now());
                         s.stage("failed", &e.to_string());
                     }
                 }
@@ -422,17 +462,19 @@ impl Manager {
             "该平台或开发构建请通过官方发布页更新"
         );
         if cmd == "check" {
-            let latest =
+            let sig =
                 self.source
-                    .inspect(&net, &s.prefs.channel, &s.kind, Some(CURRENT), &self.stop)?;
+                    .inspect(&net, &s.prefs.channel, &s.kind, &self.key, &self.stop)?;
             running(&self.stop)?;
             let mut state = self.state();
+            // inspect has authenticated the manifest even when there is no newer package.
             state.checked = now();
-            let Some(sig) = latest else {
+            state.clear_retry();
+            if verify::parse(&sig.version)? <= verify::parse(CURRENT)? {
                 state.forget();
                 state.stage("latest", "当前已是最新版本");
                 return Ok(());
-            };
+            }
             let r = sig.verify(&self.key, CURRENT, &s.prefs.channel, &s.kind)?;
             if state
                 .release
@@ -489,6 +531,7 @@ impl Manager {
         running(&self.stop)?;
         let mut s = self.state();
         s.bytes = r.asset.size;
+        s.clear_retry();
         s.downloaded = now();
         s.remind = 0;
         s.stage("ready", "更新已准备就绪");

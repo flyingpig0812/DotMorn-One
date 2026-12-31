@@ -18,11 +18,17 @@ const manifest=v=>Buffer.from(JSON.stringify({product:'DotMorn One',runtime:'tau
   platforms:{'windows-x64':{assets:[{type:'portable',name:name(v),size:bytes.length,sha256:digest}]}}}));
 let fault='signature';
 const offsets=[];
+const paths=[];
 const server=createServer(async(req,res)=>{
+ paths.push(req.url);
+ if(fault==='limit'){res.writeHead(429,{'Retry-After':'120'});res.end();return}
+ if(fault==='denied'){res.writeHead(403);res.end();return}
  if(req.url==='/releases'){
    res.end(JSON.stringify(versions.map(v=>({tag_name:'v'+v,draft:false,prerelease:v.includes('-'),assets:[{name:'dotmorn-one.json'}]}))));return;
  }
- const [,tag,file]=req.url.split('/'),v=tag.slice(1);
+ const latest=req.url.startsWith('/latest/download/');
+ if(latest && fault==='missing'){res.writeHead(404);res.end();return}
+ const [,tag,file]=req.url.replace('/latest/download/','/v'+versions[0]+'/').split('/'),v=tag.slice(1);
  if(!versions.includes(v)){res.writeHead(404);res.end();return}
  if(file==='dotmorn-one.json'){res.end(manifest(v));return}
  if(file==='dotmorn-one.json.sig'){
@@ -49,6 +55,15 @@ try{
   assert.equal((await command('status')).kind,'portable');
   await command('configure',{mode:'manual'});
   const bad=await command('check');assert.equal(bad.stage,'failed');assert.match(bad.message,/签名/);
+  assert.equal(bad.checked,0);assert.ok(bad.attempted>0);
+  assert.deepEqual(paths.splice(0),['/latest/download/dotmorn-one.json','/latest/download/dotmorn-one.json.sig']);
+  fault='denied';
+  const denied=await command('check');assert.match(denied.message,/拒绝/);assert.equal(denied.limitedUntil,0);
+  assert.equal(paths.splice(0).length,1);
+  fault='missing';
+  const recovered=await command('check');assert.equal(recovered.release.version,versions[0]);
+  assert.ok(recovered.checked>0);assert.equal(recovered.retryAt,0);
+  assert.deepEqual(paths.splice(0),['/latest/download/dotmorn-one.json','/releases','/v1.1.0/dotmorn-one.json','/v1.1.0/dotmorn-one.json.sig']);
   fault='hash';
   const clean=await command('check');assert.equal(clean.release.version,versions[0]);
   const broken=await command('download');assert.equal(broken.stage,'failed');assert.match(broken.message,/校验/);
@@ -98,6 +113,13 @@ try{
   await command('ignore');assert.equal((await command('status')).ignored,versions[0]);
   await command('ignore');assert.equal((await command('status')).ignored,'');
   assert.equal((await command('status')).history.length,1);
+  const checked=(await command('status')).checked;
+  fault='limit';paths.length=0;
+  const limited=await command('check');assert.match(limited.message,/受限/);
+  assert.equal(limited.checked,checked);assert.ok(limited.limitedUntil>Date.now()+110000);
+  await assert.rejects(command('check'),/受限/);
+  await assert.rejects(invoke('network:test',{mode:'auto',proxy:'',bypassLocal:true}),/受限/);
+  assert.deepEqual(paths,['/latest/download/dotmorn-one.json']);
  });
 }finally{server.closeAllConnections();server.close()}
 console.log('PASS: Ed25519 rejection, SHA256, pause/resume, install recheck, stable/preview, network and debug guard');

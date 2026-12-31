@@ -19,7 +19,7 @@ export const presets: Record<string, Grant[]> = {
 };
 export type Policy = { enabled: boolean; root: string; allow: string[]; deny: string[]; rights: Grant[] };
 export const initial: Policy = { enabled: false, root: '', allow: [], deny: [], rights: presets.read };
-export const clients = ['Codex', 'Claude Code', 'Cursor', 'VS Code', 'Claude Desktop', 'Gemini CLI'] as const;
+export const clients = ['Codex', 'Claude Code', 'Cursor', 'VS Code', 'Claude Desktop', 'Gemini CLI', 'Qoder CN', 'Qoder CN IDE'] as const;
 export type Client = (typeof clients)[number];
 export type Action = 'install' | 'remove' | 'restore';
 export type Request =
@@ -36,7 +36,9 @@ export type Report = {
   backup: boolean;
   token?: string;
 };
+export type ToolDetection = { name: string; evidence: 'application' | 'profile' | 'none' };
 export type State = {
+  otherTools?: ToolDetection[];
   policy: Policy;
   reports?: Report[];
   sessions?: string[];
@@ -44,4 +46,5 @@ export type State = {
   message?: string;
   projects?: string[];
   ready?: boolean;
+  toolCount?: number;
 };

@@ -93,5 +93,8 @@
   "invalidManifestOrIncompatibleProductOrArchitecture": "版本清单无效或产品、架构不匹配",
   "invalidManifestChecksum": "清单中的校验值无效",
   "invalidVersion": "版本号不合法",
-  "automaticInstallationUnavailableForThisVersion": "当前版本不支持自动安装"
+  "automaticInstallationUnavailableForThisVersion": "当前版本不支持自动安装",
+  "lastSuccessfulCheck": "· 上次成功检查",
+  "lastAttempt": "上次尝试",
+  "resumeAt": "GitHub 暂时限制请求，可在 {{time}} 后重试。"
 }

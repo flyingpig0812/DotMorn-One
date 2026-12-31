@@ -17,6 +17,8 @@ export function locations({ home, appData, codex }: Paths): Record<Client, strin
     Cursor: path.join(home, '.cursor', 'mcp.json'),
     'VS Code': path.join(appData, 'Code', 'User', 'mcp.json'),
     'Claude Desktop': path.join(appData, 'Claude', 'claude_desktop_config.json'),
+    'Qoder CN': path.join(home, '.qoder-cn', 'settings.json'),
+    'Qoder CN IDE': path.join(home, '.qoder-cn', 'mcp.json'),
     'Gemini CLI': path.join(home, '.gemini', 'settings.json'),
   };
 }
@@ -28,6 +30,8 @@ async function installed(paths: Paths, name: Client) {
     'Claude Desktop': ['Claude.exe'],
     Cursor: ['Cursor.exe', 'cursor.cmd'],
     'VS Code': ['Code.exe', 'code.cmd'],
+    'Qoder CN': ['Qoder CN Launcher.exe', 'qoder-cn'],
+    'Qoder CN IDE': ['Qoder CN IDE.exe', 'qoder-cn-ide'],
     'Gemini CLI': ['gemini', 'gemini.cmd', 'gemini.exe'],
   };
   const folders = [

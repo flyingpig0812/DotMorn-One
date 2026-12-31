@@ -25,7 +25,7 @@
 
 *Windows 开发版实录 · 在「MS工作室」演示库里，给周刊发布计划加一项 SQL 校对任务。完成后，原笔记里的复选框也随之勾选。*
 
-[查看完整工作区](docs/assets/screenshots/zh-CN/overview-lavender.png) · [任务安排](#安排今天也保留原来的截止日) · [AI 工具](#mcp) · [版本说明](docs/releases/v0.15.2.md#简体中文)
+[查看完整工作区](docs/assets/screenshots/zh-CN/overview-lavender.png) · [任务安排](#安排今天也保留原来的截止日) · [AI 工具](#mcp) · [版本说明](docs/releases/v0.15.3.md#简体中文)
 
 ## 一条待办，一处原文
 
@@ -59,7 +59,9 @@
 
 DotMorn One 内置独立的本地 MCP 服务，提供 **30 个工具**。用只读权限就能查询任务、搜索笔记、追踪链接。需要写入时，可以单独允许新建笔记、追加内容或创建任务。
 
-在「设置 → MCP 与 AI 工具」中，先选允许访问的目录，再启用服务、应用设置。检测客户端后可预览配置改动，确认后一键写入。支持 **Codex、Claude Code、Cursor、VS Code、Claude Desktop 和 Gemini CLI**。
+在「设置 → MCP 与 AI 工具」中，先选允许访问的目录，再启用服务、应用设置。检测客户端后可预览配置改动，确认后一键写入。支持 **Codex、Claude Code、Cursor、VS Code、Claude Desktop、Gemini CLI、Qoder CN 桌面端和 Qoder CN IDE** 共 8 种客户端。
+
+使用复选框可批量配置客户端，连接标记随实际会话更新。展开「其他 AI 工具」可搜索 TRAE、CodeBuddy、通义灵码、Windsurf 等 23 种工具，仅检测本机安装和配置痕迹。
 
 ![在示例库中检查只读权限、客户端配置，以及 tasks_today 和 notes_read 的真实调用记录](docs/assets/demos/zh-CN/mcp.gif)
 
@@ -121,8 +123,6 @@ MS工作室/
 [外观设置](docs/assets/screenshots/zh-CN/appearance-settings.png) · [浅色](docs/assets/screenshots/zh-CN/overview-light.png) · [深色](docs/assets/screenshots/zh-CN/overview-dark.png) · [浅紫](docs/assets/screenshots/zh-CN/overview-lavender.png) · [语言与主题切换演示](docs/assets/demos/zh-CN/appearance.gif)
 
 ### 自定义笔记侧栏（开发预览）
-
-[正式版 v0.15.2](docs/releases/v0.15.2.md#简体中文) 支持迁移旧版 Codex MCP 配置，保留启用状态和自定义选项。
 
 默认保留「新建笔记」「今日笔记」「关系图谱」「附件管理」。在[更多工具](docs/assets/screenshots/zh-CN/more-tools.png)中点击图钉，把常用工具放回左侧。拖动可排序，右键可取消固定。也可以在[工具条与侧栏](docs/assets/screenshots/zh-CN/sidebar-settings.png)中预览并保存布局。
 

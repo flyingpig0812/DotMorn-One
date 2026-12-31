@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { readFile } from 'node:fs/promises';
+import { readFile, mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { setTimeout as wait } from 'node:timers/promises';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
@@ -190,12 +190,18 @@ export const scenes = {
       (await req('save', { policy: { enabled: true, root, allow: [], deny: [], rights: ['notes', 'tasks'] } }))
         .ready,
     );
-    const options = { action: 'install', names: ['Cursor'] };
+    // Isolated examples for batch selection, an active client and a detected local profile.
+    const home = path.join(profile, 'test-home');
+    await mkdir(path.join(home, '.qoder-cn'), { recursive: true });
+    await mkdir(path.join(home, '.trae-cn'), { recursive: true });
+    await mkdir(path.join(home, '.gemini'), { recursive: true });
+    await writeFile(path.join(home, '.qoder-cn', 'settings.json'), '{}');
+    const options = { action: 'install', names: ['Cursor', 'Codex'] };
     const rows = (await req('preview', options)).reports;
-    assert.ok(rows.length === 1 && rows[0].file.startsWith(profile + path.sep), 'Expected an isolated client');
+    assert.ok(rows.length === 2 && rows.every((row) => row.file.startsWith(profile + path.sep)), 'Expected an isolated client');
     const { reports } = await req('apply', { ...options, tokens: rows.map((r) => r.token) });
     const cfg = JSON.parse(await readFile(reports[0].file, 'utf8')).mcpServers['dotmorn-one'];
-    const client = new Client({ name: 'MS Studio Demo', version: '1.0.0' });
+    const client = new Client({ name: 'Cursor', version: '1.0.0' });
     await client.connect(new StdioClientTransport({ ...cfg, stderr: 'inherit' }));
     try {
       const { tools } = await client.listTools();
@@ -220,6 +226,15 @@ export const scenes = {
         await tabs.locator('button').nth(i).click();
         const detect = p.getByRole('button', { name: strings.mcp.detectClients, exact: true });
         if (i === 0 && (await detect.isVisible())) await detect.click();
+        if (i === 0) {
+          const row = (name) => p.locator('.mcp-client').filter({ has: p.locator('label', { hasText: name }) }).first();
+          await row('Codex').waitFor();
+          assert.equal(await row('Codex').locator('input').count(), 0);
+          await row('Qoder CN').locator('.selection-check').check();
+          assert.equal(await p.locator('.mcp-client .selection-check:checked').count(), 1);
+          assert.equal(await p.locator('.mcp-head [role=switch]').isChecked(), true);
+          assert.equal(await p.locator('.mcp-discovery li').count() > 0, true);
+        }
         if (i === 2) await p.locator('.mcp-client').first().waitFor();
         await wait(600);
         // Scroll without changing the DOM. Capture just this tab, excluding profile paths.
@@ -228,7 +243,7 @@ export const scenes = {
         const box = await tabs.boundingBox();
         area.x = Math.round(box.x + (box.width - area.width) / 2);
         area.y = Math.floor(box.y) - 8;
-        await shot('mcp-' + name, { ...area, height: [404, 244, 260][i] });
+        await shot('mcp-' + name, { ...area, height: [622, 244, 260][i] });
         await frame();
       }
     } finally {

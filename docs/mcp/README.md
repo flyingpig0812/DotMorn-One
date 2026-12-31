@@ -1,6 +1,6 @@
 # DotMorn One MCP · 桌面端
 
-原生预览版在 Windows、Linux、macOS 共用独立 Rust 标准输入输出服务，随主程序分发，启用后写入本版本配置目录的 `MCP` 子目录。客户端由用户选择配置位置，手机端不启动本地 MCP。下表中的 Windows 文件位置仅适用于 Windows。macOS 的配置与启动仍需原生环境复验。
+Windows 和 Linux 桌面端随主程序提供独立的 Rust STDIO 服务。启用后，应用将服务程序写入当前配置目录下的 MCP 子目录。
 
 把本机笔记库连接到 AI 客户端。DotMorn One 默认关闭 MCP，首次启用为只读。客户端可以向模型服务发送检索到的笔记和任务。请先用测试库确认授权范围。
 
@@ -11,22 +11,22 @@ Codex 使用 `dotmorn-one` 和 `DotMornOne.Mcp.exe`。升级后若检测到指�
 1. 打开目标笔记库，进入 **设置 → MCP 与 AI 工具**，勾选「启用服务」。
 2. 在「访问权限」选择只读、日常助手或自定义。按行输入库内相对目录，用 / 分隔，例如 `工程/公开`。允许列表留空表示全库，排除优先。建议先设置允许目录。需要独立任务时纳入 `DotMorn One 任务`（旧库可能为 `MyNode 任务`），日记需要 `Daily`。
 3. 点击「应用 MCP 设置」并测试服务。该按钮立即保存，退出普通设置时点取消也会保留已应用的 MCP 修改。
-4. 在「客户端」点击「检测客户端」，选择一键配置或勾选多个客户端。核对文件路径、变更类型和新增片段，确认后写入。各客户端独立处理，失败项不会覆盖其他项。需要手动配置时，展开对应行复制片段，按客户端格式合并。
+4. 在「客户端」等待自动检测，必要时点击「重新检测」，选择一键配置或勾选多个客户端。核对文件路径、变更类型和新增片段，确认后写入。各客户端独立处理，失败项不会覆盖其他项。需要手动配置时，展开对应行复制片段，按客户端格式合并。
 5. 重载或重启客户端，按客户端要求确认是否信任该服务。尝试询问「用 dotmorn-one 查看今天到期的任务」。在「调用记录」核对结果。配置成功和实际连接分别显示。客户端可能仅在发起请求时建立短连接。
 
 ## 用示例库核对授权
 
 先以只读模式要求客户端「列出今天到期的任务，并附上来源笔记」。在「调用记录」按工具名 `tasks_today` 筛选，核对时间和结果。客户端可能选择其他查询工具，必要时清除筛选查看全部调用。
 
-![示例库只读权限](../assets/screenshots/mcp-settings.png)
+![示例库只读权限](../assets/screenshots/zh-CN/mcp-permissions.png)
 
-![示例库的只读调用记录](../assets/screenshots/mcp-audit.png)
+![示例库的只读调用记录](../assets/screenshots/zh-CN/mcp-audit.png)
 
 **退出桌面应用不会撤销授权。** 客户端可以按需启动独立的本地服务。要阻止后续调用，取消勾选「启用服务」，点击「应用 MCP 设置」。移除某个客户端的配置和禁用整个服务是两个独立操作。
 
 ## 客户端配置
 
-![隔离环境中可配置的六种客户端](../assets/screenshots/mcp-clients.png)
+![隔离环境中的八种可配置客户端](../assets/screenshots/zh-CN/mcp-clients.png)
 
 
 | 客户端 | 默认位置 | 节点 |
@@ -37,10 +37,32 @@ Codex 使用 `dotmorn-one` 和 `DotMornOne.Mcp.exe`。升级后若检测到指�
 | VS Code | `%APPDATA%/Code/User/mcp.json` | `servers.dotmorn-one` |
 | Claude Desktop | `%APPDATA%/Claude/claude_desktop_config.json` | `mcpServers.dotmorn-one` |
 | Gemini CLI | `~/.gemini/settings.json` | `mcpServers.dotmorn-one` |
+| Qoder CN 桌面端 | `~/.qoder-cn/settings.json` | `mcpServers.dotmorn-one` |
+| Qoder CN IDE | `~/.qoder-cn/mcp.json` | `mcpServers.dotmorn-one` |
 
-检测依据为默认配置文件、目录和常用程序路径。非默认配置、远程环境、WSL、商店版或组织管理安装需自行核对。原生版显式指定 `DOTMORN_PROFILE` 的隔离实例和 Electron 版显式传入 `--user-data-dir` 的隔离实例只操作该目录里的 test-home 与 test-appdata。客户端重载、信任审批和企业策略仍由客户端控制。
+### 如何判断检测结果
 
-仅合并 dotmorn-one 节点。同名内容不匹配、配置异常或预览过期时停止。每个客户端仅保留上一次变更前的加密快照，原生版使用 Windows DPAPI、macOS 钥匙串或 Linux Secret Service 保护。Electron 回退版使用 safeStorage。恢复前会检查原文件是否又被修改。若文件在上一次配置前不存在，确认恢复会移除新建且未再改动的文件。移除配置仅处理匹配的节点。请勿在客户端正修改配置时同时操作。
+- **启用服务**控制当前授权库的本地 STDIO 服务。修改后点击「应用 MCP 设置」。授权的工具数量随权限变更。
+- **方形复选框**用于批量选择已检测且未配置的客户端。选择、取消、搜索和重新检测均不会写入客户端配置。单独配置前也会显示目标路径和预览。
+- **已配置**说明本机条目与 DotMorn One 相符。若标有「已停用」，请在对应客户端启用。迁移和冲突需要单独检查。
+- **已连接**依据客户端上报的会话名称与近期心跳显示。名称无法可靠匹配时只在服务卡片中显示会话。测试服务不会产生一条已连接的客户端记录。
+
+Qoder CN 的[桌面连接器](https://docs.qoder.cn/qoder/connectors)和 [IDE 的 MCP 服务](https://docs.qoder.cn/user-guide/guide-for-using-mcp)使用不同配置。请按实际使用的版本选择。两种配置分别备份，均不会修改国际版的 `~/.qoder` 目录。
+
+### 其他 AI 工具
+
+在「客户端」展开「其他 AI 工具」，按英文名称或界面中的中文名称搜索。下列 23 项只做本机检测，不自动配置，也不代表它们都能使用本地 STDIO 服务。
+
+| 类型 | 工具 |
+| --- | --- |
+| 编程与开发 | Qoder、Qoder IDE、TRAE CN、TRAE、CodeBuddy CN、CodeBuddy、通义灵码、Qwen Code、Kimi Code、Windsurf、Antigravity、OpenCode、GitHub Copilot CLI、Cline、Zed |
+| 对话与本地工具 | Cherry Studio、DeepChat、豆包、腾讯元宝、ChatGPT、LM Studio、Ollama、Chatbox |
+
+检测只检查已知程序名、常用安装路径、系统登记和配置痕迹。不会启动这些程序，也不会读取这 23 项的配置正文。应用卸载后仍可能留下配置目录。第三方启动器、自定义路径、远程环境、仅浏览器使用的服务或编辑器中的扩展可能无法识别。应用会将检测结果显示在本机。
+
+显式指定 `DOTMORN_PROFILE` 的测试实例仅检测隔离目录，不查询系统安装登记。客户端重载、信任审批和企业策略由客户端控制。
+
+仅合并 dotmorn-one 节点。同名内容不匹配、配置异常或预览过期时停止。每个客户端仅保留上一次变更前的加密快照，Windows 使用 DPAPI，Linux 使用 Secret Service。恢复前会检查原文件是否又被修改。若文件在上一次配置前不存在，确认恢复会移除新建且未再改动的文件。移除配置仅处理匹配的节点。请勿在客户端正修改配置时同时操作。
 
 ## 权限与数据
 
@@ -68,7 +90,3 @@ Codex 使用 `dotmorn-one` 和 `DotMornOne.Mcp.exe`。升级后若检测到指�
 ## 开发与验证
 
 原生版从根目录执行 `npm run bootstrap`、`cargo build --locked -p dotmorn-mcp`。协议清单使用 `node apps/desktop/scripts/mcp-contract.mjs` 对照。使用 `node apps/desktop/scripts/mcp-smoke.mjs target/debug/dotmorn-mcp.exe` 在临时库中运行独立服务和两路 SDK 连接。Linux 与 macOS 去掉 `.exe`。Windows 全套验证还会启动应用操作隔离的客户端配置。Rust 实现在 `apps/mcp-server` 与 `crates/dotmorn-core/src/mcp`。
-
-### Electron 回退版
-
-从 apps/desktop 运行 `npm ci`、`npm run build`、`npm test`、`npm run test:mcp` 和 `node scripts/mcp-ui-smoke.mjs`。Windows 使用 Node.js 24 x64 的 SEA 功能构建独立程序，用户无需另装 Node。客户端适配、协议和数据访问代码位于 `apps/desktop/src/mcp`，由 esbuild 生成独立入口。更换构建用 Node 版本时同步更新 `scripts/windows/node-license.txt`。发布前还应在实际使用的客户端版本中验证连接。

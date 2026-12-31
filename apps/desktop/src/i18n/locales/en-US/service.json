@@ -910,5 +910,6 @@
   "baseViewNotFound": "Database view “{{v0}}” was not found.",
   "baseColumnUnavailable": "Cannot display the column “{{v0}}”.",
   "baseSummaryUnavailable": "Unsupported summary type: {{v0}}",
-  "baseCoverUnavailable": "Could not read the cover image field: {{v0}}"
+  "baseCoverUnavailable": "Could not read the cover image field: {{v0}}",
+  "githubForbidden": "GitHub denied access. Check your network or proxy settings."
 }

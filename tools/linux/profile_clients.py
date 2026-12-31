@@ -18,6 +18,8 @@ PATHS = {
     "Cursor": "test-home/.cursor/mcp.json",
     "VS Code": "test-appdata/Code/User/mcp.json",
     "Claude Desktop": "test-appdata/Claude/claude_desktop_config.json",
+    "Qoder CN": "test-home/.qoder-cn/settings.json",
+    "Qoder CN IDE": "test-home/.qoder-cn/mcp.json",
     "Gemini CLI": "test-home/.gemini/settings.json",
 }
 NOTE = "迁移保留.md"
@@ -86,7 +88,7 @@ def verify_clients(root, invoke, until, execute):
     assert manage("save", policy=policy)["ready"]
     assert stat.S_IMODE(service.stat().st_mode) == 0o700
     assert "服务可用" in manage("test")["message"]
-    print("PASS six isolated client paths, config apply/restore, Secret Service and executable mode")
+    print("PASS eight isolated client paths, config apply/restore, Secret Service and executable mode")
 
 
 def isolated(deb, image):

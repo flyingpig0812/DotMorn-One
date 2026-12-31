@@ -2,6 +2,27 @@
 
 [简体中文](CHANGELOG.md) · **English** · [Back to the README](README_EN.md)
 
+## 0.15.3 · AI client detection and software updates
+
+[Release notes and downloads](docs/releases/v0.15.3.md#english) · [MCP guide (Chinese)](docs/mcp/README.md)
+
+### ✨ New Features
+
+- Set up **Qoder CN desktop and Qoder CN IDE** independently. Each edition has its own MCP configuration file, so you can preview, apply, remove or restore entries separately.
+- Expand **Other AI tools** under **Settings → MCP & AI Tools → Clients** to search **23 additional tools**, including TRAE, CodeBuddy, Qwen Code and Windsurf. This read-only list distinguishes signs of an installation, a local profile and no match.
+
+### ⚡ Improvements
+
+- The Clients page now detects clients automatically and lists local matches first. Use checkboxes for batch setup. The service card shows authorized tools and active sessions separately.
+- Stable builds now fetch the signed update manifest from the latest GitHub release first, reducing calls to the Releases API. The preview channel continues to use the release list.
+- The updater shows the last attempt and the last successful check separately. When GitHub limits requests, it displays the retry time and postpones automatic checks while keeping your proxy settings.
+
+### 🐛 Bug Fixes
+
+- The batch selection control no longer looks like an off switch after Codex setup. You can see whether a client is configured, disabled, needs migration or has a live connection. Service tests no longer count as client sessions.
+- Fixed missed detections for Qoder CN installations that use the launcher. A shared folder alone no longer marks both editions as installed.
+- Fixed an issue that reported GitHub access denials as rate limits. If manifest signature verification fails, the update stops and the last successful check time stays unchanged.
+
 ## 0.15.2 · Codex configuration migration and MCP compatibility fixes
 
 [Release notes and downloads](docs/releases/v0.15.2.md#english) · [MCP guide (Chinese)](docs/mcp/README.md)

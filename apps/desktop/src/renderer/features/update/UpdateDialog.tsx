@@ -56,7 +56,20 @@ function Notes({ text }: { text: string }) {
 import { Choice } from '../../ui/Choice.tsx';
 export function UpdateProgress({ compact = false, network }: { compact?: boolean; network?: () => void }) {
   const s = useUpdate();
+  const limit = s?.limitedUntil ?? 0;
+  const [, refresh] = useState(0);
+  useEffect(() => {
+    if (limit <= Date.now()) return;
+    const id = setInterval(() => {
+      if (Date.now() >= limit) {
+        clearInterval(id);
+        refresh((v) => v + 1);
+      }
+    }, 1000);
+    return () => clearInterval(id);
+  }, [limit]);
   if (!s) return null;
+  const limited = limit > Date.now();
   const { release: r, stage, bytes, speed, prefs: p } = s;
   const linux = linuxPackage(s);
   if (s.canUpdate === false && boot?.os === 'linux')
@@ -81,7 +94,7 @@ export function UpdateProgress({ compact = false, network }: { compact?: boolean
   const ready = ['ready', 'deferred'].includes(stage),
     running = ['checking', 'downloading', 'verifying', 'preparing', 'installing'].includes(stage);
   const btn = (label: string, cmd: Command) => (
-    <button className="button" type="button" onClick={() => void action(cmd)}>
+    <button className="button" type="button" disabled={limited && (cmd === "check" || cmd === "download")} onClick={() => void action(cmd)}>
       {uiLabel(label)}
     </button>
   );
@@ -110,6 +123,7 @@ export function UpdateProgress({ compact = false, network }: { compact?: boolean
         {ready && btn(linux ? '查看更新包' : '立即安装', 'show')}
         {stage === 'checking' && btn('取消', 'cancel')}
       </div>
+      {limited && <p role="status">{tr('update.resumeAt', { time: time(limit) })}</p>}
       {!compact && (
         <small>
           {tr('update.currentV')}{s.current} ·{' '}
@@ -122,7 +136,8 @@ export function UpdateProgress({ compact = false, network }: { compact?: boolean
               dev: '开发环境',
               unknown: '未知安装类型',
             }[s.kind])}{' '}
-          {tr('update.lastChecked')} {time(s.checked)}
+          {tr('update.lastSuccessfulCheck')} {time(s.checked)}
+          {!!s.attempted && s.attempted > s.checked && <> · {tr('update.lastAttempt')} {time(s.attempted)}</>}
         </small>
       )}
       {r && (

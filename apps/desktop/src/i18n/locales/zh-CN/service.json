@@ -910,5 +910,6 @@
   "baseViewNotFound": "找不到数据库视图「{{v0}}」。",
   "baseColumnUnavailable": "无法显示列「{{v0}}」。",
   "baseSummaryUnavailable": "暂不支持汇总方式：{{v0}}",
-  "baseCoverUnavailable": "无法读取封面图字段：{{v0}}"
+  "baseCoverUnavailable": "无法读取封面图字段：{{v0}}",
+  "githubForbidden": "GitHub 拒绝了访问，请检查网络或代理设置"
 }
