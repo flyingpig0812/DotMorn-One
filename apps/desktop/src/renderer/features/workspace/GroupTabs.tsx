@@ -1,7 +1,7 @@
 import { tr, uiLabel } from '../../../i18n/index.ts';
 import { LocationActions } from './LocationActions.tsx';
 import { shortTitle } from '../../../shared/locations.ts';
-import { List, ChevronRight } from 'lucide-react';
+import { ChevronRight } from 'lucide-react';
 import { recentTabs, type TabHistory } from '../../../shared/workspace-view.ts';
 import { PaneButtons, type OpenPane } from '../tabs/PaneButtons.tsx';
 import { Popup } from '../../ui/Popup.tsx';
@@ -25,7 +25,6 @@ function tabTitle(tab: WorkTab) {
 
 export function GroupTabs({
   paths,
-  conflicts,
   tabs,
   active,
   dirty,
@@ -37,7 +36,6 @@ export function GroupTabs({
   pane,
 }: {
   paths?: string[];
-  conflicts?: Set<string>;
   tabs: WorkTab[];
   active: string;
   dirty: boolean | Set<string>;
@@ -49,24 +47,6 @@ export function GroupTabs({
   pane?: OpenPane;
 }) {
   const [menu, show] = useState<{ tab: WorkTab; x: number; y: number; owner: Document }>();
-  const [picker, pop] = useState(false),
-    [query, filter] = useState('');
-  const dialog = useRef<HTMLDialogElement>(null);
-  useLayoutEffect(() => {
-    if (picker) dialog.current?.showModal();
-  }, [picker]);
-  const results = tabs.filter(
-    (t) => t.kind !== 'tasks' && ('path' in t ? t.path : tabTitle(t)).toLowerCase().includes(query.toLowerCase()),
-  );
-  function dismissPicker() {
-    // 先退出原生模态状态，让浏览器把焦点交还给打开列表的按钮。
-    dialog.current?.close();
-    pop(false);
-  }
-  const choose = (t: WorkTab) => {
-    dismissPicker();
-    activate(t);
-  };
   function pin(tab: WorkTab) {
     reorder(
       tabs
@@ -175,67 +155,6 @@ export function GroupTabs({
             );
           })}
       </div>
-      <button
-        type="button"
-        className="icon-button"
-        title={tr('navigation.openTabs')}
-        aria-haspopup="dialog"
-        aria-expanded={picker}
-        disabled={busy}
-        onClick={() => {
-          filter('');
-          pop(true);
-        }}
-      >
-        <List size={15} />
-      </button>
-      {picker && (
-        <dialog
-          aria-label={tr('navigation.openTabs')}
-          aria-modal="true"
-          className="dt-modal tab-picker"
-          ref={dialog}
-          onClose={() => pop(false)}
-          onKeyDown={(e) => {
-            if (e.key !== 'Escape' || e.nativeEvent.isComposing) return;
-            // 搜索框有文字时，浏览器默认的 Esc 只会清空内容。
-            e.preventDefault();
-            e.stopPropagation();
-            dismissPicker();
-          }}
-        >
-          <div className="dt-row">
-            <input
-              className="dt-input"
-              autoFocus
-              type="search"
-              placeholder={tr('navigation.searchOpenTabs')}
-              value={query}
-              onChange={(e) => filter(e.target.value)}
-              onKeyDown={(e) => {
-                if (!e.nativeEvent.isComposing && e.key === 'Enter' && results[0]) choose(results[0]);
-              }}
-            />
-            <button type="button" onClick={dismissPicker}>
-              {tr('files.close')}
-            </button>
-          </div>
-          {results.map((t) => (
-            <button
-              type="button"
-              key={t.id}
-              className="dt-tab-result"
-              aria-pressed={t.id === active}
-              onClick={() => choose(t)}
-            >
-              {t.pinned ? tr('navigation.pinned') + ' ' : ''}
-              {'path' in t ? t.path : tabTitle(t)}
-              {(typeof dirty === 'boolean' ? t.id === active && dirty : dirty.has(t.id)) ? ' ' + tr('navigation.unsaved') : ''}
-              {conflicts?.has(t.id) ? ' ' + tr('navigation.conflict') : ''}
-            </button>
-          ))}
-        </dialog>
-      )}
       {menu && (
         <Popup kind="tab" owner={menu.owner} title={tr('navigation.tabActions')} x={menu.x} y={menu.y} dismiss={() => show(undefined)}>
           {'path' in menu.tab && <LocationActions path={menu.tab.path} />}

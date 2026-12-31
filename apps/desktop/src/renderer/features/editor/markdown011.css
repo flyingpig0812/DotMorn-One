@@ -1,3 +1,4 @@
+@import './semantic.css';
 .dt-toc,.dt-embed,.dt-callout,.dt-diagram{padding:12px 16px;margin:1em 0;border:1px solid var(--line);border-radius:8px;background:var(--panel);white-space:normal;overflow-wrap:anywhere}
 .dt-toc header,.dt-md-options label{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:6px 0}
 .dt-toc>div{display:grid;grid-template-columns:24px 1fr}

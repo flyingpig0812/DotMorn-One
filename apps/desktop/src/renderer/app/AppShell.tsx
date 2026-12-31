@@ -23,7 +23,6 @@ export function AppShell(props: WorkbenchProps) {
     inspector,
     compactRail,
     taskMode,
-    inConflict,
     changed,
     libraryTools,
     togglePanel,
@@ -37,7 +36,7 @@ export function AppShell(props: WorkbenchProps) {
   const { putInPane, showCreate } = actions.fileActionsPort;
   const { activateTab, beginShare, utility } = routes.navigationPort;
   const { closeTab, tabHistory } = routes.tabHistoryPort;
-  const { addTab, applyTabs } = documents.documentTabsPort;
+  const { applyTabs } = documents.documentTabsPort;
   const { activeTab } = actions.notificationsPort;
   const { workspace, index } = session.workspaceStatePort;
   const { setTaskToolsHost } = session.taskStatePort;
@@ -91,7 +90,6 @@ export function AppShell(props: WorkbenchProps) {
         }}
       />
       <WorkbenchBar
-        conflicts={new Set(inConflict ? [active] : [])}
         paths={[
           ...tabs.flatMap((t) => ('path' in t ? [t.path] : [])),
           ...panes.layout.groups.flatMap((g) => g.pages.map((p) => p.path)),
@@ -117,7 +115,6 @@ export function AppShell(props: WorkbenchProps) {
           activateTab(t);
         }}
         close={closeTab}
-        add={addTab}
         reorder={(list) => applyTabs(list, active)}
         tabHistory={tabHistory}
       />

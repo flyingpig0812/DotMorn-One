@@ -19,33 +19,9 @@ export async function copyText(button: HTMLButtonElement, value: string) {
 import type { TableAction } from './table-actions.ts';
 export { tableActions, type TableAction } from './table-actions.ts';
 
-// 只把代码片段之外未转义的竖线作为分隔符。无法无损重排时交还源码编辑。
-export function cells(line: string) {
-  const out: { start: number; end: number; value: string }[] = [];
-  let code = 0,
-    start = 0;
-  for (let i = 0; i < line.length; i++) {
-    if (line[i] === '\\' && !code) {
-      i++;
-      continue;
-    }
-    if (line[i] === '\x60') {
-      let size = 1;
-      while (line[i + 1] === '\x60') {
-        size++;
-        i++;
-      }
-      if (!code) code = size;
-      else if (code === size) code = 0;
-    } else if (line[i] === '|' && !code) {
-      if (start || line.slice(0, i).trim()) out.push({ start, end: i, value: line.slice(start, i) });
-      start = i + 1;
-    }
-  }
-  if (!start || code) return [];
-  if (line.slice(start).trim()) out.push({ start, end: line.length, value: line.slice(start) });
-  return out;
-}
+import { cells } from './table-pipes.ts';
+export { cells } from './table-pipes.ts';
+
 export function readTable(doc: Text, a: number, b: number) {
   if (b <= a || b - a > 1000 || doc.line(b).to - doc.line(a).from > 160000) return;
   const table = Array.from({ length: b - a + 1 }, (_, i) => cells(doc.line(a + i).text));

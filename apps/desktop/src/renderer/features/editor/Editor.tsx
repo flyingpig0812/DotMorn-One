@@ -147,7 +147,11 @@ export function Editor({
               return true;
             },
           }),
-          editorClipboard(() => liveMode.current, () => currentNote.current),
+          editorClipboard(
+            () => liveMode.current,
+            () => currentNote.current,
+            () => prefs.current,
+          ),
           basicSetup,
           Prec.highest(
             keymap.of(
@@ -277,7 +281,12 @@ export function Editor({
     if (!jump || hidden || !view) return;
     const documentAtRequest = view.state.doc;
     const navigate = () => {
-      if (!jump.take() || editor.current !== view || !view.dom.isConnected || view.state.doc !== documentAtRequest)
+      if (
+        !jump.take() ||
+        editor.current !== view ||
+        !view.dom.isConnected ||
+        view.state.doc !== documentAtRequest
+      )
         return;
       goToLine(view, jump.line);
     };
@@ -299,7 +308,14 @@ export function Editor({
   }, [jump, hidden]);
 
   return (
-    <div data-density={md.paragraphSpacing} data-stack={md.stackImages} data-numbers={numbers} className={'editor-host' + (live ? ' live' : '')} hidden={hidden} ref={host}>
+    <div
+      data-density={md.paragraphSpacing}
+      data-stack={md.stackImages}
+      data-numbers={numbers}
+      className={'editor-host' + (live ? ' live' : '')}
+      hidden={hidden}
+      ref={host}
+    >
       {tools && !hidden && <WritingTools v={tools} />}
       {picture && <PictureDialog edit={picture} options={md} close={() => editPicture(undefined)} />}
     </div>
@@ -307,7 +323,12 @@ export function Editor({
 }
 
 export function goToLine(view: EditorView, lineNumber: number) {
-  if (!Number.isFinite(lineNumber) || !view.dom.isConnected || view.composing || view.contentDOM.dataset.composing)
+  if (
+    !Number.isFinite(lineNumber) ||
+    !view.dom.isConnected ||
+    view.composing ||
+    view.contentDOM.dataset.composing
+  )
     return;
   const before = view.state.doc;
   const line = before.line(Math.max(1, Math.min(Math.trunc(lineNumber), before.lines)));

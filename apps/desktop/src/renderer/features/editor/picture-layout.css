@@ -2,6 +2,9 @@
 /* A disappearing scrollbar can make the same image wide enough to bring it back. */
 .editor-host.live .cm-scroller:has(.cm-live-image,.dt-live-pair),
 .preview:has(.dt-read-picture) { scrollbar-gutter: stable; }
+/* A viewport-height minimum hides changes in a short note when images decode
+   after a tab switch. Let CodeMirror measure the actual text and picture height. */
+.editor-host.live .cm-content:has(.cm-live-image[data-measuring]) { min-height: 0; }
 .dt-reader { container: note-reader / inline-size; }
 .dt-reader, .editor-host.live { --md-space: .48em; }
 :is(.dt-reader,.editor-host.live)[data-density=compact] { --md-space: .22em; }

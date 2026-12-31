@@ -49,9 +49,6 @@
 :root[data-theme=lavender] .file-row.selected { box-shadow: var(--segment-shadow); }
 :root[data-theme=lavender] .file-row.selected svg { color: var(--accent); }
 :root[data-theme=lavender] :is(.markdown-body a, .cm-live-link, .cm-live-symbol, .workspace-name:hover) { color: var(--accent-ink); }
-:root[data-theme=lavender] .markdown-body blockquote {
-  border-color: var(--accent); background-color: #f7f6ff; color: #57536d;
-}
 :root[data-theme=lavender] :is(.md-live-table, .markdown-body) th { background: #f4f3ff; }
 :root[data-theme=lavender] .editor-code-language { background: var(--paper); }
 :root[data-theme=lavender] .task-list:not(:empty) {

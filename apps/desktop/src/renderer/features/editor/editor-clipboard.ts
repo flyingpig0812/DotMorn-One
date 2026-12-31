@@ -7,6 +7,8 @@ import { syntaxTree, syntaxTreeAvailable } from '@codemirror/language';
 import { copyRange, internalType, pasteText } from './markdown-clipboard.ts';
 import { pastedAttachmentLink } from '../attachments/attachment-link.ts';
 
+import { projectForCopy, type DocumentOptions } from './markdown-projection.ts';
+
 const forcePlain = new WeakMap<EditorView, number>();
 
 // 右键菜单走原生剪贴板事件，与键盘共用格式转换和附件逻辑。
@@ -23,7 +25,11 @@ export async function clipboardCommand(view: EditorView, action: 'cut' | 'copy' 
   }
 }
 
-export function editorClipboard(live: () => boolean, note: () => [string | undefined, string]) {
+export function editorClipboard(
+  live: () => boolean,
+  note: () => [string | undefined, string],
+  prefs: () => DocumentOptions,
+) {
   function copy(event: ClipboardEvent, view: EditorView) {
     const { state } = view,
       data = event.clipboardData,
@@ -38,9 +44,11 @@ export function editorClipboard(live: () => boolean, note: () => [string | undef
     const doc = state.doc.toString();
     const tree = syntaxTreeAvailable(state) ? syntaxTree(state) : markdownLanguage.parser.parse(doc);
     const plain = live();
+    const options = prefs();
+    const projection = projectForCopy(doc, tree, options);
     const text = ranges
       .map((r) => {
-        const part = copyRange(doc, r.from, r.to, tree);
+        const part = copyRange(doc, r.from, r.to, tree, options, projection);
         return plain ? part.plain : part.markdown;
       })
       .join('\n')
@@ -69,7 +77,12 @@ export function editorClipboard(live: () => boolean, note: () => [string | undef
     copy,
     cut: copy,
     keydown(event, view) {
-      if (event.shiftKey && (event.ctrlKey || event.metaKey) && !event.altKey && event.key.toLowerCase() === 'v') {
+      if (
+        event.shiftKey &&
+        (event.ctrlKey || event.metaKey) &&
+        !event.altKey &&
+        event.key.toLowerCase() === 'v'
+      ) {
         event.preventDefault();
         void clipboardCommand(view, 'plain');
         return true;

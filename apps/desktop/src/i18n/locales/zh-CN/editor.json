@@ -355,5 +355,9 @@
   "saveImageStyle": "应用图片排版",
   "clearImageStyle": "恢复默认排版",
   "layoutWrite": "确认后仅更新这张图片旁的 Markdown 注释，原图保持不变。",
-  "inheritLayout": "跟随设置"
+  "inheritLayout": "跟随设置",
+  "mentionChips": "将 @提及 显示为姓名标签",
+  "mentionInitials": "在姓名标签中显示首字",
+  "invalidTableCell": "该内容会改变表格结构，请在源码中编辑。",
+  "tableSource": "点击编辑表格源码"
 }

@@ -108,7 +108,6 @@ export function PaneLayout({
       <div className="pane-head">
         <GroupTabs
           paths={Array.from(new Set([...notes.map((n) => n.path), ...g.pages.map((t) => t.path)]))}
-          conflicts={new Set(g.pages.filter((t) => t.conflict).map((t) => t.key))}
           tabs={tabs}
           active={item.key}
           dirty={new Set(g.pages.filter(dirty).map((t) => t.key))}

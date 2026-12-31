@@ -1,11 +1,35 @@
-import type { Root, RootContent } from 'mdast';
+import type { Root, RootContent, Paragraph } from 'mdast';
+import { toString } from 'mdast-util-to-string';
+import { styleText } from './inline-rich.ts';
+
+function calloutTitle(p: Paragraph) {
+  let value = '';
+  while (p.children.length) {
+    const first = p.children[0];
+    if (first.type === 'text' && first.value.includes('\n')) {
+      const at = first.value.indexOf('\n') + 1;
+      value += first.value.slice(0, at - 1);
+      first.value = first.value.slice(at);
+      if (first.value) {
+        if (first.position)
+          first.position.start = { ...first.position.start, offset: (first.position.start.offset ?? 0) + at };
+      } else p.children.shift();
+      break;
+    }
+    p.children.shift();
+    if (first.type === 'break') break;
+    value += toString(first);
+  }
+  return value.trim();
+}
 import type { Options } from './MarkdownSettings.tsx';
 import type { Range } from './markdown.ts';
 
 export function extras({ o, items }: { o: Options; items: Range[] }) {
-  return (tree: Root) => {
+  return (tree: Root, file?: { value: unknown }) => {
+    const source = String(file?.value ?? '').replace(/^\ufeff/, '');
     const byLine = new Map(items.map((h) => [h.line, h]));
-    function walk(parent: Root | RootContent) {
+    function walk(parent: Root | RootContent, quote = false) {
       if (!('children' in parent) || (parent.type === 'link' && parent.url === '#')) return;
       const children = parent.children as RootContent[];
       if (o.html && parent.type === 'root') {
@@ -21,7 +45,9 @@ export function extras({ o, items }: { o: Options; items: Range[] }) {
           const body = children.splice(i, end - i + 1).slice(1, -1);
           children.splice(i, 0, {
             type: 'blockquote',
-            data: { hProperties: { dataCallout: 'DETAILS', dataTitle: match[2], dataFold: match[1] ? '+' : '-' } },
+            data: {
+              hProperties: { dataCallout: 'DETAILS', dataTitle: match[2], dataFold: match[1] ? '+' : '-' },
+            },
             children: body,
           } as RootContent);
         }
@@ -33,16 +59,21 @@ export function extras({ o, items }: { o: Options; items: Range[] }) {
       if (parent.type === 'blockquote' && o.callout && !parent.data?.hProperties?.dataCallout) {
         const p = children[0],
           first = p?.type === 'paragraph' ? p.children[0] : undefined;
-        if (first?.type === 'text') {
+        if (
+          p?.type === 'paragraph' &&
+          first?.type === 'text' &&
+          source[first.position?.start.offset ?? -1] !== '\\'
+        ) {
           const match =
             /^\[!(NOTE|INFO|TIP|IMPORTANT|WARNING|CAUTION|DANGER|SUCCESS|FAILURE|QUESTION|EXAMPLE|QUOTE|TODO|BUG)\]([+-]?)[ \t]*([^\n]*)\n?/i.exec(
               first.value,
             );
           if (match) {
+            const title = calloutTitle(p).replace(/^\[!\w+\][+-]?\s*/, '');
+            if (!p.children.length) children.shift();
             parent.data = {
-              hProperties: { dataCallout: match[1].toUpperCase(), dataFold: match[2], dataTitle: match[3] },
+              hProperties: { dataCallout: match[1].toUpperCase(), dataFold: match[2], dataTitle: title },
             };
-            first.value = first.value.slice(match[0].length);
           }
         }
       }
@@ -58,6 +89,13 @@ export function extras({ o, items }: { o: Options; items: Range[] }) {
       }
       for (let i = 0; i < children.length; i++) {
         const node = children[i];
+        if (node.type === 'inlineMath' && node.position) {
+          const raw = source.slice(node.position.start.offset, node.position.end.offset);
+          if (/^\$(?!\$)(?:\s|.*\s\$$)/s.test(raw)) {
+            children[i] = { type: 'text', value: raw, position: node.position };
+            continue;
+          }
+        }
         if (node.type === 'html' && o.html) {
           if (/^<br\s*\/?>$/i.test(node.value)) {
             children[i] = { type: 'break' };
@@ -71,60 +109,20 @@ export function extras({ o, items }: { o: Options; items: Range[] }) {
             if (j > i) {
               const inner = children.splice(i, j - i + 1).slice(1, -1);
               children.splice(i, 0, { type: 'emphasis', data: { hName: tag }, children: inner } as RootContent);
-              walk(children[i]);
+              walk(children[i], quote);
               continue;
             }
           }
         }
-        if (node.type === 'text') {
-          const parts: RootContent[] = [];
-          let last = 0;
-          for (const match of node.value.matchAll(/(?<!\\)(\^|~)([^\s~^]+?)\1|\n/g)) {
-            const [raw, marker, content] = match;
-            if (raw === '\n' ? !o.soft : marker === '~' && !o.subscript) continue;
-            if (match.index! > last) parts.push({ type: 'text', value: node.value.slice(last, match.index) });
-            parts.push(
-              raw === '\n'
-                ? { type: 'break' }
-                : {
-                    type: 'emphasis',
-                    data: { hName: marker === '~' ? 'sub' : 'sup' },
-                    children: [{ type: 'text', value: content }],
-                  },
-            );
-            last = match.index! + raw.length;
-          }
-          if (last) {
-            if (last < node.value.length) parts.push({ type: 'text', value: node.value.slice(last) });
-            children.splice(i, 1, ...parts);
-            i += parts.length - 1;
-          }
-        } else walk(node);
+        if (node.type !== 'text') walk(node, quote || parent.type === 'blockquote');
       }
       if (
-        !o.highlight ||
-        !['paragraph', 'strong', 'emphasis', 'delete', 'heading', 'tableCell', 'link'].includes(parent.type)
-      )
-        return;
-      const out: RootContent[] = [],
-        buffer: RootContent[] = [];
-      let inside = false;
-      for (const child of children) {
-        if (child.type !== 'text' || !child.value.includes('==')) {
-          (inside ? buffer : out).push(child);
-          continue;
-        }
-        for (const [i, value] of child.value.split('==').entries()) {
-          if (i) {
-            if (inside)
-              out.push({ type: 'emphasis', data: { hName: 'mark' }, children: buffer.splice(0) } as RootContent);
-            inside = !inside;
-          }
-          if (value) (inside ? buffer : out).push({ type: 'text', value });
-        }
+        ['paragraph', 'strong', 'emphasis', 'delete', 'heading', 'tableCell', 'link', 'linkReference'].includes(
+          parent.type,
+        )
+      ) {
+        styleText(children, o, source, quote);
       }
-      if (inside) out.push({ type: 'text', value: '==' }, ...buffer);
-      children.splice(0, children.length, ...out);
     }
     walk(tree);
   };

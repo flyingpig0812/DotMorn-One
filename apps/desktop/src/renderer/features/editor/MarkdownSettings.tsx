@@ -2,7 +2,9 @@ import { tr, uiLabel } from '../../../i18n/index.ts';
 import { useLocal } from '../../lib/local.ts';
 import { layoutDefaults, normalizeLayout } from './picture-format.ts';
 import { LayoutSettings } from './LayoutSettings.tsx';
+import { inlineDefaults } from './markdown-inline.ts';
 export const defaults = {
+  ...inlineDefaults,
   ...layoutDefaults,
   toc: true,
   title: '目录',
@@ -13,14 +15,9 @@ export const defaults = {
   fold: true,
   active: true,
   wikiToc: false,
-  highlight: true,
-  subscript: false,
   callout: true,
-  math: true,
   diagram: true,
   embed: true,
-  comments: true,
-  html: true,
   soft: false,
   list: true,
 };
@@ -39,6 +36,8 @@ export function MarkdownSettings() {
     active: '高亮当前章节',
     wikiToc: '兼容 [[TOC]]（覆盖同名笔记链接）',
     highlight: '文字高亮',
+    mentions: tr('editor.mentionChips'),
+    mentionAvatars: tr('editor.mentionInitials'),
     subscript: '单波浪线表示下标（关闭时兼容删除线）',
     callout: '提示块',
     math: '数学公式',
@@ -58,7 +57,8 @@ export function MarkdownSettings() {
         <input value={o.title} maxLength={32} onChange={(e) => save({ ...o, title: e.target.value })} />
       </label>
       <label>
-        {tr('editor.headingLevelsH')}{o.min} – H{o.max}
+        {tr('editor.headingLevelsH')}
+        {o.min} – H{o.max}
         <span>
           {(['min', 'max'] as const).map((k) => (
             <input
@@ -85,7 +85,12 @@ export function MarkdownSettings() {
         return (
           <label key={key}>
             {uiLabel(label)}
-            <button className="button" aria-pressed={o[k]} onClick={() => save({ ...o, [k]: !o[k] })}>
+            <button
+              className="button"
+              disabled={k === 'mentionAvatars' && !o.mentions}
+              aria-pressed={o[k]}
+              onClick={() => save({ ...o, [k]: !o[k] })}
+            >
               {o[k] ? tr('editor.enable') : tr('files.close')}
             </button>
           </label>

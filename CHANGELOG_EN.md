@@ -2,6 +2,28 @@
 
 [简体中文](CHANGELOG.md) · **English** · [Back to the README](README_EN.md)
 
+## 0.15.6 · Meeting notes, tables, and code copying
+
+[Release notes and downloads](docs/releases/v0.15.6.md#english)
+
+### ✨ New Features
+
+- Live Preview and Reading view can show adjacent `@mentions` as separate name badges. In **Settings → Markdown**, turn off badges or just hide the initials. Initials come from the note and are generated offline.
+- Live Preview now supports inline math, reference links, and linked images. Indented code blocks also have a copy button.
+
+### ⚡ Improvements
+
+- Meeting notes use a continuous rule for each quotation. Paragraphs and nested quotes keep their structure, and empty quote lines take less space. The active line still shows its Markdown while you edit.
+- Table cells follow the same inline formatting rules as prose. Preview tables inside lists and quotes, including rows with missing trailing cells. Click these tables to edit their source.
+- Removed the permanent tab list and new tab buttons to leave more room for file names.
+
+### 🐛 Bug Fixes
+
+- Fixed line numbers drifting out of alignment when images loaded in a short note after a tab switch or a display scaling change.
+- Fixed visible escape characters in times and time zones. Comparisons, numeric ranges, and escaped punctuation are less likely to trigger formatting.
+- Fixed cases where `%%` inside code hid text, copied code included quote or list prefixes, or a copy button remained visible inside a multiline comment.
+- Fixed underscores in field names, pipes in code that split cells, and inconsistent rendering of links, entities, and line breaks in tables.
+
 ## 0.15.5 · Image layout compatibility
 
 [Release notes and downloads](docs/releases/v0.15.5.md#english)

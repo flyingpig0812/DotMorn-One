@@ -7,6 +7,10 @@ import { Decoration, EditorView, WidgetType, type DecorationSet } from '@codemir
 import { cells, editTable, readTable, tableActions } from './markdown-tools.ts';
 import { readLocal, writeLocal } from '../../lib/local.ts';
 
+import { parseGrid, renderCell, type TableContext } from './table-presentation.ts';
+import { encodeCellPipes } from './table-pipes.ts';
+import type { LivePlan } from './layout-field.ts';
+
 type Rows = NonNullable<ReturnType<typeof readTable>>;
 const clamp = (width: number) => Math.max(76, Math.min(620, width));
 const cellAt = (v: EditorView, line: number, col: number) => cells(v.state.doc.line(line).text)[col];
@@ -46,31 +50,8 @@ function startEditing(view: EditorView, first: number, row: number, col: number,
     }
     const current = cellAt(view, line, col);
     if (!current) return;
-    let value = input.value.trim();
-    // 单独输入的竖线转义，反引号代码片段及已转义内容保留。
-    let result = '',
-      code = 0;
-    for (let i = 0; i < value.length; i++) {
-      const ch = value[i];
-      if (ch === '\\' && !code && i + 1 < value.length) {
-        result += ch + value[++i];
-        continue;
-      }
-      if (ch === '\x60') {
-        let length = 1;
-        while (value[i + 1] === '\x60') {
-          length++;
-          i++;
-        }
-        if (!code) code = length;
-        else if (code === length) code = 0;
-        result += ch.repeat(length);
-      } else result += ch === '|' && !code ? '\\|' : ch;
-    }
-    if (code || /^(?:\\\\)*\\$/.test(result.slice(result.lastIndexOf(' ') + 1))) {
-      // 尚未闭合的行内代码以转义形式写入，后续输入补齐时自动还原。
-      result = value.replace(/([\x60|])/g, '\\$1');
-    }
+    const value = input.value.trim();
+    const result = encodeCellPipes(value);
     const left = current.value.match(/^\s*/)?.[0] ?? '';
     const right = current.value.trim() ? (current.value.match(/\s*$/)?.[0] ?? '') : '';
     let insert = left + result + right;
@@ -78,7 +59,7 @@ function startEditing(view: EditorView, first: number, row: number, col: number,
     const base = expected.line(line);
     const next = base.text.slice(0, current.start) + insert + base.text.slice(current.end);
     if (cells(next).length !== cells(base.text).length) {
-      input.setCustomValidity('该内容会改变表格结构，请在源码中编辑。');
+      input.setCustomValidity(tr('editor.invalidTableCell'));
       input.reportValidity();
       return;
     }
@@ -163,7 +144,8 @@ function contextMenu(view: EditorView, cell: HTMLElement, line: number, col: num
     b.textContent = uiLabel(action);
     b.setAttribute('role', 'menuitem');
     b.disabled =
-      (header && (action === '删除当前行' || action === '向上插入行')) || (cols === 1 && action === '删除当前列');
+      (header && (action === '删除当前行' || action === '向上插入行')) ||
+      (cols === 1 && action === '删除当前列');
     b.onclick = () => {
       close();
       if (view.state.doc !== original || !cell.isConnected || view.state.readOnly) return;
@@ -210,13 +192,23 @@ class TableWidget extends WidgetType {
     readonly rows: Rows,
     readonly key: string,
     readonly source: string,
+    readonly ctx: TableContext,
+    readonly editable: boolean,
+    readonly references: string,
   ) {
     super();
   }
   private readonly locale = displayLocale();
   eq(other: TableWidget) {
     if (other.locale !== this.locale) return false;
-    return this.first === other.first && this.source === other.source && this.key === other.key;
+    return (
+      this.first === other.first &&
+      this.source === other.source &&
+      this.key === other.key &&
+      this.ctx === other.ctx &&
+      this.editable === other.editable &&
+      this.references === other.references
+    );
   }
   toDOM(view: EditorView) {
     const doc = view.dom.ownerDocument,
@@ -243,6 +235,7 @@ class TableWidget extends WidgetType {
       widths.forEach((size, i) => (sizing[i].style.width = size + 'px'));
     };
     resize();
+    const parsed = parseGrid(this.rows, this.ctx.o, this.references);
     this.rows.forEach((row, r) => {
       if (r === 1) return;
       const tableRow = table.insertRow();
@@ -250,22 +243,37 @@ class TableWidget extends WidgetType {
         const cell = doc.createElement(r === 0 ? 'th' : 'td');
         cell.dataset.cell = r + '-' + c;
         cell.tabIndex = 0;
-        cell.title = tr('editor.clickToEditRightClickForRow');
+        cell.title = this.editable ? tr('editor.clickToEditRightClickForRow') : tr('editor.tableSource');
         const raw = value.trim();
-        renderCell(cell, raw.replace(/\\\|/g, '|') || '\u00a0');
+        renderCell(cell, parsed[r === 0 ? 0 : r - 1]?.[c], raw, this.ctx, () => view.requestMeasure());
         const separator = this.rows[1][c].value.trim();
-        cell.style.textAlign = separator.endsWith(':') ? (separator.startsWith(':') ? 'center' : 'right') : 'left';
-        cell.onclick = () => startEditing(view, this.first, r, c, cell);
-        cell.oncontextmenu = (e) => {
-          e.preventDefault();
-          e.stopPropagation();
-          contextMenu(view, cell, this.first + r, c, e.clientX, e.clientY);
+        cell.style.textAlign = separator.endsWith(':')
+          ? separator.startsWith(':')
+            ? 'center'
+            : 'right'
+          : 'left';
+        cell.onclick = () => {
+          if (this.editable) startEditing(view, this.first, r, c, cell);
+          else {
+            const line = view.state.doc.line(this.first + r);
+            view.dispatch({
+              selection: { anchor: Math.min(line.to, line.from + Math.max(1, row[c].start)) },
+              scrollIntoView: true,
+            });
+            view.focus();
+          }
         };
+        if (this.editable)
+          cell.oncontextmenu = (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            contextMenu(view, cell, this.first + r, c, e.clientX, e.clientY);
+          };
         cell.onkeydown = (e) => {
           if (e.key === 'Enter' || e.key === 'F2') {
             e.preventDefault();
             cell.click();
-          } else if (e.key === 'ContextMenu' || (e.shiftKey && e.key === 'F10')) {
+          } else if (this.editable && (e.key === 'ContextMenu' || (e.shiftKey && e.key === 'F10'))) {
             e.preventDefault();
             const b = cell.getBoundingClientRect();
             contextMenu(view, cell, this.first + r, c, b.left, b.bottom);
@@ -313,24 +321,48 @@ class TableWidget extends WidgetType {
 }
 
 // 多行替换必须通过状态字段提供，避免在可视区测量后改变编辑器高度。
-export function liveTables(file: string) {
+export function liveTables(file: string, ctx: TableContext, getPlan: (state: EditorState) => LivePlan) {
   function tables(state: EditorState) {
     const ranges: Range<Decoration>[] = [];
     const seen = new Map<string, number>();
-    syntaxTree(state).iterate({
+    const plan = getPlan(state);
+    const references = Array.from(plan.refs.values())
+      .filter((r) => !r.footnote)
+      .map((r) => '\n\n' + plan.text.slice(r.from, r.to))
+      .join('');
+    (plan.tree ?? syntaxTree(state)).iterate({
       enter(node) {
-        if (node.name !== 'Table' || node.node.parent?.name !== 'Document') return;
+        if (node.name !== 'Table') return;
         const { doc } = state,
-          first = doc.lineAt(node.from),
-          last = doc.lineAt(node.to);
+          first = doc.lineAt(plan.sourceAt(node.from)),
+          last = doc.lineAt(plan.sourceAt(node.to));
         const header = first.text;
         const order = seen.get(header) ?? 0;
         seen.set(header, order + 1);
         if (state.selection.ranges.some((r) => r.from < last.to && r.to > first.from)) return false;
-        const rows = readTable(doc, first.number, last.number);
-        if (!rows) return false;
+        if (last.number - first.number > 1000 || last.to - first.from > 160000) return false;
+        let rows =
+          node.node.parent?.name === 'Document' ? readTable(doc, first.number, last.number) : undefined;
+        const editable = !!rows;
+        const visible = plan.text.slice(node.from, node.to);
+        if (!rows || plan.hidden.some((r) => r.from < last.to && r.to > first.from)) {
+          // Indented and uneven tables are displayable, but rewriting their
+          // structure can drop a prefix or a cell. Open source on click.
+          if (!/^(?:\s*>\s*)*\s*$/.test(first.text.slice(0, plan.sourceAt(node.from) - first.from)))
+            return false;
+          rows = visible.split('\n').map((line) => cells(line.replace(/^(?:[ \t]*>[ \t]?)+/, '')));
+          const count = rows[0].length;
+          if (
+            !count ||
+            rows.length * count > 4000 ||
+            rows[1]?.length !== count ||
+            rows.some((row) => row.length > count)
+          )
+            return false;
+          for (const row of rows) while (row.length < count) row.push({ start: 0, end: 0, value: '' });
+        }
         const key = 'table-width:' + JSON.stringify([file, header, order]);
-        const widget = new TableWidget(first.number, rows, key, doc.sliceString(first.from, last.to));
+        const widget = new TableWidget(first.number, rows, key, visible, ctx, editable, references);
         ranges.push(Decoration.replace({ block: true, widget }).range(first.from, last.to));
         return false;
       },
@@ -340,36 +372,9 @@ export function liveTables(file: string) {
   return StateField.define<DecorationSet>({
     create: tables,
     update: (set, tr) =>
-      tr.docChanged || tr.selection || syntaxTree(tr.startState) !== syntaxTree(tr.state) ? tables(tr.state) : set,
+      tr.docChanged || tr.selection || syntaxTree(tr.startState) !== syntaxTree(tr.state)
+        ? tables(tr.state)
+        : set,
     provide: (field) => EditorView.decorations.from(field),
   });
-}
-
-function renderCell(el: HTMLElement, text: string, depth = 0) {
-  if (depth >= 10) {
-    el.append(text);
-    return;
-  }
-  const tags: Record<string, string> = {
-    '**': 'strong',
-    __: 'strong',
-    '*': 'em',
-    _: 'em',
-    '~~': 'del',
-    '==': 'mark',
-    '\x60': 'code',
-  };
-  let offset = 0;
-  for (const hit of text.matchAll(
-    /(\x60|\*\*|__|~~|==|\*|_)(.+?)\1|<(u|sup|sub|kbd|mark)>(.+?)<\/\3>|<br\s*\/?>/gi,
-  )) {
-    el.append(text.slice(offset, hit.index));
-    const tag = tags[hit[1]] ?? hit[3]?.toLowerCase() ?? 'br';
-    const child = el.ownerDocument.createElement(tag);
-    if (tag === 'code') child.textContent = hit[2];
-    else if (tag !== 'br') renderCell(child, hit[2] ?? hit[4], depth + 1);
-    el.append(child);
-    offset = hit.index! + hit[0].length;
-  }
-  el.append(text.slice(offset));
 }

@@ -15,7 +15,6 @@ import {
   ListChecks,
   PanelLeftClose,
   PanelRightClose,
-  Plus,
   Search,
   X,
 } from 'lucide-react';
@@ -84,7 +83,6 @@ function WindowControls() {
 }
 
 export function WorkbenchBar({
-  conflicts,
   paths,
   tabHost,
   reverse,
@@ -100,12 +98,10 @@ export function WorkbenchBar({
   toggle,
   activate,
   close,
-  add,
   reorder,
   tabHistory,
   pane,
 }: {
-  conflicts: Set<string>;
   paths: string[];
   tabHost: (node: HTMLDivElement | null) => void;
   reverse: boolean;
@@ -124,7 +120,6 @@ export function WorkbenchBar({
   pane: OpenPane;
   reorder: (tabs: WorkTab[]) => void;
   tabHistory: TabHistory;
-  add: () => void;
 }) {
   const taskMode = active === 'tasks';
   const railLabel = collapsed ? '展开导航' : '收起导航';
@@ -175,18 +170,8 @@ export function WorkbenchBar({
           <>
             <div className="main-tab-host" style={{ flexBasis: ratio + '%' }}>
               <GroupTabs
-                {...{ conflicts, paths, tabs, active, dirty, busy, activate, close, reorder, tabHistory, pane }}
+                {...{ paths, tabs, active, dirty, busy, activate, close, reorder, tabHistory, pane }}
               />
-              <button
-                type="button"
-                className="icon-button add-tab"
-                title={tr('navigation.newTab')}
-                aria-label={tr('navigation.newTab')}
-                disabled={busy}
-                onClick={add}
-              >
-                <Plus size={17} />
-              </button>
             </div>
             <div className={'split-tab-host' + (reverse ? ' reversed' : '')} ref={tabHost} />
           </>

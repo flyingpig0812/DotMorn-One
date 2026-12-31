@@ -1,0 +1,51 @@
+/* One rule spans the entire quotation, including wrapped lines and nested content. */
+.markdown-body blockquote, .editor-host.live .dt-live-quote {
+  border-inline-start: 3px solid color-mix(in srgb, var(--muted) 44%, var(--paper));
+  color: var(--muted);
+  padding-inline-start: 14px;
+  margin-inline-end: 0;
+}
+.editor-host.live .dt-live-quote { margin-inline-start: 10px; padding-inline-start: 4px; }
+.dt-reader blockquote > p { margin-block: .45em; }
+.dt-reader blockquote > :first-child { margin-top: 0; }
+.dt-reader blockquote > :last-child { margin-bottom: 0; }
+.dt-reader blockquote { margin-block: .75em; }
+.editor-host.live .dt-live-quote .cm-line.dt-md-gap { line-height: .44em; }
+.editor-host.live .cm-line.dt-md-gap.dt-md-compact { line-height: .08em; }
+.dt-mention {
+  display: inline;
+  white-space: nowrap;
+  padding: .06em .42em;
+  margin-inline: .12em;
+  border-radius: 1em;
+  background: color-mix(in srgb, var(--accent) 12%, var(--paper));
+  color: var(--text);
+  font-weight: 500;
+}
+.dt-mention[data-initial] { padding-inline-start: .09em; }
+.dt-mention[data-initial]::before {
+  content: attr(data-initial);
+  display: inline-grid;
+  place-items: center;
+  vertical-align: .1em;
+  width: 1.55em;
+  height: 1.55em;
+  font-size: .78em;
+  line-height: 1;
+  color: var(--paper);
+  background-color: var(--accent-ink,var(--accent));
+  border-radius: 50%;
+  margin-inline-end: .22em;
+}
+.dt-live-math { white-space: normal; }
+.dt-live-math .katex { font-size: 1.08em; }
+.dt-inline-break { display: block; height: 0; }
+.dt-md-footnote { color: var(--muted); font-size: .92em; }
+.editor-host.live .cm-content mark, .dt-reader mark, .md-live-table mark {
+  border-radius: .17em;
+  background: color-mix(in srgb, #edb222 32%, transparent);
+  color: inherit;
+}
+.md-live-table td img,.md-live-table th img { max-width: 100%; height: auto; vertical-align: middle; }
+/* CM's empty widget buffers otherwise keep quote separators one em high. */
+.editor-host.live .cm-line.dt-md-gap .cm-widgetBuffer { height: 0; }

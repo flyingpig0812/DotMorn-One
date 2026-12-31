@@ -1,3 +1,6 @@
+import { escapedAt } from '../../../shared/md-mask.ts';
+import { inlineDefaults, inlineSpans, protectedInline, referenceFor } from './markdown-inline.ts';
+import { projectForCopy, type DocumentOptions } from './markdown-projection.ts';
 import { markdownLanguage } from '@codemirror/lang-markdown';
 type Tree = ReturnType<typeof markdownLanguage.parser.parse>;
 
@@ -11,7 +14,16 @@ export function entityText(raw: string) {
 
 type Edit = { from: number; to: number; text: string };
 type Pair = { start: number; left: number; right: number; end: number };
-export function copyRange(doc: string, from: number, to: number, tree: Tree = markdownLanguage.parser.parse(doc)) {
+export function copyRange(
+  doc: string,
+  from: number,
+  to: number,
+  tree: Tree = markdownLanguage.parser.parse(doc),
+  options: DocumentOptions = inlineDefaults,
+  projection = projectForCopy(doc, tree, options),
+) {
+  const { syntax, sourceAt, previewAt, hidden, refs, text } = projection;
+  const pos = (n: { from: number; to: number }) => ({ from: sourceAt(n.from), to: sourceAt(n.to) });
   const edits: Edit[] = [],
     pairs: Pair[] = [];
   function replace(a: number, b: number, text = '') {
@@ -23,51 +35,80 @@ export function copyRange(doc: string, from: number, to: number, tree: Tree = ma
     replace(start, left);
     replace(right, end);
   }
-  tree.iterate({
-    from,
-    to,
+  for (const span of hidden) replace(span.from, span.to);
+  syntax.iterate({
+    from: previewAt(from),
+    to: previewAt(to),
     enter(node) {
-      const { name, from: a, to: b } = node;
+      const { name } = node;
+      const { from: a, to: b } = pos(node);
       const n = node.node;
-      if (name === 'CodeBlock') return false;
-      if (name === 'FencedCode') {
-        const code = n.getChildren('CodeText');
-        if (code.length) wrap(a, code[0].from, code[code.length - 1].to, b);
-        else replace(a, b);
+      if (name === 'FencedCode' || name === 'CodeBlock') {
+        const code = n.getChildren('CodeText').map(pos);
+        if (code.length) {
+          const start = name === 'CodeBlock' ? doc.lastIndexOf('\n', a - 1) + 1 : a;
+          wrap(start, code[0].from, code.at(-1)!.to, b);
+          for (let i = 1; i < code.length; i++) replace(code[i - 1].to, code[i].from);
+        } else replace(a, b);
         return false;
       }
       if (['StrongEmphasis', 'Emphasis', 'Strikethrough', 'InlineCode'].includes(name)) {
         const first = n.firstChild,
           last = n.lastChild;
-        if (first && last) wrap(a, first.to, last.from, b);
-        if (name === 'InlineCode') return false;
+        if (first && last) wrap(a, sourceAt(first.to), sourceAt(last.from), b);
+        if (name === 'InlineCode') {
+          if (n.parent?.name === 'TableCell')
+            for (const m of doc.slice(a, b).matchAll(/\\\|/g)) replace(a + m.index!, a + m.index! + 1);
+          return false;
+        }
+      }
+      if (name === 'LinkReference') {
+        if (!/^\[\^/.test(doc.slice(a, b))) replace(a, b);
+        return false;
       }
       if (name === 'Link' || name === 'Image' || name === 'Autolink') {
-        const marks = n.getChildren('LinkMark');
-        if (doc[a - 1] === '[' && doc[b] === ']') {
+        const marks = n.getChildren('LinkMark').map(pos);
+        if (doc[a - 1] === '[' && doc[b] === ']' && !escapedAt(doc, a - 1) && !n.getChild('URL')) {
           const pipe = doc.indexOf('|', a + 1);
-          wrap(a - 1, pipe >= 0 && pipe < b ? pipe + 1 : a + 1, b - 1, b + 1);
-        } else if (marks.length >= 2) wrap(a, marks[0].to, marks[1].from, b);
-        else if (name === 'Autolink') wrap(a, a + 1, b - 1, b);
+          wrap(
+            doc[a - 2] === '!' && !escapedAt(doc, a - 2) ? a - 2 : a - 1,
+            pipe >= 0 && pipe < b ? pipe + 1 : a + 1,
+            b - 1,
+            b + 1,
+          );
+        } else if (marks.length >= 2 && referenceFor(n, text, refs)?.footnote) {
+          replace(a + 1, a + 2);
+        } else if (
+          marks.length >= 2 &&
+          (n.getChild('URL') || marks.length >= 4 || referenceFor(n, text, refs))
+        ) {
+          if (marks[0].to === marks[1].from) replace(a, b);
+          else wrap(a, marks[0].to, marks[1].from, b);
+        } else if (name === 'Autolink') wrap(a, a + 1, b - 1, b);
       }
       if (name === 'URL' || name === 'LinkTitle') return false;
-      if (name === 'Paragraph' || name === 'TableCell' || /^ATXHeading/.test(name)) {
+      if (
+        name === 'Paragraph' ||
+        name === 'Task' ||
+        name === 'TableCell' ||
+        /^(?:ATX|Setext)Heading/.test(name)
+      ) {
         const raw = doc.slice(a, b);
-        for (const m of raw.matchAll(/(?<!\\)(?:(==)([^\n]+?)==|<(u|mark|sup|sub|kbd)>([^\n]+?)<\/\3>)/gi)) {
-          const start = a + m.index,
-            end = start + m[0].length;
-          if (start >= to || end <= from) continue;
-          let inner = tree.resolveInner(start, 1);
-          while (
-            inner.parent &&
-            inner.from >= a &&
-            inner.to <= b &&
-            !['InlineCode', 'URL', 'LinkTitle'].includes(inner.name)
-          )
-            inner = inner.parent;
-          if (['InlineCode', 'URL', 'LinkTitle'].includes(inner.name)) continue;
-          wrap(start, start + (m[1] ? 2 : m[3].length + 2), end - (m[1] ? 2 : m[3].length + 3), end);
+        const protectedAt = (i: number) =>
+          name === 'TableCell'
+            ? syntax.resolveInner(previewAt(a + i), 1).name === 'InlineCode'
+            : protectedInline(syntax, previewAt(a + i));
+        for (const span of inlineSpans(raw, options, protectedAt)) {
+          if (span.tag === 'math' || span.tag === 'mention') continue;
+          wrap(a + span.from, a + span.from + span.width, a + span.to - span.width, a + span.to);
         }
+        if (options.html)
+          for (const m of raw.matchAll(/<(u|mark|sup|sub|kbd)>([^\n]+?)<\/\1>/gi)) {
+            if (protectedAt(m.index!) || escapedAt(raw, m.index!)) continue;
+            const start = a + m.index!,
+              end = start + m[0].length;
+            wrap(start, start + m[1].length + 2, end - m[1].length - 3, end);
+          }
       }
       if (['HeaderMark', 'ListMark', 'QuoteMark', 'TaskMarker'].includes(name)) {
         let end = b;
@@ -76,19 +117,20 @@ export function copyRange(doc: string, from: number, to: number, tree: Tree = ma
       }
       if (name === 'Entity') replace(a, b, entityText(doc.slice(a, b)));
       if (name === 'Escape') replace(a, a + 1);
-      if (name === 'HTMLTag' && /^<br\s*\/?>$/i.test(doc.slice(a, b))) replace(a, b, '\n');
+      if (name === 'HardBreak' && doc[a] === '\\') replace(a, a + 1);
+      if (name === 'HTMLTag' && options.html && /^<br\s*\/?>$/i.test(doc.slice(a, b))) replace(a, b, '\n');
       if (name === 'TableDelimiter') {
         const parent = n.parent!;
         if (parent.name === 'Table') replace(a, b + (doc[b] === '\n' ? 1 : 0));
-        else replace(a, b, a === parent.from || b === parent.to ? '' : '\t');
+        else replace(a, b, node.from === parent.from || node.to === parent.to ? '' : '\t');
       }
     },
   });
   let plain = '',
     cursor = from;
   for (const edit of edits.sort((x, y) => x.from - y.from || y.to - x.to)) {
-    if (edit.to <= cursor) continue;
-    plain += doc.slice(cursor, edit.from) + edit.text;
+    if (edit.to <= cursor || edit.from >= to) continue;
+    plain += doc.slice(cursor, Math.max(cursor, edit.from)) + (edit.from >= from ? edit.text : '');
     cursor = edit.to;
   }
   plain += doc.slice(cursor, to);

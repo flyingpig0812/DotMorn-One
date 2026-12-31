@@ -9,7 +9,8 @@ import { Embedded, settings as assetOptions } from '../attachments/attachment-ui
 import type { Options } from './MarkdownSettings.tsx';
 import { ImageWidget, type ImageLoader, type PictureEdit } from './live-picture.ts';
 import { layoutField } from './layout-field.ts';
-import type { analyzeLayout } from './markdown-layout.ts';
+import { inlineSpans, initial, literalText, protectedInline, referenceFor } from './markdown-inline.ts';
+import { escapedAt } from '../../../shared/md-mask.ts';
 import { liveTables } from './live-tables.ts';
 import { readPicture } from './picture-format.ts';
 import { syntaxTree } from '@codemirror/language';
@@ -113,8 +114,40 @@ const emphasis = Decoration.mark({ class: 'cm-live-emphasis' });
 const strong = Decoration.mark({ class: 'cm-live-strong' });
 const strike = Decoration.mark({ class: 'cm-live-strike' });
 const inlineCode = Decoration.mark({ class: 'cm-live-inline-code' });
-const bullets = ['•', '◦', '▪'].map(label => Decoration.replace({ widget: new SymbolWidget(label) }));
-const quote = Decoration.replace({ widget: new SymbolWidget('│') });
+const bullets = ['•', '◦', '▪'].map((label) => Decoration.replace({ widget: new SymbolWidget(label) }));
+class FormulaWidget extends WidgetType {
+  constructor(readonly source: string) {
+    super();
+  }
+  eq(other: FormulaWidget) {
+    return this.source === other.source;
+  }
+  toDOM(view: EditorView) {
+    const span = view.dom.ownerDocument.createElement('span');
+    span.className = 'dt-live-math';
+    span.textContent = '$' + this.source + '$';
+    void import('./math-render.ts')
+      .then((m) => {
+        if (span.isConnected) {
+          m.renderInline(span, this.source);
+          view.requestMeasure();
+        }
+      })
+      .catch(() => {
+        /* Leave the editable literal visible when math is unavailable. */
+      });
+    return span;
+  }
+}
+const lineBreak = Decoration.replace({
+  widget: new (class extends WidgetType {
+    toDOM() {
+      const span = document.createElement('span');
+      span.className = 'dt-inline-break';
+      return span;
+    }
+  })(),
+});
 const markerNames = new Set(['EmphasisMark', 'StrikethroughMark', 'HeaderMark']);
 const rule = Decoration.line({ attributes: { class: 'cm-live-rule' } });
 
@@ -122,7 +155,7 @@ function decorate(
   view: EditorView,
   loadImage: ImageLoader,
   o: Options,
-  plan: ReturnType<typeof analyzeLayout>,
+  plan: import('./layout-field.ts').LivePlan,
   editPicture: (edit: PictureEdit) => void,
   tableKey: string,
   openLink: (kind: string, value: string) => void,
@@ -132,14 +165,18 @@ function decorate(
   const state = view.state;
   const syntax = plan.tree ?? syntaxTree(state);
   const { sourceAt, previewAt } = plan;
-  const span = (value: {from:number;to:number}) => ({from:sourceAt(value.from),to:sourceAt(value.to)});
+  const span = (value: { from: number; to: number }) => ({
+    from: sourceAt(value.from),
+    to: sourceAt(value.to),
+  });
   const ranges: Range<Decoration>[] = [];
   const keys = new Set<string>();
 
   function editLine(position: number) {
     const line = state.doc.lineAt(position);
     return state.selection.ranges.some(
-      (selection) => (view.hasFocus || !selection.empty) && selection.from <= line.to && selection.to >= line.from,
+      (selection) =>
+        (view.hasFocus || !selection.empty) && selection.from <= line.to && selection.to >= line.from,
     );
   }
 
@@ -161,7 +198,11 @@ function decorate(
     add(
       Decoration.mark({
         class: 'cm-live-link',
-        attributes: { 'data-note-link': target, 'data-link-kind': kind, title: tr('editor.ctrlClickToOpenLink') },
+        attributes: {
+          'data-note-link': target,
+          'data-link-kind': kind,
+          title: tr('editor.ctrlClickToOpenLink'),
+        },
       }),
       from,
       to,
@@ -173,44 +214,115 @@ function decorate(
     for (let i = state.doc.lineAt(visible.from).number; i <= state.doc.lineAt(visible.to).number; i++) {
       const line = state.doc.line(i);
       if (editLine(line.from)) continue;
-      if (!line.length && i > 1 && i < state.doc.lines) {
-        let node = syntax.resolve(previewAt(line.from));
-        while (node.parent && !/^(?:CodeBlock|FencedCode|BulletList|OrderedList|Table)$/.test(node.name)) node = node.parent;
-        if (!/^(?:CodeBlock|FencedCode|Table)$/.test(node.name))
-          add(Decoration.line({class:'dt-md-gap'}), line.from, line.from, 'gap');
+      const at = previewAt(line.from);
+      const content = plan.visible.slice(line.from, line.to);
+      const safe = (pos: number) => !protectedInline(syntax, previewAt(line.from + pos));
+      for (const range of plan.hidden) {
+        if (range.from > line.to) break;
+        if (range.to > line.from) hide(Math.max(line.from, range.from), Math.min(line.to, range.to));
       }
-      for (const hit of line.text.matchAll(
-        /(?<!\\)(==|%%|\^|~)(?!~)([^\n]+?)\1(?!~)|<(u|mark|sup|sub|kbd)>(.+?)<\/\3>/gi,
-      )) {
-        const start = line.from + hit.index!,
-          end = start + hit[0].length;
-        let node = syntax.resolveInner(previewAt(start), 1);
-        while (node && !/^(?:InlineCode|CodeBlock|FencedCode|URL|Table)$/.test(node.name)) node = node.parent!;
-        if (node) continue;
-        const k = hit[1];
-        if (k === '%%') {
-          if (o.comments) hide(start, end);
-          continue;
+      if (/^\s*(?:>\s*)*$/.test(content) && (i > 1 || line.length)) {
+        let node = syntax.resolve(at);
+        while (node.parent && !/^(?:CodeBlock|FencedCode|Table)$/.test(node.name)) node = node.parent;
+        if (!/^(?:CodeBlock|FencedCode|Table)$/.test(node.name)) {
+          const compact =
+            !!(line.length && !content.trim()) ||
+            i === state.doc.lines ||
+            (i < state.doc.lines && /^(\s*>\s*)*$/.test(state.doc.line(i + 1).text)) ||
+            (content.includes('>') && (i === state.doc.lines || !/^\s*>/.test(state.doc.line(i + 1).text)));
+          add(
+            Decoration.line({ class: 'dt-md-gap' + (compact ? ' dt-md-compact' : '') }),
+            line.from,
+            line.from,
+            'gap',
+          );
         }
-        if (
-          (k === '==' && !o.highlight) ||
-          (!k && !o.html) ||
-          (k === '~' && (!o.subscript || line.text[hit.index! - 1] === '~'))
-        )
-          continue;
-        const tag = k === '==' ? 'mark' : k === '^' ? 'sup' : k === '~' ? 'sub' : hit[3].toLowerCase();
-        const width = k?.length ?? tag.length + 2;
-        hide(start, start + width);
-        hide(end - width - (k ? 0 : 1), end);
-        add(Decoration.mark({ tagName: tag }), start, end, tag);
       }
+      const raw = content;
+      for (const item of inlineSpans(raw, o, (pos) => !safe(pos))) {
+        const start = line.from + item.from,
+          end = line.from + item.to;
+        if (item.tag === 'math') {
+          add(
+            Decoration.replace({ widget: new FormulaWidget(raw.slice(item.from + 1, item.to - 1)) }),
+            start,
+            end,
+            'math',
+          );
+        } else if (item.tag === 'mention') {
+          const name = raw.slice(item.from + 1, item.to);
+          hide(start, start + 1);
+          const attrs: Record<string, string> = { title: '@' + name, 'aria-label': '@' + name };
+          if (o.mentionAvatars) attrs['data-initial'] = initial(name);
+          add(Decoration.mark({ class: 'dt-mention', attributes: attrs }), start + 1, end, 'mention');
+        } else {
+          hide(start, start + item.width);
+          hide(end - item.width, end);
+          add(Decoration.mark({ tagName: item.tag }), start + item.width, end - item.width, item.tag);
+        }
+      }
+      if (o.html)
+        for (const hit of raw.matchAll(/<(u|mark|sup|sub|kbd)>(.+?)<\/\1>/gi)) {
+          if (!safe(hit.index!) || escapedAt(raw, hit.index!)) continue;
+          const start = line.from + hit.index!,
+            end = start + hit[0].length,
+            tag = hit[1].toLowerCase(),
+            width = tag.length + 2;
+          hide(start, start + width);
+          hide(end - width - 1, end);
+          add(Decoration.mark({ tagName: tag }), start + width, end - width - 1, tag);
+        }
     }
     syntax.iterate({
       from: previewAt(visible.from),
       to: previewAt(visible.to),
       enter(node) {
         const { name } = node;
-        const {from,to} = span(node);
+        const { from, to } = span(node);
+        if (name === 'Escape' || name === 'HardBreak') {
+          if (state.sliceDoc(from, from + 1) === '\\') hide(from, from + 1);
+          return;
+        }
+        if (name === 'HTMLTag' && o.html && !editLine(from) && /^<br\s*\/?>$/i.test(state.sliceDoc(from, to))) {
+          add(lineBreak, from, to, 'break');
+          return;
+        }
+        if (name === 'LinkReference') {
+          const line = state.doc.lineAt(from);
+          if (!editLine(from)) {
+            const foot = /^\s*\[\^([^\]]+)\]:/.exec(line.text);
+            if (foot) {
+              hide(from + 1, from + 2);
+              add(Decoration.line({ class: 'dt-md-footnote' }), line.from, line.from, 'foot');
+            } else
+              for (let i = line.number; i <= state.doc.lineAt(to).number; i++) {
+                const row = state.doc.line(i);
+                hide(row.from, row.to);
+                if (!editLine(row.from))
+                  add(Decoration.line({ class: 'dt-md-gap dt-md-compact' }), row.from, row.from, 'reference');
+              }
+          }
+          return false;
+        }
+        if (
+          name === 'URL' &&
+          /^(?:Paragraph|Task|TableCell|Emphasis|StrongEmphasis|ATXHeading\d)$/.test(
+            node.node.parent?.name || '',
+          )
+        ) {
+          const href = state.sliceDoc(from, to);
+          markLink(
+            from,
+            to,
+            /^www\./i.test(href)
+              ? 'https://' + href
+              : href.includes('@') && !href.includes('://')
+                ? 'mailto:' + href
+                : href,
+            'markdown',
+          );
+          return false;
+        }
         // 只显示解析出的实体文本，不解释为 HTML，也不改动文档。
         if (name === 'Entity') {
           const editing =
@@ -236,7 +348,7 @@ function decorate(
         }
         if (markerNames.has(name)) {
           const line = state.doc.lineAt(from);
-          if (name === 'HeaderMark' && line.text.slice(0, from - line.from).trim() === '') {
+          if (name === 'HeaderMark' && /^(?:\s*>\s*)*\s*$/.test(line.text.slice(0, from - line.from))) {
             const spaces = /^[ \t]+/.exec(state.sliceDoc(to, line.to))?.[0].length ?? 0;
             hide(from, to + spaces);
           } else hide(from, to);
@@ -277,6 +389,9 @@ function decorate(
               'code-block',
             );
           }
+          for (const quote of node.node.getChildren('QuoteMark').map(span)) {
+            hide(quote.from, quote.to + Number(state.sliceDoc(quote.to, quote.to + 1) === ' '));
+          }
           if (name === 'FencedCode') {
             for (const marker of node.node.getChildren('CodeMark').map(span))
               hide(marker.from, state.doc.lineAt(marker.from).to);
@@ -299,13 +414,20 @@ function decorate(
             let depth = 0;
             for (let n = node.node.parent; n; n = n.parent) if (n.name === 'ListItem') depth++;
             const line = state.doc.lineAt(from);
-            if (!line.text.slice(0, from-line.from).trim()) {
-              hide(line.from,from);
-              const indent = Math.max(0,depth-1) * 1.55;
-              add(Decoration.line({attributes:{class:'dt-md-item',style:'--list-indent:'+indent+'em'}}),
-                line.from,line.from,'list-indent');
+            const prefix = line.text.slice(0, from - line.from);
+            if (/^(?:\s*>\s*)*\s*$/.test(prefix)) {
+              hide(line.from + (prefix.lastIndexOf('>') + 1), from);
+              const indent = Math.max(0, depth - 1) * 1.55;
+              add(
+                Decoration.line({
+                  attributes: { class: 'dt-md-item', style: '--list-indent:' + indent + 'em' },
+                }),
+                line.from,
+                line.from,
+                'list-indent',
+              );
             }
-            add(bullets[o.listLevels ? Math.min(2, Math.max(depth-1,0)) : 0], from, to, 'bullet');
+            add(bullets[o.listLevels ? Math.min(2, Math.max(depth - 1, 0)) : 0], from, to, 'bullet');
           }
           return;
         }
@@ -319,14 +441,21 @@ function decorate(
           return;
         }
         if (name === 'QuoteMark' && !editLine(from)) {
-          add(quote, from, to, 'quote');
+          hide(from, to + Number(state.sliceDoc(to, to + 1) === ' '));
           return;
         }
-        if (name === 'Image' && !editLine(from) && state.doc.lineAt(from).number === state.doc.lineAt(to).number) {
+        if (
+          name === 'Image' &&
+          !editLine(from) &&
+          state.doc.lineAt(from).number === state.doc.lineAt(to).number
+        ) {
           const url = node.node.getChild('URL');
           const markers = node.node.getChildren('LinkMark').map(span);
-          if (url && markers.length >= 2) {
-            const target = state.sliceDoc(sourceAt(url.from), sourceAt(url.to)).replace(/^<|>$/g, '');
+          const ref = referenceFor(node.node, plan.text, plan.refs);
+          if ((url || ref) && markers.length >= 2) {
+            const target = url
+              ? literalText(state.sliceDoc(sourceAt(url.from), sourceAt(url.to)).replace(/^<|>$/g, ''))
+              : ref!.href;
             if (!/^[/#?]|^[a-z][a-z\d+.-]*:/iu.test(target)) {
               if (prefs && assetGroup(target) && (viewer(target) !== 'image' || !prefs.images)) {
                 add(
@@ -337,19 +466,32 @@ function decorate(
                 );
                 return false;
               }
-              const alt = state.sliceDoc(markers[0].to, markers[1].from).replace(/\\([\[\]\\])/g, '$1');
+              const alt = literalText(state.sliceDoc(markers[0].to, markers[1].from));
               const line = state.doc.lineAt(from);
-              const {raw:tag} = readPicture(state.sliceDoc(to,line.to));
+              const { raw: tag } = readPicture(state.sliceDoc(to, line.to));
               const titleNode = node.node.getChild('LinkTitle');
-              const title = titleNode && state.sliceDoc(sourceAt(titleNode.from)+1,sourceAt(titleNode.to)-1);
+              const title = titleNode
+                ? literalText(state.sliceDoc(sourceAt(titleNode.from) + 1, sourceAt(titleNode.to) - 1))
+                : ref?.title;
               const block = plan.pictures.get(line.number);
               if (block) {
-                hide(line.from,from);
-                add(Decoration.line({class:'dt-md-picture-line'}),line.from,line.from,'picture-row');
+                hide(line.from, from);
+                add(Decoration.line({ class: 'dt-md-picture-line' }), line.from, line.from, 'picture-row');
               }
               add(
-                Decoration.replace({ widget: new ImageWidget(target, alt, loadImage, to, tag, title ?? undefined,
-                  o, !!block?.canPair, editPicture) }),
+                Decoration.replace({
+                  widget: new ImageWidget(
+                    target,
+                    alt,
+                    loadImage,
+                    to,
+                    tag,
+                    title ?? undefined,
+                    o,
+                    !!block?.canPair,
+                    editPicture,
+                  ),
+                }),
                 from,
                 to + tag.length,
                 'image',
@@ -386,8 +528,39 @@ function decorate(
 
         const url = node.node.getChild('URL');
         const markers = node.node.getChildren('LinkMark').map(span);
-        if (!url || markers.length < 2 || state.doc.lineAt(from).number !== state.doc.lineAt(to).number) return;
-        const link = state.sliceDoc(sourceAt(url.from), sourceAt(url.to)).replace(/^<|>$/g, '');
+        const ref = referenceFor(node.node, plan.text, plan.refs);
+        if (
+          (!url && !ref) ||
+          markers.length < 2 ||
+          state.doc.lineAt(from).number !== state.doc.lineAt(to).number
+        )
+          return;
+        if (ref?.footnote) {
+          const a = markers[0].to + 1,
+            b = markers[1].from;
+          if (a < b && !editLine(from)) {
+            hide(from, a);
+            hide(b, to);
+            add(
+              Decoration.mark({
+                tagName: 'sup',
+                class: 'cm-live-link',
+                attributes: {
+                  'data-note-link': String(sourceAt(ref.from)),
+                  'data-link-kind': 'footnote',
+                  title: ref.title || '',
+                },
+              }),
+              a,
+              b,
+              'footnote',
+            );
+          }
+          return false;
+        }
+        const link = url
+          ? literalText(state.sliceDoc(sourceAt(url.from), sourceAt(url.to)).replace(/^<|>$/g, ''))
+          : ref!.href;
         if (prefs && prefs.cards && !editLine(from) && assetGroup(link) && !/^([a-z]+:|\/)/i.test(link)) {
           add(
             Decoration.replace({ widget: new AssetWidget(tableKey, link, false, openLink) }),
@@ -397,7 +570,7 @@ function decorate(
           );
           return false;
         }
-        if (name === 'Autolink') {
+        if (name === 'Autolink' && url) {
           hide(from, sourceAt(url.from));
           markLink(sourceAt(url.from), sourceAt(url.to), link, 'markdown');
           hide(sourceAt(url.to), to);
@@ -406,7 +579,7 @@ function decorate(
           markLink(markers[0].to, markers[1].from, link, 'markdown');
           hide(markers[1].from, to);
         }
-        return false;
+        return;
       },
     });
   }
@@ -431,7 +604,15 @@ export function livePreview(
       decorations: DecorationSet;
 
       constructor(view: EditorView) {
-        this.decorations = decorate(view, loadImage, o, view.state.field(layouts).plan, editPicture, tableKey, openLink);
+        this.decorations = decorate(
+          view,
+          loadImage,
+          o,
+          view.state.field(layouts).plan,
+          editPicture,
+          tableKey,
+          openLink,
+        );
       }
 
       update(update: ViewUpdate) {
@@ -442,7 +623,15 @@ export function livePreview(
           update.focusChanged ||
           syntaxTree(update.startState) !== syntaxTree(update.state)
         ) {
-          this.decorations = decorate(update.view, loadImage, o, update.state.field(layouts).plan, editPicture, tableKey, openLink);
+          this.decorations = decorate(
+            update.view,
+            loadImage,
+            o,
+            update.state.field(layouts).plan,
+            editPicture,
+            tableKey,
+            openLink,
+          );
         }
       }
     },
@@ -451,7 +640,7 @@ export function livePreview(
 
   return [
     layouts,
-    liveTables(tableKey),
+    liveTables(tableKey, { o, loadImage, openLink }, (state) => state.field(layouts).plan),
     presentation,
     EditorView.domEventHandlers({
       mousedown(event) {
@@ -459,11 +648,19 @@ export function livePreview(
         event.preventDefault();
         return true;
       },
-      click(event) {
+      click(event, view) {
         const link = linkAt(event);
         const value = link?.dataset.noteLink;
         if (!value) return false;
         event.preventDefault();
+        if (link.dataset.linkKind === 'footnote') {
+          const anchor = Number(value);
+          if (Number.isSafeInteger(anchor) && anchor >= 0 && anchor <= view.state.doc.length) {
+            view.dispatch({ selection: { anchor }, scrollIntoView: true });
+            view.focus();
+          }
+          return true;
+        }
         openLink(link.dataset.linkKind ?? 'markdown', value);
         return true;
       },

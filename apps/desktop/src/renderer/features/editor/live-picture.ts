@@ -54,6 +54,15 @@ function observePicture(view: EditorView, box: HTMLElement, card: HTMLElement) {
       const gap = box.getBoundingClientRect().top - pair.getBoundingClientRect().top;
       reserve = Math.max(0, Math.ceil(bounds.height - gap)) + 'px';
     }
+    // A restored tab can replace a one-line placeholder with a cached image of
+    // the same size. Measure natural content height, then restore the full-height
+    // editing surface before paint so a click below the last line still works.
+    box.dataset.measuring = '';
+    view.requestMeasure({
+      key: box,
+      read: () => box,
+      write: (target) => target.removeAttribute('data-measuring'),
+    });
     if (line.dataset.imageSize === size && line.style.getPropertyValue('--image-reserve') === reserve) return;
     const at = view.state.doc.lineAt(view.posAtDOM(box)).from;
     view.dispatch({ effects: pictureMeasured.of({ at, reserve, size }) });

@@ -1,5 +1,5 @@
 import { platform as hostPlatform } from '../../../platform/index.ts';
-import { StateField, type EditorState } from '@codemirror/state';
+import { StateEffect, StateField, type EditorState } from '@codemirror/state';
 import { Decoration, EditorView, WidgetType } from '@codemirror/view';
 import { createRoot, type Root } from 'react-dom/client';
 import { lazy, Suspense } from 'react';
@@ -71,11 +71,11 @@ export function liveBlocks(
   function parse(state: EditorState) {
     const text = state.doc.toString(),
       blocks: { from: number; to: number; widget: Block }[] = [];
-    if (!/\[toc\]|\[!|!\[\[|\$\$|mermaid/i.test(text)) return blocks;
-    const masked = maskMetadata(text);
+    if (!/\[toc\]|\[!|!\[\[|\$\$|mermaid|<details/i.test(text)) return blocks;
+    const masked = maskMetadata(text, o.comments);
     let items: ReturnType<typeof outline> | undefined;
     for (const hit of masked.matchAll(
-      /^ {0,3}(\x60{3,}|~{3,})([^\n]*)\n[\s\S]*?(?:^ {0,3}\1[ \t]*$|(?![\s\S]))|^\$\$[ \t]*\n[\s\S]*?^\$\$[ \t]*$|^> *\[!\w+\].*(?:\n>.*)*$|^!\[\[[^\n]+\]\]$|^\[toc\]$|^\[\[toc\]\]$/gim,
+      /^ {0,3}((\x60|~)\2{2,})([^\n]*)\n[\s\S]*?(?:^ {0,3}\1\2*[ \t]*$|(?![\s\S]))|^\$\$[ \t]*\n[\s\S]*?^\$\$[ \t]*$|^<details(?: open)?>\s*<summary>[^<>\n]+<\/summary>\s*\n[\s\S]*?^<\/details>[ \t]*$|^> *\[!\w+\].*(?:\n>.*)*$|^!\[\[[^\n]+\]\]$|^\[toc\]$|^\[\[toc\]\]$/gim,
     )) {
       const from = hit.index!,
         to = from + hit[0].length,
@@ -84,33 +84,46 @@ export function liveBlocks(
       const toc = /^\[/.test(body);
       if (
         hit[1]
-          ? !o.diagram || hit[2].trim().toLowerCase() !== 'mermaid'
+          ? !o.diagram || hit[3].trim().toLowerCase() !== 'mermaid'
           : toc
             ? !o.toc || (body.startsWith('[[') && !o.wikiToc)
-            : body.startsWith('>')
-              ? !o.callout
-              : body.startsWith('!')
-                ? !o.embed || /\.base\b/i.test(body)
-                : !o.math
+            : body.startsWith('<')
+              ? !o.html
+              : body.startsWith('>')
+                ? !o.callout
+                : body.startsWith('!')
+                  ? !o.embed || /\.base\b/i.test(body)
+                  : !o.math
       )
         continue;
       blocks.push({ from, to, widget: new Block(from, body, toc ? (items ??= outline(text)) : undefined) });
     }
     return blocks;
   }
-  function build(state: EditorState, blocks: ReturnType<typeof parse>) {
-    const visible = blocks.filter((b) => !state.selection.ranges.some((s) => s.from <= b.to && s.to >= b.from));
+  const focus = StateEffect.define<boolean>();
+  function build(state: EditorState, blocks: ReturnType<typeof parse>, focused = false) {
+    const visible = blocks.filter(
+      (b) => !state.selection.ranges.some((s) => (focused || !s.empty) && s.from <= b.to && s.to >= b.from),
+    );
     return {
       blocks,
+      focused,
       set: Decoration.set(
         visible.map((b) => Decoration.replace({ widget: b.widget, block: true }).range(b.from, b.to)),
       ),
     };
   }
-  return StateField.define<ReturnType<typeof build>>({
-    create: (state) => build(state, parse(state)),
-    update: (old, tr) =>
-      tr.docChanged ? build(tr.state, parse(tr.state)) : tr.selection ? build(tr.state, old.blocks) : old,
-    provide: (field) => EditorView.decorations.from(field, (v) => v.set),
-  });
+  return [
+    EditorView.focusChangeEffect.of((_, active) => focus.of(active)),
+    StateField.define<ReturnType<typeof build>>({
+      create: (state) => build(state, parse(state)),
+      update(old, tr) {
+        let focused = old.focused;
+        for (const e of tr.effects) if (e.is(focus)) focused = e.value;
+        if (!tr.docChanged && !tr.selection && focused === old.focused) return old;
+        return build(tr.state, tr.docChanged ? parse(tr.state) : old.blocks, focused);
+      },
+      provide: (field) => EditorView.decorations.from(field, (v) => v.set),
+    }),
+  ];
 }

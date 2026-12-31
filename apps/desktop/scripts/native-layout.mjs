@@ -69,13 +69,14 @@ function graphic(w, h, color) {
 }
 
 for (const locale of (process.env.LAYOUT_LOCALES ?? 'zh-CN,en-US,zh-TW').split(',')) {
-  process.env.DOTMORN_TEST_LOCALE = locale;
+  process.env.DOTMORN_TEST_LOCALE = locale === 'zh-TW' ? 'zh-HK' : locale;
   const parts = locale === 'en-US' ? en : zh;
   const source = parts.join('\r\n\r\n') + '\r\n';
   const legacy = source.replace(parts[5], parts[5] + '<!-- mynode-width=0 align=right -->');
   const longNote = 'Intro\n\n'.repeat(16) + legacy + 'End\r\n'.repeat(170);
   await native(
     async ({ p, root }) => {
+      assert.equal(await p.locator('html').getAttribute('lang'), locale);
       const cdp = await p.context().newCDPSession(p);
       const resize = async (width, height = 1000, scale = 1) => {
         await cdp.send('Emulation.setDeviceMetricsOverride', {
@@ -223,6 +224,17 @@ for (const locale of (process.env.LAYOUT_LOCALES ?? 'zh-CN,en-US,zh-TW').split('
         });
       });
       await checkGutters(p);
+      // A short note must still accept clicks below its last line after image measurement.
+      await resize(1780, 1520);
+      await content.locator('.cm-line').first().click();
+      const pane = await scroll.boundingBox();
+      await p.mouse.click(pane.x + pane.width / 2, pane.y + pane.height - 16);
+      await p.waitForFunction(() => {
+        const editor = document.querySelector('.primary-group .cm-content');
+        const rows = editor?.querySelectorAll('.cm-line');
+        return document.activeElement === editor && rows?.[rows.length - 1]?.contains(getSelection()?.anchorNode);
+      });
+      await resize(1740);
       assert.equal(await group.locator('.dt-live-pair').count(), 2);
       const panorama = group.locator('.cm-live-image[data-panorama] img');
       await panorama.waitFor({ state: 'attached' });

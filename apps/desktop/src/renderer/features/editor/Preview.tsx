@@ -62,7 +62,9 @@ function Include({ path, target, props }: { path: string; target: string; props:
   );
 }
 import { inspectImage } from '../attachments/image-tools.ts';
+import { renderedCode } from './code-content.ts';
 import { copyText } from './markdown-tools.ts';
+import { protectTablePipes } from './table-pipes.ts';
 import { analyzeLayout } from './markdown-layout.ts';
 import { pictureGroups } from './picture-groups.ts';
 import { readPicture, pictureStyle, wideImage, type Picture, type LayoutOptions } from './picture-format.ts';
@@ -131,11 +133,7 @@ function VaultImage({
     };
   }, [desktop, note, href]);
   return (
-    <span
-      ref={host}
-      className="dt-read-picture"
-      data-panorama={wide || undefined}
-    >
+    <span ref={host} className="dt-read-picture" data-panorama={wide || undefined}>
       {source ? (
         <span className="dt-picture" style={pictureStyle(picture, layout, wide)}>
           <img
@@ -145,7 +143,10 @@ function VaultImage({
               if (host.current) host.current.style.minHeight = '';
             }}
             onClick={(e) => inspectImage(e.currentTarget)}
-            style={{width: picture.width || (picture.placement ?? layout.imagePlacement) === 'full' ? '100%' : undefined}}
+            style={{
+              width:
+                picture.width || (picture.placement ?? layout.imagePlacement) === 'full' ? '100%' : undefined,
+            }}
             title={title}
             src={source}
             alt={alt}
@@ -154,7 +155,9 @@ function VaultImage({
           {caption && <span className="dt-picture-caption">{caption}</span>}
         </span>
       ) : (
-        <span className="image-fallback">{source === undefined ? tr('files.readingImage') : tr('editor.imageUnavailable') + ' ' + alt}</span>
+        <span className="image-fallback">
+          {source === undefined ? tr('files.readingImage') : tr('editor.imageUnavailable') + ' ' + alt}
+        </span>
       )}
     </span>
   );
@@ -258,9 +261,10 @@ export function Preview(props: PreviewProps) {
   const layout = useMemo(() => {
     let value = maskMetadata(props.text, o.comments);
     if (o.wikiToc) value = value.replace(/^\[\[toc\]\]$/gim, '[TOC]');
-    return analyzeLayout(value, o);
+    return analyzeLayout(protectTablePipes(value), o);
   }, [props.text, o.comments, o.wikiToc, o.imageColumns, o.imageShare, o.imagePlacement, o.compatibleLists]);
   const text = layout.text;
+  const lineBreak = text.includes('\r\n') ? '\r\n' : '\n';
   const items = useMemo(() => outline(text), [text]);
   const [math, setMath] = useState<typeof import('./math-render.ts')>();
   const needsMath = o.math && text.includes('$');
@@ -281,11 +285,19 @@ export function Preview(props: PreviewProps) {
   }, []);
 
   return (
-    <article className="markdown-body dt-reader" data-density={o.paragraphSpacing} data-list-levels={o.listLevels} data-stack={o.stackImages}>
+    <article
+      className="markdown-body dt-reader"
+      data-density={o.paragraphSpacing}
+      data-list-levels={o.listLevels}
+      data-stack={o.stackImages}
+    >
       <ReactMarkdown
-        remarkRehypeOptions={{ footnoteLabel: tr('editor.footnote'), footnoteBackLabel: () => tr('editor.backToNote') }}
+        remarkRehypeOptions={{
+          footnoteLabel: tr('editor.footnote'),
+          footnoteBackLabel: () => tr('editor.backToNote'),
+        }}
         remarkPlugins={[
-          [remarkGfm, { singleTilde: !o.subscript }],
+          [remarkGfm, { singleTilde: false }],
           ...(needsMath && math ? [math.parse] : []),
           remarkWikiLinks,
           [extras, { o, items }],
@@ -343,11 +355,7 @@ export function Preview(props: PreviewProps) {
                 <button
                   className="code-copy"
                   onClick={(e) => {
-                    const raw = text.slice(node?.position?.start.offset, node?.position?.end.offset);
-                    const code = /^(?:~{3,}|`{3,})/.test(raw)
-                      ? raw.replace(/^[^\n]*\n/, '').replace(/(?:^|\r?\n)\s{0,3}(?:~{3,}|`{3,})[ \t]*$/, '')
-                      : (e.currentTarget.nextElementSibling?.textContent?.replace(/\n$/, '') ?? '');
-                    void copyText(e.currentTarget, code);
+                    void copyText(e.currentTarget, renderedCode(node, lineBreak));
                   }}
                 >
                   {tr('editor.copyCode')}
@@ -378,7 +386,13 @@ export function Preview(props: PreviewProps) {
             const embedBase = node?.properties.dataBaseEmbed;
             if (typeof embedBase === 'string') {
               return (
-                <EmbeddedBase desktop={desktop} root={root} note={note} target={embedBase} openNote={openNote} />
+                <EmbeddedBase
+                  desktop={desktop}
+                  root={root}
+                  note={note}
+                  target={embedBase}
+                  openNote={openNote}
+                />
               );
             }
             const target = node?.properties.dataWikiTarget;

@@ -355,5 +355,9 @@
   "saveImageStyle": "Apply image layout",
   "clearImageStyle": "Reset layout",
   "layoutWrite": "Applying updates only the Markdown comment beside this image. The original image is unchanged.",
-  "inheritLayout": "Use settings"
+  "inheritLayout": "Use settings",
+  "mentionChips": "Show @mentions as name badges",
+  "mentionInitials": "Show initials in name badges",
+  "invalidTableCell": "This would change the table structure. Edit the Markdown source instead.",
+  "tableSource": "Click to edit the Markdown table source"
 }
