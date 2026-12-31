@@ -2,7 +2,7 @@
 
 [简体中文](CHANGELOG.md) · **English** · [Back to the README](README_EN.md)
 
-## 0.15.4 · Unreleased · Markdown images and nested lists
+## 0.15.4 ·  Markdown images and nested lists
 
 [Release notes](docs/releases/v0.15.4.md#english)
 

@@ -2,7 +2,7 @@
 
 **简体中文** · [English](CHANGELOG_EN.md) · [返回首页](README.md)
 
-## 0.15.4 · 未发布 · Markdown 图文排版与多级列表
+## 0.15.4 ·  Markdown 图文排版与多级列表
 
 [版本说明](docs/releases/v0.15.4.md#简体中文) · [操作指南](docs/user-guide.md#图片与排版)
 

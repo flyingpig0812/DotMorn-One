@@ -26,7 +26,7 @@
 
 *Recorded with the Windows development build in the MS Studio demo vault. An editor adds a SQL review to the newsletter plan. Completing it in Tasks checks the box in the original note.*
 
-[Full workspace](docs/assets/screenshots/en-US/overview-lavender.png) · [Planning](#plan-your-day-without-losing-the-deadline) · [AI tools](#mcp) · [Stable release](docs/releases/v0.15.3.md#english) · [In development](docs/releases/v0.15.4.md#english)
+[Full workspace](docs/assets/screenshots/en-US/overview-lavender.png) · [Planning](#plan-your-day-without-losing-the-deadline) · [AI tools](#mcp) · [Stable release](docs/releases/v0.15.4.md#english)
 
 ## One checkbox, one source
 
@@ -96,7 +96,7 @@ Add `[[Index design]]` to the *Search design* note. Open the graph and right-cli
 
 ## Keep each chart beside the text it explains
 
-In these meeting notes, the attendance chart sits beside the visitor plan and the seating table stays with the opening hours. The **[v0.15.4 development build](docs/releases/v0.15.4.md#english)** uses the structure of nested lists to match local images with nearby text. In a narrow pane, each image moves below its text.
+In these meeting notes, the attendance chart sits beside the visitor plan and the seating table stays with the opening hours. The **[v0.15.4 release](docs/releases/v0.15.4.md#english)** uses the structure of nested lists to match local images with nearby text. In a narrow pane, each image moves below its text.
 
 ![Spring book fair notes with an attendance chart and seating table beside their respective lists](docs/assets/screenshots/en-US/image-layout.png)
 
